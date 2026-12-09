@@ -6,7 +6,7 @@ In the consumer `settings.gradle.kts`, inside `dependencyResolutionManagement.re
 
 ```kotlin
 maven {
-    url = uri("https://maven.pkg.github.com/felipeolimadev/NOUS-DesignSystem")
+    url = uri("https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS")
     content { includeGroup("com.felipeserver.nous") }
     credentials {
         username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
@@ -17,21 +17,9 @@ maven {
 
 Add `implementation("com.felipeserver.nous:designsystem:0.1.0")` after release. Use a classic PAT with `read:packages` and necessary repository access in your global `~/.gradle/gradle.properties` (`gpr.user`, `gpr.key`); never commit it. In CI, grant package read access to the consuming repository or use an appropriately scoped secret. Keep Compose/Kotlin versions compatible and minSdk >=31.
 
-## Composite build before first publish
+## Mandatory remote dependency
 
-Add to consumer settings, outside the repository blocks:
-
-```kotlin
-if (file("../NOUS-DesignSystem").isDirectory && providers.gradleProperty("nousLocal").orNull == "true") {
-    includeBuild("../NOUS-DesignSystem") {
-        dependencySubstitution {
-            substitute(module("com.felipeserver.nous:designsystem")).using(project(":designsystem"))
-        }
-    }
-}
-```
-
-Run `gradle -PnousLocal=true :app:assembleDebug`. Use the same dependency declaration as production; if no published version exists, always enable local substitution.
+All APK builds must resolve the private Maven artifact from GitHub Packages. Before each build, authenticate, inspect Maven metadata and the latest successful main publication, update the pinned version, and run Gradle with --refresh-dependencies. Do not use local composite builds, mavenLocal, vendored sources or offline fallback. If publication is pending or failed, resolve it before building.
 
 ## Folio migration (not applied automatically)
 
@@ -47,4 +35,4 @@ Pin a semantic version in each consumer. Set up Renovate/Dependabot with authent
 
 ## Missing shared components
 
-Merge [CONSUMER-AGENTS.md](CONSUMER-AGENTS.md) into each application's root AGENTS.md. Read the documentation and source at the pinned library version. For a missing reusable component, follow [COMPONENT-CONTRIBUTION.md](COMPONENT-CONTRIBUTION.md) in the design system repository; use composite builds to develop both projects together. Product-specific compositions remain in the consumer. Do not silently copy or fork a shared component.
+Merge [CONSUMER-AGENTS.md](CONSUMER-AGENTS.md) into each application's root AGENTS.md. Read the documentation and source at the pinned library version. For a missing reusable component, follow [COMPONENT-CONTRIBUTION.md](COMPONENT-CONTRIBUTION.md) in the design system repository; publish changes from main before building consumers. Product-specific compositions remain in the consumer. Do not silently copy or fork a shared component.
