@@ -40,9 +40,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            gradle :designsystem:connectedDebugAndroidTest --stacktrace
-            mkdir -p captures
-            adb pull /sdcard/Android/data/com.felipeserver.nous.designsystem.test/files/nous-screenshots/. captures/
+            bash tools/device-validation.sh
       - name: Compare approved golden files
         run: |
           python3 -m pip install Pillow==11.3.0
