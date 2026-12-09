@@ -84,7 +84,7 @@ Use the package imports from the current library source. A consumer can compose 
 
 ## 6. Publish and consume
 
-Create a branch in NOUS-DesignSystem, review the component and catalog evidence, obtain owner visual approval, merge and release using VALIDATION.md. Use local composite builds for simultaneous app/library development. A new backwards-compatible component warrants a minor release when stable; during 0.x follow the documented release policy and explicitly announce breaking changes. Never publish over an existing version. Consumer PRs pin the new Maven version and replace temporary adapters. Do not use unpinned main in a release build.
+Create a branch in NOUS-DesignSystem, review the component and catalog evidence, obtain owner visual approval, merge and release using VALIDATION.md. Publish approved shared changes from main and synchronize consumers exclusively through GitHub Packages. Local composite builds are prohibited in consumers. A new backwards-compatible component warrants a minor release when stable; during 0.x follow the documented release policy and explicitly announce breaking changes. Never publish over an existing version. Consumer PRs pin the new Maven version and replace temporary adapters. Do not use unpinned main in a release build.
 
 ## Definition of done
 
