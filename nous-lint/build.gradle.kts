@@ -11,6 +11,9 @@ java {
 }
 dependencies {
     compileOnly("com.android.tools.lint:lint-api:32.4.1")
+    testImplementation("com.android.tools.lint:lint-api:32.4.1")
+    testImplementation("com.android.tools.lint:lint:32.4.1")
+    testImplementation("com.android.tools.lint:lint-checks:32.4.1")
     testImplementation("com.android.tools.lint:lint-tests:32.4.1")
     testImplementation(libs.junit)
 }
