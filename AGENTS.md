@@ -15,3 +15,7 @@
 - Before implementing any missing or changed shared component, follow [docs/COMPONENT-CONTRIBUTION.md](docs/COMPONENT-CONTRIBUTION.md). Check existing public APIs before creating a new component; keep product-specific composites in consumers.
 - Produce preview evidence for owner visual approval before finalizing or releasing visual changes. Prepare draft code, catalog fixtures and tests while approval is pending; do not claim approval or publish prematurely.
 - For consumer repositories, use [docs/CONSUMER-AGENTS.md](docs/CONSUMER-AGENTS.md) as the root AGENTS.md template, merging existing product rules.
+
+## Continuous publishing
+
+Every push to main triggers validation and a uniquely versioned development Maven publication. Stable tags still require owner approval. Keep unapproved visual changes off main. Consumers must use the remote package and synchronize before APK builds.
