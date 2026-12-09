@@ -44,3 +44,7 @@ For new Orbit screens, use NousTheme, NousScreenHeader, NousSettingsGroup, NousS
 ## Update strategy
 
 Pin a semantic version in each consumer. Set up Renovate/Dependabot with authenticated Maven registry access in each consumer after the first release. Review update PRs, run tests, and roll out separately. Do not dynamically track latest or use unpinned main in release builds.
+
+## Missing shared components
+
+Merge [CONSUMER-AGENTS.md](CONSUMER-AGENTS.md) into each application's root AGENTS.md. Read the documentation and source at the pinned library version. For a missing reusable component, follow [COMPONENT-CONTRIBUTION.md](COMPONENT-CONTRIBUTION.md) in the design system repository; use composite builds to develop both projects together. Product-specific compositions remain in the consumer. Do not silently copy or fork a shared component.
