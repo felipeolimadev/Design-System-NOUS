@@ -1,0 +1,12 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+kotlin { jvmToolchain(21) }
+dependencies {
+    compileOnly("com.android.tools.lint:lint-api:32.4.1")
+    testImplementation("com.android.tools.lint:lint-tests:32.4.1")
+    testImplementation(libs.junit)
+}
+tasks.jar {
+    manifest { attributes["Lint-Registry-v2"] = "com.felipeserver.nous.lint.NousIssueRegistry" }
+}

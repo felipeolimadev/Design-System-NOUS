@@ -39,6 +39,8 @@ jobs:
           base="$(sed -n 's/^nousVersion=//p' gradle.properties)"
           [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "VERSION=${base}-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+      - name: Compile and test custom Android Lint
+        run: gradle :nous-lint:test :nous-lint:jar --stacktrace
       - name: Validate generated tokens and guard
         run: |
           python3 tools/generate_tokens.py --check

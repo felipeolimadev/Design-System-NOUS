@@ -33,6 +33,8 @@ jobs:
             fi
           fi
           test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+      - name: Compile and test custom Android Lint
+        run: gradle :nous-lint:test :nous-lint:jar --stacktrace
       - name: Validate generated tokens and guard
         run: |
           python3 tools/generate_tokens.py --check

@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "NOUS-DesignSystem"
-include(":designsystem", ":catalog")
+include(":designsystem", ":catalog", ":nous-lint")
