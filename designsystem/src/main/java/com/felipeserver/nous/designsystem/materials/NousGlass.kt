@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -81,7 +82,12 @@ private fun opticalEffect(state: HazeState, shape: RoundedCornerShape, material:
             chromaticAberrationStrength(strength * .5f)
         }
     }
-    return Modifier.hazeGlass(input = HazeInput.Sources(state), style = style)
+    val performance = when (LocalNousOpticalQuality.current) {
+        NousOpticalQuality.Full -> HazePerformanceMode.Quality
+        NousOpticalQuality.Balanced -> HazePerformanceMode.Balanced
+        NousOpticalQuality.Opaque, null -> HazePerformanceMode.Default
+    }
+    return Modifier.hazeGlass(input = HazeInput.Sources(state), style = style, performanceMode = performance)
 }
 
 @Composable

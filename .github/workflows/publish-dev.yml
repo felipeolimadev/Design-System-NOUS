@@ -39,8 +39,25 @@ jobs:
           base="$(sed -n 's/^nousVersion=//p' gradle.properties)"
           [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "VERSION=${base}-dev.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
+      - name: Validate generated tokens and guard
+        run: |
+          python3 tools/generate_tokens.py --check
+          python3 -m unittest discover -s tools -p 'test_*.py'
       - run: gradle :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleRelease :designsystem:assembleDebugAndroidTest
+      - name: Check public JVM ABI against published baseline
+        run: |
+          python3 tools/fetch_maven_artifact.py 0.1.0-dev.11.1 "$RUNNER_TEMP/nous-baseline.aar"
+          python3 tools/abi_check.py "$RUNNER_TEMP/nous-baseline.aar" designsystem/build/outputs/aar/designsystem-release.aar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish development AAR
         run: gradle :designsystem:publishReleasePublicationToGitHubPackagesRepository -PnousVersion="$VERSION"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify remote POM provenance and independent consumer build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/fetch_maven_artifact.py "$VERSION" "$RUNNER_TEMP/nous-published.aar" --source-sha "$GITHUB_SHA"
+          gradle -p smoke-consumer assembleDebug -PnousSmokeVersion="$VERSION" --refresh-dependencies --stacktrace
+          echo "Published and consumed $VERSION from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

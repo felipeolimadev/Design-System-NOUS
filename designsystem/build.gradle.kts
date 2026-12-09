@@ -7,7 +7,7 @@ android {
     namespace = "com.felipeserver.nous.designsystem"
     compileSdk = 37
     defaultConfig {
-        minSdk = 31
+        minSdk = 29
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
     }

@@ -33,6 +33,10 @@ jobs:
             fi
           fi
           test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+      - name: Validate generated tokens and guard
+        run: |
+          python3 tools/generate_tokens.py --check
+          python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Build, lint and test
         run: gradle :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
       - uses: actions/upload-artifact@v4

@@ -25,7 +25,7 @@ fun rememberNousHaptics(enabled: Boolean = true): (NousHaptic) -> Unit {
         if (enabled && view.isHapticFeedbackEnabled) {
             view.performHapticFeedback(when (type) {
                 NousHaptic.Selection -> HapticFeedbackConstants.CLOCK_TICK
-                NousHaptic.Confirm -> HapticFeedbackConstants.CONFIRM
+                NousHaptic.Confirm -> if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK
                 NousHaptic.LongPress -> HapticFeedbackConstants.LONG_PRESS
             })
         }

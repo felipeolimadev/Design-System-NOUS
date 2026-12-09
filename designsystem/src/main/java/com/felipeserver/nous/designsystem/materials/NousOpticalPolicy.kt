@@ -12,6 +12,7 @@ import com.felipeserver.nous.designsystem.foundation.*
 
 enum class NousOpticalProfile { Paper, Frost, Clear, Dense, Ink }
 enum class NousOpticalQuality { Full, Balanced, Opaque }
+internal val LocalNousOpticalQuality = staticCompositionLocalOf<NousOpticalQuality?> { null }
 @Immutable
 data class NousOpticalDecision(val material: NousMaterial, val style: NousGlassStyle)
 object NousMaterialPolicy {
@@ -46,7 +47,7 @@ fun NousOpticalSurface(profile: NousOpticalProfile, modifier: Modifier = Modifie
             color = if (ink) NousDarkPalette.surface else NousColors.Surface,
             contentColor = if (ink) NousDarkPalette.ink else NousColors.Ink) { Box(content = content) }
     } else {
-        CompositionLocalProvider(LocalNousGlassStyle provides decision.style) {
+        CompositionLocalProvider(LocalNousGlassStyle provides decision.style, LocalNousOpticalQuality provides quality) {
             NousGlassSurface(modifier, decision.material, content = content)
         }
     }
