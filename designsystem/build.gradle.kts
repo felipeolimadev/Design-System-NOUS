@@ -42,14 +42,14 @@ publishing {
             pom {
                 name.set("NOUS Design System")
                 description.set("Shared Android Compose design language for NOUS applications")
-                url.set("https://github.com/felipeolimadev/NOUS-DesignSystem")
+                url.set("https://github.com/felipeolimadev/Design-System-NOUS")
             }
         }
     }
     repositories {
         maven {
             name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/felipeolimadev/NOUS-DesignSystem")
+            url = uri("https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS")
             credentials {
                 username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GITHUB_ACTOR")).orNull
                 password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GITHUB_TOKEN")).orNull
