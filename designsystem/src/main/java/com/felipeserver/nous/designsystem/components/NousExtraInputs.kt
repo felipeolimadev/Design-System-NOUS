@@ -1,0 +1,53 @@
+package com.felipeserver.nous.designsystem.components
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import com.felipeserver.nous.designsystem.foundation.*
+
+@Composable
+fun NousChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true) = NousOptionSurface(selected, onClick, modifier, enabled) { Text(label) }
+
+@Composable
+fun NousSelectField(label: String, options: List<Pair<String, String>>, selectedId: String?,
+    onSelect: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        NousButton({ open = true }, Modifier.fillMaxWidth(), enabled, NousButtonStyle.Secondary) {
+            Text(options.firstOrNull { it.first == selectedId }?.second ?: label)
+        }
+        NousDropdownMenu(open && enabled, { open = false }) {
+            options.forEach { (id, text) -> DropdownMenuItem(text = { Text(text) }, onClick = { open = false; onSelect(id) }) }
+        }
+    }
+}
+
+@Composable
+fun NousStepper(value: Int, range: IntRange, onValueChange: (Int) -> Unit,
+    decrementLabel: String, incrementLabel: String, modifier: Modifier = Modifier) {
+    require(!range.isEmpty() && value in range)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
+        NousButton({ onValueChange(value - 1) }, enabled = value > range.first, style = NousButtonStyle.Secondary) { Text(decrementLabel) }
+        Text(value.toString(), style = MaterialTheme.typography.titleMedium)
+        NousButton({ onValueChange(value + 1) }, enabled = value < range.last, style = NousButtonStyle.Secondary) { Text(incrementLabel) }
+    }
+}
+
+@Composable
+fun NousPasswordField(value: String, onValueChange: (String) -> Unit, label: String,
+    showLabel: String, hideLabel: String, modifier: Modifier = Modifier) {
+    var visible by remember { mutableStateOf(false) }
+    OutlinedTextField(value, onValueChange, modifier, label = { Text(label) }, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        shape = NousShapes.control, trailingIcon = {
+            TextButton({ visible = !visible }) { Text(if (visible) hideLabel else showLabel) }
+        })
+}
