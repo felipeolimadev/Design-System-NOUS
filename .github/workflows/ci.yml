@@ -18,8 +18,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
-      - name: Install SDK
-        run: sdkmanager 'platforms;android-37'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android API 37
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
+            sdkmanager 'platforms;android-37' || true
+            if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
+              sdkmanager 'platforms;android-37.0'
+            fi
+          fi
+          test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
       - name: Build, lint and test
         run: gradle :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
       - uses: actions/upload-artifact@v4
