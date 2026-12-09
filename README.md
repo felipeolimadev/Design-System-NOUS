@@ -12,7 +12,7 @@ Initial source release 0.1.0. Derived from the current `liquid-glass` branch of 
 - `catalog`: runnable Compose catalog with light/dark, optical controls, components and accessibility settings.
 - `brand`: proposed visual system for the ecosystem.
 - `docs`: specification, adoption, test and release process.
-- `.github/workflows`: build and tag-triggered Maven publishing.
+- `.github/workflows`: build, main-triggered development publishing and tag-triggered stable publishing.
 
 ## Local development
 
