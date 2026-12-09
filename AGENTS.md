@@ -9,3 +9,9 @@
 - Add a catalog example and state coverage for every new component. Check on an actual Android device for optical effects.
 - Do not claim build, test, or visual approval without evidence. Do not publish or tag a stable version without owner approval.
 - Do not edit consumer repositories without a separate authorized migration task. Keep app logic separate, update changelog and migration docs, preserve API compatibility.
+
+## Required component contribution workflow
+
+- Before implementing any missing or changed shared component, follow [docs/COMPONENT-CONTRIBUTION.md](docs/COMPONENT-CONTRIBUTION.md). Check existing public APIs before creating a new component; keep product-specific composites in consumers.
+- Produce preview evidence for owner visual approval before finalizing or releasing visual changes. Prepare draft code, catalog fixtures and tests while approval is pending; do not claim approval or publish prematurely.
+- For consumer repositories, use [docs/CONSUMER-AGENTS.md](docs/CONSUMER-AGENTS.md) as the root AGENTS.md template, merging existing product rules.
