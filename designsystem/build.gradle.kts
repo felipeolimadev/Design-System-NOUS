@@ -42,6 +42,7 @@ publishing {
             pom {
                 name.set("NOUS Design System")
                 description.set("Shared Android Compose design language for NOUS applications")
+                properties.put("nous.source.sha", providers.environmentVariable("GITHUB_SHA").orElse("unknown"))
                 url.set("https://github.com/felipeolimadev/Design-System-NOUS")
             }
         }
