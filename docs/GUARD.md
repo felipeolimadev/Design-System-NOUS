@@ -1,0 +1,3 @@
+# NOUS Guard
+
+Run python3 tools/nous_check.py /path/to/app --consumer. Deterministic dependency violations block the command. Legacy Haze imports, hardcoded colors and shapes are advisory until reviewed; --strict treats advisory matches as failures. This scanner is not a complete Kotlin parser. Custom Android Lint module nous-lint contains resolved-call detectors and tests; build its jar with gradle :nous-lint:test :nous-lint:jar. Use lintChecks(files(...)) in an explicitly authorized integration until the published lint artifact is verified. No claim of full static proof of visual duplication, semantics or accessibility.

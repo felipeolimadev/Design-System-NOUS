@@ -7,3 +7,6 @@ dependencyResolutionManagement {
 }
 rootProject.name = "NOUS-DesignSystem"
 include(":designsystem", ":catalog", ":nous-lint")
+
+// Benchmarks are opt-in until run on a representative physical device.
+if (providers.gradleProperty("enableNousBenchmarks").orNull == "true") include(":nous-benchmark")

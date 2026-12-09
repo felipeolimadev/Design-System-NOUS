@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Organic Editorial 2.0 development
+
+- Added opt-in product themes, licensed Source Serif 4/Manrope, generated DTCG tokens and semantic statuses.
+- Added adaptive navigation/scaffold, optical quality policy and new shared component families.
+- Added NOUS Studio labs, original symbols, motion/haptics, unit and instrumentation fixtures.
+- Added Guard CLI/Lint, independent Maven smoke, ABI comparison, API 29 feasibility and screenshot candidates.
+- Added opt-in physical Macrobenchmark/BaselineProfile generator. Actual profile, golden approval and release validation remain required.
+
+
 ## 0.1.0 — initial source draft
 
 - Reproduced light and dark palette, editorial type and baseline Haze optical parameters from Folio's liquid-glass branch.
