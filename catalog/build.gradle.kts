@@ -1,0 +1,27 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+android {
+    namespace = "com.felipeserver.nous.catalog"
+    compileSdk = 37
+    defaultConfig {
+        applicationId = "com.felipeserver.nous.catalog"
+        minSdk = 31
+        targetSdk = 36
+        versionCode = 1
+        versionName = project.version.toString()
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    buildFeatures { compose = true }
+}
+dependencies {
+    implementation(project(":designsystem"))
+    implementation(platform(libs.compose.bom))
+    implementation(libs.activity.compose)
+    implementation(libs.compose.preview)
+    debugImplementation(libs.compose.tooling)
+}

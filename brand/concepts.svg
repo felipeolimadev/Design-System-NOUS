@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350">
+<rect width="720" height="350" rx="24" fill="#F4F1E9"/>
+<text x="34" y="40" fill="#58664C" font-family="sans-serif" font-size="12" letter-spacing="5">NOUS · ICON STUDIES</text>
+<text x="34" y="82" fill="#252922" font-family="serif" font-size="32">Extensions of the mind.</text>
+<g fill="#58664C"><rect x="55" y="112" width="156" height="156" rx="39"/><rect x="282" y="112" width="156" height="156" rx="39"/><rect x="509" y="112" width="156" height="156" rx="39"/></g>
+<g stroke="#F4F1E9" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M89 152 Q110 144 133 162 Q156 144 177 152 V225 Q154 216 133 232 Q112 216 89 225 Z M133 162 V232"/>
+<ellipse cx="360" cy="190" rx="54" ry="25" transform="rotate(-40 360 190)"/><circle cx="360" cy="190" r="20"/><circle cx="400" cy="150" r="7" fill="#F4F1E9"/>
+<circle cx="587" cy="190" r="49"/><path d="M587 141 L611 183 L635 190 M636 190 L588 214 L587 239 M587 239 L563 197 L538 190 M538 190 L586 166 L587 141"/><circle cx="587" cy="190" r="24"/>
+</g><g font-family="serif" font-size="23" text-anchor="middle" fill="#252922"><text x="133" y="303">Folio</text><text x="360" y="303">Orbit</text><text x="587" y="303">Lens</text></g></svg>
