@@ -14,18 +14,18 @@ data class NousPalette(
 )
 
 val NousLightPalette = NousPalette(
-    Color(0xFFF4F1E9), Color(0xFFFBF9F4), Color(0xFFECE9E0), Color(0xFF252922),
-    Color(0xFF64675F), Color(0xFF5C5E56), Color(0xFF58664C), Color(0xFFE4E8DB),
-    Color(0xFF944E37), Color(0xFFDFDDD4), Color(0xFF536B53), Color(0xFFE5EBE1),
+    NousGeneratedTokens.lightCanvas, NousGeneratedTokens.lightSurface, NousGeneratedTokens.lightMuted, NousGeneratedTokens.lightInk,
+    NousGeneratedTokens.lightSecondary, NousGeneratedTokens.lightTertiary, NousGeneratedTokens.lightOlive, NousGeneratedTokens.lightOliveSoft,
+    NousGeneratedTokens.lightClay, NousGeneratedTokens.lightBorder, NousGeneratedTokens.lightOffline, NousGeneratedTokens.lightOfflineSoft,
     Color(0xFFFBF9F4).copy(alpha = .68f), Color(0xFFFBF9F4).copy(alpha = .88f),
     Color.White.copy(alpha = .88f), Color(0xFFDFDDD4).copy(alpha = .78f),
     Color.White.copy(alpha = .45f), Color.Black.copy(alpha = .08f),
     Color.Black.copy(alpha = .20f), Color(0xFFE4E8DB).copy(alpha = .30f),
 )
 val NousDarkPalette = NousPalette(
-    Color(0xFF20231E), Color(0xFF292D26), Color(0xFF32372F), Color(0xFFF0EBDD),
-    Color(0xFFC1C2B7), Color(0xFFA4A69B), Color(0xFFB8C99F), Color(0xFF3B4634),
-    Color(0xFFE2A087), Color(0xFF484D43), Color(0xFFB5CBAF), Color(0xFF354238),
+    NousGeneratedTokens.darkCanvas, NousGeneratedTokens.darkSurface, NousGeneratedTokens.darkMuted, NousGeneratedTokens.darkInk,
+    NousGeneratedTokens.darkSecondary, NousGeneratedTokens.darkTertiary, NousGeneratedTokens.darkOlive, NousGeneratedTokens.darkOliveSoft,
+    NousGeneratedTokens.darkClay, NousGeneratedTokens.darkBorder, NousGeneratedTokens.darkOffline, NousGeneratedTokens.darkOfflineSoft,
     Color(0xFF32372F).copy(alpha = .58f), Color(0xFF32372F).copy(alpha = .80f),
     Color.White.copy(alpha = .22f), Color(0xFF484D43).copy(alpha = .78f),
     Color.White.copy(alpha = .10f), Color.Black.copy(alpha = .30f),

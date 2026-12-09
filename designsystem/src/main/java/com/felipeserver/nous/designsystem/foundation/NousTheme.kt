@@ -13,19 +13,19 @@ import androidx.compose.ui.unit.sp
 import com.felipeserver.nous.designsystem.materials.*
 
 object NousSpacing {
-    val xs = 4.dp; val sm = 8.dp; val md = 12.dp; val lg = 16.dp
-    val xl = 24.dp; val xxl = 32.dp; val xxxl = 48.dp
-    val touchTarget = 48.dp
+    val xs = NousGeneratedTokens.spacingXs; val sm = NousGeneratedTokens.spacingSm; val md = NousGeneratedTokens.spacingMd; val lg = NousGeneratedTokens.spacingLg
+    val xl = NousGeneratedTokens.spacingXl; val xxl = NousGeneratedTokens.spacingXxl; val xxxl = NousGeneratedTokens.spacingXxxl
+    val touchTarget = NousGeneratedTokens.spacingTouchTarget
 }
 object NousShapes {
-    val compact = RoundedCornerShape(10.dp)
-    val control = RoundedCornerShape(12.dp)
-    val menu = RoundedCornerShape(16.dp)
-    val card = RoundedCornerShape(18.dp)
-    val panel = RoundedCornerShape(28.dp)
+    val compact = RoundedCornerShape(NousGeneratedTokens.radiusCompact)
+    val control = RoundedCornerShape(NousGeneratedTokens.radiusControl)
+    val menu = RoundedCornerShape(NousGeneratedTokens.radiusMenu)
+    val card = RoundedCornerShape(NousGeneratedTokens.radiusCard)
+    val panel = RoundedCornerShape(NousGeneratedTokens.radiusPanel)
     val pill = RoundedCornerShape(50)
 }
-object NousElevation { val subtle = 2.dp; val floating = 6.dp }
+object NousElevation { val subtle = NousGeneratedTokens.elevationSubtle; val floating = NousGeneratedTokens.elevationFloating }
 val NousTypography = Typography(
     displaySmall = TextStyle(fontFamily = FontFamily.Serif, fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-.7).sp),
     headlineLarge = TextStyle(fontFamily = FontFamily.Serif, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-.5).sp),
