@@ -55,6 +55,8 @@ Apps own navigation, data, permission requests and persistence. Shared component
 - [Validation and release](docs/VALIDATION.md)
 - [Brand guidelines](brand/README.md)
 - [Agent rules](AGENTS.md)
+- [Component contribution guide](docs/COMPONENT-CONTRIBUTION.md)
+- [Consumer agent instructions template](docs/CONSUMER-AGENTS.md)
 
 ## Publish the repository
 
