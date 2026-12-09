@@ -1,0 +1,108 @@
+package com.felipeserver.nous.designsystem.components
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.felipeserver.nous.designsystem.foundation.*
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NousRangeSlider(value: ClosedFloatingPointRange<Float>, onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    modifier: Modifier = Modifier, valueRange: ClosedFloatingPointRange<Float> = 0f..1f, enabled: Boolean = true) {
+    RangeSlider(value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, valueRange = valueRange)
+}
+
+@Composable
+fun NousSearchField(query: String, onQueryChange: (String) -> Unit, label: String, clearLabel: String,
+    suggestions: List<Pair<String, String>>, onSuggestion: (String) -> Unit, modifier: Modifier = Modifier,
+    loading: Boolean = false, emptyLabel: String? = null) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NousSpacing.xs)) {
+        NousSearchBar(query, onQueryChange, label, clearLabel)
+        if (loading) NousProgress(Modifier.align(Alignment.CenterHorizontally))
+        else if (suggestions.isEmpty() && emptyLabel != null) Text(emptyLabel, color = NousColors.Secondary)
+        else suggestions.forEach { (id, text) ->
+            key(id) {
+                NousButton({ onSuggestion(id) }, Modifier.fillMaxWidth(), style = NousButtonStyle.Text) { Text(text) }
+            }
+        }
+    }
+}
+
+@Composable
+fun NousListItem(title: String, modifier: Modifier = Modifier, subtitle: String? = null,
+    leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null, enabled: Boolean = true) {
+    val body: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget).padding(  NousSpacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(NousSpacing.md), verticalAlignment = Alignment.CenterVertically) {
+            leading?.invoke()
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                subtitle?.let { Text(it, color = NousColors.Secondary, style = MaterialTheme.typography.bodyMedium) }
+            }
+            trailing?.invoke()
+        }
+    }
+    if (onClick == null) Surface(modifier, color = NousColors.Surface, shape = NousShapes.control, content = body)
+    else Surface(onClick, modifier, enabled = enabled, color = NousColors.Surface, shape = NousShapes.control, content = body)
+}
+
+@Composable
+fun NousMediaCard(title: String, modifier: Modifier = Modifier, description: String? = null,
+    media: @Composable () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+    NousCard(modifier) {
+        media()
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        description?.let { Text(it, color = NousColors.Secondary) }
+        Row(content = actions)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NousTooltip(label: String, content: @Composable () -> Unit) {
+    TooltipBox(positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(label) } }, state = rememberTooltipState(), content = content)
+}
+
+@Composable
+fun NousPermissionRationale(title: String, message: String, continueLabel: String, cancelLabel: String,
+    onContinue: () -> Unit, onCancel: () -> Unit) =
+    NousDialog(title, message, continueLabel, cancelLabel, onContinue, onCancel)
+
+/** The caller owns the actual scroll/collapse state and all navigation. */
+@Composable
+fun NousCollapsingHeader(title: String, subtitle: String?, fraction: Float, modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {}) {
+    val collapsed = fraction.coerceIn(0f, 1f) >= .75f
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = if (collapsed) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineLarge)
+            if (!collapsed && subtitle != null) Text(subtitle, color = NousColors.Secondary)
+        }
+        actions()
+    }
+}
+
+enum class NousActionVariant { Primary, Tonal, Destructive }
+@Composable
+fun NousActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
+    variant: NousActionVariant = NousActionVariant.Primary, enabled: Boolean = true, loading: Boolean = false) {
+    val status = NousSemantic.status(NousStatus.Error)
+    val colors = when (variant) {
+        NousActionVariant.Primary -> ButtonDefaults.buttonColors()
+        NousActionVariant.Tonal -> ButtonDefaults.buttonColors(containerColor = NousColors.OliveSoft, contentColor = NousColors.Ink)
+        NousActionVariant.Destructive -> ButtonDefaults.buttonColors(containerColor = status.foreground, contentColor = status.container)
+    }
+    Button(onClick, modifier.heightIn(min = NousSpacing.touchTarget), enabled = enabled && !loading,
+        shape = NousShapes.pill, colors = colors) {
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(NousSpacing.lg), strokeWidth = androidx.compose.ui.unit.Dp(2f))
+            Spacer(Modifier.width(NousSpacing.sm))
+        }
+        Text(label)
+    }
+}

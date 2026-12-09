@@ -9,6 +9,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import com.felipeserver.nous.designsystem.iconography.NousIcons
 import com.felipeserver.nous.designsystem.foundation.*
 
 @Immutable
@@ -19,17 +22,22 @@ fun NousActionToolbar(actions: List<NousAction>, onAction: (String) -> Unit,
     overflowLabel: String, modifier: Modifier = Modifier, maxVisible: Int = 4) {
     require(maxVisible >= 1 && actions.map { it.id }.distinct().size == actions.size)
     var open by remember { mutableStateOf(false) }
-    NousFloatingActionGroup(modifier) {
-        actions.take(maxVisible).forEach { action ->
-            key(action.id) { NousIconButton(action.icon, action.label, { onAction(action.id) }, enabled = action.enabled) }
-        }
-        if (actions.size > maxVisible) {
-            Box {
-                NousButton({ open = true }, style = NousButtonStyle.Text) { Text(overflowLabel) }
-                NousDropdownMenu(open, { open = false }) {
-                    actions.drop(maxVisible).forEach { action ->
-                        DropdownMenuItem(text = { Text(action.label) }, enabled = action.enabled,
-                            onClick = { open = false; onAction(action.id) })
+    BoxWithConstraints(modifier) {
+        val capacity = ((maxWidth - NousSpacing.sm) / NousSpacing.touchTarget).toInt().coerceAtLeast(1)
+        val visible = if (actions.size <= minOf(maxVisible, capacity)) actions.size
+            else minOf(maxVisible, (capacity - 1).coerceAtLeast(0))
+        NousFloatingActionGroup {
+            actions.take(visible).forEach { action ->
+                key(action.id) { NousIconButton(action.icon, action.label, { onAction(action.id) }, enabled = action.enabled) }
+            }
+            if (actions.size > visible) {
+                Box {
+                    NousIconButton(NousIcons.More, overflowLabel, { open = true })
+                    NousDropdownMenu(open, { open = false }) {
+                        actions.drop(visible).forEach { action ->
+                            DropdownMenuItem(text = { Text(action.label) }, enabled = action.enabled,
+                                onClick = { open = false; onAction(action.id) })
+                        }
                     }
                 }
             }
@@ -59,11 +67,20 @@ fun NousSplitToolbar(modifier: Modifier = Modifier, primary: @Composable () -> U
 @Composable
 fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String, onSelect: (String) -> Unit,
     modifier: Modifier = Modifier) {
-    Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(NousSpacing.xs)) {
-        options.forEach { (id, label) ->
-            key(id) {
-                NousOptionSurface(selectedId == id, { onSelect(id) }, Modifier.fillMaxWidth()) {
-                    Text(label)
+    require(options.map { it.first }.distinct().size == options.size)
+    BoxWithConstraints(modifier) {
+        val compact = LocalDensity.current.fontScale > 1.3f || options.size > 4 ||
+            maxWidth < 88.dp * options.size
+        if (compact) {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(  NousSpacing.xs)) {
+                options.forEach { (id, label) ->
+                    key(id) { NousSegmentOption(label, selectedId == id, { onSelect(id) }, Modifier.fillMaxWidth()) }
+                }
+            }
+        } else {
+            Row(Modifier.selectableGroup().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NousSpacing.xs)) {
+                options.forEach { (id, label) ->
+                    key(id) { NousSegmentOption(label, selectedId == id, { onSelect(id) }, Modifier.weight(1f)) }
                 }
             }
         }
@@ -71,28 +88,60 @@ fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String
 }
 
 @Composable
+private fun NousSegmentOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    Surface(modifier, shape = NousShapes.pill,
+        color = if (selected) NousColors.OliveSoft else NousColors.Surface,
+        contentColor = NousColors.Ink,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) NousColors.Olive else NousColors.Border)) {
+        Row(Modifier.heightIn(min = NousSpacing.touchTarget)
+            .selectable(selected, onClick = onClick, role = Role.RadioButton)
+            .padding(horizontal = NousSpacing.sm), horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically) {
+            if (selected) {
+                Icon(NousIcons.Check, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(NousSpacing.xs))
+            }
+            Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
 fun NousAdaptiveNavigation(destinations: List<NousDestination>, selectedId: String, onSelect: (String) -> Unit,
     modifier: Modifier = Modifier, vertical: Boolean = false) {
-    if (vertical) {
-        NavigationRail(modifier, containerColor = NousColors.Surface) {
-            destinations.forEach { item ->
-                key(item.id) {
-                    NavigationRailItem(selected = selectedId == item.id, onClick = { onSelect(item.id) },
-                        icon = { Icon(item.icon, null) }, label = { Text(item.label) })
+    BoxWithConstraints(modifier) {
+        val largeText = LocalDensity.current.fontScale > 1.3f
+        if ((vertical || maxWidth >= 600.dp) && !largeText && destinations.size <= 6) {
+            NavigationRail(containerColor = NousColors.Surface) {
+                destinations.forEach { item ->
+                    key(item.id) {
+                        NavigationRailItem(selected = selectedId == item.id, onClick = { onSelect(item.id) },
+                            icon = { Icon(item.icon, null) }, label = { Text(item.label) })
+                    }
                 }
             }
-        }
-    } else {
-        // Flow allows full labels at larger font scales instead of forcing ellipsis.
-        Column(modifier.selectableGroup()) {
-            destinations.forEach { item ->
-                key(item.id) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
-                        .selectable(selectedId == item.id, onClick = { onSelect(item.id) }, role = Role.Tab)
-                        .padding(NousSpacing.sm), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
-                        Icon(item.icon, null, tint = if (selectedId == item.id) NousColors.Olive else NousColors.Secondary)
-                        Text(item.label, style = MaterialTheme.typography.labelLarge)
+        } else if (!largeText && destinations.size in 2..4 && maxWidth >= 76.dp * destinations.size) {
+            NavigationBar(containerColor = NousColors.Surface, tonalElevation = 0.dp) {
+                destinations.forEach { item ->
+                    key(item.id) {
+                        NavigationBarItem(selected = selectedId == item.id, onClick = { onSelect(item.id) },
+                            icon = { Icon(item.icon, null) }, label = { Text(item.label, maxLines = 2) })
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.selectableGroup()) {
+                destinations.forEach { item ->
+                    key(item.id) {
+                        Surface(color = if (selectedId == item.id) NousColors.OliveSoft else NousColors.Surface) {
+                            Row(Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
+                                .selectable(selectedId == item.id, onClick = { onSelect(item.id) }, role = Role.Tab)
+                                .padding(NousSpacing.sm), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
+                                Icon(item.icon, null, tint = NousColors.Olive)
+                                Text(item.label, style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
                     }
                 }
             }
@@ -114,5 +163,14 @@ fun NousCommandPalette(query: String, onQueryChange: (String) -> Unit, commands:
                 }
             }
         }
+    }
+}
+
+@Composable
+fun NousContextualToolbar(selectionLabel: String, clearLabel: String, onClear: () -> Unit,
+    actions: List<NousAction>, onAction: (String) -> Unit, overflowLabel: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NousSpacing.xs)) {
+        NousFloatingTopBar(selectionLabel, leading = { NousIconButton(NousIcons.Close, clearLabel, onClear) })
+        NousActionToolbar(actions, onAction, overflowLabel)
     }
 }

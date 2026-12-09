@@ -1,10 +1,12 @@
 package com.felipeserver.nous.designsystem.materials
 
-import androidx.compose.foundation.background
+import android.app.ActivityManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Color
 import com.felipeserver.nous.designsystem.foundation.*
 
@@ -38,12 +40,28 @@ fun NousOpticalSurface(profile: NousOpticalProfile, modifier: Modifier = Modifie
     val foreground = NousColors.Ink
     val decision = NousMaterialPolicy.resolve(profile, quality,
         LocalReduceTransparency.current || !NousMaterialPolicy.allowsOptics(foreground, estimatedBackdrop))
-    if (profile == NousOpticalProfile.Ink) {
-        androidx.compose.material3.Surface(modifier, shape = NousShapes.pill,
-            color = NousDarkPalette.surface, contentColor = NousDarkPalette.ink) { Box(content = content) }
+    if (decision.material == NousMaterial.Solid || decision.material == NousMaterial.Dense) {
+        val ink = profile == NousOpticalProfile.Ink
+        Surface(modifier, shape = NousShapes.pill,
+            color = if (ink) NousDarkPalette.surface else NousColors.Surface,
+            contentColor = if (ink) NousDarkPalette.ink else NousColors.Ink) { Box(content = content) }
     } else {
         CompositionLocalProvider(LocalNousGlassStyle provides decision.style) {
             NousGlassSurface(modifier, decision.material, content = content)
+        }
+    }
+}
+
+@Composable
+fun rememberNousOpticalQuality(): NousOpticalQuality {
+    val context = LocalContext.current
+    val reduce = LocalReduceTransparency.current
+    return remember(context, reduce) {
+        val lowRam = context.getSystemService(ActivityManager::class.java)?.isLowRamDevice ?: true
+        when {
+            reduce || android.os.Build.VERSION.SDK_INT < 33 -> NousOpticalQuality.Opaque
+            lowRam -> NousOpticalQuality.Balanced
+            else -> NousOpticalQuality.Full
         }
     }
 }
