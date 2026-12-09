@@ -4,7 +4,7 @@ Copy this file into each application's root AGENTS.md (merge with existing instr
 
 ## Source of truth
 
-The private repository [NOUS-DesignSystem](https://github.com/felipeolimadev/NOUS-DesignSystem) owns shared UI. Before changing UI, read its [design specification](https://github.com/felipeolimadev/NOUS-DesignSystem/blob/main/docs/DESIGN.md), [public component inventory](https://github.com/felipeolimadev/NOUS-DesignSystem/blob/main/docs/COMPONENTS.md), [component contribution guide](https://github.com/felipeolimadev/NOUS-DesignSystem/blob/main/docs/COMPONENT-CONTRIBUTION.md) and actual Kotlin source. Use a checked-out sibling repository or authorized GitHub access; do not assume a private URL is readable without credentials. Read the version corresponding to the consumer's pinned dependency, and consult current main for prospective contributions.
+The private repository [NOUS-DesignSystem](https://github.com/felipeolimadev/Design-System-NOUS) owns shared UI. Before changing UI, read its [design specification](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/DESIGN.md), [public component inventory](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/COMPONENTS.md), [component contribution guide](https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/COMPONENT-CONTRIBUTION.md) and actual Kotlin source. Use authorized GitHub access; do not assume a private URL is readable without credentials. Read the version corresponding to the consumer's pinned dependency, and consult current main for prospective contributions.
 
 ## Consumption
 
@@ -12,7 +12,7 @@ The private repository [NOUS-DesignSystem](https://github.com/felipeolimadev/NOU
 - Use NousColors, MaterialTheme.typography, NousSpacing, NousShapes, NousElevation, NousMotion and shared components. Material 3 primitives are allowed for simple gaps when themed and composed from shared tokens; do not create local alternatives for existing shared components.
 - Keep application-specific composition, navigation, domain state, persistence and platform integrations in this repository.
 - Do not directly configure Haze for shared controls; use NousGlassHost/NousGlassSurface. Preserve product-specific integrations until migrated and verified.
-- Pin the Maven artifact com.felipeserver.nous:designsystem to an explicit released version. Before publication or during joint development use the opt-in Gradle composite build documented in the [integration guide](https://github.com/felipeolimadev/NOUS-DesignSystem/blob/main/docs/INTEGRATION.md).
+- Use only the private GitHub Packages Maven artifact `com.felipeserver.nous:designsystem`, pinned to an explicit published version. Before every APK build, verify the latest successful main publication and Maven metadata, update the pinned version, and run Gradle with `--refresh-dependencies`. Never use local copies, composite builds, mavenLocal, or offline fallback. If the latest main publication is pending or failed, resolve it before building.
 - Never commit credentials, duplicate foundation tokens, or copy shared source into this app.
 
 ## Missing component workflow
@@ -20,7 +20,7 @@ The private repository [NOUS-DesignSystem](https://github.com/felipeolimadev/NOU
 1. Search the shared inventory and implementation. Prefer composition or a compatible variant over a new component.
 2. Decide if the gap is generic reusable UI or a product-specific composite. Keep the latter here, built on shared primitives.
 3. For a reusable gap, follow COMPONENT-CONTRIBUTION.md in the Design System; propose and implement in that repository, create catalog examples and previews, test, document, and obtain owner visual approval before release.
-4. During simultaneous development, test against the local composite build. If blocked from editing the library, create a tracking request; use an explicitly documented temporary adapter only if needed, and remove it after release.
+4. During simultaneous development, publish the library from main and verify the remote artifact before building the consumer. If blocked from editing the library, create a tracking request; use an explicitly documented temporary adapter only if needed, and remove it after release.
 5. Once published, bump the pinned dependency and use the public API. Do not claim checks, approval or publication without evidence.
 
 ## Migration / acceptance
