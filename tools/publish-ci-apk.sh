@@ -3,8 +3,15 @@ set -euo pipefail
 app="${1:?app name required}"
 apk="${2:?APK required}"
 [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::CI releases require main"; exit 1; }
-[[ "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" == true ]] || { echo "::error::Refusing CI release in a non-private repository"; exit 1; }
-test -s "$apk"
+# Public CI prereleases are permitted only in this official repository.
+[[ "${GITHUB_ACTIONS:-}" == true && "${GITHUB_SERVER_URL:-}" == https://github.com ]] || { echo "::error::CI releases require GitHub Actions on github.com"; exit 1; }
+[[ "${GITHUB_REPOSITORY:-}" == felipeolimadev/Design-System-NOUS ]] || { echo "::error::Refusing CI release outside the official NOUS repository"; exit 1; }
+[[ "$app" == NOUS-Catalog ]] || { echo "::error::Unexpected application for this repository"; exit 1; }
+case "${GITHUB_EVENT_NAME:-}" in
+  push|workflow_dispatch) ;;
+  *) echo "::error::Refusing CI release for untrusted event"; exit 1 ;;
+esac
+test -s "$apk" || { echo "::error::APK missing or empty"; exit 1; }
 validation="Unit tests and lint passed; device tests not run"
 if [[ "${NOUS_CATALOG_PROFILE:-validated}" == catalog-only ]]; then validation="Catalog compiled and signature verified; library validation is independent"; fi
 sha="$(git rev-parse HEAD)"
