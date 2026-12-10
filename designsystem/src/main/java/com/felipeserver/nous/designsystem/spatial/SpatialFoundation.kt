@@ -1,6 +1,8 @@
 package com.felipeserver.nous.designsystem.spatial
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,18 +86,8 @@ fun SpatialSurface(material: SpatialMaterial, layer: SpatialLayer, modifier: Mod
     val allowedLayer = layer == SpatialLayer.Navigation || layer == SpatialLayer.Contextual
     val art = LocalSpatialArtProfile.current
     val shape = if (allowedLayer) SpatialGeometry.capsule else RoundedCornerShape(art.panelRadius.dp)
-    val dark = NousColors.Canvas.luminance() < .5f
-    val foreground = when (material) {
-        SpatialMaterial.Graphite -> NousDarkPalette.ink
-        SpatialMaterial.Mineral -> if (dark) NousDarkPalette.canvas else NousLightPalette.surface
-        else -> NousColors.Ink
-    }
-    val background = when (material) {
-        SpatialMaterial.Paper -> NousColors.Canvas
-        SpatialMaterial.Graphite -> NousDarkPalette.surface
-        SpatialMaterial.Mineral -> NousColors.Olive
-        else -> NousColors.Surface
-    }
+    val finish = SpatialFinishPolicy.resolve(material, layer, NousColors.current, art)
+    val foreground = finish.foreground
     if (optical && allowedLayer && quality != NousOpticalQuality.Opaque &&
         NousMaterialPolicy.allowsOptics(foreground, estimatedBackdrop)) {
         CompositionLocalProvider(LocalContentColor provides foreground) {
@@ -103,9 +95,12 @@ fun SpatialSurface(material: SpatialMaterial, layer: SpatialLayer, modifier: Mod
                 modifier, quality, estimatedBackdrop, content)
         }
     } else {
-        Surface(modifier, shape = shape, color = background, contentColor = foreground,
-            border = if (material == SpatialMaterial.Mineral || material == SpatialMaterial.Graphite) null else BorderStroke(1.dp, NousColors.Border),
-            shadowElevation = if (allowedLayer) art.navigationElevation.dp else 0.dp) { Box(content = content) }
+        Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,
+            border = finish.border?.let { BorderStroke(1.dp, it) },
+            shadowElevation = finish.elevation.dp) {
+            Box(Modifier.background(Brush.verticalGradient(listOf(finish.top, finish.base, finish.bottom))),
+                content = content)
+        }
     }
 }
 @Composable

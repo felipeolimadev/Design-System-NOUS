@@ -35,6 +35,22 @@ for theme in ("light", "dark"):
     # connector without exposing the private repository or uploading externally.
     for i in range(0, len(encoded), 3000):
         print(f"SPATIAL_PREVIEW {theme} {i//3000:04d} {encoded[i:i+3000]}")
+    # Separate close-up review sheet for material and interaction fixtures.
+    detail = [p for p in paths if any(f"-{i:02d}-" in p.name for i in (10,12,13,14,15))]
+    if detail:
+        sheet = Image.new("RGB", (w * len(detail), h + 28), "#20231e")
+        draw = ImageDraw.Draw(sheet)
+        for i, p in enumerate(detail):
+            with Image.open(p) as im:
+                im = im.convert("RGB")
+                im.thumbnail((w-6, h), Image.Resampling.LANCZOS)
+                sheet.paste(im, (i*w+(w-im.width)//2, 0))
+            draw.text((i*w+6,h+4), p.stem, fill="white")
+        out = root / f"{theme}-detail.jpg"
+        sheet.save(out, quality=76, optimize=True)
+        encoded = base64.b64encode(out.read_bytes()).decode()
+        for i in range(0, len(encoded), 3000):
+            print(f"SPATIAL_DETAIL {theme} {i//3000:04d} {encoded[i:i+3000]}")
 (root / "manifest.json").write_text(json.dumps(result, indent=2))
 # Detect identical light/dark screenshots or stale frames. This is a sanity
 # check, not a semantic screenshot test or a golden comparison.
