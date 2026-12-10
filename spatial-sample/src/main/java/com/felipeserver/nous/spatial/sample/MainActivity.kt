@@ -52,7 +52,7 @@ private enum class Demo(val label: String, val profile: NousProductProfile, val 
 @Composable
 private fun SpatialSample() {
     val systemDark = isSystemInDarkTheme()
-    var dark by rememberSaveable { mutableStateOf(systemDark) }
+    var dark by rememberSaveable(systemDark) { mutableStateOf(systemDark) }
     var reduce by rememberSaveable { mutableStateOf(false) }
     var motion by rememberSaveable { mutableStateOf(false) }
     var rtl by rememberSaveable { mutableStateOf(false) }

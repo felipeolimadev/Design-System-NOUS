@@ -6,6 +6,10 @@ app="$(find spatial-sample/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -pr
 test_apk="$(find spatial-sample/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)"
 test -s "$app"
 test -s "$test_apk"
+# Avoid background launcher ANR overlays contaminating screenshots. This only
+# affects the disposable emulator. App crashes remain test failures.
+adb shell settings put secure anr_show_background 0
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
 adb install -r "$app"
 adb install -r -t "$test_apk"
 runner="$(adb shell pm list instrumentation | tr -d '\r' | awk -v p="$pkg" '$1 ~ "^instrumentation:" p "\\.test/" {sub(/^instrumentation:/,"",$1); print $1; exit}')"
@@ -19,16 +23,26 @@ for theme in light dark; do
   if [ "$theme" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   adb shell am force-stop "$pkg"
   adb shell pm clear "$pkg" >/dev/null
+  # Wait for night-mode configuration dispatch before Activity startup.
+  sleep 3
   adb logcat -c
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
   if ! grep -Eq 'OK \(2 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
   adb logcat -d -s AndroidRuntime:E > "captures/$theme-crashes.txt" || true
+  adb logcat -d -b events > "captures/$theme-events.txt" || true
+  if grep -E 'am_anr.*(com.felipeserver.nous.spatial.sample|com.google.android.apps.nexuslauncher)' "captures/$theme-events.txt"; then
+    echo "::error::ANR during screenshot capture; review evidence is not reliable"
+    status=1
+  fi
+  if grep -q 'FATAL EXCEPTION' "captures/$theme-crashes.txt"; then status=1; fi
   for name in $(adb shell run-as "$pkg" ls files/spatial-review 2>/dev/null | tr -d '\r' || true); do
     case "$name" in "$theme"-*.png)
       adb exec-out run-as "$pkg" cat "files/spatial-review/$name" > "captures/$name"
       test -s "captures/$name" || status=1 ;;
     esac
   done
+  count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
+  if [ "$count" -ne 15 ]; then echo "::error::Expected 15 $theme screenshots, got $count"; status=1; fi
 done
 # Preserve partial screenshots even when a journey failed.
 exit "$status"

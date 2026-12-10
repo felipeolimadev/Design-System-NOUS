@@ -1,6 +1,8 @@
 package com.felipeserver.nous.spatial.sample
 
 import android.graphics.Bitmap
+import android.os.SystemClock
+import android.content.res.Configuration
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,6 +22,13 @@ class SpatialJourneyTest {
     private fun capture(name: String) {
         ui.waitForIdle()
         instrumentation.waitForIdleSync()
+        // Compose semantics can settle before the compositor presents the next frame.
+        SystemClock.sleep(450)
+        ui.waitForIdle()
+        val actualNight = ui.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        check(actualNight == if (theme == "dark") Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO) {
+            "Requested theme $theme but Activity uiMode is $actualNight"
+        }
         val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
         try {
             val dir = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }

@@ -2,7 +2,7 @@
 from pathlib import Path
 import base64
 import json
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageStat
 
 root = Path("captures")
 root.mkdir(exist_ok=True)
@@ -36,4 +36,24 @@ for theme in ("light", "dark"):
     for i in range(0, len(encoded), 3000):
         print(f"SPATIAL_PREVIEW {theme} {i//3000:04d} {encoded[i:i+3000]}")
 (root / "manifest.json").write_text(json.dumps(result, indent=2))
+# Detect identical light/dark screenshots or stale frames. This is a sanity
+# check, not a semantic screenshot test or a golden comparison.
+from PIL import ImageChops
+issues = []
+for name in ("01-gallery", "02-hub", "04-orbit", "06-folio", "09-lens"):
+    a, b = root / f"light-{name}.png", root / f"dark-{name}.png"
+    if not a.exists() or not b.exists():
+        issues.append(f"missing theme pair: {name}")
+        continue
+    with Image.open(a) as x, Image.open(b) as y:
+        x, y = x.convert("RGB"), y.convert("RGB")
+        if x.size != y.size:
+            issues.append(f"size mismatch: {name}")
+        else:
+            diff = ImageStat.Stat(ImageChops.difference(x,y)).mean
+            if sum(diff)/3 < 20:
+                issues.append(f"light/dark too similar: {name}: {diff}")
+(root / "capture-quality.json").write_text(json.dumps(issues, indent=2))
+if issues:
+    raise SystemExit("Capture sanity failed: " + "; ".join(issues))
 print(f"Captured {len(result)} screenshots (including partial journeys, if any).")
