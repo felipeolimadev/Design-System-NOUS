@@ -94,7 +94,7 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                     val x = pointer.position.x - size.width / 2f
                     val y = pointer.position.y - size.height / 2f
                     // A central dead zone prevents unstable angles at the pivot.
-                    if (hypot(x, y) >= size.minDimension * .14f) {
+                    if (hypot(x, y) >= minOf(size.width, size.height) * .14f) {
                         changeWithFeedback(SpatialDialMath.angleValue(x, y, range))
                     }
                 }
