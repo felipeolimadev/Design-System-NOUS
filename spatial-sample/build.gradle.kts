@@ -9,6 +9,7 @@ android {
         applicationId = "com.felipeserver.nous.spatial.sample"
         minSdk = 29
         targetSdk = 36
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 1
         versionName = "0.1.0-experimental"
     }
@@ -24,4 +25,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.preview)
     debugImplementation(libs.compose.tooling)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.test)
+    androidTestImplementation(libs.androidx.junit)
 }
