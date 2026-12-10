@@ -33,7 +33,7 @@ class SpatialJourneyTest {
         ui.onNodeWithTag(target).assertExists()
     }
 
-    private fun capture(name: String) {
+    private fun capture(name: String, specimenTag: String? = null) {
         ui.waitForIdle()
         instrumentation.waitForIdleSync()
         // Compose semantics can settle before the compositor presents the next frame.
@@ -45,7 +45,7 @@ class SpatialJourneyTest {
         // overlay. Modal captures are explicitly cropped to the sheet, not
         // full-device evidence of system-bar spacing.
         val modal = name == "14-preferences" || name == "10-lens-controls"
-        val node = ui.onNodeWithTag(if (modal) "spatial-action-sheet-body" else "spatial-theme-$theme")
+        val node = ui.onNodeWithTag(specimenTag ?: if (modal) "spatial-action-sheet-body" else "spatial-theme-$theme")
         node.assertIsDisplayed()
         val image = node.captureToImage().asAndroidBitmap()
         val dir = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }
@@ -164,6 +164,37 @@ class SpatialJourneyTest {
                 ui.onNodeWithTag("spatial-direction-$direction").assertExists()
                 ui.onNodeWithText(fixture.title).assertIsDisplayed()
                 capture("study-${direction.lowercase(java.util.Locale.ROOT)}-${fixture.key}")
+            }
+        }
+    }
+
+    /** One factor at a time, in the same gallery/profile/viewport. */
+    @Test fun isolatedArtFactors() {
+        data class Axis(val key: String, val label: String, val variants: List<String>)
+        val axes = listOf(
+            Axis("material", "Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
+            Axis("geometry", "Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
+            Axis("typography", "Tipografia", listOf("A · Serif normal", "B · Sans normal", "C · Sans semibold")),
+            Axis("density", "Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20"))
+        )
+        ui.onNodeWithText("Abrir laboratório P0").performScrollTo().performClick()
+        var currentAxis = axes.first().label
+        for (axis in axes) {
+            if (currentAxis != axis.label) {
+                ui.onNodeWithText(currentAxis).performScrollTo().performClick()
+                ui.onNodeWithText(axis.label).performClick()
+                currentAxis = axis.label
+            }
+            var current = axis.variants.first()
+            axis.variants.forEachIndexed { i, variant ->
+                if (variant != current) {
+                    ui.onNodeWithText(current).performScrollTo().performClick()
+                    ui.onNodeWithText(variant).performClick()
+                    current = variant
+                }
+                val tag = "p0-factor-${axis.key}-$i"
+                ui.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+                capture("factor-${axis.key}-$i", tag)
             }
         }
     }

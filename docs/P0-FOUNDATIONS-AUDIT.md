@@ -73,3 +73,7 @@ P0-01 inventory and P0-02 source audit have documented evidence. P0-03 remains o
 - Replace modal full-device capture with a tagged application-owned Compose sheet body/footer capture; keep footer visibility/48dp checks, ANR/crash gates, and record focused-window diagnostics. Label modal images as cropped evidence, not full-system-inset proof; a separate physical/full-device inset review remains required.
 - Extract existing direction profile numbers without changing values into primitive -> semantic -> component spatialCandidate aliases, generate internal integer constants (sp for display/line, dp for radius/gap/elevation at Kotlin use sites, 0/1 technical-heading flag). Preserve all prior token outputs and public APIs. Validate type mismatches/cycles/number types. P0-07 remains open for final approved semantic roles/material/motion/density and Figma mapping. No owner approval inferred.
 - Owner requested no inline images in chat. Keep evidence in GitHub artifacts and report results textually.
+
+## P0-03 research and controlled factors
+
+See [P0 art-direction research](P0-ART-DIRECTION-RESEARCH.md) for external research, review of #106 originals, role-based family proposal and factor experiment. The current matrix changes several properties together; it does not establish causality. New lab is sample-only and is awaiting exact CI/device evidence.

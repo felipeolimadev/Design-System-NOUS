@@ -237,6 +237,11 @@ private fun ComponentGallery(note: String, onNote: (String) -> Unit, onContext: 
     }
     Section("05 / PREFERÊNCIAS")
     NousButton(onSettings, Modifier.fillMaxWidth()) { Text("Tema, direção e acessibilidade") }
+    var showStudy by rememberSaveable { mutableStateOf(false) }
+    NousButton({ showStudy = !showStudy }, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) {
+        Text(if (showStudy) "Fechar laboratório P0" else "Abrir laboratório P0")
+    }
+    if (showStudy) P0StudyLab()
 }
 
 @Composable

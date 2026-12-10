@@ -13,7 +13,7 @@ for theme in ("light", "dark"):
         with Image.open(p) as im:
             im.verify()
         with Image.open(p) as im:
-            result.append({"file": p.name, "width": im.width, "height": im.height,\n                           "scope": "modal-content" if p.name.endswith(("-10-lens-controls.png", "-14-preferences.png")) else "compose-window"})
+            result.append({"file": p.name, "width": im.width, "height": im.height,\n                           "scope": "factor-specimen" if "-factor-" in p.name else "modal-content" if p.name.endswith(("-10-lens-controls.png", "-14-preferences.png")) else "compose-window"})
     # Send the first five screen concepts in one review sheet, as well as the full
     # PNGs in the private Actions artifact. Review preview is never a golden.
     first = [p for p in paths if any(f"-{i:02d}-" in p.name for i in (1,2,4,6,9))]
@@ -68,11 +68,37 @@ for theme in ("light", "dark"):
                 board.paste(im, (i * w + (w - im.width) // 2, 0))
             draw.text((i * w + 8, h + 8), f"{fixture} / {d}", fill="white")
         board.save(root / f"{theme}-study-{fixture}.jpg", quality=88, optimize=True)
+    # Isolated factor boards preserve relative specimen height, including density.
+    for factor in ("material", "geometry", "typography", "density"):
+        candidates = [root / f"{theme}-factor-{factor}-{i}.png" for i in range(3)]
+        if not all(p.exists() for p in candidates):
+            continue
+        with Image.open(candidates[0]) as first:
+            source_width = first.width
+        w = 340
+        factor_images = []
+        for p in candidates:
+            with Image.open(p) as im:
+                im = im.convert("RGB")
+                scale = min(1, (w - 8) / source_width)
+                factor_images.append(im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.Resampling.LANCZOS))
+        h = max(im.height for im in factor_images)
+        board = Image.new("RGB", (w * 3, h + 32), "#20231e")
+        draw = ImageDraw.Draw(board)
+        for i, im in enumerate(factor_images):
+            board.paste(im, (i * w + (w - im.width) // 2, 24))
+            draw.text((i * w + 8, 4), f"{factor} / {chr(65 + i)}", fill="white")
+        board.save(root / f"{theme}-factor-{factor}.jpg", quality=90, optimize=True)
 (root / "manifest.json").write_text(json.dumps(result, indent=2))
 # Detect identical light/dark screenshots or stale frames. This is a sanity
 # check, not a semantic screenshot test or a golden comparison.
 from PIL import ImageChops
 issues = []
+for theme in ("light", "dark"):
+    for factor in ("material", "geometry", "typography", "density"):
+        for i in range(3):
+            if not (root / f"{theme}-factor-{factor}-{i}.png").exists():
+                issues.append(f"missing factor: {theme}/{factor}/{i}")
 for theme in ("light", "dark"):
     for fixture in ("gallery", "hub", "orbit", "folio", "lens"):
         for direction in ("editorial", "spatial", "tactile"):
