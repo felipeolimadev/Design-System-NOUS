@@ -34,3 +34,8 @@ Every push to main triggers validation and a uniquely versioned development Mave
 
 ## Changelog obrigatório / Mandatory changelog
 Before completing any task, including subagent work, append a Portuguese, user-facing, factual entry to root CHANGELOG.md, after <!-- NOUS-CHANGELOG-ENTRIES -->. Format: `- [unique-id] [exact-branch] **Correções:** Description`. Categories: Novidades, Melhorias, Correções, Design, Desempenho, Problemas conhecidos. Keep entries append-only; never invent changes or test outcomes, disclose secrets or personal data, or silently rewrite published notes. Add a separate `Changelog: unique-id` commit-message trailer for each entry actually covered by that commit. The CI generator compares published and built SHAs, groups new entries by category, and lists unlinked commits as fallback. No AI API in CI. Never create a branch without explicit owner authorization.
+
+
+## Owner review — P0 direction
+- 2026-12-10: owner selected Hub editorial functional, Orbit spatial contextual Link Sheet, Folio editorial immersive, Lens tactile instrumental, combining three dimensions by task. Owner explicitly wants less resemblance to Material You/Material Design. Prefer content planes, role-based geometry, typographic selection, intentional optical layers and instrument controls. Preserve native accessibility/focus/interaction primitives; do not mistake replacement of M3 internals for visual originality.
+- In chat, whenever an owner decision is needed, offer selectable choices with a recommended default and short rationale; record the explicit selection, never infer approval. No inline screenshots; provide evidence links.

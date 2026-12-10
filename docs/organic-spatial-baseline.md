@@ -71,3 +71,8 @@ P0-01 initial audit, 2026-12-10. Baseline sample code 16178e346e577046a1646e6e5f
 ## Review 15 — factor evidence and task candidates
 
 b9b9071 [review](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48651792984) green, downloaded 168 PNGs and inspected 16 factor boards. Found capsule label clipping; center specimen content, revalidate. [Research](P0-ART-DIRECTION-RESEARCH.md) records measurements and provisional role decisions. Add opt-in task composition with preserved baseline, 192 expected PNGs and before/after boards. P0-03 remains open pending CI and visual review. Concurrent release-only commit f3a3c67 preserved; signing and publication unchanged.
+
+
+## Review 16 — P0-03 selection and anti-generic candidate
+- 18c7652 [device review](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950) green, 192 PNGs; complete equivalent direction matrix reviewed and rubric recorded. Owner approved experimental role-based direction and explicitly requested less Material Design resemblance. Mark P0-03 study/selection complete only; final visual gate P0-16 open.
+- Refined private sample task compositions: ink actions, flat list rhythm, rule/check selection, real modal Link Sheet with non-default route selection, editorial folio progress and concentric shutter/neutral marks. Preserve original sample baseline, no shared API or consumer edit. 196 expected captures; new CI pending. See [research](P0-ART-DIRECTION-RESEARCH.md).

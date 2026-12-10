@@ -44,7 +44,7 @@ class SpatialJourneyTest {
         // modal body/footer in its own window, rather than an Android system
         // overlay. Modal captures are explicitly cropped to the sheet, not
         // full-device evidence of system-bar spacing.
-        val modal = name == "14-preferences" || name == "10-lens-controls"
+        val modal = name == "14-preferences" || name == "10-lens-controls" || name == "task-orbit-sheet"
         val node = ui.onNodeWithTag(specimenTag ?: if (modal) "spatial-action-sheet-body" else "spatial-theme-$theme")
         node.assertIsDisplayed()
         val image = node.captureToImage().asAndroidBitmap()
@@ -222,7 +222,14 @@ class SpatialJourneyTest {
         capture("task-orbit")
         ui.onNode(hasSetTextAction()).performTextInput("https://example.org")
         ui.onNodeWithTag("p0-primary").performScrollTo().assertIsEnabled().performClick()
-        ui.onNodeWithText("Encaminhamento simulado", substring = true).performScrollTo().assertExists()
+        ui.onNodeWithText("Encaminhar link").assertIsDisplayed()
+        ui.onNodeWithTag("study-choice-browser").performScrollTo().performClick().assertIsSelected()
+        ui.onNodeWithTag("study-choice-full").performScrollTo().performClick().assertIsSelected()
+        ui.onNodeWithTag("p0-route-confirm").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        capture("task-orbit-sheet")
+        ui.onNodeWithTag("p0-route-confirm").performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Encaminhar link").fetchSemanticsNodes().isEmpty() }
+        ui.onNodeWithText("Encaminhamento simulado · Navegador padrão · Tela cheia").performScrollTo().assertExists()
         capture("task-orbit-result")
         chooseTask("Folio", "Ideias reunidas.")
         primary()

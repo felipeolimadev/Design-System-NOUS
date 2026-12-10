@@ -116,6 +116,8 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 | P0-01 | TODO | — | — | — | Fixar e documentar baseline |
 | P5-02 | BLOCKED inicial | — | — | [Figma](https://www.figma.com/design/UVlibwJxWnsyEQydpeU5RX) | Verificar disponibilidade de chamadas Starter; corrigir clipping |
 
+| P0-03 | DONE (estudo e seleção experimental) | Proprietário + agente | 18c7652 (evidência) | [192 capturas e matriz](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950), [rubrica e decisão](P0-ART-DIRECTION-RESEARCH.md) | 2026-12-10: Hub editorial funcional; Orbit Spatial contextual Link Sheet; Folio editorial imersivo; Lens tátil instrumental; combinar por função. Reduzir semelhança com Material You. |
+
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 
 
@@ -125,7 +127,7 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 
 **Objetivo:** Transformar a direção conceitual em regras mensuráveis, uma identidade reconhecível e tokens de produção, sem trocar a paleta aprovada por acidente.
 
-**Evidência P0-01/02:** [auditoria, inventário e protocolo de estudos](P0-FOUNDATIONS-AUDIT.md). Os quatro repositórios foram lidos em SHAs fixos; nenhuma alteração nos consumidores. P0-03 em execução, P0-05 em proposta; demais gates permanecem abertos.
+**Evidência P0-01/02:** [auditoria, inventário e protocolo de estudos](P0-FOUNDATIONS-AUDIT.md). Os quatro repositórios foram lidos em SHAs fixos; nenhuma alteração nos consumidores. P0-03 concluída como estudo e escolha experimental (não aprovação final visual), P0-04/P0-05 em refinamento; demais gates permanecem abertos.
 
 **Gate de aceite:** Três direções comparáveis, em claro/escuro; tokens gerados e testados; aprovação explícita do proprietário sobre composições, paleta e tipografia.
 
@@ -135,7 +137,7 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 - [x] **P0-02 · Auditoria dos quatro apps** — Prioridade A · Base: a desenvolver · Depende de: P0-01
   - **Implementar:** Ler os repositórios dos consumidores em SHAs explícitos, levantar rotas, ações principais, ações raras, hierarquia, estados de rede/erro e áreas imersivas. Distinguir componentes compartilháveis de lógica de negócio. Não editar consumidores.
   - **Aceite e evidência:** Inventário por fluxo, com captura ou referência ao código, problemas observados e prioridade; sem inventar recursos.
-- [ ] **P0-03 · Criar três estudos equivalentes** — Prioridade A · Base: a desenvolver · Depende de: P0-01
+- [x] **P0-03 · Criar três estudos equivalentes** — Prioridade A · Base: a desenvolver · Depende de: P0-01
   - **Implementar:** Produzir Editorial dominante, Spatial dominante e Tactile dominante para o mesmo conteúdo e largura, em claro e escuro. Controlar variáveis: primeiro materiais, depois formas, tipografia e densidade; não trocar tudo de uma vez.
   - **Aceite e evidência:** Comparação lado a lado de 4 apps + galeria, rubricada por identidade, clareza, conforto e velocidade percebida; usuário escolhe equilíbrio.
 - [ ] **P0-04 · Tornar SpatialDirection funcional** — Prioridade A · Base: protótipo/refinamento · Depende de: P0-03

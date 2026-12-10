@@ -47,7 +47,7 @@ for theme in light dark; do
     esac
   done
   count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
-  if [ "$count" -ne 48 ]; then echo "::error::Expected 48 $theme screenshots, got $count"; status=1; fi
+  if [ "$count" -ne 49 ]; then echo "::error::Expected 49 $theme screenshots, got $count"; status=1; fi
 done
 # Preserve partial screenshots even when a journey failed.
 exit "$status"

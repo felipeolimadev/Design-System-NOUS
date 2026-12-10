@@ -14,7 +14,7 @@ for theme in ("light", "dark"):
             im.verify()
         with Image.open(p) as im:
             result.append({"file": p.name, "width": im.width, "height": im.height,
-                           "scope": "factor-specimen" if "-factor-" in p.name else "modal-content" if p.name.endswith(("-10-lens-controls.png", "-14-preferences.png")) else "compose-window"})
+                           "scope": "factor-specimen" if "-factor-" in p.name else "modal-content" if p.name.endswith(("-10-lens-controls.png", "-14-preferences.png", "-task-orbit-sheet.png")) else "compose-window"})
     # Send the first five screen concepts in one review sheet, as well as the full
     # PNGs in the private Actions artifact. Review preview is never a golden.
     first = [p for p in paths if any(f"-{i:02d}-" in p.name for i in (1,2,4,6,9))]
@@ -110,7 +110,7 @@ for theme in ("light", "dark"):
 from PIL import ImageChops
 issues = []
 for theme in ("light", "dark"):
-    for fixture in ("hub", "orbit", "orbit-result", "folio", "folio-reader", "lens"):
+    for fixture in ("hub", "orbit", "orbit-sheet", "orbit-result", "folio", "folio-reader", "lens"):
         if not (root / f"{theme}-task-{fixture}.png").exists():
             issues.append(f"missing task candidate: {theme}/{fixture}")
 for theme in ("light", "dark"):
