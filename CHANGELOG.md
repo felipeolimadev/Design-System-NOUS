@@ -20,3 +20,4 @@
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
 - [hybrid-changelog-v1] [main] **Melhorias:** O histórico de mudanças combina notas registradas pelos agentes e commits não documentados, organizado por categoria na release e no Updates.
+- [manual-consumer-sync-v1] [main] **Melhorias:** A publicação do Design System deixa de disparar builds e alterações automáticas de dependência no Lens, Orbit e Folio; a atualização da biblioteca é escolhida em cada aplicativo.
