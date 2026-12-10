@@ -2,6 +2,15 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+val nousCi = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
+val nousRun = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toLongOrNull()
+val nousAttempt = providers.environmentVariable("GITHUB_RUN_ATTEMPT").orNull?.toLongOrNull()
+val nousCode = if (nousCi) {
+    require(nousRun != null && nousRun in 1L..2_099_999L && nousAttempt != null && nousAttempt in 1L..999L)
+    (requireNotNull(nousRun) * 1000 + requireNotNull(nousAttempt)).toInt()
+} else providers.gradleProperty("nousLocalVersionCode").orNull?.toInt() ?: 1
+val nousName = if (nousCi) "0.1.0-ci.$nousRun.$nousAttempt" else project.version.toString()
+
 android {
     namespace = "com.felipeserver.nous.catalog"
     compileSdk = 37
@@ -9,8 +18,8 @@ android {
         applicationId = "com.felipeserver.nous.catalog"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = project.version.toString()
+        versionCode = nousCode
+        versionName = nousName
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
