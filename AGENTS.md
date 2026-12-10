@@ -19,3 +19,8 @@
 ## Continuous publishing
 
 Every push to main triggers validation and a uniquely versioned development Maven publication. Stable tags still require owner approval. Keep unapproved visual changes off main. Consumers must use the remote package and synchronize before APK builds.
+
+## Branch governance
+
+- Never create a new branch, locally or remotely, without the owner's explicit authorization for that branch. Work on an existing authorized branch. If a new branch is necessary, explain the reason and obtain approval first. This rule applies to all NOUS repositories, agents, subagents and automated workflows.
+- Design-System-NOUS is the canonical design and shared-component source; NOUS-Components is historical and must not become a competing dependency or design source.
