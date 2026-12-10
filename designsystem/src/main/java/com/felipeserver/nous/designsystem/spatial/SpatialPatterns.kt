@@ -1,6 +1,7 @@
 package com.felipeserver.nous.designsystem.spatial
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,14 +20,16 @@ fun SpatialScaffold(modifier: Modifier = Modifier, top: @Composable BoxScope.() 
     var t by remember { mutableIntStateOf(0) }; var b by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val insets = with(density) { PaddingValues(top = t.toDp(), bottom = b.toDp()) }
-    NousGlassHost(modifier.fillMaxSize().safeDrawingPadding().imePadding(), background = {
-        Surface(Modifier.fillMaxSize(), color = NousColors.Canvas) { Box(Modifier.fillMaxSize()) { content(insets) } }
+    NousGlassHost(modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().imePadding(), background = {
+        Surface(Modifier.fillMaxSize(), color = NousColors.Canvas, contentColor = NousColors.Ink) { Box(Modifier.fillMaxSize()) { content(insets) } }
     }, content = {
-        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { t = it.height }, content = top)
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { b = it.height }) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(content = contextual)
-                Box(content = bottom)
+        CompositionLocalProvider(LocalContentColor provides NousColors.Ink) {
+            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { t = it.height }, content = top)
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { b = it.height }) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(content = contextual)
+                    Box(content = bottom)
+                }
             }
         }
     })

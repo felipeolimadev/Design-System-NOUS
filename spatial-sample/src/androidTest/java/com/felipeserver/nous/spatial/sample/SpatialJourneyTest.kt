@@ -2,7 +2,8 @@ package com.felipeserver.nous.spatial.sample
 
 import android.graphics.Bitmap
 import android.os.SystemClock
-import android.content.res.Configuration
+import androidx.compose.ui.graphics.asAndroidBitmap
+import org.junit.Before
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,30 +20,45 @@ class SpatialJourneyTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val theme get() = InstrumentationRegistry.getArguments().getString("theme") ?: "unknown"
 
+    @Before fun selectTheme() {
+        val target = "spatial-theme-$theme"
+        if (ui.onAllNodesWithTag(target).fetchSemanticsNodes().isEmpty()) {
+            ui.onNodeWithText("Tema, direção e acessibilidade").performScrollTo().performClick()
+            ui.onNodeWithText("Tema escuro").performScrollTo().performClick()
+            ui.onNodeWithText("Concluir").performScrollTo().performClick()
+            ui.waitUntil(5000) { ui.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithText("Interfaces que respiram.").performScrollTo()
+        }
+        ui.onNodeWithTag(target).assertExists()
+    }
+
     private fun capture(name: String) {
         ui.waitForIdle()
         instrumentation.waitForIdleSync()
         // Compose semantics can settle before the compositor presents the next frame.
         SystemClock.sleep(450)
         ui.waitForIdle()
-        val actualNight = ui.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        check(actualNight == if (theme == "dark") Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO) {
-            "Requested theme $theme but Activity uiMode is $actualNight"
-        }
-        val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+        ui.onNodeWithTag("spatial-theme-$theme").assertExists()
+        // Capture the actual Compose window, not a stale system compositor frame.
+        // The preferences sheet is a separate window, so capture the device for that one.
+        val image = if (name == "14-preferences")
+            requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+        else ui.onNodeWithTag("spatial-theme-$theme").captureToImage().asAndroidBitmap()
         try {
             val dir = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }
             File(dir, "$theme-$name.png").outputStream().use {
                 check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
-        } finally { image.recycle() }
+        } finally { if (name == "14-preferences") image.recycle() }
     }
 
     private fun choose(label: String, title: String) {
         ui.onNodeWithContentDescription("Trocar demonstração").assertIsDisplayed().performClick()
         ui.onNodeWithText("Explore.").assertExists()
         ui.onNodeWithText(label).assertExists().performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Explore.").fetchSemanticsNodes().isEmpty() }
         ui.onNodeWithText(title).assertIsDisplayed()
+        ui.waitForIdle()
     }
 
     @Test fun productJourneys() {

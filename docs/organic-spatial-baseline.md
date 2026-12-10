@@ -1,0 +1,20 @@
+# Organic Spatial — baseline and review log
+
+P0-01 initial audit, 2026-12-10. Baseline sample code 16178e346e577046a1646e6e5f6544d1fe9b1c65; APK #68.1; TODO bab3a26. No visual approval inferred.
+
+| API | Area | Existing / gap |
+|---|---|---|
+| OrganicSpatialTheme / SpatialDirection | SpatialFoundation.kt | Direction previously selected only through local; no substantive differentiation |
+| SpatialGeometry / SpatialSurface | SpatialFoundation.kt | Six material names, mostly simple shapes/colors; opaque/optical policy exists |
+| SpatialSplitBar / SpatialDock / SpatialContextCapsule | SpatialNavigation.kt | Interactive baseline, dark toolbar contrast and overflow/adaptive behavior need review |
+| SpatialMorphMenu | SpatialNavigation.kt | animateContentSize baseline, no shared geometry engine |
+| SpatialComposer / PrecisionDial / PrecisionSlider | SpatialControls.kt | Interactive baseline, detailed semantics and gesture math pending |
+| SpatialScaffold / DetentSheet / EditorialGrid | SpatialPatterns.kt | Overlay padding, basic modal and adaptive layout; insets/focus/large font review needed |
+| Spatial Sample | spatial-sample/MainActivity.kt | Five demos, local synthetic data, not actual consumer apps |
+| Visual review | SpatialJourneyTest / spatial-review.sh / spatial-review.py | 15 named captures per theme, not approved goldens |
+
+## Evidence
+- [Initial review](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48615540910): both jobs succeeded but API35 launcher ANR contaminated images, API29 dark looked light, Lens capture mislabeled previous Folio screen. Rejected for visual approval.
+- [Second review](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48617290287): API35 passed with distinct themes and no ANR overlay. Observed dark toolbar very low contrast, white system-bar bands, Lens image still displayed Folio reader. API29 failed explicit night-mode assertion. [Android validation](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48617290263) failed downloading dependencies due Maven Central HTTP 429 (not a Kotlin compiler diagnostic).
+- Iteration: choose theme through sample preference and assert actual palette tag; capture actual Compose window for non-dialog fixtures, retain full-device capture for preference sheet. Fix explicit dark foreground, canvas behind insets and system icon appearance. Add experimental art-profile differences in headline, radius, spacing and elevation for all directions, with unit tests.
+- Pending: validate new exact SHA on emulator; compare three directions in equivalent content; audit four real consumer flows; user visual review; move validated profile values into DTCG generation. Keep all P0 tasks open until full acceptance evidence is available. No default/main changes.

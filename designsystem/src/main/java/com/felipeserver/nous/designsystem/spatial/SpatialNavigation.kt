@@ -27,7 +27,7 @@ fun SpatialSplitBar(actions: List<NousAction>, onAction: (String) -> Unit, overf
             NousIconButton(leading.icon, leading.label, { onAction(leading.id) }, enabled = leading.enabled)
         }
         if (contextLabel != null) Text(contextLabel, Modifier.weight(1f),
-            style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            style = MaterialTheme.typography.titleMedium, color = NousColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         else Spacer(Modifier.weight(1f))
         if (actions.isNotEmpty()) Box(Modifier.widthIn(max = 160.dp)) {
             NousActionToolbar(actions, onAction, overflowLabel, maxVisible = 2)
@@ -54,7 +54,8 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                     key(item.id) {
                         val selected = item.id == selectedId
                         Surface(shape = SpatialGeometry.capsule,
-                            color = if (selected) NousColors.OliveSoft else androidx.compose.ui.graphics.Color.Transparent) {
+                            color = if (selected) NousColors.OliveSoft else androidx.compose.ui.graphics.Color.Transparent,
+                            contentColor = NousColors.Ink) {
                             Row(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
                                 .selectable(selected, role = Role.Tab, onClick = { onSelect(item.id) })
                                 .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -38,7 +40,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { SpatialSample() }
+        setContent {
+            SpatialSample { dark ->
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
     }
 }
 private enum class Demo(val label: String, val profile: NousProductProfile, val direction: SpatialDirection) {
@@ -50,9 +59,10 @@ private enum class Demo(val label: String, val profile: NousProductProfile, val 
 }
 
 @Composable
-private fun SpatialSample() {
+private fun SpatialSample(updateBars: (Boolean) -> Unit) {
     val systemDark = isSystemInDarkTheme()
-    var dark by rememberSaveable(systemDark) { mutableStateOf(systemDark) }
+    var dark by rememberSaveable { mutableStateOf(systemDark) }
+    SideEffect { updateBars(dark) }
     var reduce by rememberSaveable { mutableStateOf(false) }
     var motion by rememberSaveable { mutableStateOf(false) }
     var rtl by rememberSaveable { mutableStateOf(false) }
@@ -89,7 +99,7 @@ private fun SpatialSample() {
     OrganicSpatialTheme(demo.profile, SpatialDirection.valueOf(directionId), dark, reduce, motion) {
         CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale),
             LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-            SpatialScaffold(top = {
+            SpatialScaffold(modifier = Modifier.testTag(if (NousColors.Canvas.luminance() < .5f) "spatial-theme-dark" else "spatial-theme-light"), top = {
                 SpatialSplitBar(actions, onAction, "Mais ações", Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     leading = NousAction("menu","Escolher demonstração",NousIcons.Home), contextLabel = if (demo == Demo.Components) "nous." else demo.label)
             }, bottom = {

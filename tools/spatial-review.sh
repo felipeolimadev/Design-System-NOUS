@@ -20,7 +20,8 @@ adb shell getprop ro.build.version.sdk >> captures/device.txt
 adb shell settings get system font_scale >> captures/device.txt
 status=0
 for theme in light dark; do
-  if [ "$theme" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
+  # The instrumentation selects and verifies the actual app palette using its preferences.
+  # API29 devices may ignore cmd uimode night yes while charging.
   adb shell am force-stop "$pkg"
   adb shell pm clear "$pkg" >/dev/null
   # Wait for night-mode configuration dispatch before Activity startup.
