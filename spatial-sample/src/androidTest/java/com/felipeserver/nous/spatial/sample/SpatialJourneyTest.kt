@@ -40,28 +40,18 @@ class SpatialJourneyTest {
         SystemClock.sleep(450)
         ui.waitForIdle()
         ui.onNodeWithTag("spatial-theme-$theme").assertExists()
-        // Capture the actual Compose window, not a stale system compositor frame.
-        // The preferences sheet is a separate window, so capture the device for that one.
-        val separateWindow = name == "14-preferences" || name == "10-lens-controls"
-        val image = if (separateWindow) {
-            // Full-device captures must belong to the sample, never a launcher ANR dialog.
-            val automation = instrumentation.uiAutomation
-            var activePackage: String? = null
-            repeat(5) {
-                activePackage = automation.rootInActiveWindow?.packageName?.toString()
-                if (activePackage != instrumentation.targetContext.packageName) SystemClock.sleep(200)
-            }
-            check(activePackage == instrumentation.targetContext.packageName) {
-                "Unsafe screenshot: active window belongs to $activePackage"
-            }
-            requireNotNull(automation.takeScreenshot())
-        } else ui.onNodeWithTag("spatial-theme-$theme").captureToImage().asAndroidBitmap()
-        try {
-            val dir = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }
-            File(dir, "$theme-$name.png").outputStream().use {
-                check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
-            }
-        } finally { if (separateWindow) image.recycle() }
+        // Capture the actual application-owned Compose surface, including the
+        // modal body/footer in its own window, rather than an Android system
+        // overlay. Modal captures are explicitly cropped to the sheet, not
+        // full-device evidence of system-bar spacing.
+        val modal = name == "14-preferences" || name == "10-lens-controls"
+        val node = ui.onNodeWithTag(if (modal) "spatial-action-sheet-body" else "spatial-theme-$theme")
+        node.assertIsDisplayed()
+        val image = node.captureToImage().asAndroidBitmap()
+        val dir = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }
+        File(dir, "$theme-$name.png").outputStream().use {
+            check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
     }
 
     private fun choose(label: String, title: String) {

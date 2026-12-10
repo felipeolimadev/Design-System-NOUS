@@ -56,4 +56,27 @@ internal object NousGeneratedTokens {
     val radiusPanel = 28.dp
     val elevationSubtle = 2.dp
     val elevationFloating = 6.dp
+    const val spatialEditorialDisplaySize = 38
+    const val spatialEditorialDisplayLine = 46
+    const val spatialEditorialPanelRadius = 24
+    const val spatialEditorialSectionGap = 12
+    const val spatialEditorialContentRadius = 12
+    const val spatialEditorialNavigationElevation = 2
+    const val spatialEditorialTechnicalHeadlines = 0
+    const val spatialSpatialDisplaySize = 34
+    const val spatialSpatialDisplayLine = 42
+    const val spatialSpatialPanelRadius = 32
+    const val spatialSpatialSectionGap = 10
+    const val spatialSpatialContentRadius = 18
+    const val spatialSpatialNavigationElevation = 4
+    const val spatialSpatialTechnicalHeadlines = 0
+    const val spatialTactileDisplaySize = 32
+    const val spatialTactileDisplayLine = 40
+    const val spatialTactilePanelRadius = 20
+    const val spatialTactileSectionGap = 8
+    const val spatialTactileContentRadius = 10
+    const val spatialTactileNavigationElevation = 3
+    const val spatialTactileTechnicalHeadlines = 1
+    const val spatialLimitsImmersiveGap = 8
+    const val spatialLimitsUtilityGap = 10
 }

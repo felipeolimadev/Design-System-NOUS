@@ -2,6 +2,7 @@
 """Resolve the NOUS DTCG color/dimension subset and check generated Android source."""
 import argparse
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,8 +16,26 @@ def resolve(path, seen=()):
     for segment in path.split("."):
         token = token[segment]
     value = token["$value"]
+    kind = token["$type"]
     if isinstance(value, str) and value.startswith("{") and value.endswith("}"):
-        return resolve(value[1:-1], seen + (path,))
+        target = value[1:-1]
+        ref = DATA
+        for segment in target.split("."):
+            ref = ref[segment]
+        if ref["$type"] != kind:
+            raise ValueError("Alias type mismatch: " + path)
+        return resolve(target, seen + (path,))
+    if kind == "number":
+        if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
+            raise ValueError("Invalid number token: " + path)
+    elif kind == "dimension":
+        if not isinstance(value, dict) or value.get("unit") != "px" or isinstance(value.get("value"), bool) or not isinstance(value.get("value"), (float, int)) or not math.isfinite(value["value"]) or value["value"] < 0:
+            raise ValueError("Invalid dimension token: " + path)
+    elif kind == "color":
+        if not isinstance(value, dict) or value.get("colorSpace") != "srgb":
+            raise ValueError("Invalid color token: " + path)
+    else:
+        raise ValueError("Unsupported token type: " + kind)
     return value
 
 def validate(node, prefix=()):
@@ -54,6 +73,14 @@ def generate():
             if value["unit"] != "px" or value["value"] < 0:
                 raise ValueError("Invalid dimension token: " + key)
             lines.append(f"    val {group}{cap(key)} = {value['value']}.dp")
+    for profile, roles in DATA["component"]["spatialCandidate"].items():
+        for key in roles:
+            value = resolve("component.spatialCandidate." + profile + "." + key)
+            if type(value) is not int or value < 0:
+                raise ValueError("Expected non-negative integer spatial role: " + profile + "." + key)
+            if key == "technicalHeadlines" and value not in (0, 1):
+                raise ValueError("Expected 0/1 technicalHeadlines")
+            lines.append(f"    const val spatial{cap(profile)}{cap(key)} = {value}")
     return "\n".join(lines + ["}", ""])
 
 def main():

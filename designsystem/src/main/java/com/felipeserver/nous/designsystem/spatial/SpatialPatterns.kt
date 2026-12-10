@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.materials.NousGlassHost
@@ -62,7 +63,7 @@ fun SpatialActionSheet(onDismiss: () -> Unit,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = NousColors.Surface, contentColor = NousColors.Ink,
         contentWindowInsets = { WindowInsets.safeDrawing.union(WindowInsets.ime) }) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp),
+        Column(Modifier.fillMaxWidth().testTag("spatial-action-sheet-body").padding(horizontal = 20.dp).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false)
                 .verticalScroll(rememberScrollState()),

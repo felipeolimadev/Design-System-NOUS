@@ -32,13 +32,34 @@ data class SpatialArtProfile(val displaySize: Int, val displayLine: Int, val pan
 object SpatialArtPolicy {
     fun resolve(direction: SpatialDirection, profile: NousProductProfile): SpatialArtProfile {
         val candidate = when (direction) {
-            SpatialDirection.Editorial -> SpatialArtProfile(38, 46, 24, 12, 12, 2, false)
-            SpatialDirection.Spatial -> SpatialArtProfile(34, 42, 32, 10, 18, 4, false)
-            SpatialDirection.Tactile -> SpatialArtProfile(32, 40, 20, 8, 10, 3, true)
+            SpatialDirection.Editorial -> SpatialArtProfile(
+                NousGeneratedTokens.spatialEditorialDisplaySize,
+                NousGeneratedTokens.spatialEditorialDisplayLine,
+                NousGeneratedTokens.spatialEditorialPanelRadius,
+                NousGeneratedTokens.spatialEditorialSectionGap,
+                NousGeneratedTokens.spatialEditorialContentRadius,
+                NousGeneratedTokens.spatialEditorialNavigationElevation,
+                NousGeneratedTokens.spatialEditorialTechnicalHeadlines == 1)
+            SpatialDirection.Spatial -> SpatialArtProfile(
+                NousGeneratedTokens.spatialSpatialDisplaySize,
+                NousGeneratedTokens.spatialSpatialDisplayLine,
+                NousGeneratedTokens.spatialSpatialPanelRadius,
+                NousGeneratedTokens.spatialSpatialSectionGap,
+                NousGeneratedTokens.spatialSpatialContentRadius,
+                NousGeneratedTokens.spatialSpatialNavigationElevation,
+                NousGeneratedTokens.spatialSpatialTechnicalHeadlines == 1)
+            SpatialDirection.Tactile -> SpatialArtProfile(
+                NousGeneratedTokens.spatialTactileDisplaySize,
+                NousGeneratedTokens.spatialTactileDisplayLine,
+                NousGeneratedTokens.spatialTactilePanelRadius,
+                NousGeneratedTokens.spatialTactileSectionGap,
+                NousGeneratedTokens.spatialTactileContentRadius,
+                NousGeneratedTokens.spatialTactileNavigationElevation,
+                NousGeneratedTokens.spatialTactileTechnicalHeadlines == 1)
         }
         return when (profile) {
-            NousProductProfile.Immersive -> candidate.copy(sectionGap = minOf(candidate.sectionGap, 8))
-            NousProductProfile.Utility -> candidate.copy(sectionGap = minOf(candidate.sectionGap, 10))
+            NousProductProfile.Immersive -> candidate.copy(sectionGap = minOf(candidate.sectionGap, NousGeneratedTokens.spatialLimitsImmersiveGap))
+            NousProductProfile.Utility -> candidate.copy(sectionGap = minOf(candidate.sectionGap, NousGeneratedTokens.spatialLimitsUtilityGap))
             else -> candidate
         }
     }

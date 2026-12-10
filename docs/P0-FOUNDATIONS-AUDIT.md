@@ -66,3 +66,10 @@ Product latitude: Hub information density and model hierarchy; Orbit short decis
 ## Gate
 
 P0-01 inventory and P0-02 source audit have documented evidence. P0-03 remains open until screenshots are reviewed (including controlled-variable follow-ups); P0-04 needs full profile/token and motion/material mapping; P0-05 requires four-product evaluation. No owner approval inferred. Remaining P0 tasks tracked in master TODO. 
+
+## Review #106 — evidence and token extraction
+
+- [Build #106](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48641185896) passed, experimental prerelease publication step succeeded. [Emulator review](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48641185865): API29 all 60 captures and six tests; API35 52 captures, directionStudies passed in both themes but modal full-screen guard rejected Android-owned active window in productJourneys and interactiveComponents. All 60 direction study captures across both APIs exist according to test execution and manifest sanity checks. This is not proof of a crash or ANR; exact Android window cause was not recorded.
+- Replace modal full-device capture with a tagged application-owned Compose sheet body/footer capture; keep footer visibility/48dp checks, ANR/crash gates, and record focused-window diagnostics. Label modal images as cropped evidence, not full-system-inset proof; a separate physical/full-device inset review remains required.
+- Extract existing direction profile numbers without changing values into primitive -> semantic -> component spatialCandidate aliases, generate internal integer constants (sp for display/line, dp for radius/gap/elevation at Kotlin use sites, 0/1 technical-heading flag). Preserve all prior token outputs and public APIs. Validate type mismatches/cycles/number types. P0-07 remains open for final approved semantic roles/material/motion/density and Figma mapping. No owner approval inferred.
+- Owner requested no inline images in chat. Keep evidence in GitHub artifacts and report results textually.

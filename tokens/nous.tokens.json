@@ -546,6 +546,108 @@
           "unit": "px"
         }
       }
+    },
+    "spatialCandidate": {
+      "editorial": {
+        "displaySize": {
+          "$type": "number",
+          "$value": 38
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": 46
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": 24
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": 12
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": 12
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": 2
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": 0
+        }
+      },
+      "spatial": {
+        "displaySize": {
+          "$type": "number",
+          "$value": 34
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": 42
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": 32
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": 10
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": 18
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": 4
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": 0
+        }
+      },
+      "tactile": {
+        "displaySize": {
+          "$type": "number",
+          "$value": 32
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": 40
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": 20
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": 8
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": 10
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": 3
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": 1
+        }
+      },
+      "limits": {
+        "immersiveGap": {
+          "$type": "number",
+          "$value": 8
+        },
+        "utilityGap": {
+          "$type": "number",
+          "$value": 10
+        }
+      }
     }
   },
   "semantic": {
@@ -762,6 +864,108 @@
         "$type": "dimension",
         "$value": "{primitive.elevation.floating}"
       }
+    },
+    "spatialCandidate": {
+      "editorial": {
+        "displaySize": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.editorial.displaySize}"
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.editorial.displayLine}"
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.editorial.panelRadius}"
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.editorial.sectionGap}"
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.editorial.contentRadius}"
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.editorial.navigationElevation}"
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.editorial.technicalHeadlines}"
+        }
+      },
+      "spatial": {
+        "displaySize": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.spatial.displaySize}"
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.spatial.displayLine}"
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.spatial.panelRadius}"
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.spatial.sectionGap}"
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.spatial.contentRadius}"
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.spatial.navigationElevation}"
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.spatial.technicalHeadlines}"
+        }
+      },
+      "tactile": {
+        "displaySize": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.tactile.displaySize}"
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.tactile.displayLine}"
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.tactile.panelRadius}"
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.tactile.sectionGap}"
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.tactile.contentRadius}"
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.tactile.navigationElevation}"
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.tactile.technicalHeadlines}"
+        }
+      },
+      "limits": {
+        "immersiveGap": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.limits.immersiveGap}"
+        },
+        "utilityGap": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.limits.utilityGap}"
+        }
+      }
     }
   },
   "component": {
@@ -813,6 +1017,108 @@
       "floatingElevation": {
         "$type": "dimension",
         "$value": "{semantic.elevation.floating}"
+      }
+    },
+    "spatialCandidate": {
+      "editorial": {
+        "displaySize": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.editorial.displaySize}"
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.editorial.displayLine}"
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.editorial.panelRadius}"
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.editorial.sectionGap}"
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.editorial.contentRadius}"
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.editorial.navigationElevation}"
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.editorial.technicalHeadlines}"
+        }
+      },
+      "spatial": {
+        "displaySize": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.spatial.displaySize}"
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.spatial.displayLine}"
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.spatial.panelRadius}"
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.spatial.sectionGap}"
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.spatial.contentRadius}"
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.spatial.navigationElevation}"
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.spatial.technicalHeadlines}"
+        }
+      },
+      "tactile": {
+        "displaySize": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.tactile.displaySize}"
+        },
+        "displayLine": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.tactile.displayLine}"
+        },
+        "panelRadius": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.tactile.panelRadius}"
+        },
+        "sectionGap": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.tactile.sectionGap}"
+        },
+        "contentRadius": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.tactile.contentRadius}"
+        },
+        "navigationElevation": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.tactile.navigationElevation}"
+        },
+        "technicalHeadlines": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.tactile.technicalHeadlines}"
+        }
+      },
+      "limits": {
+        "immersiveGap": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.limits.immersiveGap}"
+        },
+        "utilityGap": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.limits.utilityGap}"
+        }
       }
     }
   }

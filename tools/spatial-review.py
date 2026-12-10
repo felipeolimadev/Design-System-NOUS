@@ -13,7 +13,7 @@ for theme in ("light", "dark"):
         with Image.open(p) as im:
             im.verify()
         with Image.open(p) as im:
-            result.append({"file": p.name, "width": im.width, "height": im.height})
+            result.append({"file": p.name, "width": im.width, "height": im.height,\n                           "scope": "modal-content" if p.name.endswith(("-10-lens-controls.png", "-14-preferences.png")) else "compose-window"})
     # Send the first five screen concepts in one review sheet, as well as the full
     # PNGs in the private Actions artifact. Review preview is never a golden.
     first = [p for p in paths if any(f"-{i:02d}-" in p.name for i in (1,2,4,6,9))]
