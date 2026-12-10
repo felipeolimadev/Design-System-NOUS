@@ -8,6 +8,8 @@ permissions:
   contents: read
 jobs:
   build:
+    outputs:
+      apk_id: ${{ steps.apk.outputs.artifact-id }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +55,7 @@ jobs:
           fi
           cp -- "${apks[0]}" "$RUNNER_TEMP/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
       - name: Upload APK directly
+        id: apk
         uses: actions/upload-artifact@v7
         with:
           path: ${{ runner.temp }}/NOUS-Catalog-debug-${{ github.run_number }}-${{ github.run_attempt }}.apk
@@ -65,3 +68,28 @@ jobs:
           path: |
             designsystem/build/reports/
             catalog/build/reports/
+  publish-catalog:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.apk_id }}
+          path: ${{ runner.temp }}/catalog-release
+          skip-decompress: true
+          digest-mismatch: error
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;36.0.0
+      - name: Publish verified catalog prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          bash tools/publish-ci-apk.sh NOUS-Catalog "$RUNNER_TEMP/catalog-release/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
