@@ -26,3 +26,8 @@ Every push to main triggers validation and a uniquely versioned development Mave
 - For each successful Android validation on experiment/organic-spatial, publish the original signed Spatial Sample APK to GitHub Releases as a uniquely tagged experimental prerelease after the artifact upload, with checksum, signature report and SHA/build provenance. This explicit experimental delivery rule does not grant visual approval, change main, authorize library publication, or supersede stable-release gates.
 - Retain the existing private-release safety boundary. If repository visibility is public, require an explicit owner opt-in via repository Actions variable NOUS_SPATIAL_ALLOW_PUBLIC_RELEASES=true; otherwise preserve the APK artifact and report publication blocked. Do not change visibility or this variable on the owner's behalf without explicit approval for public APKs. Never publish production keys/data or mark sample latest.
 - Review actual emulator screenshots, store them as CI artifacts linked to the run/SHA, and summarize findings in chat. Owner explicitly requests no inline screenshots in chat; provide artifact links when useful. Never substitute conceptual images for real screenshot evidence. No unattended scheduled tasks; work during chat interactions.
+
+## Branch governance
+
+- Never create a new branch, locally or remotely, without the owner's explicit authorization for that branch. Work on an existing authorized branch. If a new branch is necessary, explain the reason and obtain approval first. This rule applies to all NOUS repositories, agents, subagents and automated workflows.
+- Design-System-NOUS is the canonical design and shared-component source; NOUS-Components is historical and must not become a competing dependency or design source.
