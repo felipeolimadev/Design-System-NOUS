@@ -19,3 +19,10 @@
 ## Continuous publishing
 
 Every push to main triggers validation and a uniquely versioned development Maven publication. Stable tags still require owner approval. Keep unapproved visual changes off main. Consumers must use the remote package and synchronize before APK builds.
+
+## Organic Spatial experimental execution and sample delivery
+
+- Owner decision (2026-12-10): focus exclusively on completing P0 of [the master TODO](docs/ORGANIC-SPATIAL-TODO.md) before further P1–P8 feature development. Keep validated existing experiments; only necessary fixes/QA supporting P0 may cross phases. No automatic migration/merge or stable release.
+- For each successful Android validation on experiment/organic-spatial, publish the original signed Spatial Sample APK to GitHub Releases as a uniquely tagged experimental prerelease after the artifact upload, with checksum, signature report and SHA/build provenance. This explicit experimental delivery rule does not grant visual approval, change main, authorize library publication, or supersede stable-release gates.
+- Retain the existing private-release safety boundary. If repository visibility is public, require an explicit owner opt-in via repository Actions variable NOUS_SPATIAL_ALLOW_PUBLIC_RELEASES=true; otherwise preserve the APK artifact and report publication blocked. Do not change visibility or this variable on the owner's behalf without explicit approval for public APKs. Never publish production keys/data or mark sample latest.
+- Show actual emulator screenshots in each completed visual review report, linked to the run/SHA; no conceptual image presented as a real screenshot. No unattended scheduled tasks; work during chat interactions.

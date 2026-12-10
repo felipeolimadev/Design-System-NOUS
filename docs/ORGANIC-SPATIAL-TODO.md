@@ -106,6 +106,11 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 ## 0.4 — Registro de progresso
 
+**Decisão do proprietário (2026-12-10):** concluir P0 antes de avançar em novas funcionalidades de P1–P8. Preservar as implementações antecipadas já validadas; corrigir apenas regressões e executar QA necessário ao P0. Publicar o APK original do Spatial Sample após artefato e build bem-sucedidos como pré-release experimental com checksum, assinatura e proveniência; manter a proteção de visibilidade (repo público exige opt-in explícito `NOUS_SPATIAL_ALLOW_PUBLIC_RELEASES=true`). Ver [política do sample](SPATIAL-SAMPLE.md). Não confundir distribuição para testes com aprovação visual ou publicação estável.
+
+**Revisão P0:** 8 tarefas parcialmente desenvolvidas (P0-01, 04, 06, 07, 08, 09, 10, 13), 7 pendentes (02, 03, 05, 11, 12, 14, 15), gate final P0-16 pendente. Nenhuma caixa marcada sem evidência completa. Próxima ordem: concluir inventário/auditoria; matriz comparável de direções em emulador; identidade e tokens; tipografia/geometria/composição/densidade; iconografia e conteúdo; aprovação final. P0-07 tem infraestrutura DTCG legada, mas os novos tokens espaciais não estão integralmente migrados.
+
+
 | ID | Estado | Responsável | Commit / PR | CI / teste / imagem | Pendência / aprovação |
 |---|---|---|---|---|---|
 | P0-01 | TODO | — | — | — | Fixar e documentar baseline |

@@ -10,6 +10,7 @@ jobs:
   build:
     outputs:
       apk_id: ${{ steps.apk.outputs.artifact-id }}
+      spatial_apk_id: ${{ steps.spatial_apk.outputs.artifact-id }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +77,7 @@ jobs:
           "$signer" verify --verbose "$out"
           sha256sum "$out" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload Spatial Sample APK directly
+        id: spatial_apk
         if: github.ref == 'refs/heads/experiment/organic-spatial'
         uses: actions/upload-artifact@v7
         with:
@@ -116,3 +118,57 @@ jobs:
         shell: bash
         run: |
           bash tools/publish-ci-apk.sh NOUS-Catalog "$RUNNER_TEMP/catalog-release/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+
+  publish-spatial-sample:
+    # The build job must finish successfully, including the raw artifact upload.
+    # This is experimental distribution, not device/visual approval or Maven.
+    if: github.ref == 'refs/heads/experiment/organic-spatial' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ALLOW_PUBLIC: ${{ vars.NOUS_SPATIAL_ALLOW_PUBLIC_RELEASES }}
+      SOURCE_ARTIFACT: ${{ needs.build.outputs.spatial_apk_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify distribution policy and artifact provenance
+        id: policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          private="$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)"
+          if [[ "$private" != true && "$ALLOW_PUBLIC" != true ]]; then
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Public repository; experimental APK publication requires NOUS_SPATIAL_ALLOW_PUBLIC_RELEASES=true."
+            echo "Spatial Sample APK artifact is ready; Releases publication blocked by visibility policy." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$SOURCE_ARTIFACT" =~ ^[0-9]+$ ]]
+          name="NOUS-Spatial-Sample-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+          metadata="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT")"
+          jq -e --arg name "$name" --arg sha "$GITHUB_SHA" --argjson run "$GITHUB_RUN_ID" \
+            '.name == $name and .expired == false and .workflow_run.id == $run and .workflow_run.head_sha == $sha and (.digest | test("^sha256:[a-f0-9]{64}$"))' <<< "$metadata"
+          echo "digest=$(jq -r .digest <<< "$metadata")" >> "$GITHUB_OUTPUT"
+          echo "allowed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        if: steps.policy.outputs.allowed == 'true'
+        with:
+          artifact-ids: ${{ needs.build.outputs.spatial_apk_id }}
+          path: ${{ runner.temp }}/spatial-release
+          skip-decompress: true
+          digest-mismatch: error
+      - uses: android-actions/setup-android@v3
+        if: steps.policy.outputs.allowed == 'true'
+        with:
+          packages: platform-tools build-tools;36.0.0
+      - name: Publish original verified experimental APK
+        if: steps.policy.outputs.allowed == 'true'
+        env:
+          SOURCE_DIGEST: ${{ steps.policy.outputs.digest }}
+        shell: bash
+        run: bash tools/publish-spatial-sample.sh "$RUNNER_TEMP/spatial-release/NOUS-Spatial-Sample-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
