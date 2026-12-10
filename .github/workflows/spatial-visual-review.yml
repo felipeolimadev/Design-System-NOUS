@@ -43,6 +43,11 @@ jobs:
         shell: bash
         run: |
           sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
+      - name: Validate review tooling before booting emulator
+        shell: bash
+        run: |
+          python3 -m py_compile tools/spatial-review.py
+          bash -n tools/spatial-review.sh
       - name: Build actual sample and instrumentation APKs
         run: gradle :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Enable KVM
