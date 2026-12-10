@@ -13,7 +13,7 @@ test -n "$signer"
 out="$(mktemp -d "$RUNNER_TEMP/nous-spatial-release.XXXXXX")"
 trap 'rm -rf -- "$out"' EXIT
 name="$(basename "$apk")"
-[[ "$name" == "NOUS-Spatial-Sample-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" ]]
+[[ "$name" == "Design-System-experiment-organic-spatial.apk" ]]
 cp -- "$apk" "$out/$name"
 NOUS_SIGNING_SHA256=ef38920d1edc0ac610bc25a12f5acda280dcf36fcc94f7255268f8ab1283f587 python3 tools/nous_signing.py verify "$out/$name" "$signer"
 "$signer" verify --verbose --print-certs "$out/$name" > "$out/signing.txt"
