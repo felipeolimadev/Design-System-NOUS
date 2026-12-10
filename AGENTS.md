@@ -19,7 +19,3 @@
 ## Continuous publishing
 
 Every push to main triggers validation and a uniquely versioned development Maven publication. Stable tags still require owner approval. Keep unapproved visual changes off main. Consumers must use the remote package and synchronize before APK builds.
-
-## CI trigger policy
-
-Design-System-NOUS is the sole NOUS project allowed to trigger CI automatically on commits. Do not dispatch downstream application or component workflows after publication; consumers build manually and synchronize verified publications when requested. Keep library publication validation and provenance gates intact.
