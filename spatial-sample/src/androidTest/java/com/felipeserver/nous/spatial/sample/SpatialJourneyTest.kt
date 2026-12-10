@@ -131,7 +131,8 @@ class SpatialJourneyTest {
         capture("14-preferences")
         ui.onNodeWithText("Reduzir transparência").performScrollTo().performClick()
         ui.onNodeWithText("Reduzir movimento").performScrollTo().performClick()
-        ui.onNodeWithText("Concluir").performScrollTo().performClick()
+        ui.onNodeWithText("Concluir").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Preferências.").fetchSemanticsNodes().isEmpty() }
         ui.onNodeWithText("Frost · vidro fosco").performScrollTo().assertIsDisplayed()
         capture("15-materials-reduced")
     }
