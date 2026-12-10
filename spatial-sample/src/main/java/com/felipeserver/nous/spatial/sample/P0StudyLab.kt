@@ -76,7 +76,8 @@ private fun SpecimenContents(axis: StudyAxis, variant: Int) {
     val gap = if (axis == StudyAxis.Density) listOf(8, 12, 20)[variant].dp else 12.dp
     val font = if (axis == StudyAxis.Typography && variant != 0) NousFonts.Interface else NousFonts.Editorial
     val weight = if (axis == StudyAxis.Typography && variant == 2) FontWeight.SemiBold else FontWeight.Normal
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap),
+        horizontalAlignment = if (axis == StudyAxis.Material) Alignment.CenterHorizontally else Alignment.Start) {
         Text("ESTUDO / 01", style = MaterialTheme.typography.labelSmall)
         Text("A arte de observar", style = MaterialTheme.typography.headlineMedium.copy(
             fontFamily = font, fontWeight = weight, fontSize = 24.sp, lineHeight = 30.sp))

@@ -67,3 +67,7 @@ P0-01 initial audit, 2026-12-10. Baseline sample code 16178e346e577046a1646e6e5f
 
 ## Review 14 — #109 test pass, reporting failure
 - Both API29/35 jobs finished both themes with OK (3 tests), so the modal capture change resolved the observed instrumentation failure. Review Python line 16 contained a literal backslash-n before the scope key, causing SyntaxError in the final reporting step. No green end-to-end claim; raw PNGs uploaded. Correct the literal and add py_compile/bash -n before emulator boot. New factor study must validate exact corrected SHA. The previous in-flight candidate may be canceled by the branch concurrency policy.
+
+## Review 15 — factor evidence and task candidates
+
+b9b9071 [review](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48651792984) green, downloaded 168 PNGs and inspected 16 factor boards. Found capsule label clipping; center specimen content, revalidate. [Research](P0-ART-DIRECTION-RESEARCH.md) records measurements and provisional role decisions. Add opt-in task composition with preserved baseline, 192 expected PNGs and before/after boards. P0-03 remains open pending CI and visual review. Concurrent release-only commit f3a3c67 preserved; signing and publication unchanged.

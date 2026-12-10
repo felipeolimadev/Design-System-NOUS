@@ -78,7 +78,10 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var iso by rememberSaveable { mutableFloatStateOf(100f) }
     var reading by rememberSaveable { mutableStateOf(false) }
+    var taskComposition by rememberSaveable { mutableStateOf(false) }
+    var precision by rememberSaveable { mutableStateOf(false) }
     val demo = Demo.valueOf(demoId)
+    val candidate = taskComposition && demo != Demo.Components
     val density = LocalDensity.current
     val actions = listOf( NousAction("search","Pesquisar",NousSymbols.Search), NousAction("save","Salvar",NousSymbols.Bookmark), NousAction("settings","Preferências",NousSymbols.Adjust))
     val destinations = listOf(NousDestination("home","Início",NousSymbols.Home),
@@ -86,7 +89,7 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
     fun selectDemo(item: Demo) {
         demoId = item.name; directionId = item.direction.name; switcher = false; selected = "home"; reading = false; contextual = false
         note = "Demonstração local · sem serviços externos"
-        query = ""
+        query = ""; precision = false
     }
     val onAction: (String) -> Unit = { id -> when(id) {
         "menu" -> switcher = true
@@ -95,24 +98,30 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
         "save" -> { note = "Salvo na demonstração"; contextual = true }
         else -> note = id
     } }
-    BackHandler(settings || switcher || reading || contextual || demo != Demo.Components) {
-        when { settings -> settings = false; switcher -> switcher = false; contextual -> contextual = false; reading -> reading = false; else -> selectDemo(Demo.Components) }
+    BackHandler(settings || switcher || precision || reading || contextual || demo != Demo.Components) {
+        when { settings -> settings = false; switcher -> switcher = false; precision -> precision = false; contextual -> contextual = false; reading -> reading = false; else -> selectDemo(Demo.Components) }
     }
     OrganicSpatialTheme(demo.profile, SpatialDirection.valueOf(directionId), dark, reduce, motion) {
         CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * scale),
             LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             SpatialScaffold(modifier = Modifier.testTag(if (NousColors.Canvas.luminance() < .5f) "spatial-theme-dark" else "spatial-theme-light"), top = {
-                SpatialSplitBar(actions, onAction, "Mais ações", Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                SpatialSplitBar(if (candidate) actions.filter { it.id == "settings" } else actions, onAction, "Mais ações", Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     leading = NousAction("menu","Escolher demonstração",NousSymbols.Home), contextLabel = if (demo == Demo.Components) "nous." else demo.label)
             }, bottom = {
-                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                if (candidate && demo == Demo.Lens) {
+                    P0CaptureBar(iso, { precision = true }, { note = "Captura simulada · ISO " + iso.toInt() })
+                } else if (candidate && demo == Demo.Folio && reading) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.Center) {
+                        NousButton({ reading = false }, style = NousButtonStyle.Secondary) { Text("Voltar à biblioteca") }
+                    }
+                } else if (!candidate || demo == Demo.Hub || demo == Demo.Folio) Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (demo == Demo.Hub || demo == Demo.Orbit || selected == "search") {
+                    if (demo == Demo.Hub || (!candidate && (demo == Demo.Orbit || selected == "search"))) {
                         SpatialCompactComposer(query, { query = it }, if (demo == Demo.Orbit) "Pesquisar ou digitar endereço" else "Pesquisar ou perguntar",
                             "Ir", { note = "Comando demonstrado: " + query; query = "" }, actions = actions.take(2),
                             onAction = onAction, moreLabel = "Mais")
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (!candidate || demo == Demo.Folio) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f, fill = false)) {
                             SpatialDock(destinations, selected, { selected = it; note = "Destino: " + it }, "Mais destinos", compact = compact)
                         }
@@ -123,19 +132,27 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
                 if (contextual) SpatialContextCapsule("Selecionado", "Limpar seleção", { contextual = false },
                     actions.take(2), onAction, "Mais", Modifier.padding(12.dp))
             }, content = { padding ->
-                key(demoId, selected, reading) {
+                key(demoId, selected, reading, candidate) {
                     Column(Modifier.fillMaxSize().testTag("spatial-direction-$directionId").padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        verticalArrangement = Arrangement.spacedBy(if (candidate) 12.dp else 16.dp)) {
                         when (demo) {
                             Demo.Components -> ComponentGallery(note, { note = it }, { contextual = !contextual }, compact, { compact = !compact }, { settings = true }, { switcher = true })
-                            Demo.Hub -> HubDemo(note, { note = it }, { contextual = true })
-                            Demo.Orbit -> OrbitDemo(note, { reading = !reading }, reading)
-                            Demo.Folio -> FolioDemo(reading, { reading = !reading }, { contextual = true })
-                            Demo.Lens -> LensDemo(iso, { iso = it }, note, { note = it })
+                            Demo.Hub -> if (candidate) P0Hub(note, { note = it; contextual = true }) else HubDemo(note, { note = it }, { contextual = true })
+                            Demo.Orbit -> if (candidate) P0Orbit(query, { query = it }, note, { note = it }) else OrbitDemo(note, { reading = !reading }, reading)
+                            Demo.Folio -> if (candidate) P0Folio(reading, { reading = !reading }, { contextual = true }) else FolioDemo(reading, { reading = !reading }, { contextual = true })
+                            Demo.Lens -> if (candidate) P0Lens(iso, note) { modifier, zoom -> AbstractScene(modifier, zoom) } else LensDemo(iso, { iso = it }, note, { note = it })
                         }
                     }
                 }
             })
+            if (precision && candidate && demo == Demo.Lens) SpatialActionSheet({ precision = false }, footer = {
+                NousButton({ precision = false }, Modifier.fillMaxWidth()) { Text("Concluir ajuste") }
+            }) {
+                SpatialEditorialHeader("LENS / AJUSTE FINO", "Sensibilidade.")
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    SpatialPrecisionDial(iso, { iso = it }, 50f..400f, 10f, "ISO", "Menos", "Mais", display = { it.toInt().toString() })
+                }
+            }
             if (switcher) SpatialActionSheet({ switcher = false }) {
                 SpatialEditorialHeader("NOUS / EXPERIÊNCIAS", "Explore.", "Todas são simulações; nenhum app real será alterado.")
                 Demo.entries.forEach { item ->
@@ -151,6 +168,7 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
                 SpatialTactileSwitch("Reduzir movimento", null, motion, { motion = it })
                 SpatialTactileSwitch("Layout RTL", null, rtl, { rtl = it })
                 SpatialTactileSwitch("Dock compacto", null, compact, { compact = it })
+                SpatialTactileSwitch("Composição por tarefa (P0)", "Comparar com a composição original", taskComposition, { taskComposition = it; precision = false })
                 NousSelectField("Direção visual", SpatialDirection.entries.map { it.name to it.name }, directionId, { directionId = it })
                 SpatialPrecisionSlider(scale, { scale = it }, "Escala tipográfica", range = 1f..2f, steps = 3, display = { "${(it * 100).toInt()}%" })
             }

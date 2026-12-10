@@ -90,11 +90,29 @@ for theme in ("light", "dark"):
             board.paste(im, (i * w + (w - im.width) // 2, 24))
             draw.text((i * w + 8, 4), f"{factor} / {chr(65 + i)}", fill="white")
         board.save(root / f"{theme}-factor-{factor}.jpg", quality=90, optimize=True)
+    for fixture, baseline in (("hub", "02-hub"), ("orbit", "04-orbit"), ("folio", "06-folio"), ("folio-reader", "07-folio-reader"), ("lens", "09-lens")):
+        candidates = [root / f"{theme}-{baseline}.png", root / f"{theme}-task-{fixture}.png"]
+        if not all(p.exists() for p in candidates):
+            continue
+        w, h = 340, 740
+        board = Image.new("RGB", (w * 2, h + 32), "#20231e")
+        draw = ImageDraw.Draw(board)
+        for i, (label, p) in enumerate(zip(("baseline", "task candidate"), candidates)):
+            with Image.open(p) as im:
+                im = im.convert("RGB")
+                im.thumbnail((w - 8, h), Image.Resampling.LANCZOS)
+                board.paste(im, (i*w+(w-im.width)//2, 0))
+            draw.text((i*w+8,h+8), f"{fixture} / {label}", fill="white")
+        board.save(root / f"{theme}-task-compare-{fixture}.jpg", quality=88, optimize=True)
 (root / "manifest.json").write_text(json.dumps(result, indent=2))
 # Detect identical light/dark screenshots or stale frames. This is a sanity
 # check, not a semantic screenshot test or a golden comparison.
 from PIL import ImageChops
 issues = []
+for theme in ("light", "dark"):
+    for fixture in ("hub", "orbit", "orbit-result", "folio", "folio-reader", "lens"):
+        if not (root / f"{theme}-task-{fixture}.png").exists():
+            issues.append(f"missing task candidate: {theme}/{fixture}")
 for theme in ("light", "dark"):
     for factor in ("material", "geometry", "typography", "density"):
         for i in range(3):

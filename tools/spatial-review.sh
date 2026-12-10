@@ -30,7 +30,7 @@ for theme in light dark; do
   adb logcat -c
   adb logcat -b events -c
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
-  if ! grep -Eq 'OK \(4 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
+  if ! grep -Eq 'OK \(5 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
   # Record focused-window diagnostics without dismissing or suppressing errors.
   adb shell dumpsys window windows > "captures/$theme-windows.txt" || true
   adb logcat -d -s AndroidRuntime:E > "captures/$theme-crashes.txt" || true
@@ -47,7 +47,7 @@ for theme in light dark; do
     esac
   done
   count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
-  if [ "$count" -ne 42 ]; then echo "::error::Expected 42 $theme screenshots, got $count"; status=1; fi
+  if [ "$count" -ne 48 ]; then echo "::error::Expected 48 $theme screenshots, got $count"; status=1; fi
 done
 # Preserve partial screenshots even when a journey failed.
 exit "$status"

@@ -48,3 +48,20 @@ Implemented sample-only interactive lab with same content, palette, profile and 
 ## Next decisions
 
 After exact CI results: score all factor boards, choose provisional factor candidates, redesign *sample* compositions around tasks as identified in audit. Verify against same content, theme and viewport. Record rejected options and rationale, compare before/after. Owner chooses direction at final gate P0-16; no merge into main.
+
+## Isolated factor review — b9b9071
+
+Verified [run 48651792984](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48651792984), [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48651792984/artifacts/16459690680) and [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48651792984/artifacts/16457583161). Inspected all 16 factor boards; 84 PNGs/API, 168 total; both capture-quality.json empty. 1080×2400 at 420dpi. API29 font_scale null (default), API35 1.0.
+
+| Factor | Observation | Candidate |
+|---|---|---|
+| Material | A/B mean RGB difference API29 light/dark 0.34/2.13 vs API35 9.04/9.22; A/C 1.75/0.66 vs 10.65/10.70. Capsule clips leading label in every variant, even opaque. | Porcelain for content, Frost navigation, selective Optical context; center material specimen text and retest. No GPU contrast or refraction proof from pixel differences. |
+| Geometry | 12/28/asymmetric corners differ subtly, no observed clipping in solid specimens. | 12dp compact content, 28dp expanded panel, asymmetry selectively. |
+| Typography | Serif regular editorial; sans semibold clearer utility hierarchy. Same specimen dimensions. | Serif reading and editorial headings, functional sans for utility/instrument. |
+| Density | 474/507/570px at 420dpi (181/193/217dp). | 12dp default, 8dp grouped metadata, 20dp intentional section spacing. |
+
+Provisional design judgment; no human usability study or physical device evidence. Reject clipped material specimen and retest.
+
+## Task-first candidates
+
+Opt-in sample preferences "Composição por tarefa (P0)"; original default and existing journeys/direction studies preserved. Hub quiet active model with explicit action, inline metrics, no generic dock; Orbit actual routing simulation with URL, destination and presentation instead of fictional browser feed; Folio quiet continuation/progress and reading return control; Lens larger synthetic scene and persistent capture/ISO bar without generic dock. No consumer business logic or new public API. Orbit intentionally changes task/content, so comparison is qualitative, not controlled causality. Six new captures/theme/API, 192 expected, ten comparison boards/API; primary action visibility/48dp checks, simulated routing, reading, capture. Chrome budget measurements, enlarged text, actual review and owner decision remain open. No checkbox completed prematurely.

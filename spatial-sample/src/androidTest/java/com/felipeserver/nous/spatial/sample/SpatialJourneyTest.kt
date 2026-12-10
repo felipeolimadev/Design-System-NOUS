@@ -199,4 +199,42 @@ class SpatialJourneyTest {
         }
     }
 
+    @Test fun taskCompositions() {
+        ui.onNodeWithText("Tema, direção e acessibilidade").performScrollTo().performClick()
+        ui.onNodeWithText("Composição por tarefa (P0)").performScrollTo().assertIsOff().performClick()
+        ui.onNodeWithText("Concluir").assertIsDisplayed().performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Preferências.").fetchSemanticsNodes().isEmpty() }
+        fun chooseTask(label: String, title: String) {
+            ui.onNodeWithContentDescription("Escolher demonstração").assertIsDisplayed().performClick()
+            ui.onNodeWithText(label).assertExists().performClick()
+            ui.waitUntil(5000) { ui.onAllNodesWithText("Explore.").fetchSemanticsNodes().isEmpty() }
+            ui.onNodeWithText(title).assertIsDisplayed()
+        }
+        fun primary() = ui.onNodeWithTag("p0-primary").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        chooseTask("NOUS Hub", "Seus modelos.")
+        primary()
+        capture("task-hub")
+        primary().performClick()
+        ui.onNodeWithText("Selecionado").assertExists()
+        ui.onNodeWithContentDescription("Limpar seleção").performClick()
+        chooseTask("Orbit", "Abra um link.")
+        primary().assertIsNotEnabled()
+        capture("task-orbit")
+        ui.onNode(hasSetTextAction()).performTextInput("https://example.org")
+        ui.onNodeWithTag("p0-primary").performScrollTo().assertIsEnabled().performClick()
+        ui.onNodeWithText("Encaminhamento simulado", substring = true).performScrollTo().assertExists()
+        capture("task-orbit-result")
+        chooseTask("Folio", "Ideias reunidas.")
+        primary()
+        capture("task-folio")
+        primary().performClick()
+        ui.onNodeWithText("A arte de prestar atenção.").assertIsDisplayed()
+        capture("task-folio-reader")
+        chooseTask("Lens", "Precisão.")
+        primary()
+        capture("task-lens")
+        primary().performClick()
+        ui.onNodeWithText("Captura simulada · ISO 100").performScrollTo().assertExists()
+    }
+
 }
