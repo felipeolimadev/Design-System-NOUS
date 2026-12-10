@@ -39,4 +39,24 @@ object NousSymbols {
         curveTo(16.4f, 4f, 20f, 7.6f, 20f, 12f); close()
         moveTo(3f, 17f); curveTo(5f, 8f, 17f, 2f, 21f, 7f); curveTo(24f, 12f, 8f, 23f, 3f, 17f)
     }
+    val More = symbol("NousMore") {
+        moveTo(5f, 12f); lineTo(5.1f, 12f)
+        moveTo(12f, 12f); lineTo(12.1f, 12f)
+        moveTo(19f, 12f); lineTo(19.1f, 12f)
+    }
+    val Adjust = symbol("NousAdjust") {
+        moveTo(4f, 6f); lineTo(11f, 6f); moveTo(15f, 6f); lineTo(20f, 6f)
+        moveTo(4f, 12f); lineTo(7f, 12f); moveTo(11f, 12f); lineTo(20f, 12f)
+        moveTo(4f, 18f); lineTo(15f, 18f); moveTo(19f, 18f); lineTo(20f, 18f)
+        moveTo(13f, 4f); lineTo(13f, 8f); moveTo(9f, 10f); lineTo(9f, 14f)
+        moveTo(17f, 16f); lineTo(17f, 20f)
+    }
+    val Link = symbol("NousLink") {
+        moveTo(10f, 8f); lineTo(13f, 5f); curveTo(15f, 3f, 18f, 3f, 20f, 5f)
+        curveTo(22f, 7f, 22f, 10f, 20f, 12f); lineTo(17f, 15f)
+        moveTo(14f, 16f); lineTo(11f, 19f); curveTo(9f, 21f, 6f, 21f, 4f, 19f)
+        curveTo(2f, 17f, 2f, 14f, 4f, 12f); lineTo(7f, 9f)
+        moveTo(8.5f, 15.5f); lineTo(15.5f, 8.5f)
+    }
+
 }

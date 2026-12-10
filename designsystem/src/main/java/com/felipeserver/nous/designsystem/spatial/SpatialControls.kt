@@ -11,6 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -21,16 +24,35 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
 import com.felipeserver.nous.designsystem.foundation.*
-import com.felipeserver.nous.designsystem.iconography.NousIcons
+import com.felipeserver.nous.designsystem.iconography.NousSymbols
 import com.felipeserver.nous.designsystem.motion.*
 import kotlin.math.*
 
 object SpatialDialMath {
     fun snap(value: Float, range: ClosedFloatingPointRange<Float>, step: Float): Float {
-        require(range.start.isFinite() && range.endInclusive.isFinite() && range.endInclusive > range.start && step.isFinite() && step > 0)
-        return (range.start + round((value - range.start) / step) * step).coerceIn(range.start, range.endInclusive)
+        require(value.isFinite() && range.start.isFinite() && range.endInclusive.isFinite() &&
+            range.endInclusive > range.start && step.isFinite() && step > 0)
+        val lo = range.start.toDouble()
+        val hi = range.endInclusive.toDouble()
+        val v = value.toDouble().coerceIn(lo, hi)
+        val n = floor((v - lo) / step.toDouble())
+        val lower = (lo + n * step).coerceIn(lo, hi)
+        val upper = (lo + (n + 1) * step).coerceIn(lo, hi)
+        // The final endpoint is an actual detent, even for an incomplete step.
+        return (if (v - lower < upper - v) lower else upper).toFloat()
     }
+
+    fun adjacent(value: Float, range: ClosedFloatingPointRange<Float>, step: Float, forward: Boolean): Float {
+        val v = snap(value, range, step).toDouble()
+        val lo = range.start.toDouble()
+        val hi = range.endInclusive.toDouble()
+        val position = (v - lo) / step.toDouble()
+        val index = if (forward) floor(position + 1e-6) + 1 else ceil(position - 1e-6) - 1
+        return (lo + index * step).coerceIn(lo, hi).toFloat()
+    }
+
     fun angleValue(x: Float, y: Float, range: ClosedFloatingPointRange<Float>): Float {
+        require(x.isFinite() && y.isFinite() && range.start.isFinite() && range.endInclusive.isFinite() && range.endInclusive > range.start)
         val angle = ((atan2(y, x) * 180f / PI.toFloat()) + 360f) % 360f
         val relative = (angle - 135f + 360f) % 360f
         val fraction = if (relative > 270f) { if (relative > 315f) 0f else 1f } else relative / 270f
@@ -44,7 +66,13 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
     display: (Float) -> String = { it.toString() }) {
     require(value.isFinite() && value in range)
     val snapped = SpatialDialMath.snap(value, range, step)
-    val ink = NousColors.Ink; val olive = NousColors.Olive; val muted = NousColors.Border
+    val palette = NousColors.current
+    val ink = palette.ink
+    val olive = palette.olive
+    val rim = palette.border
+    val face = palette.surface
+    val indexColor = if (SpatialFinishPolicy.contrast(palette.canvas, olive) >= 3f) palette.canvas else ink
+    val ring = palette.muted
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onValueChange)
     val haptic = rememberNousHaptics()
@@ -59,17 +87,34 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 contentDescription = label
                 stateDescription = display(value)
                 progressBarRangeInfo = ProgressBarRangeInfo(value, range)
-                setProgress { changeWithFeedback(it); true }
+                setProgress { if (it.isFinite()) { changeWithFeedback(it); true } else false }
             }.pointerInput(range, step) {
                 detectDragGestures { pointer, _ ->
                     pointer.consume()
-                    changeWithFeedback(SpatialDialMath.angleValue(pointer.position.x - size.width / 2f,
-                        pointer.position.y - size.height / 2f, range))
+                    val x = pointer.position.x - size.width / 2f
+                    val y = pointer.position.y - size.height / 2f
+                    // A central dead zone prevents unstable angles at the pivot.
+                    if (hypot(x, y) >= size.minDimension * .14f) {
+                        changeWithFeedback(SpatialDialMath.angleValue(x, y, range))
+                    }
                 }
             }) {
                 val radius = size.minDimension / 2f
-                drawCircle(muted, radius * .94f)
-                drawCircle(olive, radius * .76f)
+                // Stationary outer ring, recessed rim and directional finish.
+                // All gradients stay inside the instrument; no animated blur.
+                drawCircle(Brush.verticalGradient(listOf(ring, rim)), radius * .97f)
+                drawCircle(rim, radius * .96f, style = Stroke(1.dp.toPx()))
+                drawCircle(face, radius * .80f)
+                drawCircle(Brush.radialGradient(
+                    colors = listOf(Color.White.copy(alpha = .12f).compositeOver(olive),
+                        olive, Color.Black.copy(alpha = .18f).compositeOver(olive)),
+                    center = center - Offset(radius * .28f, radius * .32f), radius = radius * 1.35f),
+                    radius * .75f)
+                drawCircle(Color.Black.copy(alpha = .18f), radius * .75f, style = Stroke(1.dp.toPx()))
+                drawArc(ink, 135f, 270f * ((snapped - range.start) / (range.endInclusive - range.start)), false,
+                    topLeft = Offset(radius * .04f, radius * .04f),
+                    size = androidx.compose.ui.geometry.Size(radius * 1.92f, radius * 1.92f),
+                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
                 drawArc(ink, 135f, 270f, false, topLeft = Offset(radius * .12f, radius * .12f),
                     size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f), style = Stroke(width = 1.dp.toPx()))
                 for (i in 0..24) {
@@ -79,15 +124,16 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 }
                 val angle = (135.0 + 270.0 * (snapped - range.start) / (range.endInclusive - range.start)) * PI / 180
                 val d = Offset(cos(angle).toFloat(), sin(angle).toFloat())
-                drawLine(ink, center + d * radius * .52f, center + d * radius * .71f, 3.dp.toPx(), StrokeCap.Round)
+                drawLine(indexColor, center + d * radius * .52f, center + d * radius * .70f, 4.dp.toPx(), StrokeCap.Round)
             }
-            Surface(shape = SpatialGeometry.capsule, color = NousColors.Surface) {
-                Text(display(value), Modifier.padding(10.dp), style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
+            Surface(shape = SpatialGeometry.capsule, color = NousColors.Surface, contentColor = ink,
+                border = androidx.compose.foundation.BorderStroke(1.dp, rim), shadowElevation = 2.dp) {
+                Text(display(value), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton({ changeWithFeedback(value - step) }, enabled = value > range.start, modifier = Modifier.heightIn(min = 48.dp)) { Text(lessLabel) }
-            OutlinedButton({ changeWithFeedback(value + step) }, enabled = value < range.endInclusive, modifier = Modifier.heightIn(min = 48.dp)) { Text(moreLabel) }
+            OutlinedButton({ changeWithFeedback(SpatialDialMath.adjacent(value, range, step, false)) }, enabled = value > range.start, modifier = Modifier.heightIn(min = 48.dp)) { Text(lessLabel) }
+            OutlinedButton({ changeWithFeedback(SpatialDialMath.adjacent(value, range, step, true)) }, enabled = value < range.endInclusive, modifier = Modifier.heightIn(min = 48.dp)) { Text(moreLabel) }
         }
     }
 }
@@ -135,7 +181,7 @@ fun SpatialCompactComposer(value: String, onValueChange: (String) -> Unit, place
                 Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     if (actions.isNotEmpty()) Box {
-                        NousIconButton(NousIcons.More, moreLabel, { overflow = true })
+                        NousIconButton(NousSymbols.More, moreLabel, { overflow = true })
                         NousDropdownMenu(overflow, { overflow = false }) {
                             actions.forEach { action ->
                                 DropdownMenuItem(

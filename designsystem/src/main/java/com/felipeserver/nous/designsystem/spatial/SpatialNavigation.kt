@@ -1,6 +1,10 @@
 package com.felipeserver.nous.designsystem.spatial
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import com.felipeserver.nous.designsystem.iconography.NousSymbols
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -70,22 +74,33 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
         val visibleIds = SpatialDockPolicy.visible(destinations.map { it.id }, selectedId, cap, compact)
         val shown = destinations.filter { it.id in visibleIds }
         val rest = destinations.filter { it.id !in visibleIds }
+        val useLabels = !compact && !narrow && shown.size <= 2
+        val slide = !useLabels && shown.size > 1 && shown.any { it.id == selectedId }
         if (vertical) {
             NousAdaptiveNavigation(destinations, selectedId, onSelect, vertical = true)
         } else SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Navigation, estimatedBackdrop = NousColors.Canvas) {
-            Row(Modifier.selectableGroup().padding(4.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Box(Modifier.padding(4.dp)) {
+                if (slide) key(visibleIds) {
+                    val offset by animateDpAsState((shown.indexOfFirst { it.id == selectedId } * 50).dp,
+                        animationSpec = NousMotion.standard(), label = "Spatial dock selection")
+                    Box(Modifier.align(Alignment.CenterStart).offset(x = offset)
+                        .size(48.dp).background(NousColors.OliveSoft, SpatialGeometry.capsule))
+                }
+                Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 shown.forEach { item ->
                     key(item.id) {
                         val selected = item.id == selectedId
+                        val fill by animateColorAsState(if (selected && !slide) NousColors.OliveSoft else Color.Transparent,
+                            animationSpec = NousMotion.standard(), label = "Spatial dock item")
                         Surface(shape = SpatialGeometry.capsule,
-                            color = if (selected) NousColors.OliveSoft else androidx.compose.ui.graphics.Color.Transparent,
+                            color = fill,
                             contentColor = NousColors.Ink) {
                             Row(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
                                 .selectable(selected, role = Role.Tab, onClick = { onSelect(item.id) })
                                 .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(item.icon, contentDescription = item.label, tint = NousColors.Ink)
-                                if (selected && !compact && !narrow && shown.size <= 2) {
+                                if (selected && useLabels) {
                                     Spacer(Modifier.width(6.dp))
                                     Text(item.label, Modifier.widthIn(max = 96.dp), style = MaterialTheme.typography.labelMedium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -96,7 +111,7 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                 }
                 if (rest.isNotEmpty()) Box {
                     val selectedInOverflow = rest.firstOrNull { it.id == selectedId }
-                    NousIconButton(NousIcons.More, if (selectedInOverflow == null) moreLabel
+                    NousIconButton(NousSymbols.More, if (selectedInOverflow == null) moreLabel
                         else "$moreLabel · ${selectedInOverflow.label}", { overflow = true })
                     NousDropdownMenu(overflow, { overflow = false }) {
                         rest.forEach { item ->
@@ -110,6 +125,7 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                 }
             }
         }
+    }
     }
 }
 @Composable
@@ -140,14 +156,14 @@ fun SpatialMorphMenu(expanded: Boolean, onExpandedChange: (Boolean) -> Unit,
                     }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(NousIcons.Add, null, tint = NousColors.Olive)
+                    Icon(NousSymbols.Add, null, tint = NousColors.Olive)
                     Text(label, style = MaterialTheme.typography.labelLarge)
                 }
             } else {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                        NousIconButton(NousIcons.Close, closeLabel, { onExpandedChange(false) })
+                        NousIconButton(NousSymbols.Close, closeLabel, { onExpandedChange(false) })
                     }
                     actions.forEach { action -> key(action.id) {
                         NousButton({ onExpandedChange(false); onAction(action.id) },
@@ -168,7 +184,7 @@ fun SpatialContextCapsule(selectionLabel: String, clearLabel: String, onClear: (
     actions: List<NousAction>, onAction: (String) -> Unit, moreLabel: String, modifier: Modifier = Modifier) {
     SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Contextual, modifier, NousColors.Canvas) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            NousIconButton(NousIcons.Close, clearLabel, onClear)
+            NousIconButton(NousSymbols.Close, clearLabel, onClear)
             Text(selectionLabel, Modifier.weight(1f).padding(horizontal = 4.dp), maxLines = 1,
                 overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
             Box(Modifier.widthIn(max = 144.dp)) { NousActionToolbar(actions, onAction, moreLabel, maxVisible = 2) }

@@ -35,7 +35,6 @@ import com.felipeserver.nous.designsystem.iconography.*
 import com.felipeserver.nous.designsystem.materials.*
 import com.felipeserver.nous.designsystem.motion.*
 import com.felipeserver.nous.designsystem.spatial.*
-import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,11 +80,13 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
     var reading by rememberSaveable { mutableStateOf(false) }
     val demo = Demo.valueOf(demoId)
     val density = LocalDensity.current
-    val actions = listOf( NousAction("search","Pesquisar",NousSymbols.Search), NousAction("save","Salvar",NousSymbols.Bookmark), NousAction("settings","Preferências",NousIcons.Settings))
+    val actions = listOf( NousAction("search","Pesquisar",NousSymbols.Search), NousAction("save","Salvar",NousSymbols.Bookmark), NousAction("settings","Preferências",NousSymbols.Adjust))
     val destinations = listOf(NousDestination("home","Início",NousSymbols.Home),
         NousDestination("library","Coleção",NousSymbols.Bookmark),NousDestination("search","Busca",NousSymbols.Search))
     fun selectDemo(item: Demo) {
         demoId = item.name; directionId = item.direction.name; switcher = false; selected = "home"; reading = false; contextual = false
+        note = "Demonstração local · sem serviços externos"
+        query = ""
     }
     val onAction: (String) -> Unit = { id -> when(id) {
         "menu" -> switcher = true
@@ -102,7 +103,7 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
             LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             SpatialScaffold(modifier = Modifier.testTag(if (NousColors.Canvas.luminance() < .5f) "spatial-theme-dark" else "spatial-theme-light"), top = {
                 SpatialSplitBar(actions, onAction, "Mais ações", Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    leading = NousAction("menu","Escolher demonstração",NousIcons.Home), contextLabel = if (demo == Demo.Components) "nous." else demo.label)
+                    leading = NousAction("menu","Escolher demonstração",NousSymbols.Home), contextLabel = if (demo == Demo.Components) "nous." else demo.label)
             }, bottom = {
                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -145,11 +146,11 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
                 NousButton({ settings = false }, Modifier.fillMaxWidth()) { Text("Concluir") }
             }) {
                 SpatialEditorialHeader("NOUS / LAB", "Preferências.")
-                NousSettingsSwitch("Tema escuro", null, dark, { dark = it })
-                NousSettingsSwitch("Reduzir transparência", null, reduce, { reduce = it })
-                NousSettingsSwitch("Reduzir movimento", null, motion, { motion = it })
-                NousSettingsSwitch("Layout RTL", null, rtl, { rtl = it })
-                NousSettingsSwitch("Dock compacto", null, compact, { compact = it })
+                SpatialTactileSwitch("Tema escuro", null, dark, { dark = it })
+                SpatialTactileSwitch("Reduzir transparência", null, reduce, { reduce = it })
+                SpatialTactileSwitch("Reduzir movimento", null, motion, { motion = it })
+                SpatialTactileSwitch("Layout RTL", null, rtl, { rtl = it })
+                SpatialTactileSwitch("Dock compacto", null, compact, { compact = it })
                 NousSelectField("Direção visual", SpatialDirection.entries.map { it.name to it.name }, directionId, { directionId = it })
                 SpatialPrecisionSlider(scale, { scale = it }, "Escala tipográfica", range = 1f..2f, steps = 3, display = { "${(it * 100).toInt()}%" })
             }
@@ -170,7 +171,7 @@ private fun ComponentGallery(note: String, onNote: (String) -> Unit, onContext: 
     var filter by rememberSaveable { mutableStateOf("all") }
     var range by remember { mutableStateOf(.25f.. .75f) }
     val actions = listOf(NousAction("Nova coleção","Nova coleção",NousSymbols.Add),
-        NousAction("Salvar link","Salvar link",NousIcons.Link), NousAction("Importar","Importar",NousSymbols.Bookmark))
+        NousAction("Salvar link","Salvar link",NousSymbols.Link), NousAction("Importar","Importar",NousSymbols.Bookmark))
     SpatialEditorialHeader("NOUS / ORGANIC SPATIAL 01", "Interfaces que respiram.", "Toque nos controles, explore os materiais e compare as quatro experiências.")
     SpatialSurface(SpatialMaterial.Mineral, SpatialLayer.Content, Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -183,7 +184,7 @@ private fun ComponentGallery(note: String, onNote: (String) -> Unit, onContext: 
     Section("01 / NAVEGAÇÃO E INTERAÇÃO")
     Text(note, color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall)
     NousButton(onContext) { Text("Ativar ferramentas contextuais") }
-    NousSettingsSwitch("Dock compacto", "Recolher os destinos", compact, { onCompact() })
+    SpatialTactileSwitch("Dock compacto", "Recolher os destinos", compact, { onCompact() })
     SpatialMorphMenu(menu, { menu = it }, "Criar", "Fechar", actions, onNote, Modifier.fillMaxWidth())
     SpatialComposer(input, { input = it }, "Pesquisar ou executar ação", "Ir", { onNote(input); input = "" }, actions = actions, onAction = onNote, moreLabel = "Mais")
     Section("02 / CONTROLES TÁTEIS")
@@ -191,7 +192,7 @@ private fun ComponentGallery(note: String, onNote: (String) -> Unit, onContext: 
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             SpatialPrecisionDial(value, { value = it }, 50f..400f, 10f, "ISO", "Menos", "Mais", display = { it.toInt().toString() })
             SpatialPrecisionSlider(value, { value = it }, "Sensibilidade", range = 50f..400f, display = { it.toInt().toString() })
-            NousSettingsSwitch("Feedback", "Controle de demonstração", toggle, { toggle = it })
+            SpatialTactileSwitch("Feedback", "Controle de demonstração", toggle, { toggle = it })
             NousRangeSlider(range, { range = it })
         }
     }
@@ -326,7 +327,9 @@ private fun LensDemo(iso: Float, onIso: (Float) -> Unit, note: String, onNote: (
     SpatialEditorialHeader("LENS / INSTRUMENTO","Precisão.", "Visor sintético · sem acesso à câmera.")
     SpatialSurface(SpatialMaterial.Graphite, SpatialLayer.Content, Modifier.fillMaxWidth()) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AbstractScene(Modifier.fillMaxWidth().height(190.dp), zoom.toFloat())
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                AbstractScene(Modifier.fillMaxWidth().height((maxWidth * .70f).coerceIn(170.dp, 250.dp)), zoom.toFloat())
+            }
             Text("RAW · HDR    /    ESTUDO", style = MaterialTheme.typography.labelSmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 SpatialMetadata("ISO", iso.toInt().toString())
@@ -345,7 +348,7 @@ private fun LensDemo(iso: Float, onIso: (Float) -> Unit, note: String, onNote: (
                 Text("Sensibilidade ISO", style = MaterialTheme.typography.labelSmall)
                 Text(iso.toInt().toString(), style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
             }
-            Icon(NousIcons.Settings, null)
+            Icon(NousSymbols.Adjust, null)
         }
         FilledIconButton({ haptic(NousHaptic.Confirm); onNote("Captura simulada · ISO " + iso.toInt()) }, Modifier.size(64.dp),
             shape = SpatialGeometry.capsule) { Icon(NousSymbols.Lens,"Capturar amostra",Modifier.size(32.dp)) }
