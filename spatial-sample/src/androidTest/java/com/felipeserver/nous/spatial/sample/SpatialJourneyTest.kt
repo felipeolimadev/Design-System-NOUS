@@ -41,7 +41,8 @@ class SpatialJourneyTest {
         ui.onNodeWithTag("spatial-theme-$theme").assertExists()
         // Capture the actual Compose window, not a stale system compositor frame.
         // The preferences sheet is a separate window, so capture the device for that one.
-        val image = if (name == "14-preferences")
+        val separateWindow = name == "14-preferences" || name == "10-lens-controls"
+        val image = if (separateWindow)
             requireNotNull(instrumentation.uiAutomation.takeScreenshot())
         else ui.onNodeWithTag("spatial-theme-$theme").captureToImage().asAndroidBitmap()
         try {
@@ -49,7 +50,7 @@ class SpatialJourneyTest {
             File(dir, "$theme-$name.png").outputStream().use {
                 check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
-        } finally { if (name == "14-preferences") image.recycle() }
+        } finally { if (separateWindow) image.recycle() }
     }
 
     private fun choose(label: String, title: String) {
@@ -66,6 +67,9 @@ class SpatialJourneyTest {
         capture("01-gallery")
         choose("NOUS Hub", "Seus modelos.")
         capture("02-hub")
+        ui.onNode(hasSetTextAction()).performTextInput("teste local")
+        ui.onNodeWithText("Ir").performClick()
+        ui.onNodeWithText("Comando demonstrado: teste local").assertExists()
         ui.onNodeWithText("Gemma").performScrollTo().performClick()
         ui.onNodeWithText("Selecionado").assertExists()
         capture("03-hub-context")
@@ -89,10 +93,15 @@ class SpatialJourneyTest {
         ui.onNodeWithContentDescription("Limpar seleção").performClick()
         choose("Lens", "Precisão.")
         capture("09-lens")
-        ui.onNodeWithText("Sensibilidade ISO").performScrollTo()
+        ui.onNodeWithText("Sensibilidade ISO").performScrollTo().performClick()
+        ui.onNodeWithText("Sensibilidade.").assertExists()
+        ui.onNodeWithText("Mais").performScrollTo().performClick()
+        check(ui.onAllNodesWithText("110").fetchSemanticsNodes().isNotEmpty())
         capture("10-lens-controls")
+        ui.onNodeWithText("Concluir ajuste").performScrollTo().performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Sensibilidade.").fetchSemanticsNodes().isEmpty() }
         ui.onNodeWithContentDescription("Capturar amostra").performScrollTo().performClick()
-        ui.onNodeWithText("Captura simulada · ISO 100").assertExists()
+        ui.onNodeWithText("Captura simulada · ISO 110").assertExists()
         capture("11-lens-captured")
     }
 

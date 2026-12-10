@@ -1,6 +1,8 @@
 package com.felipeserver.nous.designsystem.spatial
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.material3.*
@@ -11,6 +13,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
@@ -98,6 +104,61 @@ fun SpatialComposer(value: String, onValueChange: (String) -> Unit, placeholder:
                 if (actions.isNotEmpty()) Box(Modifier.weight(1f)) { NousActionToolbar(actions, onAction, moreLabel, maxVisible = 3) }
                 else Spacer(Modifier.weight(1f))
                 NousButton(onSubmit, enabled = value.isNotBlank()) { Text(submitLabel) }
+            }
+        }
+    }
+}
+/**
+ * Opt-in compact single-line command/address composer for floating navigation.
+ * Keeps auxiliary commands in a labeled overflow, not a permanent second row.
+ * The original multiline SpatialComposer remains available for long-form input.
+ * Enlarged text and narrow widths use the existing stacked layout.
+ */
+@Composable
+fun SpatialCompactComposer(value: String, onValueChange: (String) -> Unit, placeholder: String,
+    submitLabel: String, onSubmit: () -> Unit, modifier: Modifier = Modifier,
+    actions: List<NousAction> = emptyList(), onAction: (String) -> Unit = {}, moreLabel: String) {
+    val focus = LocalFocusManager.current
+    val submit: () -> Unit = {
+        if (value.isNotBlank()) {
+            focus.clearFocus()
+            onSubmit()
+        }
+    }
+    var overflow by remember { mutableStateOf(false) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        if (maxWidth < 280.dp || LocalDensity.current.fontScale > 1.3f) {
+            SpatialComposer(value, onValueChange, placeholder, submitLabel, submit,
+                actions = actions, onAction = onAction, moreLabel = moreLabel)
+        } else {
+            SpatialSurface(SpatialMaterial.Porcelain, SpatialLayer.Navigation, Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (actions.isNotEmpty()) Box {
+                        NousIconButton(NousIcons.More, moreLabel, { overflow = true })
+                        NousDropdownMenu(overflow, { overflow = false }) {
+                            actions.forEach { action ->
+                                DropdownMenuItem(
+                                    text = { Text(action.label) },
+                                    leadingIcon = { Icon(action.icon, null) },
+                                    enabled = action.enabled,
+                                    onClick = { overflow = false; onAction(action.id) }
+                                )
+                            }
+                        }
+                    }
+                    TextField(value, onValueChange, Modifier.weight(1f),
+                        placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        singleLine = true, shape = SpatialGeometry.capsule,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { submit() }),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                            unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent))
+                    NousButton(submit, enabled = value.isNotBlank()) { Text(submitLabel) }
+                }
             }
         }
     }

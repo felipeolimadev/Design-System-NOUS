@@ -1,6 +1,10 @@
 package com.felipeserver.nous.designsystem.spatial
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -85,21 +89,48 @@ fun SpatialMorphMenu(expanded: Boolean, onExpandedChange: (Boolean) -> Unit,
     label: String, closeLabel: String, actions: List<NousAction>, onAction: (String) -> Unit,
     modifier: Modifier = Modifier) {
     val haptic = rememberNousHaptics()
-    val anim = if (LocalReduceMotion.current) Modifier else Modifier.animateContentSize(nousMotionSpec(NousMotionRole.Expand))
-    SpatialSurface(SpatialMaterial.Porcelain, SpatialLayer.Transient, modifier.then(anim)) {
-        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (!expanded) NousButton({ haptic(NousHaptic.Selection); onExpandedChange(true) }) {
-                Icon(NousIcons.Add, null); Spacer(Modifier.width(8.dp)); Text(label)
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(label, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                    NousIconButton(NousIcons.Close, closeLabel, { onExpandedChange(false) })
+    val reduced = LocalReduceMotion.current
+    val art = LocalSpatialArtProfile.current
+    val radius by animateDpAsState(
+        targetValue = if (expanded) art.panelRadius.dp else 32.dp,
+        animationSpec = NousMotion.standard(), label = "Spatial menu corner")
+    val anim = if (reduced) Modifier else Modifier.animateContentSize(nousMotionSpec(NousMotionRole.Expand), alignment = Alignment.TopStart)
+    // The outer slot can fill the parent; the visible surface does not.
+    // Collapsed and expanded content share the same leading anchor.
+    Box(modifier, contentAlignment = Alignment.TopStart) {
+        Surface(
+            modifier = anim.then(if (expanded) Modifier.fillMaxWidth() else Modifier.wrapContentWidth()),
+            shape = RoundedCornerShape(radius),
+            color = NousColors.Surface, contentColor = NousColors.Ink,
+            border = BorderStroke(1.dp, NousColors.Border),
+            shadowElevation = if (expanded) 4.dp else 2.dp
+        ) {
+            if (!expanded) {
+                Row(Modifier.heightIn(min = 48.dp)
+                    .clickable(role = Role.Button) {
+                        haptic(NousHaptic.Selection); onExpandedChange(true)
+                    }.padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(NousIcons.Add, null, tint = NousColors.Olive)
+                    Text(label, style = MaterialTheme.typography.labelLarge)
                 }
-                actions.forEach { a -> key(a.id) {
-                    NousButton({ onExpandedChange(false); onAction(a.id) }, Modifier.fillMaxWidth(), a.enabled, NousButtonStyle.Text) {
-                        Icon(a.icon, null); Spacer(Modifier.width(8.dp)); Text(a.label)
+            } else {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                        NousIconButton(NousIcons.Close, closeLabel, { onExpandedChange(false) })
                     }
-                } }
+                    actions.forEach { action -> key(action.id) {
+                        NousButton({ onExpandedChange(false); onAction(action.id) },
+                            Modifier.fillMaxWidth(), action.enabled, NousButtonStyle.Text) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Icon(action.icon, null); Text(action.label)
+                            }
+                        }
+                    } }
+                }
             }
         }
     }

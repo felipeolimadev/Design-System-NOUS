@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -106,7 +107,7 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (demo == Demo.Hub || demo == Demo.Orbit || selected == "search") {
-                        SpatialComposer(query, { query = it }, if (demo == Demo.Orbit) "Pesquisar ou digitar endereço" else "Pesquisar ou perguntar",
+                        SpatialCompactComposer(query, { query = it }, if (demo == Demo.Orbit) "Pesquisar ou digitar endereço" else "Pesquisar ou perguntar",
                             "Ir", { note = "Comando demonstrado: " + query; query = "" }, actions = actions.take(2),
                             onAction = onAction, moreLabel = "Mais")
                     }
@@ -307,11 +308,11 @@ private fun FolioDemo(reading: Boolean, onRead: () -> Unit, onSelect: () -> Unit
 }
 
 @Composable
-private fun AbstractScene(modifier: Modifier = Modifier) {
+private fun AbstractScene(modifier: Modifier = Modifier, zoom: Float = 1f) {
     val palette = NousColors.current
-    Canvas(modifier.background(palette.oliveSoft, SpatialGeometry.content)) {
+    Canvas(modifier.clipToBounds().background(palette.oliveSoft, SpatialGeometry.content)) {
         drawRect(Brush.verticalGradient(listOf(palette.muted, palette.oliveSoft)))
-        val r = size.minDimension * .34f
+        val r = size.minDimension * .34f * zoom
         drawCircle(palette.olive, r, Offset(size.width * .48f, size.height * .48f))
         drawCircle(palette.surface, r * .72f, Offset(size.width * .58f, size.height * .48f))
         drawCircle(palette.clay, r * .33f, Offset(size.width * .64f, size.height * .64f))
@@ -322,11 +323,12 @@ private fun AbstractScene(modifier: Modifier = Modifier) {
 @Composable
 private fun LensDemo(iso: Float, onIso: (Float) -> Unit, note: String, onNote: (String) -> Unit) {
     var zoom by rememberSaveable { mutableStateOf("1") }
+    var precision by rememberSaveable { mutableStateOf(false) }
     val haptic = rememberNousHaptics()
     SpatialEditorialHeader("LENS / INSTRUMENTO","Precisão.", "Visor sintético · sem acesso à câmera.")
     SpatialSurface(SpatialMaterial.Graphite, SpatialLayer.Content, Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            AbstractScene(Modifier.fillMaxWidth().height(250.dp))
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AbstractScene(Modifier.fillMaxWidth().height(190.dp), zoom.toFloat())
             Text("RAW · HDR    /    ESTUDO", style = MaterialTheme.typography.labelSmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 SpatialMetadata("ISO", iso.toInt().toString())
@@ -336,10 +338,28 @@ private fun LensDemo(iso: Float, onIso: (Float) -> Unit, note: String, onNote: (
         }
     }
     NousSegmentedControl(listOf("0.6" to "0,6×","1" to "1×","2" to "2×"), zoom, { zoom = it })
-    SpatialPrecisionDial(iso, onIso, 50f..400f, 10f, "Sensibilidade ISO","Menos","Mais", display = { it.toInt().toString() })
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        FilledIconButton({ haptic(NousHaptic.Confirm); onNote("Captura simulada · ISO " + iso.toInt()) }, Modifier.size(76.dp),
-            shape = SpatialGeometry.capsule) { Icon(NousSymbols.Lens,"Capturar amostra",Modifier.size(36.dp)) }
+    // Capture is a primary action. Fine adjustments are progressively disclosed,
+    // rather than requiring the user to scroll past a large permanent dial.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        NousButton({ precision = true }, Modifier.weight(1f), style = NousButtonStyle.Secondary) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Sensibilidade ISO", style = MaterialTheme.typography.labelSmall)
+                Text(iso.toInt().toString(), style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
+            }
+            Icon(NousIcons.Settings, null)
+        }
+        FilledIconButton({ haptic(NousHaptic.Confirm); onNote("Captura simulada · ISO " + iso.toInt()) }, Modifier.size(64.dp),
+            shape = SpatialGeometry.capsule) { Icon(NousSymbols.Lens,"Capturar amostra",Modifier.size(32.dp)) }
     }
     Text(note, color = NousColors.Secondary)
+    if (precision) SpatialDetentSheet({ precision = false }) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SpatialEditorialHeader("LENS / AJUSTE FINO", "Sensibilidade.")
+            SpatialPrecisionDial(iso, onIso, 50f..400f, 10f, "ISO","Menos","Mais", display = { it.toInt().toString() })
+            NousButton({ precision = false }, Modifier.fillMaxWidth()) { Text("Concluir ajuste") }
+        }
+    }
 }
