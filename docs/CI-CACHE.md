@@ -1,0 +1,11 @@
+# CI caching policy
+
+The Gradle setup action already restores dependencies, Gradle distributions and reusable state. Explicitly enable the Gradle task build cache and parallel execution with a two-worker limit on the library. Pull requests and tags read existing Gradle caches; only main writes. The smoke consumer has its own Gradle properties and build cache.
+
+Validation and publishing each use one Gradle invocation for unit tests, lint and assembly, reducing repeated configuration. Keep the independent Android validation workflow and publication workflow for now; do not remove required status checks or change the publish-dev.yml name/event/provenance contract without checking branch rules and consumer sync. Cacheable tasks may reuse outputs, but publication, authenticated remote smoke consumption, ABI checks, and emulator tests still execute. Never cache signed APKs or manually persist signing keys, PATs, credentials, or mutable CMake intermediates.
+
+Device validation restores a pristine AVD keyed by API, architecture, image and profile. A cache miss first creates a clean snapshot; main saves it before installing any NOUS app/test package. The runner's ephemeral ADB authentication keys are only for that clean emulator, not user/device signing credentials. Actual tests use no-snapshot-save. If a runner/image changes or a snapshot is invalid, bump avd-v1 or delete that cache; use a cold run to diagnose. First runs may take longer.
+
+Configuration Cache is deliberately disabled in normal library builds. The manually dispatched configuration-cache-probe.yml uses two strict invocations and checks reuse. It does not publish or persist configuration state containing credentials. Before enabling for authenticated consumers, verify freshness checks execute each build; do not bypass them. Persisting configuration cache across GitHub runners requires an authorized encryption key, never plaintext.
+
+Compare job timings, cache restore/save duration, FROM-CACHE vs executed tasks, and snapshot hits over at least two equivalent revisions. Do not claim a speedup from the first cold run. Gradle setup docs: https://github.com/gradle/actions/blob/main/docs/setup-gradle.md ; emulator snapshot recipe: https://github.com/ReactiveCircus/android-emulator-runner#caching-avds .

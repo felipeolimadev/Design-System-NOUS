@@ -1,0 +1,37 @@
+name: Configuration cache compatibility
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+          cache-read-only: true
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
+      - name: Verify configuration cache stores and reuses without problems
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --configuration-cache --configuration-cache-problems=fail :nous-lint:test :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug --stacktrace | tee first.log
+          gradle --configuration-cache --configuration-cache-problems=fail :nous-lint:test :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug --stacktrace | tee second.log
+          grep -F 'Reusing configuration cache.' second.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: configuration-cache-probe
+          path: |
+            first.log
+            second.log
+            build/reports/configuration-cache/

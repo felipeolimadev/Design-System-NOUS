@@ -18,6 +18,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
+          cache-disabled: false
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -33,14 +35,12 @@ jobs:
             fi
           fi
           test -f "$ANDROID_HOME/platforms/android-37/android.jar" || test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
-      - name: Compile and test custom Android Lint
-        run: gradle :nous-lint:test :nous-lint:jar --stacktrace
       - name: Validate generated tokens and guard
         run: |
           python3 tools/generate_tokens.py --check
           python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Build, lint and test
-        run: gradle :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
+        run: gradle :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: nous-catalog-debug
