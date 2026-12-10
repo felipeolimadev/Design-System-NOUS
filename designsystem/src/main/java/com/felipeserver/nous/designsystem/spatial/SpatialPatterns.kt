@@ -2,6 +2,9 @@ package com.felipeserver.nous.designsystem.spatial
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,7 +43,33 @@ fun SpatialDetentSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.(
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, shape = SpatialGeometry.panel,
         containerColor = NousColors.Surface, contentColor = NousColors.Ink,
+        contentWindowInsets = { WindowInsets.safeDrawing.union(WindowInsets.ime) },
         content = { Column(Modifier.fillMaxWidth().padding(20.dp), content = content) })
+}
+/**
+ * An expanded, solid modal panel for tasks with a confirmation action.
+ * The scrollable body yields space to a stationary footer; the modal window
+ * owns system/keyboard insets independently of the underlying scaffold.
+ * Keep SpatialDetentSheet for exploratory partial detents.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SpatialActionSheet(onDismiss: () -> Unit,
+    footer: @Composable ColumnScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit) {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = NousColors.Surface, contentColor = NousColors.Ink,
+        contentWindowInsets = { WindowInsets.safeDrawing.union(WindowInsets.ime) }) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth().weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+            footer()
+        }
+    }
 }
 /** Two unequal modules on roomy layouts, stacked when text is enlarged or width is tight. */
 @Composable

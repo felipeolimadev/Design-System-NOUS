@@ -135,25 +135,23 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
                     }
                 }
             })
-            if (switcher) SpatialDetentSheet({ switcher = false }) {
+            if (switcher) SpatialActionSheet({ switcher = false }) {
                 SpatialEditorialHeader("NOUS / EXPERIÊNCIAS", "Explore.", "Todas são simulações; nenhum app real será alterado.")
                 Demo.entries.forEach { item ->
                     NousListItem(item.label, subtitle = item.direction.name, onClick = { selectDemo(item) })
                 }
             }
-            if (settings) SpatialDetentSheet({ settings = false }) {
-                Column(Modifier.fillMaxWidth().heightIn(max = 540.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SpatialEditorialHeader("NOUS / LAB", "Preferências.")
-                    NousSettingsSwitch("Tema escuro", null, dark, { dark = it })
-                    NousSettingsSwitch("Reduzir transparência", null, reduce, { reduce = it })
-                    NousSettingsSwitch("Reduzir movimento", null, motion, { motion = it })
-                    NousSettingsSwitch("Layout RTL", null, rtl, { rtl = it })
-                    NousSettingsSwitch("Dock compacto", null, compact, { compact = it })
-                    NousSelectField("Direção visual", SpatialDirection.entries.map { it.name to it.name }, directionId, { directionId = it })
-                    SpatialPrecisionSlider(scale, { scale = it }, "Escala tipográfica", range = 1f..2f, steps = 3, display = { "${(it * 100).toInt()}%" })
-                    NousButton({ settings = false }, Modifier.fillMaxWidth()) { Text("Concluir") }
-                }
+            if (settings) SpatialActionSheet({ settings = false }, footer = {
+                NousButton({ settings = false }, Modifier.fillMaxWidth()) { Text("Concluir") }
+            }) {
+                SpatialEditorialHeader("NOUS / LAB", "Preferências.")
+                NousSettingsSwitch("Tema escuro", null, dark, { dark = it })
+                NousSettingsSwitch("Reduzir transparência", null, reduce, { reduce = it })
+                NousSettingsSwitch("Reduzir movimento", null, motion, { motion = it })
+                NousSettingsSwitch("Layout RTL", null, rtl, { rtl = it })
+                NousSettingsSwitch("Dock compacto", null, compact, { compact = it })
+                NousSelectField("Direção visual", SpatialDirection.entries.map { it.name to it.name }, directionId, { directionId = it })
+                SpatialPrecisionSlider(scale, { scale = it }, "Escala tipográfica", range = 1f..2f, steps = 3, display = { "${(it * 100).toInt()}%" })
             }
         }
     }
@@ -353,13 +351,12 @@ private fun LensDemo(iso: Float, onIso: (Float) -> Unit, note: String, onNote: (
             shape = SpatialGeometry.capsule) { Icon(NousSymbols.Lens,"Capturar amostra",Modifier.size(32.dp)) }
     }
     Text(note, color = NousColors.Secondary)
-    if (precision) SpatialDetentSheet({ precision = false }) {
-        Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SpatialEditorialHeader("LENS / AJUSTE FINO", "Sensibilidade.")
+    if (precision) SpatialActionSheet({ precision = false }, footer = {
+        NousButton({ precision = false }, Modifier.fillMaxWidth()) { Text("Concluir ajuste") }
+    }) {
+        SpatialEditorialHeader("LENS / AJUSTE FINO", "Sensibilidade.")
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             SpatialPrecisionDial(iso, onIso, 50f..400f, 10f, "ISO","Menos","Mais", display = { it.toInt().toString() })
-            NousButton({ precision = false }, Modifier.fillMaxWidth()) { Text("Concluir ajuste") }
         }
     }
 }

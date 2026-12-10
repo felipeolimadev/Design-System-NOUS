@@ -6,10 +6,11 @@ app="$(find spatial-sample/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -pr
 test_apk="$(find spatial-sample/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)"
 test -s "$app"
 test -s "$test_apk"
-# Avoid background launcher ANR overlays contaminating screenshots. This only
-# affects the disposable emulator. App crashes remain test failures.
+# Let HOME settle before instrumentation; force-stopping the active launcher
+# can itself create an input-dispatch ANR on API35. Disposable emulator only.
 adb shell settings put secure anr_show_background 0
-adb shell am force-stop com.google.android.apps.nexuslauncher || true
+adb shell input keyevent KEYCODE_HOME
+sleep 5
 adb install -r "$app"
 adb install -r -t "$test_apk"
 runner="$(adb shell pm list instrumentation | tr -d '\r' | awk -v p="$pkg" '$1 ~ "^instrumentation:" p "\\.test/" {sub(/^instrumentation:/,"",$1); print $1; exit}')"
@@ -27,6 +28,7 @@ for theme in light dark; do
   # Wait for night-mode configuration dispatch before Activity startup.
   sleep 3
   adb logcat -c
+  adb logcat -b events -c
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
   if ! grep -Eq 'OK \(2 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
   adb logcat -d -s AndroidRuntime:E > "captures/$theme-crashes.txt" || true

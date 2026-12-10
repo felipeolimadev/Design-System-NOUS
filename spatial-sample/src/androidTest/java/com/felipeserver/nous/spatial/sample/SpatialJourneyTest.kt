@@ -3,6 +3,7 @@ package com.felipeserver.nous.spatial.sample
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.unit.dp
 import org.junit.Before
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -25,7 +26,7 @@ class SpatialJourneyTest {
         if (ui.onAllNodesWithTag(target).fetchSemanticsNodes().isEmpty()) {
             ui.onNodeWithText("Tema, direção e acessibilidade").performScrollTo().performClick()
             ui.onNodeWithText("Tema escuro").performScrollTo().performClick()
-            ui.onNodeWithText("Concluir").performScrollTo().performClick()
+            ui.onNodeWithText("Concluir").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
             ui.waitUntil(5000) { ui.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText("Interfaces que respiram.").performScrollTo()
         }
@@ -42,9 +43,19 @@ class SpatialJourneyTest {
         // Capture the actual Compose window, not a stale system compositor frame.
         // The preferences sheet is a separate window, so capture the device for that one.
         val separateWindow = name == "14-preferences" || name == "10-lens-controls"
-        val image = if (separateWindow)
-            requireNotNull(instrumentation.uiAutomation.takeScreenshot())
-        else ui.onNodeWithTag("spatial-theme-$theme").captureToImage().asAndroidBitmap()
+        val image = if (separateWindow) {
+            // Full-device captures must belong to the sample, never a launcher ANR dialog.
+            val automation = instrumentation.uiAutomation
+            var activePackage: String? = null
+            repeat(5) {
+                activePackage = automation.rootInActiveWindow?.packageName?.toString()
+                if (activePackage != instrumentation.targetContext.packageName) SystemClock.sleep(200)
+            }
+            check(activePackage == instrumentation.targetContext.packageName) {
+                "Unsafe screenshot: active window belongs to $activePackage"
+            }
+            requireNotNull(automation.takeScreenshot())
+        } else ui.onNodeWithTag("spatial-theme-$theme").captureToImage().asAndroidBitmap()
         try {
             val dir = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }
             File(dir, "$theme-$name.png").outputStream().use {
@@ -97,8 +108,9 @@ class SpatialJourneyTest {
         ui.onNodeWithText("Sensibilidade.").assertExists()
         ui.onNodeWithText("Mais").performScrollTo().performClick()
         check(ui.onAllNodesWithText("110").fetchSemanticsNodes().isNotEmpty())
+        ui.onNodeWithText("Concluir ajuste").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         capture("10-lens-controls")
-        ui.onNodeWithText("Concluir ajuste").performScrollTo().performClick()
+        ui.onNodeWithText("Concluir ajuste").performClick()
         ui.waitUntil(5000) { ui.onAllNodesWithText("Sensibilidade.").fetchSemanticsNodes().isEmpty() }
         ui.onNodeWithContentDescription("Capturar amostra").performScrollTo().performClick()
         ui.onNodeWithText("Captura simulada · ISO 110").assertExists()
@@ -115,6 +127,7 @@ class SpatialJourneyTest {
         capture("13-materials")
         ui.onNodeWithText("Tema, direção e acessibilidade").performScrollTo().performClick()
         ui.onNodeWithText("Preferências.").assertExists()
+        ui.onNodeWithText("Concluir").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         capture("14-preferences")
         ui.onNodeWithText("Reduzir transparência").performScrollTo().performClick()
         ui.onNodeWithText("Reduzir movimento").performScrollTo().performClick()

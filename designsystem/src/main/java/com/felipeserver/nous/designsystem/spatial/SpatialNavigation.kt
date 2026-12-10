@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
@@ -38,6 +40,25 @@ fun SpatialSplitBar(actions: List<NousAction>, onAction: (String) -> Unit, overf
         }
     }
 }
+/** Stable partition; reserve one slot for overflow and keep selection visible
+ * whenever two touch targets fit. Preserve source order within each group. */
+internal object SpatialDockPolicy {
+    fun visible(ids: List<String>, selectedId: String, slots: Int, compact: Boolean): List<String> {
+        require(ids.distinct().size == ids.size)
+        if (ids.isEmpty() || slots <= 0) return emptyList()
+        val limit = minOf(slots, 4)
+        val count = when {
+            ids.size == 1 -> 1
+            compact -> if (limit >= 2) 1 else 0
+            ids.size > limit -> limit - 1
+            else -> ids.size
+        }
+        if (count == 0) return emptyList()
+        val chosen = ids.take(count).toMutableList()
+        if (selectedId in ids && selectedId !in chosen) chosen[chosen.lastIndex] = selectedId
+        return ids.filter { it in chosen }
+    }
+}
 @Composable
 fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelect: (String) -> Unit,
     moreLabel: String, modifier: Modifier = Modifier, compact: Boolean = false, vertical: Boolean = false) {
@@ -45,10 +66,10 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
     var overflow by remember { mutableStateOf(false) }
     BoxWithConstraints(modifier) {
         val narrow = LocalDensity.current.fontScale > 1.3f || maxWidth < 300.dp
-        val cap = ((maxWidth - 16.dp) / 48.dp).toInt().coerceAtLeast(1)
-        val count = if (compact) 1 else minOf(4, cap).let { if (destinations.size > it) (it - 1).coerceAtLeast(0) else it }
-        val shown = if (compact) destinations.filter { it.id == selectedId }.take(1) else destinations.take(count)
-        val rest = destinations.filter { d -> shown.none { it.id == d.id } }
+        val cap = ((maxWidth - 8.dp + 2.dp) / 50.dp).toInt().coerceAtLeast(1)
+        val visibleIds = SpatialDockPolicy.visible(destinations.map { it.id }, selectedId, cap, compact)
+        val shown = destinations.filter { it.id in visibleIds }
+        val rest = destinations.filter { it.id !in visibleIds }
         if (vertical) {
             NousAdaptiveNavigation(destinations, selectedId, onSelect, vertical = true)
         } else SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Navigation, estimatedBackdrop = NousColors.Canvas) {
@@ -66,17 +87,24 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                                 Icon(item.icon, contentDescription = item.label, tint = NousColors.Ink)
                                 if (selected && !compact && !narrow && shown.size <= 2) {
                                     Spacer(Modifier.width(6.dp))
-                                    Text(item.label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                                    Text(item.label, Modifier.widthIn(max = 96.dp), style = MaterialTheme.typography.labelMedium,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
                     }
                 }
                 if (rest.isNotEmpty()) Box {
-                    NousIconButton(NousIcons.More, moreLabel, { overflow = true })
+                    val selectedInOverflow = rest.firstOrNull { it.id == selectedId }
+                    NousIconButton(NousIcons.More, if (selectedInOverflow == null) moreLabel
+                        else "$moreLabel · ${selectedInOverflow.label}", { overflow = true })
                     NousDropdownMenu(overflow, { overflow = false }) {
                         rest.forEach { item ->
-                            DropdownMenuItem(text = { Text(item.label) }, onClick = { overflow = false; onSelect(item.id) })
+                            DropdownMenuItem(text = { Text(item.label) },
+                                modifier = Modifier.semantics { selected = item.id == selectedId },
+                                leadingIcon = { Icon(item.icon, null) },
+                                trailingIcon = if (item.id == selectedId) { { Icon(NousIcons.Check, null) } } else null,
+                                onClick = { overflow = false; onSelect(item.id) })
                         }
                     }
                 }
