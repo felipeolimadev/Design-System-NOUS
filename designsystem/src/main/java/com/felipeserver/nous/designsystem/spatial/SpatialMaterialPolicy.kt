@@ -6,6 +6,9 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
 import com.felipeserver.nous.designsystem.foundation.NousPalette
+import com.felipeserver.nous.designsystem.materials.NousGlassStyle
+import com.felipeserver.nous.designsystem.materials.NousMaterial
+import com.felipeserver.nous.designsystem.materials.NousOpticalQuality
 
 /** Candidate solid finishes. No new renderer or public Haze dependency.
  * Light always comes from the upper edge; the gradient stays behind content.
@@ -48,8 +51,8 @@ internal object SpatialFinishPolicy {
             SpatialMaterial.Graphite -> .06f to .10f
             SpatialMaterial.Mineral -> .075f to .045f
             // Opaque substitutes for optical materials. No simulated transparency.
-            SpatialMaterial.Frost -> .04f to .025f
-            SpatialMaterial.Optical -> .025f to .035f
+            SpatialMaterial.Frost -> .10f to .015f
+            SpatialMaterial.Optical -> .025f to .075f
         }
         fun safeTint(tint: Color, strength: Float): Color {
             val candidate = tint.copy(alpha = strength).compositeOver(base)
@@ -69,5 +72,59 @@ internal object SpatialFinishPolicy {
         }
         return SpatialFinish(base, foreground, safeTint(Color.White, strengths.first),
             safeTint(Color.Black, strengths.second), border, elevation)
+    }
+}
+
+/** Experimental optical settings independent of legacy presets. Scrim is
+ * composited ABOVE the sampled glass, BELOW content; it is not a GPU sample.
+ * Bound contrast for opaque sRGB backdrops by testing black and white, which
+ * bound every channel after source-over. This model does not certify actual
+ * device pixels, disabled controls, custom foregrounds, or HDR rendering. */
+@Immutable
+internal data class SpatialOpticalFinish(
+    val material: NousMaterial,
+    val style: NousGlassStyle,
+    val scrim: Color
+)
+
+internal object SpatialOpticalPolicy {
+    fun resolve(material: SpatialMaterial, quality: NousOpticalQuality,
+        palette: NousPalette): SpatialOpticalFinish? {
+        if (quality == NousOpticalQuality.Opaque) return null
+        val (kind, diffusion, refraction) = when (material) {
+            SpatialMaterial.Frost -> Triple(NousMaterial.Regular, .92f, .15f)
+            SpatialMaterial.Optical -> Triple(NousMaterial.Thin, .24f, .44f)
+            else -> return null
+        }
+        val minimum = if (material == SpatialMaterial.Frost) .54f else .20f
+        val veil = safeScrim(palette.ink, palette.surface, minimum) ?: return null
+        return SpatialOpticalFinish(kind,
+            NousGlassStyle(if (quality == NousOpticalQuality.Balanced) diffusion * .8f else diffusion,
+                if (quality == NousOpticalQuality.Balanced) refraction * .5f else refraction), veil)
+    }
+
+    /** Null means even the solid base cannot meet the conservative target. */
+    fun safeScrim(foreground: Color, base: Color, minimum: Float): Color? {
+        require(minimum in 0f..1f)
+        if (SpatialFinishPolicy.contrast(foreground, base) < 4.6f) return null
+        fun acceptable(alpha: Float): Boolean {
+            val veil = base.copy(alpha = alpha)
+            val black = veil.compositeOver(Color.Black)
+            val white = veil.compositeOver(Color.White)
+            // Opposite luminance sides can conceal an intermediate low-contrast
+            // background even when both endpoints meet the ratio separately.
+            val l = foreground.luminance()
+            if (l in black.luminance()..white.luminance()) return false
+            return SpatialFinishPolicy.contrast(foreground, black) >= 4.6f &&
+                SpatialFinishPolicy.contrast(foreground, white) >= 4.6f
+        }
+        if (acceptable(minimum)) return base.copy(alpha = minimum)
+        var low = minimum
+        var high = 1f
+        repeat(14) {
+            val mid = (low + high) / 2f
+            if (acceptable(mid)) high = mid else low = mid
+        }
+        return base.copy(alpha = high)
     }
 }

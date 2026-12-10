@@ -45,6 +45,12 @@ internal fun resolveGlassMode(material: NousMaterial, reduce: Boolean, opticalAv
 private fun canSample() = Build.VERSION.SDK_INT >= 33 && !LocalReduceTransparency.current &&
     !LocalInspectionMode.current && LocalView.current.isHardwareAccelerated
 
+/** Internal capability check for experimental callers. A missing host must
+ * use the caller's own opaque finish, not a generic glass fallback. */
+@Composable
+internal fun isNousOpticalHostAvailable(): Boolean =
+    LocalNousHazeState.current != null && canSample()
+
 /** Place scrollable content in background; place floating controls in content, outside the sampled source. */
 @Composable
 fun NousGlassHost(modifier: Modifier = Modifier, background: @Composable BoxScope.() -> Unit,

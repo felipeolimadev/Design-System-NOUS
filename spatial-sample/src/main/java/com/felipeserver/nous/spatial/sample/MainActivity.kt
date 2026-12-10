@@ -203,16 +203,28 @@ private fun ComponentGallery(note: String, onNote: (String) -> Unit, onContext: 
     NousActionButton("Carregando", {}, loading = true)
     NousActionButton("Indisponível", {}, enabled = false)
     Section("04 / MATERIAIS")
-    NousGlassHost(Modifier.fillMaxWidth().height(245.dp), background = {
+    NousGlassHost(Modifier.fillMaxWidth().height(245.dp).testTag("spatial-material-lab"), background = {
         Column(Modifier.fillMaxSize()) {
-            listOf(NousColors.OliveSoft, NousColors.Clay, NousColors.Canvas).forEach { c ->
-                Box(Modifier.weight(1f).fillMaxWidth().background(c))
+            // Repeated hard boundaries expose diffusion versus refraction on the
+            // same backdrop, including contrast extremes (synthetic colors).
+            repeat(2) {
+                Row(Modifier.weight(1f).fillMaxWidth()) {
+                    listOf(Color.Black, NousColors.Clay, NousColors.OliveSoft, Color.White).forEach { c ->
+                        Box(Modifier.weight(1f).fillMaxHeight().background(c))
+                    }
+                }
             }
         }
     }, content = {
         Column(Modifier.align(Alignment.Center).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Navigation, Modifier.fillMaxWidth(), NousColors.Canvas) { Text("Frost · vidro fosco", Modifier.padding(16.dp)) }
-            SpatialSurface(SpatialMaterial.Optical, SpatialLayer.Contextual, Modifier.fillMaxWidth(), NousColors.Canvas) { Text("Optical · vidro claro", Modifier.padding(16.dp)) }
+            SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Navigation, Modifier.fillMaxWidth(), NousColors.Canvas) { Column(Modifier.padding(16.dp)) {
+                Text("Frost · vidro fosco", style = MaterialTheme.typography.titleMedium)
+                Text("Difusão · navegação", style = MaterialTheme.typography.labelMedium)
+            } }
+            SpatialSurface(SpatialMaterial.Optical, SpatialLayer.Contextual, Modifier.fillMaxWidth(), NousColors.Canvas) { Column(Modifier.padding(16.dp)) {
+                Text("Optical · vidro claro", style = MaterialTheme.typography.titleMedium)
+                Text("Refração · contexto", style = MaterialTheme.typography.labelMedium)
+            } }
         }
     })
     SpatialMaterial.entries.filter { it != SpatialMaterial.Optical && it != SpatialMaterial.Frost }.forEach { material ->

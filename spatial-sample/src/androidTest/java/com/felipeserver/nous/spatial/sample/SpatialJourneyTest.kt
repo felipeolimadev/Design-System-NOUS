@@ -127,7 +127,9 @@ class SpatialJourneyTest {
         capture("12-morph-menu")
         ui.onNodeWithText("Nova coleção").performClick()
         ui.onNodeWithText("Nova coleção").assertExists()
-        ui.onNodeWithText("Frost · vidro fosco").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("spatial-material-lab").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Frost · vidro fosco").assertIsDisplayed()
+        ui.onNodeWithText("Optical · vidro claro").assertIsDisplayed()
         capture("13-materials")
         ui.onNodeWithText("Tema, direção e acessibilidade").performScrollTo().performClick()
         ui.onNodeWithText("Preferências.").assertExists()
@@ -139,7 +141,9 @@ class SpatialJourneyTest {
         ui.onNodeWithText("Reduzir movimento").assertIsOn()
         ui.onNodeWithText("Concluir").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
         ui.waitUntil(5000) { ui.onAllNodesWithText("Preferências.").fetchSemanticsNodes().isEmpty() }
-        ui.onNodeWithText("Frost · vidro fosco").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("spatial-material-lab").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Frost · vidro fosco").assertIsDisplayed()
+        ui.onNodeWithText("Optical · vidro claro").assertIsDisplayed()
         capture("15-materials-reduced")
     }
 }

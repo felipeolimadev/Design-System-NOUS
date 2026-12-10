@@ -88,11 +88,17 @@ fun SpatialSurface(material: SpatialMaterial, layer: SpatialLayer, modifier: Mod
     val shape = if (allowedLayer) SpatialGeometry.capsule else RoundedCornerShape(art.panelRadius.dp)
     val finish = SpatialFinishPolicy.resolve(material, layer, NousColors.current, art)
     val foreground = finish.foreground
-    if (optical && allowedLayer && quality != NousOpticalQuality.Opaque &&
+    val available = isNousOpticalHostAvailable()
+    val glass = if (optical && allowedLayer && available &&
         NousMaterialPolicy.allowsOptics(foreground, estimatedBackdrop)) {
-        CompositionLocalProvider(LocalContentColor provides foreground) {
-            NousOpticalSurface(if (material == SpatialMaterial.Frost) NousOpticalProfile.Frost else NousOpticalProfile.Clear,
-                modifier, quality, estimatedBackdrop, content)
+        SpatialOpticalPolicy.resolve(material, quality, NousColors.current)
+    } else null
+    if (glass != null) {
+        CompositionLocalProvider(LocalContentColor provides foreground,
+            LocalNousGlassStyle provides glass.style, LocalNousOpticalQuality provides quality) {
+            NousGlassSurface(modifier, glass.material, SpatialGeometry.capsule) {
+                Box(Modifier.background(glass.scrim), propagateMinConstraints = true, content = content)
+            }
         }
     } else {
         Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,
