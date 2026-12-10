@@ -15,3 +15,8 @@
 - Added shared foundations, actions, navigation, surfaces, inputs, feedback, settings and layout patterns.
 - Added catalog, proposed brand concepts, test sources and CI/publication workflows.
 - Conservative opaque fallback; visual and build verification pending.
+
+## NOUS — registro contínuo
+
+<!-- NOUS-CHANGELOG-ENTRIES -->
+- [hybrid-changelog-v1] [experiment/organic-spatial] **Melhorias:** O histórico de mudanças combina notas registradas pelos agentes e commits não documentados, organizado por categoria na release e no Updates.
