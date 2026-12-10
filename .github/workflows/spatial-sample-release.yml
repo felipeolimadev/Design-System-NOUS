@@ -1,0 +1,58 @@
+name: Publish approved Spatial Sample APK
+on:
+  push:
+    branches: ['experiment/organic-spatial']
+    paths: ['.github/workflows/spatial-sample-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    if: github.ref == 'refs/heads/experiment/organic-spatial'
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_RUN: '48454679351'
+      SOURCE_SHA: '16178e346e577046a1646e6e5f6544d1fe9b1c65'
+      SOURCE_ARTIFACT: '16358533608'
+      SOURCE_DIGEST: '88b0022983cf7f04f5d8b2feeeb2301ebb49f3c9a9e5bf5aeccaeae62948db52'
+      TAG: 'spatial-sample-ci-68-1'
+    steps:
+      - name: Verify approved source and repository privacy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" = true
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e --arg sha "$SOURCE_SHA" '.conclusion == "success" and .head_sha == $sha and .head_branch == "experiment/organic-spatial"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$SOURCE_ARTIFACT" | jq -e --arg digest "sha256:$SOURCE_DIGEST" '.expired == false and .digest == $digest and .name == "NOUS-Spatial-Sample-68-1.apk"'
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ env.SOURCE_ARTIFACT }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/spatial-release
+          skip-decompress: true
+          digest-mismatch: error
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;36.0.0
+      - name: Publish original signed APK as private prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/spatial-release"
+          apk=NOUS-Spatial-Sample-68-1.apk
+          test -s "$apk"
+          printf '%s  %s\n' "$SOURCE_DIGEST" "$apk" | sha256sum -c -
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -n "$signer"
+          "$signer" verify --verbose --print-certs "$apk" > signing.txt
+          sha256sum "$apk" > SHA256SUMS.txt
+          jq -n --arg sha "$SOURCE_SHA" --arg run "$SOURCE_RUN" --arg artifact "$SOURCE_ARTIFACT" '{app:"NOUS Spatial Sample",commit:$sha,source_run:$run,artifact_id:$artifact,experimental:true}' > build-info.json
+          printf 'Organic Spatial experimental sample. Original APK from approved workflow #68.\n\nSource commit: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nPrivate prerelease; no stable Maven publication. Visual/device approval pending.\n' "$SOURCE_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$SOURCE_RUN" > notes.md
+          gh release create "$TAG" "$apk" SHA256SUMS.txt signing.txt build-info.json --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false --title "NOUS Spatial Sample — Experimental #68.1" --notes-file notes.md
