@@ -34,3 +34,23 @@ dependencies {
     implementation(libs.compose.preview)
     debugImplementation(libs.compose.tooling)
 }
+
+val nousSigningPath = providers.environmentVariable("NOUS_SIGNING_KEYSTORE_PATH").orNull
+val nousSigningStorePassword = providers.environmentVariable("NOUS_SIGNING_STORE_PASSWORD").orNull
+val nousSigningAlias = providers.environmentVariable("NOUS_SIGNING_KEY_ALIAS").orNull
+val nousSigningKeyPassword = providers.environmentVariable("NOUS_SIGNING_KEY_PASSWORD").orNull
+val nousSigningValues = listOf(nousSigningPath, nousSigningStorePassword, nousSigningAlias, nousSigningKeyPassword)
+if (nousSigningValues.any { it != null }) {
+    require(nousSigningValues.all { !it.isNullOrBlank() }) { "Incomplete NOUS signing configuration" }
+    require(file(requireNotNull(nousSigningPath)).isFile) { "NOUS signing keystore missing" }
+    android {
+        signingConfigs.create("nousUnified") {
+            storeFile = file(requireNotNull(nousSigningPath))
+            storeType = "PKCS12"
+            storePassword = nousSigningStorePassword
+            keyAlias = nousSigningAlias
+            keyPassword = nousSigningKeyPassword
+        }
+        buildTypes.getByName("debug").signingConfig = signingConfigs.getByName("nousUnified")
+    }
+}
