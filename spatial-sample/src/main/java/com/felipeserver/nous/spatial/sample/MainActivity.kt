@@ -32,6 +32,7 @@ import com.felipeserver.nous.designsystem.iconography.*
 import com.felipeserver.nous.designsystem.materials.*
 import com.felipeserver.nous.designsystem.motion.*
 import com.felipeserver.nous.designsystem.spatial.*
+import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
