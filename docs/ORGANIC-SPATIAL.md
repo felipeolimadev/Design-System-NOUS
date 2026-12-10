@@ -11,3 +11,7 @@ Product mockups: Hub workspace/dashboard; Orbit content-first browser with botto
 Review gates: compare light/dark, 3 material balances, narrow/expanded, RTL, 200% text, keyboard and back behavior, TalkBack, contrast on changing backgrounds, reduced motion/transparency, hardware performance, approved screenshot goldens. Motion morphing is initially animateContentSize, not shared-element geometry; further merge/separate/dock transitions and advanced panel families remain planned. Do not claim complete based on a prototype. Only after visual approval and CI/device evidence: integrate progressively, preserve remote Maven package and API29.
 
 Further component backlog: adaptive sidebar, anchored popover, stacked sheets, option wheel/jog wheel, physical switch, selection toolbar anchored to actual text, filter capsule, masonry, media canvas, editorial reading surface, inline undo/status animation, custom icon family, accessibility system policy, benchmarks. Existing components can be used for basic behavior but require distinct review. 
+
+## Master execution backlog
+
+See [ORGANIC-SPATIAL-TODO.md](ORGANIC-SPATIAL-TODO.md) for the detailed Portuguese task plan, acceptance gates, dependency map, linked Figma concepts and original visual diagrams. The private sample prerelease #68.1 is an authorized experimental delivery only, not approval to merge or publish Maven/stable artifacts.
