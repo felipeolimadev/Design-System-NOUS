@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   preflight:
-    runs-on: ${{ github.repository_owner == 'felipeolimadev' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && vars.NOUS_RUNNER_MODE != 'hosted' && fromJSON('["self-hosted","Linux","ARM64","nous-vm"]') || fromJSON('["ubuntu-latest"]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

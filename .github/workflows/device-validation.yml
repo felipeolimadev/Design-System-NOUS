@@ -19,43 +19,27 @@ concurrency:
   cancel-in-progress: true
 jobs:
   compile:
-    runs-on: ${{ github.repository_owner == 'felipeolimadev' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && vars.NOUS_RUNNER_MODE != 'hosted' && fromJSON('["self-hosted","Linux","ARM64","nous-vm"]') || fromJSON('["ubuntu-latest"]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Use preinstalled ARM64 JDK and shared build lock
-        if: ${{ runner.environment == 'self-hosted' }}
-        shell: bash
-        env:
-          NOUS_JAVA_VERSION: "21"
-        run: |
-          set -euo pipefail
-          case "$NOUS_JAVA_VERSION" in 17|21) ;; *) echo "Unsupported local JDK"; exit 1;; esac
-          jdk="/usr/lib/jvm/java-$NOUS_JAVA_VERSION-openjdk-arm64"
-          test -x "$jdk/bin/java"
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
-          echo "NOUS_BUILD_LOCK=/var/lib/nous-runner/build.lock" >> "$GITHUB_ENV"
-          "$jdk/bin/java" -version
       - uses: actions/setup-java@v4
-        if: ${{ runner.environment != 'self-hosted' }}
         with:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
-          cache-disabled: ${{ runner.environment == 'self-hosted' }}
+          cache-disabled: false
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - uses: android-actions/setup-android@v3
-        if: ${{ runner.environment != 'self-hosted' }}
         with:
           packages: platform-tools
       - name: Ensure Android compile platform
         run: |
           if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'; fi
       - name: Compile instrumentation APK once
-        run: flock -w 1800 "${NOUS_BUILD_LOCK:-$RUNNER_TEMP/nous-build.lock}" gradle :designsystem:assembleDebugAndroidTest --build-cache --stacktrace
+        run: gradle :designsystem:assembleDebugAndroidTest --build-cache --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: instrumentation-apk
