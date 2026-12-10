@@ -18,13 +18,9 @@ concurrency:
   group: design-devices-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  device:
-    runs-on: ubuntu-24.04
+  compile:
+    runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        api: ${{ fromJSON(github.event_name == 'pull_request' && '[35]' || '[29,31,35]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -42,6 +38,33 @@ jobs:
       - name: Ensure Android compile platform
         run: |
           if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'; fi
+      - name: Compile instrumentation APK once
+        run: gradle :designsystem:assembleDebugAndroidTest --build-cache --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instrumentation-apk
+          path: designsystem/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
+          retention-days: 2
+  device:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(github.event_name == 'pull_request' && '[35]' || '[29,31,35]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: instrumentation-apk
+          path: instrumentation-apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -93,7 +116,7 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            bash tools/device-validation.sh
+            bash tools/device-validation.sh instrumentation-apk
       - name: Compare approved golden files
         run: |
           python3 -m pip install Pillow==11.3.0

@@ -20,6 +20,7 @@ jobs:
         with:
           gradle-version: '9.6.0'
           cache-disabled: false
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -47,7 +48,7 @@ jobs:
           python3 tools/generate_tokens.py --check
           python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Build, lint and test
-        run: gradle --profile :nous-lint:test :nous-lint:jar :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleRelease :designsystem:assembleDebugAndroidTest
+        run: gradle --profile :nous-lint:test :nous-lint:jar :designsystem:testDebugUnitTest :designsystem:lintDebug :designsystem:assembleRelease
       - name: Check public JVM ABI against published baseline
         run: |
           python3 tools/fetch_maven_artifact.py 0.1.0-dev.11.1 "$RUNNER_TEMP/nous-baseline.aar"

@@ -16,6 +16,7 @@ jobs:
         with:
           gradle-version: '9.6.0'
           cache-read-only: true
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools

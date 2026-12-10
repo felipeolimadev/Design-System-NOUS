@@ -24,6 +24,7 @@ jobs:
         with:
           gradle-version: '9.6.0'
           cache-disabled: false
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -65,7 +66,15 @@ jobs:
           echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
           echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
       - name: Build, lint and test
-        run: gradle --profile :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Main publication workflow performs the library gates; this job only prepares catalog.
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            gradle --profile :catalog:assembleDebug --stacktrace
+          else
+            gradle --profile :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
+          fi
       - name: Prepare single APK
         shell: bash
         run: |
@@ -127,6 +136,7 @@ jobs:
       - name: Publish verified catalog prerelease
         env:
           GH_TOKEN: ${{ github.token }}
+          NOUS_CATALOG_PROFILE: ${{ github.event_name == 'push' && 'catalog-only' || 'validated' }}
         shell: bash
         run: |
           bash tools/publish-ci-apk.sh NOUS-Catalog "$RUNNER_TEMP/catalog-release/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
