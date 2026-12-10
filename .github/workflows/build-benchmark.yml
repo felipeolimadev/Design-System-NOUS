@@ -1,8 +1,5 @@
 name: NOUS library benchmarks
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/build-benchmark.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   benchmark:
-    uses: felipeolimadev/NOUS-Build-Infrastructure/.github/workflows/library-benchmark.yml@5b63250c67c5a12927d1b64fec952a3e3d755262
+    uses: felipeolimadev/NOUS-Build-Infrastructure/.github/workflows/library-benchmark.yml@53e2fed9737a9c05582d790aa34f143c68531620
     with:
       tasks: ':designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug'
       repetitions: 5
