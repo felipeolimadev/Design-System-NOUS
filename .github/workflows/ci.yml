@@ -42,7 +42,7 @@ jobs:
           python3 tools/generate_tokens.py --check
           python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Build, lint and test
-        run: gradle :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
+        run: gradle :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :spatial-sample:assembleDebug :spatial-sample:lintDebug :designsystem:assembleDebugAndroidTest --stacktrace
       - name: Prepare single APK
         shell: bash
         run: |
@@ -61,6 +61,28 @@ jobs:
           path: ${{ runner.temp }}/NOUS-Catalog-debug-${{ github.run_number }}-${{ github.run_attempt }}.apk
           archive: false
           if-no-files-found: error
+      - name: Prepare and verify Spatial Sample APK
+        if: github.ref == 'refs/heads/experiment/organic-spatial'
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(spatial-sample/build/outputs/apk/debug/*.apk)
+          test "${#apks[@]}" -eq 1
+          out="$RUNNER_TEMP/NOUS-Spatial-Sample-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+          cp -- "${apks[0]}" "$out"
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -n "$signer"
+          "$signer" verify --verbose "$out"
+          sha256sum "$out" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Spatial Sample APK directly
+        if: github.ref == 'refs/heads/experiment/organic-spatial'
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ runner.temp }}/NOUS-Spatial-Sample-${{ github.run_number }}-${{ github.run_attempt }}.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,6 +90,7 @@ jobs:
           path: |
             designsystem/build/reports/
             catalog/build/reports/
+            spatial-sample/build/reports/
   publish-catalog:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
