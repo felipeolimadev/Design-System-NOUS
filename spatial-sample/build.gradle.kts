@@ -2,6 +2,18 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+val nousPath = providers.environmentVariable("NOUS_SIGNING_KEYSTORE_PATH").orNull
+val nousStore = providers.environmentVariable("NOUS_SIGNING_STORE_PASSWORD").orNull
+val nousAlias = providers.environmentVariable("NOUS_SIGNING_KEY_ALIAS").orNull
+val nousPassword = providers.environmentVariable("NOUS_SIGNING_KEY_PASSWORD").orNull
+val nousSigned = listOf(nousPath,nousStore,nousAlias,nousPassword).all { !it.isNullOrBlank() }
+val nousRun = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toLongOrNull()
+val nousAttempt = providers.environmentVariable("GITHUB_RUN_ATTEMPT").orNull?.toLongOrNull()
+val nousCode = if (nousRun != null && nousAttempt != null) {
+    require(nousRun in 1L..2_099_999L && nousAttempt in 1L..999L)
+    (nousRun*1000+nousAttempt).toInt()
+} else 1
+
 android {
     namespace = "com.felipeserver.nous.spatial.sample"
     compileSdk = 37
@@ -10,8 +22,8 @@ android {
         minSdk = 29
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 1
-        versionName = "0.1.0-experimental"
+        versionCode = nousCode
+        versionName = if (nousRun != null) "0.1.0-experimental-ci.$nousRun.$nousAttempt" else "0.1.0-experimental"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -28,4 +40,18 @@ dependencies {
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.test)
     androidTestImplementation(libs.androidx.junit)
+}
+
+if (nousSigned) {
+    require(file(requireNotNull(nousPath)).isFile)
+    android {
+        signingConfigs.create("nousUnified") {
+            storeFile = file(requireNotNull(nousPath))
+            storeType = "PKCS12"
+            storePassword = nousStore
+            keyAlias = nousAlias
+            keyPassword = nousPassword
+        }
+        buildTypes.getByName("debug").signingConfig = signingConfigs.getByName("nousUnified")
+    }
 }

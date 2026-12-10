@@ -22,6 +22,7 @@ jobs:
         with:
           gradle-version: '9.6.0'
           cache-disabled: false
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -42,8 +43,45 @@ jobs:
         run: |
           python3 tools/generate_tokens.py --check
           python3 -m unittest discover -s tools -p 'test_*.py'
+      - name: Retrieve NOUS signing secrets from Bitwarden
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/experiment/organic-spatial') && github.event_name != 'pull_request'
+        uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3
+        with:
+          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            7cf9150f-a199-46b0-a602-b51c00d50740 > NOUS_SIGNING_KEYSTORE_BASE64
+            264d5538-e35a-4f86-83db-b51c00d530e9 > NOUS_SIGNING_STORE_PASSWORD
+            6166bf5c-3e93-4597-8e9e-b51c00d553db > NOUS_SIGNING_KEY_ALIAS
+            f6a91f67-e8d2-42a2-a4db-b51c00d581cc > NOUS_SIGNING_KEY_PASSWORD
+            6fe0977c-29d7-4b51-a3db-b51c00d5b7fa > NOUS_SIGNING_SHA256
+            98af6278-4b21-4368-8cf3-b51c00d5caf4 > NOUS_SIGNING_SHA1
+      - name: Prepare and verify unified signing key
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/experiment/organic-spatial') && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
+          echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
+          echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
       - name: Build, lint and test
         run: gradle :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :spatial-sample:assembleDebug :spatial-sample:lintDebug :designsystem:assembleDebugAndroidTest --stacktrace
+      - name: Verify unified sample signer
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/experiment/organic-spatial') && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -n "$signer"
+          shopt -s nullglob
+          apks=(spatial-sample/build/outputs/apk/debug/*.apk)
+          (( ${#apks[@]} == 1 ))
+          python3 tools/nous_signing.py verify "${apks[0]}" "$signer"
+      - name: Remove temporary signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/nous-signing"
+          for name in NOUS_SIGNING_KEYSTORE_BASE64 NOUS_SIGNING_STORE_PASSWORD NOUS_SIGNING_KEY_PASSWORD NOUS_SIGNING_KEYSTORE_PATH; do echo "$name=" >> "$GITHUB_ENV"; done
       - name: Prepare single APK
         shell: bash
         run: |
