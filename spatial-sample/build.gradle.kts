@@ -6,7 +6,9 @@ val nousPath = providers.environmentVariable("NOUS_SIGNING_KEYSTORE_PATH").orNul
 val nousStore = providers.environmentVariable("NOUS_SIGNING_STORE_PASSWORD").orNull
 val nousAlias = providers.environmentVariable("NOUS_SIGNING_KEY_ALIAS").orNull
 val nousPassword = providers.environmentVariable("NOUS_SIGNING_KEY_PASSWORD").orNull
-val nousSigned = listOf(nousPath,nousStore,nousAlias,nousPassword).all { !it.isNullOrBlank() }
+val nousSigningValues = listOf(nousPath, nousStore, nousAlias, nousPassword)
+val nousSigned = nousSigningValues.all { !it.isNullOrBlank() }
+require(nousSigningValues.none { it != null } || nousSigned) { "Incomplete NOUS signing configuration" }
 val nousRun = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toLongOrNull()
 val nousAttempt = providers.environmentVariable("GITHUB_RUN_ATTEMPT").orNull?.toLongOrNull()
 val nousCode = if (nousRun != null && nousAttempt != null) {
