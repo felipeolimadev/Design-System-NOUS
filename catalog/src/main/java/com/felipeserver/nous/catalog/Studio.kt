@@ -46,7 +46,7 @@ private fun Studio(onLegacy: () -> Unit = {}) {
     var rtl by rememberSaveable { mutableStateOf(false) }
     var profileId by rememberSaveable { mutableStateOf(NousProductProfile.Editorial.name) }
     var page by rememberSaveable { mutableStateOf("Components") }
-    val pages = listOf("Foundations", "Components", "Optical Lab", "Motion Lab", "Accessibility Lab", "Product Gallery", "Visual Review", "Performance Lab")
+    val pages = listOf("Foundations", "Components", "Optical Lab", "Motion Lab", "Accessibility Lab", "Product Gallery", "Visual Review", "Performance Lab", "Organic Spatial")
     val density = LocalDensity.current
     NousProductTheme(NousProductProfile.valueOf(profileId), dark, reduce, motion) {
         CompositionLocalProvider(LocalDensity provides Density(density.density, scale),
@@ -82,6 +82,7 @@ private fun Studio(onLegacy: () -> Unit = {}) {
                             NousTheme(dark, reduce, motion) { ProductLab(NousProductProfile.Editorial) }
                             ProductLab(NousProductProfile.valueOf(profileId))
                         }
+                        "Organic Spatial" -> SpatialLab(dark, reduce, motion)
                         else -> PerformanceLab()
                     }
                 }
