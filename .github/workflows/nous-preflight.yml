@@ -1,0 +1,32 @@
+name: NOUS reusable preflight
+on:
+  workflow_call:
+    inputs:
+      python-tests:
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check shell scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d tools ]]; then
+            find tools -name '*.sh' -type f -print0 | xargs -0 -r -n1 bash -n
+          fi
+      - name: Check Python source
+        if: inputs.python-tests
+        run: |
+          if [[ -d tools ]]; then python3 -m compileall -q tools; fi
+      - name: Run sync authorization and provenance tests
+        if: inputs.python-tests
+        run: |
+          if [[ -f tools/test_sync_design_system_auth.py ]]; then python3 tools/test_sync_design_system_auth.py; fi
