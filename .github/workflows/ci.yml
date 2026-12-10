@@ -41,10 +41,23 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Build, lint and test
         run: gradle :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :designsystem:assembleDebugAndroidTest --stacktrace
-      - uses: actions/upload-artifact@v4
+      - name: Prepare single APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(catalog/build/outputs/apk/debug/*.apk)
+          if (( ${#apks[@]} != 1 )); then
+            echo "::error::Expected exactly one APK, found ${#apks[@]}"
+            exit 1
+          fi
+          cp -- "${apks[0]}" "$RUNNER_TEMP/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+      - name: Upload APK directly
+        uses: actions/upload-artifact@v7
         with:
-          name: nous-catalog-debug
-          path: catalog/build/outputs/apk/debug/*.apk
+          path: ${{ runner.temp }}/NOUS-Catalog-debug-${{ github.run_number }}-${{ github.run_attempt }}.apk
+          archive: false
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

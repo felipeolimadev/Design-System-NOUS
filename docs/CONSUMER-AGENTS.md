@@ -26,3 +26,7 @@ The private repository [NOUS-DesignSystem](https://github.com/felipeolimadev/Des
 ## Migration / acceptance
 
 Capture current visual and behavioral baselines; migrate one screen or family at a time. Keep app-specific logic and data intact. Verify light/dark, large text, accessibility, keyboard, RTL, transparency and regression behavior. Remove legacy components and direct engine dependencies only after every call site is migrated and tests pass. Report unverified checks and visual differences in the PR. Do not make broad visual redesigns as part of a mechanical migration.
+
+## GitHub Actions APK artifacts
+
+Upload each distributable APK as a single raw `.apk` file using `actions/upload-artifact@v7` with `archive: false`. Use a unique filename including run number and attempt (or equivalent immutable build identity). Require exactly one intended APK per upload; fail on missing or ambiguous outputs. Keep reports, checksums and provenance as separate archived artifacts; preserve signing, tests and mandatory remote Design System synchronization. Do not create public releases to deliver CI APKs.
