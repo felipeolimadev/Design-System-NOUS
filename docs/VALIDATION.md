@@ -10,3 +10,7 @@ Development CI and Maven publication have succeeded for earlier revisions; verif
 6. Set `nousVersion` in gradle.properties, update CHANGELOG, and after green CI/device sign-off run `git tag v0.1.0` and `git push origin v0.1.0`. Workflow validates tag/version, builds and publishes. Check package access and consume from a clean independent project. Do not declare 1.0 until API and visuals are approved.
 
 The CI is configured to upload a debug APK and reports; artifacts only exist after a successful run. Development publications are automatic; stable tags remain separately approved.
+
+## Independent Maven smoke build
+
+The `smoke-consumer` is a standalone Gradle build (`gradle -p smoke-consumer assembleDebug -PnousSmokeVersion=<published-version> --refresh-dependencies`). It has its own `gradle.properties`, because the parent project's JVM settings are not inherited. Use a 3 GiB Gradle heap and at most two workers to avoid D8 heap exhaustion on CI. Keep the authenticated POM provenance check and independent consumer build as required development publication gates. Device/emulator validation is a separate workflow; it is not required to assemble consumer APKs, but device/visual evidence remains necessary for stable release approval.
