@@ -65,3 +65,27 @@ Provisional design judgment; no human usability study or physical device evidenc
 ## Task-first candidates
 
 Opt-in sample preferences "Composição por tarefa (P0)"; original default and existing journeys/direction studies preserved. Hub quiet active model with explicit action, inline metrics, no generic dock; Orbit actual routing simulation with URL, destination and presentation instead of fictional browser feed; Folio quiet continuation/progress and reading return control; Lens larger synthetic scene and persistent capture/ISO bar without generic dock. No consumer business logic or new public API. Orbit intentionally changes task/content, so comparison is qualitative, not controlled causality. Six new captures/theme/API, 192 expected, ten comparison boards/API; primary action visibility/48dp checks, simulated routing, reading, capture. Chrome budget measurements, enlarged text, actual review and owner decision remain open. No checkbox completed prematurely.
+
+
+## Review of task-first candidates — 18c7652
+
+Evidence: [Android validation](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661369085) build and sample publication passed; [device review](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950) passed. Downloaded original artifacts [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950/artifacts/16463171772), [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950/artifacts/16463806316). Verified 96 PNGs per API, both quality files empty, 20 successful instrumentation test executions (5 tests x 2 themes x 2 APIs). Reviewed all 20 before/after boards and API35 material and gallery boards in both themes, plus enabled routing result in API35 light. No inline screenshots in chat.
+
+| Fixture | Baseline vs candidate | Decision |
+|---|---|---|
+| Hub | Two visible recent model entries become three fully visible; explicit Open model action, quieter metrics and less bottom chrome. | Retain task-first layout; reduce repeated surfaces/dividers; emphasize actual model status. |
+| Orbit | Fictional article/feed replaced by synthetic URL/destination/presentation. Disabled action visible until valid URL; valid URL result confirms selected route and presentation. | Retain routing model. Improve destination affordance (chevron/label), keep requested presentation distinct from browser capability, explore compact actionable link sheet. No claim about actual browser compatibility. Not equivalent content, so only qualitative comparison. |
+| Folio | Third item now fully visible in library; article content unchanged, less competing accent and reader dock removed. Candidate still has generic cards/dock in library, much unused space below short article, return control at bottom. | Retain calm reading plane, restore restrained editorial character through typography/list rhythm rather than a bright hero. Test longer text and a smaller context/return affordance. |
+| Lens | Larger synthetic scene, capture button remains at thumb area, no redundant dock. API35 light scanline measurement of rectangular gradient scene: baseline 922 x 645 px (594690 px²), candidate 974 x 893 (869782 px²), +46.3% area. The scene is synthetic and does not establish real camera quality. | Keep stationary capture bar; restore neutral optical framing and subtle technical markers, reduce heading/chrome for true immersion. |
+| Gallery | Editorial headline wraps in two lines while Spatial and Tactile stay single-line on this device. Spatial retains serif family and balanced hierarchy, Tactile prioritizes density. | Use Spatial as specimen presentation default candidate, keep all direction controls. No default change yet. |
+
+Reviewer rubric, 1–5 ordinal judgment (1 obstructive, 3 adequate, 5 excellent). Each tuple = identity, clarity, visual comfort, perceived speed; perceived speed means ease of locating action in a still frame, not task latency or participant data. Ratings are subjective and only apply to reviewed fixtures at default scale.
+
+| Product | Original | Task-first candidate |
+|---|---|---|
+| Hub | 4/3/3/3 | 4/5/4/4 |
+| Orbit | 3/2/3/2 | 3/4/4/4 |
+| Folio | 4/3/3/3 | 4/4/4/4 |
+| Lens | 3/3/3/3 | 4/5/4/5 |
+
+Gallery direction judgment (API35 light/dark): Editorial 5/3/4/3; Spatial 4/4/4/4; Tactile 3/4/4/4. Centering repaired the clipped label in the API35 material specimen in both themes. Not a general guarantee against clipping in arbitrary capsule contents. Optical/Frost contrast remains a separate measured gate. Viewport-height chrome budget has not been measured from layout bounds; screenshots alone cannot prove the 25%/15% targets, and insets/IME/font scale/physical ergonomics require additional testing. No quantitative usability claim. No change to consumer apps or defaults. Recommend task-first candidate with the refinements above, using Editorial for Hub/Folio hierarchy, Spatial selectively for navigation/context and Tactile for Lens precision. Keep P0-03 in REVIEW because owner selection is required and the full rubric for all three direction variants across four products is not yet recorded. Do not mark P0-16 or merge to main.
