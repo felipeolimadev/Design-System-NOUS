@@ -85,14 +85,14 @@ jobs:
             echo "::error::Expected exactly one APK, found ${#apks[@]}"
             exit 1
           fi
-          cp -- "${apks[0]}" "$RUNNER_TEMP/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+          cp -- "${apks[0]}" "$RUNNER_TEMP/Design-System.apk"
       - name: Verify universal catalog certificate
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          python3 tools/nous_signing.py verify "$RUNNER_TEMP/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk" "$apksigner"
+          python3 tools/nous_signing.py verify "$RUNNER_TEMP/Design-System.apk" "$apksigner"
       - name: Remove temporary unified signing material
         if: always()
         shell: bash
@@ -103,7 +103,7 @@ jobs:
         id: apk
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/NOUS-Catalog-debug-${{ github.run_number }}-${{ github.run_attempt }}.apk
+          path: ${{ runner.temp }}/Design-System.apk
           archive: false
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -139,4 +139,4 @@ jobs:
           NOUS_CATALOG_PROFILE: ${{ github.event_name == 'push' && 'catalog-only' || 'validated' }}
         shell: bash
         run: |
-          bash tools/publish-ci-apk.sh NOUS-Catalog "$RUNNER_TEMP/catalog-release/NOUS-Catalog-debug-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT.apk"
+          bash tools/publish-ci-apk.sh Design-System "$RUNNER_TEMP/catalog-release/Design-System.apk"

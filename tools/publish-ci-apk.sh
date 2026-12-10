@@ -6,7 +6,7 @@ apk="${2:?APK required}"
 # Public CI prereleases are permitted only in this official repository.
 [[ "${GITHUB_ACTIONS:-}" == true && "${GITHUB_SERVER_URL:-}" == https://github.com ]] || { echo "::error::CI releases require GitHub Actions on github.com"; exit 1; }
 [[ "${GITHUB_REPOSITORY:-}" == felipeolimadev/Design-System-NOUS ]] || { echo "::error::Refusing CI release outside the official NOUS repository"; exit 1; }
-[[ "$app" == NOUS-Catalog ]] || { echo "::error::Unexpected application for this repository"; exit 1; }
+[[ "$app" == Design-System ]] || { echo "::error::Unexpected application for this repository"; exit 1; }
 case "${GITHUB_EVENT_NAME:-}" in
   push|workflow_dispatch) ;;
   *) echo "::error::Refusing CI release for untrusted event"; exit 1 ;;
