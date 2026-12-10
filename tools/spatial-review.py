@@ -51,11 +51,33 @@ for theme in ("light", "dark"):
         encoded = base64.b64encode(out.read_bytes()).decode()
         for i in range(0, len(encoded), 3000):
             print(f"SPATIAL_DETAIL {theme} {i//3000:04d} {encoded[i:i+3000]}")
+    # Compare identical fixture in the three directions, side by side.
+    directions = ("editorial", "spatial", "tactile")
+    fixtures = ("gallery", "hub", "orbit", "folio", "lens")
+    for fixture in fixtures:
+        candidates = [root / f"{theme}-study-{d}-{fixture}.png" for d in directions]
+        if not all(p.exists() for p in candidates):
+            continue
+        w, h = 340, 740
+        board = Image.new("RGB", (w * 3, h + 32), "#20231e")
+        draw = ImageDraw.Draw(board)
+        for i, (d, p) in enumerate(zip(directions, candidates)):
+            with Image.open(p) as im:
+                im = im.convert("RGB")
+                im.thumbnail((w - 8, h), Image.Resampling.LANCZOS)
+                board.paste(im, (i * w + (w - im.width) // 2, 0))
+            draw.text((i * w + 8, h + 8), f"{fixture} / {d}", fill="white")
+        board.save(root / f"{theme}-study-{fixture}.jpg", quality=88, optimize=True)
 (root / "manifest.json").write_text(json.dumps(result, indent=2))
 # Detect identical light/dark screenshots or stale frames. This is a sanity
 # check, not a semantic screenshot test or a golden comparison.
 from PIL import ImageChops
 issues = []
+for theme in ("light", "dark"):
+    for fixture in ("gallery", "hub", "orbit", "folio", "lens"):
+        for direction in ("editorial", "spatial", "tactile"):
+            if not (root / f"{theme}-study-{direction}-{fixture}.png").exists():
+                issues.append(f"missing study: {theme}/{fixture}/{direction}")
 for name in ("01-gallery", "02-hub", "04-orbit", "06-folio", "09-lens"):
     a, b = root / f"light-{name}.png", root / f"dark-{name}.png"
     if not a.exists() or not b.exists():

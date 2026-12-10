@@ -124,7 +124,7 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
                     actions.take(2), onAction, "Mais", Modifier.padding(12.dp))
             }, content = { padding ->
                 key(demoId, selected, reading) {
-                    Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+                    Column(Modifier.fillMaxSize().testTag("spatial-direction-$directionId").padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         when (demo) {
                             Demo.Components -> ComponentGallery(note, { note = it }, { contextual = !contextual }, compact, { compact = !compact }, { settings = true }, { switcher = true })

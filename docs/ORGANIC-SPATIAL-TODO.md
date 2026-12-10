@@ -125,12 +125,14 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 
 **Objetivo:** Transformar a direção conceitual em regras mensuráveis, uma identidade reconhecível e tokens de produção, sem trocar a paleta aprovada por acidente.
 
+**Evidência P0-01/02:** [auditoria, inventário e protocolo de estudos](P0-FOUNDATIONS-AUDIT.md). Os quatro repositórios foram lidos em SHAs fixos; nenhuma alteração nos consumidores. P0-03 em execução, P0-05 em proposta; demais gates permanecem abertos.
+
 **Gate de aceite:** Três direções comparáveis, em claro/escuro; tokens gerados e testados; aprovação explícita do proprietário sobre composições, paleta e tipografia.
 
-- [ ] **P0-01 · Inventariar a linha de base** — Prioridade A · Base: protótipo/refinamento · Depende de: —
+- [x] **P0-01 · Inventariar a linha de base** — Prioridade A · Base: protótipo/refinamento · Depende de: —
   - **Implementar:** Fixar o SHA base, extrair inventário de APIs e telas do sample #68.1, comparar Organic Editorial 2.0 com Organic Spatial. Registrar capturas e builds com SHA, aparelho, tema, densidade e versão; não reutilizar screenshots como golden aprovado.
   - **Aceite e evidência:** Mapa API → arquivo → tela → cobertura → lacuna; evidência do SHA; registro dos workflows e pré-release.
-- [ ] **P0-02 · Auditoria dos quatro apps** — Prioridade A · Base: a desenvolver · Depende de: P0-01
+- [x] **P0-02 · Auditoria dos quatro apps** — Prioridade A · Base: a desenvolver · Depende de: P0-01
   - **Implementar:** Ler os repositórios dos consumidores em SHAs explícitos, levantar rotas, ações principais, ações raras, hierarquia, estados de rede/erro e áreas imersivas. Distinguir componentes compartilháveis de lógica de negócio. Não editar consumidores.
   - **Aceite e evidência:** Inventário por fluxo, com captura ou referência ao código, problemas observados e prioridade; sem inventar recursos.
 - [ ] **P0-03 · Criar três estudos equivalentes** — Prioridade A · Base: a desenvolver · Depende de: P0-01

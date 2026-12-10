@@ -146,4 +146,36 @@ class SpatialJourneyTest {
         ui.onNodeWithText("Optical · vidro claro").assertIsDisplayed()
         capture("15-materials-reduced")
     }
+
+    /** Equivalent content: vary only the art direction within each product. */
+    @Test fun directionStudies() {
+        data class Fixture(val label: String, val title: String, val key: String, val initial: String)
+        val fixtures = listOf(
+            Fixture("Componentes", "Interfaces que respiram.", "gallery", "Editorial"),
+            Fixture("NOUS Hub", "Seus modelos.", "hub", "Editorial"),
+            Fixture("Orbit", "Descubra.", "orbit", "Spatial"),
+            Fixture("Folio", "Ideias reunidas.", "folio", "Editorial"),
+            Fixture("Lens", "Precisão.", "lens", "Tactile")
+        )
+        for (fixture in fixtures) {
+            if (fixture.key != "gallery") choose(fixture.label, fixture.title)
+            var current = fixture.initial
+            for (direction in listOf("Editorial", "Spatial", "Tactile")) {
+                if (direction != current) {
+                    ui.onNodeWithContentDescription("Mais ações").assertIsDisplayed().performClick()
+                    ui.onNodeWithText("Preferências", substring = false).performClick()
+                    ui.onNodeWithText("Preferências.").assertExists()
+                    ui.onNodeWithText(current, substring = false).performScrollTo().performClick()
+                    ui.onNodeWithText(direction, substring = false).performClick()
+                    ui.onNodeWithText("Concluir").assertIsDisplayed().performClick()
+                    ui.waitUntil(5000) { ui.onAllNodesWithText("Preferências.").fetchSemanticsNodes().isEmpty() }
+                    current = direction
+                }
+                ui.onNodeWithTag("spatial-direction-$direction").assertExists()
+                ui.onNodeWithText(fixture.title).assertIsDisplayed()
+                capture("study-${direction.lowercase(java.util.Locale.ROOT)}-${fixture.key}")
+            }
+        }
+    }
+
 }

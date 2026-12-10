@@ -30,7 +30,7 @@ for theme in light dark; do
   adb logcat -c
   adb logcat -b events -c
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
-  if ! grep -Eq 'OK \(2 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
+  if ! grep -Eq 'OK \(3 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
   adb logcat -d -s AndroidRuntime:E > "captures/$theme-crashes.txt" || true
   adb logcat -d -b events > "captures/$theme-events.txt" || true
   if grep -E 'am_anr.*(com.felipeserver.nous.spatial.sample|com.google.android.apps.nexuslauncher)' "captures/$theme-events.txt"; then
@@ -45,7 +45,7 @@ for theme in light dark; do
     esac
   done
   count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
-  if [ "$count" -ne 15 ]; then echo "::error::Expected 15 $theme screenshots, got $count"; status=1; fi
+  if [ "$count" -ne 30 ]; then echo "::error::Expected 30 $theme screenshots, got $count"; status=1; fi
 done
 # Preserve partial screenshots even when a journey failed.
 exit "$status"
