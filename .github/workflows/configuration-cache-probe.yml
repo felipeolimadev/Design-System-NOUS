@@ -29,7 +29,7 @@ jobs:
           gradle --configuration-cache --configuration-cache-problems=fail :nous-lint:test :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug --stacktrace | tee first.log
           gradle --configuration-cache --configuration-cache-problems=fail :nous-lint:test :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug --stacktrace | tee second.log
           grep -F 'Reusing configuration cache.' second.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: configuration-cache-probe

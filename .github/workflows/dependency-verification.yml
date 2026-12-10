@@ -22,7 +22,7 @@ jobs:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
       - run: gradle --write-verification-metadata sha256 :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dependency-verification-candidate
           path: gradle/verification-metadata.xml

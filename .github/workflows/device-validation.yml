@@ -40,7 +40,7 @@ jobs:
           if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'; fi
       - name: Compile instrumentation APK once
         run: gradle :designsystem:assembleDebugAndroidTest --build-cache --stacktrace
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: instrumentation-apk
           path: designsystem/build/outputs/apk/androidTest/debug/*.apk
@@ -121,7 +121,7 @@ jobs:
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/visual_diff.py "visual-baselines/api-${{ matrix.api }}" captures diffs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: visual-and-tests-api-${{ matrix.api }}
