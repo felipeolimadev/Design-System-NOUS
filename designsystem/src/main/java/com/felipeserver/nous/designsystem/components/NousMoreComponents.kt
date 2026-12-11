@@ -32,10 +32,10 @@ fun NousRangeSlider(value: ClosedFloatingPointRange<Float>, onValueChange: (Clos
     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(.00001f)
     val startFraction = ((start - valueRange.start) / span).coerceIn(0f,1f)
     val endFraction = ((end - valueRange.start) / span).coerceIn(0f,1f)
-    RangeSlider(state = state, onValueChange = onValueChange, modifier = modifier.heightIn(min = 48.dp),
+    RangeSlider(state = state, onValueChange = onValueChange, modifier = modifier.nousInstrumentState(enabled),
         enabled = enabled, startThumb = { NousInstrumentThumb(enabled) },
         endThumb = { NousInstrumentThumb(enabled) },
-        track = { NousInstrumentTrack(startFraction, endFraction, enabled) })
+        track = { NousInstrumentTrack(startFraction, endFraction) })
 }
 
 @Composable
