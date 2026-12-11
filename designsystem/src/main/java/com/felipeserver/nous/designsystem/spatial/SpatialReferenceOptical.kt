@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,6 +39,11 @@ fun SpatialReferenceOpticalSurface(
         CompositionLocalProvider(LocalNousGlassStyle provides finish.style, LocalNousOpticalQuality provides quality) {
             NousGlassSurface(modifier, finish.material, shape) {
                 Box(Modifier.matchParentSize().background(finish.scrim))
+                val dark = NousColors.Canvas.luminance() < .5f
+                Box(Modifier.matchParentSize().border(1.dp, Brush.verticalGradient(listOf(
+                    Color.White.copy(alpha = if (dark) .25f else if (material == SpatialMaterial.Optical) .65f else .36f),
+                    Color.Black.copy(alpha = if (material == SpatialMaterial.Optical) .18f else .08f)
+                )), shape))
                 content()
             }
         }

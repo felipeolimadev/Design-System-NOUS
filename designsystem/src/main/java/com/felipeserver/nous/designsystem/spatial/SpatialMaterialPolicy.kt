@@ -92,8 +92,8 @@ internal object SpatialOpticalPolicy {
         palette: NousPalette): SpatialOpticalFinish? {
         if (quality == NousOpticalQuality.Opaque) return null
         val (kind, diffusion, refraction) = when (material) {
-            SpatialMaterial.Frost -> Triple(NousMaterial.Regular, .92f, .15f)
-            SpatialMaterial.Optical -> Triple(NousMaterial.Thin, .24f, .44f)
+            SpatialMaterial.Frost -> Triple(NousMaterial.Regular, 1f, .06f)
+            SpatialMaterial.Optical -> Triple(NousMaterial.Thin, .10f, .65f)
             else -> return null
         }
         val minimum = if (material == SpatialMaterial.Frost) .54f else .20f

@@ -36,8 +36,12 @@ fun SpatialSplitBar(actions: List<NousAction>, onAction: (String) -> Unit, overf
             estimatedBackdrop = NousColors.Canvas) {
             NousIconButton(leading.icon, leading.label, { onAction(leading.id) }, enabled = leading.enabled)
         }
-        if (contextLabel != null) Text(contextLabel, Modifier.weight(1f),
-            style = MaterialTheme.typography.titleMedium, color = NousColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (contextLabel != null) Surface(Modifier.weight(1f), shape = SpatialGeometry.capsule,
+            color = NousColors.Surface, contentColor = NousColors.Ink,
+            border = BorderStroke(1.dp, NousColors.Border), shadowElevation = 1.dp) {
+            Text(contextLabel, Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         else Spacer(Modifier.weight(1f))
         if (actions.isNotEmpty()) Box(Modifier.widthIn(max = 160.dp)) {
             NousActionToolbar(actions, onAction, overflowLabel, maxVisible = 2)
@@ -84,14 +88,14 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                     val offset by animateDpAsState((shown.indexOfFirst { it.id == selectedId } * 50).dp,
                         animationSpec = spatialMotionSpec(), label = "Spatial dock selection")
                     Box(Modifier.align(Alignment.CenterStart).offset(x = offset)
-                        .size(48.dp).background(NousColors.OliveSoft, SpatialGeometry.capsule))
+                        .size(48.dp).background(NousColors.Olive, SpatialGeometry.capsule))
                 }
                 Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 shown.forEach { item ->
                     key(item.id) {
                         val selected = item.id == selectedId
-                        val fill by animateColorAsState(if (selected && !slide) NousColors.OliveSoft else Color.Transparent,
+                        val fill by animateColorAsState(if (selected && !slide) NousColors.Olive else Color.Transparent,
                             animationSpec = spatialMotionSpec(), label = "Spatial dock item")
                         Surface(shape = SpatialGeometry.capsule,
                             color = fill,
@@ -99,10 +103,10 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                             Row(Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
                                 .selectable(selected, role = Role.Tab, onClick = { onSelect(item.id) })
                                 .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(item.icon, contentDescription = item.label, tint = NousColors.Ink)
+                                Icon(item.icon, contentDescription = item.label, tint = if (selected) MaterialTheme.colorScheme.onPrimary else NousColors.Ink)
                                 if (selected && useLabels) {
                                     Spacer(Modifier.width(6.dp))
-                                    Text(item.label, Modifier.widthIn(max = 96.dp), style = MaterialTheme.typography.labelMedium,
+                                    Text(item.label, Modifier.widthIn(max = 96.dp), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelMedium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }

@@ -145,30 +145,32 @@ private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: R
     val hardware = LocalView.current.isHardwareAccelerated
     val reduce = LocalReduceTransparency.current
     val density = LocalDensity.current.density
-    val bitmap by produceState<Bitmap?>(null, spec, dark, quality, base, title, caption) {
+    // Full is a genuine GPU procedural field; no bitmap generation on a successful GPU path.
+    val gpuShader = remember(spec, dark, base, title, caption, quality, density, hardware) {
+        if (!spec.optical && quality == ReferenceQuality.Full && hardware && Build.VERSION.SDK_INT >= 33) {
+            runCatching { ReferenceGpu.procedural(spec, dark, base, title, caption, density) }.getOrNull()
+        } else null
+    }
+    val bitmap by produceState<Bitmap?>(null, spec, dark, quality, base, title, caption, gpuShader) {
         value = null
-        if (!spec.optical && quality != ReferenceQuality.Minimal) {
+        if (!spec.optical && quality != ReferenceQuality.Minimal && gpuShader == null) {
             value = withContext(Dispatchers.Default) { ReferenceTexture.tile(spec, dark, base, title, caption) }
         }
     }
-    val shader = remember(bitmap, base, quality, density, hardware) {
-        bitmap?.let { b ->
-            val tile = BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-            tile.setLocalMatrix(Matrix().apply { setScale(density * .5f, density * .5f) })
-            if (quality == ReferenceQuality.Full && hardware && Build.VERSION.SDK_INT >= 33) {
-                runCatching { ReferenceGpu.composite(tile, base.toArgb()) }.getOrNull() ?: tile
-            } else tile
+    val shader = remember(gpuShader, bitmap, density) {
+        gpuShader ?: bitmap?.let { b ->
+            BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
+                setLocalMatrix(Matrix().apply { setScale(density * .5f, density * .5f) })
+            }
         }
     }
-    val gpu = Build.VERSION.SDK_INT >= 33 && shader != null &&
-        shader.javaClass.name == "android.graphics.RuntimeShader"
     val backend = when {
         spec.optical && (quality == ReferenceQuality.Minimal || reduce || Build.VERSION.SDK_INT < 33 || !hardware) -> "Opaque fallback"
         spec.optical -> "Haze solicitado"
         quality == ReferenceQuality.Minimal -> "Pigmento"
-        bitmap == null -> "Gerando textura"
-        gpu -> "AGSL + textura procedural"
-        else -> "Textura em cache"
+        gpuShader != null -> "AGSL procedural · GPU"
+        bitmap == null -> "Gerando textura em cache"
+        else -> "Textura em cache · fallback"
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(backend, fontSize = 12.sp, color = palette.secondary)
@@ -234,7 +236,7 @@ private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: R
                             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader }
                             canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
                         }
-                        if (high > 0f || low > 0f) {
+                        if (gpuShader == null && bitmap == null && (high > 0f || low > 0f)) {
                             val glaze = if (raised) arrayOf(0f to Color.White.copy(alpha = high),
                                 .16f to Color.White.copy(alpha = high * .7f), .4f to Color.White.copy(alpha = high * .15f),
                                 .68f to Color.Transparent, 1f to Color.Black.copy(alpha = low))
@@ -250,25 +252,152 @@ private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: R
     }
 }
 
-/** Native GPU compositing of an immutable procedural tile. No timer, no RenderEffect on text.
- * The full analytic AGSL noise field is a later experiment; this first checkpoint preserves the
- * baked Figma field and compares GPU source-over with the cached fallback.
+/** Original NOUS analytic fields. No imported source or input image. Coordinates are dp,
+ * high spatial frequencies attenuate at low pixel density. All shading is combined and
+ * bounded before it touches the semantic pigment; content never enters the shader.
+ * The Figma reference is a baked texture and therefore not bit-identical.
  */
 @TargetApi(33)
 private object ReferenceGpu {
-    fun composite(tile: BitmapShader, base: Int): Shader = RuntimeShader(
-        """
-        uniform shader detail;
-        layout(color) uniform half4 pigment;
-        half4 main(float2 p) {
-            half4 t = detail.eval(p);
-            return half4(pigment.rgb * (1.0 - t.a) + t.rgb, 1.0);
+    fun procedural(spec: Spec, dark: Boolean, base: Color, title: Color, caption: Color, density: Float): Shader {
+        val kind = when(spec.material) {
+            SpatialMaterial.Paper -> 0f
+            SpatialMaterial.Porcelain -> 1f
+            SpatialMaterial.Graphite -> 2f
+            SpatialMaterial.Mineral -> 3f
+            else -> error("Optical materials use Haze")
         }
-        """.trimIndent()
-    ).apply {
-        setInputShader("detail", tile)
-        setColorUniform("pigment", base)
+        val roughness = when(spec.finish) {
+            "Matte" -> .82f
+            "Satin" -> .46f
+            "Glazed" -> .18f
+            else -> .5f
+        }
+        val black = ReferenceTexture.safeAlpha(base, title, caption, false)/255f
+        val white = ReferenceTexture.safeAlpha(base, title, caption, true)/255f
+        return RuntimeShader(PROGRAM).apply {
+            setColorUniform("pigment", base.toArgb())
+            setFloatUniform("extent", 276f, spec.height.toFloat())
+            setFloatUniform("pixelDensity", density.coerceAtLeast(.5f))
+            setFloatUniform("kind", kind)
+            setFloatUniform("preset", spec.grain.toFloat(), spec.fiber.toFloat(), spec.relief.toFloat(), spec.laid.toFloat())
+            setFloatUniform("finish", roughness, if(dark) 1f else 0f, spec.highlight, spec.shade)
+            setFloatUniform("safe", black, white)
+        }
     }
+    private val PROGRAM = """
+        layout(color) uniform half4 pigment;
+        uniform float2 extent;
+        uniform float pixelDensity;
+        uniform float kind;
+        uniform float4 preset;
+        uniform float4 finish;
+        uniform float2 safe;
+
+        // Stable, arithmetic hash; bounded coordinates avoid precision loss on mobile.
+        float hash2(float2 p) {
+            p = fract(p * float2(0.1031, 0.11369));
+            p += dot(p, p.yx + float2(19.19, 19.19));
+            return fract((p.x + p.y) * p.x);
+        }
+        // Value and analytic spatial derivatives of cubic interpolated lattice noise.
+        float3 field(float2 p) {
+            float2 i = floor(p);
+            float2 f = fract(p);
+            float2 u = f*f*(3.0-2.0*f);
+            float2 d = 6.0*f*(1.0-f);
+            float a = hash2(i);
+            float b = hash2(i+float2(1.0,0.0));
+            float c = hash2(i+float2(0.0,1.0));
+            float e = hash2(i+float2(1.0,1.0));
+            return float3(mix(mix(a,b,u.x),mix(c,e,u.x),u.y)-0.5,
+              d.x*mix(b-a,e-c,u.y),d.y*mix(c-a,e-b,u.x));
+        }
+        float band(float frequency) {
+            return 1.0-smoothstep(0.32,0.5,frequency/pixelDensity);
+        }
+        float grain(float2 p, float f) {
+            return band(f)*field(p*f).x;
+        }
+        float paper(float2 p) {
+            float density = .55*grain(p,.025)+.30*grain(p,.05)+.15*grain(p,.10);
+            float grit = .30*grain(p,.15)+.30*grain(p,.30)+.25*grain(p,.60)+.15*grain(p,.90);
+            float3 a=field(p*.0625);
+            float3 b=field(float2(p.x+p.y,p.y-p.x)*.10625);
+            float3 c=field(float2(p.y,-p.x)*.18125);
+            float3 d=field(float2(2.0*p.x+p.y,2.0*p.y-p.x)*.30625);
+            float3 e=field(float2(p.x-p.y,p.x+p.y)*.51875);
+            float2 g=.26*a.yz*band(.0625)
+                +.24*float2(b.y-b.z,b.y+b.z)*band(.15)
+                +.20*float2(-c.z,c.y)*band(.18125)
+                +.17*float2(2.0*d.y-d.z,d.y+2.0*d.z)*band(.69)
+                +.13*float2(e.y+e.z,-e.y+e.z)*band(.734);
+            float fibre=min(1.0,length(g))-.28;
+            // A second thin, smoothly warped ridge field gives Fiber its own visual signature.
+            float warped=field(p*float2(.10,.52)+float2(0.0,3.0*field(p*.047).x)).x;
+            float strands=(1.0-smoothstep(.035,.17,abs(warped)))-.25;
+            float2 slopes=.45*field(p*.075).yz+.33*field(p*.15).yz+.22*field(p*.30).yz;
+            float relief=dot(slopes,float2(-.342,-.94));
+            float laid=sin(6.2831853*p.y/5.0+.35*sin(6.2831853*p.x/40.0))*band(.20);
+            return mix(.075,.10,finish.y)*(.42*density+1.65*preset.x*grit
+                -preset.y*(.86*fibre+.38*strands)+1.20*preset.z*relief+.42*preset.w*laid);
+        }
+        float porcelain(float2 p) {
+            float y=clamp(p.y/max(extent.y,1.0),0.0,1.0);
+            float x=clamp(p.x/max(extent.x,1.0),0.0,1.0);
+            float3 body=field(p*.28);
+            float grit=band(.55)*field(p*.55).x;
+            float rough=finish.x;
+            // Body and glaze are separate: broad diffuse response versus a narrow
+            // specular lobe whose exponent depends on the finish.
+            float distance=abs(y-.13+.055*sin(x*3.14159)+body.y*.018*rough);
+            float lobe=exp(-distance*distance/max(.002,rough*rough*.24));
+            float glaze=finish.z*(.45+.55*(1.0-rough))*lobe;
+            float rim=exp(-y*36.0)*finish.z*.28;
+            return body.x*.032*rough+grit*.035*rough+glaze+rim-finish.w*y*y;
+        }
+        float graphite(float2 p) {
+            float y=clamp(p.y/max(extent.y,1.0),0.0,1.0);
+            float2 q=float2(p.x+.18*p.y,p.y);
+            float lamella=field(q*float2(.095,.52)).x*band(.52);
+            float3 planes=field(q*float2(.038,.19));
+            float sheen=exp(-pow((y-.25)*3.3,2.0))*.045;
+            return .13*lamella+.048*planes.x+.022*planes.z+sheen-finish.w*y*y;
+        }
+        float mineral(float2 p) {
+            float2 q=p+float2(field(p*.045).x,field(p*.055+float2(12.0,9.0)).x)*9.0;
+            float2 cell=floor(q*.18);
+            float2 f=fract(q*.18);
+            float nearest=3.0,second=3.0;
+            float pigmentCell=0.0;
+            for(int j=-1;j<=1;j++){
+                for(int i=-1;i<=1;i++){
+                    float2 off=float2(float(i),float(j));
+                    float2 seed=cell+off;
+                    float2 v=off+float2(hash2(seed),hash2(seed+float2(17.0,29.0)))-f;
+                    float dist=dot(v,v);
+                    if(dist<nearest){second=nearest;nearest=dist;pigmentCell=hash2(seed+float2(8.0,4.0));}
+                    else {second=min(second,dist);}
+                }
+            }
+            float seam=1.0-smoothstep(.018,.14,second-nearest);
+            float sediment=field(q*.035).x;
+            float fine=grain(p,.57);
+            return .055*(pigmentCell-.5)-.018*seam+.035*sediment+.045*fine;
+        }
+        half4 main(float2 coord) {
+            float2 p=coord/max(pixelDensity,.5);
+            float a=0.0;
+            if(kind<.5) a=paper(p);
+            else if(kind<1.5) a=porcelain(p);
+            else if(kind<2.5) a=graphite(p);
+            else a=mineral(p);
+            // Keep the contrast limit in the same sRGB source-over model as the CPU reference.
+            a=clamp(a,-safe.x,safe.y);
+            float3 rgb=mix(float3(pigment.rgb),float3(a>=0.0?1.0:0.0),abs(a));
+            return half4(half3(rgb),1.0);
+        }
+    """.trimIndent()
 }
 
 private object ReferenceTexture {
@@ -297,7 +426,7 @@ private object ReferenceTexture {
         }
         return Bitmap.createBitmap(data,N,N,Bitmap.Config.ARGB_8888).also { cache.put(key,it) }
     }
-    private fun safeAlpha(base: Color, title: Color, caption: Color, white: Boolean): Int {
+    fun safeAlpha(base: Color, title: Color, caption: Color, white: Boolean): Int {
         val v = if (white) 1f else 0f
         fun ratio(a: Color,b: Color): Float {
             val x=a.luminance(); val y=b.luminance()
