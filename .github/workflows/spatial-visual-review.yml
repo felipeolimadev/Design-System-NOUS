@@ -64,6 +64,10 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_spatial_review_dispatch.py'
           python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
           python3 -m unittest discover -s tools -p 'test_figma_catalogue.py'
+          python3 tools/generate_tokens.py --check
+          python3 -m unittest discover -s tools -p 'test_spatial_tokens.py'
+          python3 -m unittest discover -s tools -p 'test_iconography_geometry.py'
+          python3 -m unittest discover -s tools -p 'test_content_kit.py'
       - name: Test dual-edge focus contrast
         run: gradle :designsystem:testDebugUnitTest --tests com.felipeserver.nous.designsystem.components.NousFocusIndicatorTest --tests com.felipeserver.nous.designsystem.spatial.SpatialGeometryTest --stacktrace
       - name: Build actual sample and instrumentation APKs
