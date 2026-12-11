@@ -49,6 +49,7 @@ jobs:
         run: |
           python3 -m py_compile tools/spatial-review.py tools/spatial-review-video.py tools/p0_motion_quality.py tools/p0_decoded_motion.py
           python3 -m unittest discover -s tools -p 'test_spatial_review_video.py'
+          python3 -m unittest discover -s tools -p 'test_spatial_recording_stop.py'
           python3 -m unittest discover -s tools -p 'test_p0_quality.py'
           python3 -m unittest discover -s tools -p 'test_p0_material_contrast.py'
           python3 -m unittest discover -s tools -p 'test_p0_mineral_candidates.py'

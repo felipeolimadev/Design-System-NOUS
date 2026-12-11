@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-m01-recorder-telemetry-r2b] [experiment/organic-spatial] **Correções:** Preserva o diagnóstico de encerramento do gravador de revisão Android (PID, sinal, saída, timeout e retorno), registra testes unitários e a falha visual da API 29 sem afrouxar os critérios.
 - [organic-guide-r2a] [experiment/organic-spatial] **Melhorias:** Incorpora o guia mestre de direção e qualidade NOUS, registra as evidências técnicas da R1 e as pendências de revisão visual e recuperação dos interruptores, sem alterar componentes.
 - [hybrid-changelog-v1] [experiment/organic-spatial] **Melhorias:** O histórico de mudanças combina notas registradas pelos agentes e commits não documentados, organizado por categoria na release e no Updates.
 - [p0-role-grammar-20261210] [experiment/organic-spatial] **Design:** Direções experimentais aprovadas e registradas. O sample testa ações retangulares de tinta, listas editoriais, seleções por marcação, Link Sheet contextual e obturador instrumental, reduzindo a aparência genérica do Material Design; a validação visual desta revisão permanece pendente.

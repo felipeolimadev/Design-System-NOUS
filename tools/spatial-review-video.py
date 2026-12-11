@@ -13,6 +13,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from spatial_recording_stop import stop_owned_recorder
 
 PKG = "com.felipeserver.nous.spatial.sample"
 OUT = Path("captures/videos")
@@ -207,20 +208,15 @@ def record(name, actions):
     except Exception as exc:
         error = str(exc)
     finally:
-        if pid and pid.isdigit() and proc.poll() is None:
-            adb("shell", "kill", "-2", pid, check=False)
-        try:
-            proc.communicate(timeout=15)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.communicate()
-            error = error or "screenrecord did not stop cleanly"
+        shutdown, stop_error = stop_owned_recorder(proc, pid)
+        error = error or stop_error
         try:
             adb("pull", remote, str(local), timeout=45)
             adb("shell", "rm", "-f", remote)
         except subprocess.SubprocessError as exc:
             error = error or str(exc)
     metadata = {"clip": name, "events": events, "error": error,
+                "shutdown": shutdown,
                 "clock": "host monotonic; approximate, not frame-accurate input latency",
                 "motion": "real-time native Android input; animation scales 1.0",
                 "source": "emulator screenrecord; not physical GPU benchmark"}
