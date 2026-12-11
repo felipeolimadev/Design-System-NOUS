@@ -12,6 +12,11 @@ REQUIRED = {
     PREFIX + "ComponentTest.buttonAndSwitchSemantics",
     PREFIX + "InstrumentRangeSliderTest.controlledIntervalCanMoveBeyondPreviousEndpoints",
     PREFIX + "InstrumentRangeSliderTest.disabledEndpointsExposeDisabledSemantics",
+    PREFIX + "AdvancedComponentTest.disabledPrecisionIsOwnedByCaller",
+    PREFIX + "SwitchContractTest.lightLtrContract",
+    PREFIX + "SwitchContractTest.darkRtlLargeTextReducedMotionContract",
+    PREFIX + "SwitchVisualFixtureTest.light",
+    PREFIX + "SwitchVisualFixtureTest.dark",
     PREFIX + "VisualFixtureTest.dark",
     PREFIX + "VisualFixtureTest.light",
 }

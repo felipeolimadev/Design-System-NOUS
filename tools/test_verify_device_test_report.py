@@ -30,6 +30,13 @@ class DeviceReportTest(unittest.TestCase):
         self.write_report(omit=sorted(REQUIRED)[0])
         with self.assertRaisesRegex(ValueError, "Missing required"):
             verify(self.root)
+    def test_missing_switch_contract(self):
+        for name in sorted(n for n in REQUIRED if "SwitchContractTest" in n or "SwitchVisualFixtureTest" in n):
+            with self.subTest(name=name):
+                self.write_report(omit=name)
+                with self.assertRaisesRegex(ValueError, "Missing required tests"):
+                    verify(self.root)
+
     def test_skipped(self):
         self.write_report(status="skipped")
         with self.assertRaisesRegex(ValueError, "Non-passing"):

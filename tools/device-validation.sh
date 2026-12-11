@@ -32,4 +32,21 @@ for name in editorial-light editorial-dark; do
     status=1
   fi
 done
+# Native M02 comparison stays separate from historical editorial goldens.
+mkdir -p captures/switches
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.SwitchVisualFixtureTest "$runner" | tee captures/switches/instrumentation.txt
+grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/switches/instrumentation.txt
+for theme in light dark; do
+  for id in standalone settings tactile; do
+    name="switch-$theme-$id"
+    tmp="captures/switches/$name.png.partial"
+    if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/switches/$name-export.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+      mv "$tmp" "captures/switches/$name.png"
+    else
+      echo "::error::Invalid or missing switch screenshot: $name"
+      status=1
+    fi
+  done
+done
 exit "$status"
