@@ -73,3 +73,4 @@
 - [r310-focus-import-cleanup] [experiment/organic-spatial] **Correções:** Removido import residual de drawOutline após migração para drawPath. Próxima revisão completa valida compilação, testes e capturas reais.
 - [p0-motion-pid-expansion-fix] [experiment/organic-spatial] **Correções:** Geração do PID do screenrecord agora constrói o operador $$ com chr(36)*2 e teste exige o token exato antes de exec.
 - [reference-inline-ia] [experiment/organic-spatial] **Design:** Reorganizado portal em quatro abas, índice contextual e famílias; removida galeria PNG pública e preparada integração Wasm por componente. Validação pendente.
+- [p0-motion-host-results-correction] [experiment/organic-spatial] **Correções:** Artefatos da revisão #29 confirmam que o backend host WebM passou em API29/35; baseline/lighter falharam por PID guest inválido. Documentadas métricas de gravação e corrigida a classificação do blocker. P0-04 permanece aberto.
