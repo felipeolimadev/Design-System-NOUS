@@ -74,9 +74,9 @@ class QualityTest(unittest.TestCase):
 
     def test_guest_screenrecord_uses_exec_preserved_shell_pid(self):
         command = motion.guest_record_command('720x1600', 4000000, '/sdcard/nous-p0-motion-quality.mp4')
-        self.assertTrue(command.startswith('echo $; exec screenrecord '))
+        self.assertEqual(command.split(';', 1)[0], 'echo ' + chr(36) * 2)
+        self.assertTrue(command.split(';', 1)[1].lstrip().startswith('exec screenrecord '))
         self.assertIn('--size 720x1600 --bit-rate 4000000 --time-limit 90', command)
-        self.assertFalse(command.startswith('echo $;'))
 
     def test_profile_extensions(self):
         self.assertEqual(motion.output_suffix('host'), '.webm')

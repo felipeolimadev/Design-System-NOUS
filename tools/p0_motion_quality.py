@@ -104,7 +104,7 @@ def load_review():
 
 def guest_record_command(size, bitrate, remote):
     # Print the shell PID, then exec so the recorder keeps that PID for SIGINT.
-    return f'echo $; exec screenrecord --size {size} --bit-rate {bitrate} --time-limit 90 {remote}'
+    return f'echo {chr(36) * 2}; exec screenrecord --size {size} --bit-rate {bitrate} --time-limit 90 {remote}'
 
 
 def capture(profile, variant, destination):

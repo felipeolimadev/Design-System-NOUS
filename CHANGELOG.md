@@ -71,3 +71,4 @@
 - [p0-motion-recorder-pid] [experiment/organic-spatial] **Correções:** Corrigido o PID do screenrecord guest de echo $ para echo $$ antes de exec, permitindo encerrar apenas o gravador iniciado. Adicionado teste de regressão. O backend host WebM continua bloqueado por falha de finalização headless.
 - [p0-motion-pid-test-fix] [experiment/organic-spatial] **Correções:** Ajustada a asserção de regressão do PID para não confundir `echo $$;` com a substring `echo $;`; execução local novamente pendente.
 - [r310-focus-import-cleanup] [experiment/organic-spatial] **Correções:** Removido import residual de drawOutline após migração para drawPath. Próxima revisão completa valida compilação, testes e capturas reais.
+- [p0-motion-pid-expansion-fix] [experiment/organic-spatial] **Correções:** Geração do PID do screenrecord agora constrói o operador $$ com chr(36)*2 e teste exige o token exato antes de exec.
