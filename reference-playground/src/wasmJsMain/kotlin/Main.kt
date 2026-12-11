@@ -22,7 +22,6 @@ import com.felipeserver.nous.designsystem.materials.*
 import kotlinx.browser.document
 import kotlinx.browser.window
 
-private val supported = listOf("NousButton","NousIconButton","NousFloatingButton","NousSwitch","NousCheckbox","NousSlider","NousGlassHost","NousGlassSurface")
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun main() {
     val query = window.location.search.removePrefix("?").split("&").associate { it.substringBefore("=") to it.substringAfter("=", "") }
@@ -186,5 +185,6 @@ private fun Specimen(component: String, optical: Boolean, setOptical: (Boolean)-
             }
             Feedback(if(optical) "Óptica experimental; Dense permanece opaco." else "Fallback sólido · ative para testar a refração.")
         }
+        else -> StandardSpecimen(component)
     }
 }

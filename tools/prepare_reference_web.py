@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a web slice from canonical Android Kotlin; no copied implementations in git."""
 from pathlib import Path
-import sys
+import sys, json
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "designsystem/src/main/java/com/felipeserver/nous/designsystem"
 def replace_once(text, old, new):
@@ -16,6 +16,28 @@ def prepare(out):
     for name in ("foundation/NousGeneratedTokens.kt", "foundation/NousColors.kt",
                  "foundation/NousTheme.kt", "components/NousActions.kt"):
         write(name, (SRC / name).read_text())
+    # Platform-neutral families are copied verbatim from the same checkout.
+    for name in ("foundation/NousAdaptive.kt", "foundation/NousSemantic.kt",
+                 "components/NousAdditionalControls.kt", "components/NousStatusComponents.kt",
+                 "components/NousNavigation.kt", "patterns/NousPatterns.kt"):
+        write(name, (SRC / name).read_text())
+    # Isolate stable APIs from siblings that still require web adapters.
+    def segment(name, start, end=None):
+        source = (SRC / ("components/" + name + ".kt")).read_text()
+        if source.count(start) != 1 or (end and source.count(end) != 1):
+            raise ValueError("Component source boundary changed: " + name)
+        header = source[:source.index("@Composable") if "@OptIn" not in source[:source.index("@Composable")] else source.index("@OptIn")]
+        return header, source[source.index(start):source.index(end) if end else len(source)]
+    header, body = segment("NousSurfaces", "@Composable\nfun NousCard(", "@Composable\nfun NousDropdownMenu(")
+    write("components/NousSurfaceSlice.kt", header + body)
+    header, body = segment("NousFeedback", "@Composable\nfun NousSnackbar(")
+    write("components/NousFeedbackSlice.kt", header + body)
+    header, body = segment("NousExtraInputs", "@Composable\nfun NousChip(", "@Composable\nfun NousSelectField(")
+    _, stepper = segment("NousExtraInputs", "@Composable\nfun NousStepper(", "@Composable\nfun NousPasswordField(")
+    write("components/NousExtraSlice.kt", header + body + stepper)
+    header, body = segment("NousMoreComponents", "@Composable\nfun NousListItem(", "@OptIn(ExperimentalMaterial3Api::class)\n@Composable\nfun NousTooltip(")
+    _, rest = segment("NousMoreComponents", "/** The caller owns the actual scroll/collapse state and all navigation. */")
+    write("components/NousMoreSlice.kt", header + body + rest)
     inputs = (SRC / "components/NousInputs.kt").read_text()
     imports = "\n".join(line for line in inputs.split("@Composable", 1)[0].splitlines()
                         if "designsystem.iconography." not in line)
@@ -54,6 +76,11 @@ def prepare(out):
           "package com.felipeserver.nous.designsystem.materials\nimport androidx.compose.runtime.staticCompositionLocalOf\n" +
           policy[policy.index(start):policy.index(end)] +
           "val LocalWebOpticalExperiment = staticCompositionLocalOf { false }\n")
+    registry = json.loads((ROOT / "reference/web-components.json").read_text())
+    if len(registry) != len(set(registry)) or not all(n.isidentifier() for n in registry):
+        raise ValueError("Invalid web component registry")
+    (out / "WebRegistry.kt").write_text("internal val supported = listOf(" +
+        ", ".join(json.dumps(n) for n in registry) + ")\n", encoding="utf-8")
     for p in out.rglob("*.kt"):
         if any(line.startswith(("import android.", "import androidx.compose.ui.platform.LocalView")) for line in p.read_text().splitlines()):
             raise ValueError("Android import in web source " + str(p))

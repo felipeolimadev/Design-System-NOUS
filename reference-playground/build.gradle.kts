@@ -8,6 +8,7 @@ val shared = layout.buildDirectory.dir("generated/nous")
 val prepareNous by tasks.registering(Exec::class) {
     inputs.dir(rootDir.resolve("../designsystem/src/main/java"))
     inputs.file(rootDir.resolve("../tools/prepare_reference_web.py"))
+    inputs.file(rootDir.resolve("../reference/web-components.json"))
     outputs.dir(shared)
     commandLine("python3", rootDir.resolve("../tools/prepare_reference_web.py").absolutePath, shared.get().asFile.absolutePath)
 }

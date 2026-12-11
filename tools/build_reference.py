@@ -11,7 +11,7 @@ REPO="https://github.com/felipeolimadev/Design-System-NOUS"
 FIGMA="https://www.figma.com/design/UVlibwJxWnsyEQydpeU5RX?node-id="
 BRANCH="experiment/organic-spatial"
 ESC=lambda x: html.escape(str(x),quote=True)
-LIVE_COMPONENTS=("NousButton","NousIconButton","NousFloatingButton","NousSwitch","NousCheckbox","NousSlider","NousGlassHost","NousGlassSurface")
+LIVE_COMPONENTS=tuple(json.loads((ROOT/"reference/web-components.json").read_text()))
 SECTIONS=[
  ("index","Visão geral",[]),
  ("foundations","Fundamentos",["DESIGN.md","TOKENS.md","P0-FOUNDATIONS-AUDIT.md","P0-PALETTE-CONTRAST.md"]),
@@ -171,6 +171,10 @@ def build(out,sha,playground=None):
                 "NousGlassHost":"Camadas de conteúdo e superfícies ópticas sobre um fundo compartilhado.",
                 "NousGlassSurface":"Materiais Regular, Thin e Dense; teste a óptica no controle abaixo."
             }
+            if name not in captions:
+                kind="standard"
+                height=390 if name in ("NousScaffold","NousMediaCard","NousErrorState","NousEmptyState","NousBanner","NousActionButton","NousSettingsGroup") else 310
+                captions[name]=PURPOSE[name]+" Exemplos interativos e estados representativos."
             content+=f'<figure class="native-figure"><div class="native-stage {kind}"><iframe class="component-preview" title="Demonstração de {ESC(name)}" data-preview="{ESC(name)}" src="../runtime/index.html?component={ESC(name)}" height="{height}" loading="lazy"></iframe></div><figcaption><span>{ESC(captions[name])}</span><span class="native-mark">Compose · interativo</span></figcaption></figure>'
         else:
             content+='<div class="pending-preview"><strong>Demonstração em preparação</strong><p>Portabilidade WebAssembly pendente. Não usamos PNG nem réplicas HTML.</p></div>'
@@ -215,7 +219,7 @@ def build(out,sha,playground=None):
         if key=="playground":
             body+='<p class="intro">Componentes compilados a partir do código Kotlin do Android. A renderização web não substitui evidências Android.</p>'
             body+=('<a class="button" href="runtime/index.html">Abrir laboratório Compose</a>' if live else '<p class="notice">Runtime ainda não incluído nesta publicação; consulte a prova de conceito abaixo.</p>')
-            body+='<h2>Primeira fatia</h2><div class="grid">'+''.join('<a class="tile" href="components/'+name+'.html"><h3>'+name+'</h3><p>Escopo experimental</p></a>' for name in LIVE_COMPONENTS)+'</div>'
+            body+='<h2>Componentes disponíveis</h2><div class="grid">'+''.join('<a class="tile" href="components/'+name+'.html"><h3>'+name+'</h3><p>Escopo experimental</p></a>' for name in LIVE_COMPONENTS)+'</div>'
         if key=="quality":
             body+=stats+'<h2>Estado da evidência</h2><div class="table-wrap"><table><tr><th>Componente</th><th>Capturas</th><th>Estado</th></tr>'+''.join(f'<tr><td><a href="components/{name}.html">{name}</a></td><td>{len(by[name])}</td><td>{"Evidência de emulador; candidato" if by[name] else "Captura pendente"}</td></tr>' for name in data)+'</table></div>'
         if key=="whats-new": docs=["../CHANGELOG.md"]

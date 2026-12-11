@@ -1,8 +1,10 @@
 """Regression tests for the canonical web source bridge (no compilation claims)."""
 import tempfile
+import json
+import re
 import unittest
 from pathlib import Path
-from prepare_reference_web import prepare, replace_once, SRC
+from prepare_reference_web import prepare, replace_once, SRC, ROOT
 
 class ReferenceWebBridgeTest(unittest.TestCase):
     def test_canonical_sources_and_slider_adapter(self):
@@ -29,6 +31,19 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             self.assertEqual(original[original.index(selection_start):original.index(start)], selection[selection.index(selection_start):])
             self.assertEqual((SRC / "iconography/NousSymbols.kt").read_text(), (generated / "iconography/NousSymbols.kt").read_text())
             self.assertNotIn("import android.", (generated / "materials/NousGlass.kt").read_text())
+            for name in ("foundation/NousAdaptive.kt", "foundation/NousSemantic.kt",
+                         "components/NousAdditionalControls.kt", "components/NousStatusComponents.kt",
+                         "components/NousNavigation.kt", "patterns/NousPatterns.kt"):
+                self.assertEqual((SRC/name).read_text(), (generated/name).read_text())
+            registry = json.loads((ROOT/"reference/web-components.json").read_text())
+            generated_names = set(re.findall(r'"(Nous\w+)"', (out/"WebRegistry.kt").read_text()))
+            self.assertEqual(generated_names,set(registry))
+            specimens = "".join((ROOT/"reference-playground/src/wasmJsMain/kotlin"/name).read_text()
+                                for name in ("Main.kt","StandardSpecimens.kt"))
+            self.assertTrue(all('"'+name+'"' in specimens for name in registry))
+            canonical = "\n".join(p.read_text() for p in generated.rglob("*.kt"))
+            self.assertTrue(all(re.search(r"fun\s+"+name+r"\s*\(", canonical) for name in registry))
+
 
     def test_exact_anchor_fails_closed(self):
         for source in ("missing", "anchor anchor"):
