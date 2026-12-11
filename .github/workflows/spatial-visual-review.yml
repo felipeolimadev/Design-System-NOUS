@@ -10,6 +10,7 @@ on:
       - 'settings.gradle.kts'
       - 'gradle.properties'
       - 'tools/spatial-review.*'
+      - 'tools/spatial-review-video.py'
       - '.github/workflows/spatial-visual-review.yml'
   workflow_dispatch:
 permissions:
@@ -46,7 +47,8 @@ jobs:
       - name: Validate review tooling before booting emulator
         shell: bash
         run: |
-          python3 -m py_compile tools/spatial-review.py
+          python3 -m py_compile tools/spatial-review.py tools/spatial-review-video.py
+          command -v ffprobe
           bash -n tools/spatial-review.sh
       - name: Build actual sample and instrumentation APKs
         run: gradle :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
@@ -55,7 +57,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Exercise sample on Android and capture screenshots
+      - name: Exercise sample on Android and capture screenshots and real-time video
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -64,7 +66,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash tools/spatial-review.sh
+          script: bash tools/spatial-review.sh && python3 tools/spatial-review-video.py
       - name: Prepare review sheets and manifest
         if: always()
         run: |
