@@ -104,3 +104,28 @@ R3.10 compile correction #3: the first Path conversion left the obsolete drawOut
 ### P0-06 — escala de fonte 130% no emulador
 
 Nova revisão dedicada com scope accessibility altera Settings.System.font_scale para 1,3 antes de recriar a Activity, verifica Configuration.fontScale, semântica e alvos mínimos de 48dp em NousButton e NousTextField, e captura claro/escuro. O teste restaura a escala original em @After e o shell valida que o valor do sistema voltou exatamente ao anterior. Capturas light/dark-button-font130.png e light/dark-field-font130.png são evidência de emulador, não aprovação física. A revisão completa inclui esse grupo; teste, captura e auditoria de clipping pendentes.
+
+### P0-06 — limites de contraste composto no modelo sRGB
+
+Novo auditor offline `python3 tools/p0_material_contrast.py` resolve os tokens atuais e reproduz a composição source-over e a busca de scrim de SpatialMaterialPolicy. Para os acabamentos sólidos, as extremidades preto/branco tintadas (ou base quando o guard rejeita) delimitam cada canal; para o scrim óptico, preto e branco delimitam os backdrops sRGB opacos. Se a luminância do foreground cair dentro do intervalo, o limite conservador é 1:1, não o menor contraste dos extremos. Modelo de interpolação monotônica em sRGB; não simula shader, Haze, HDR, antialiasing, cores personalizadas ou pixels reais.
+
+| Tema | Material | Limite inferior (modelo) | Alpha scrim |
+|---|---|---:|---:|
+| light | paper | 13.112 | — |
+| light | porcelain | 13.319 | — |
+| light | graphite | 9.790 | — |
+| light | mineral | 4.896 | — |
+| light | frost | 13.615 | — |
+| light | optical | 11.901 | — |
+| dark | paper | 13.352 | — |
+| dark | porcelain | 10.594 | — |
+| dark | graphite | 9.790 | — |
+| dark | mineral | 8.199 | — |
+| dark | frost | 8.596 | — |
+| dark | optical | 10.926 | — |
+| light | frost (óptico) | 4.600 | 0.5757 |
+| light | optical (óptico) | 4.601 | 0.5758 |
+| dark | frost (óptico) | 4.600 | 0.7091 |
+| dark | optical (óptico) | 4.600 | 0.7091 |
+
+12/12 acabamentos sólidos >=4,5:1 (mínimo 4.896); 4/4 configurações ópticas >=4,6:1 (mínimo 4.600). 500 amostras de backdrops (125 por combinação) não violaram o limite analítico. 4/4 testes Python aprovados com blobs exatos de tokens/gerador/auditoria no SHA 3d34697d0c298d9e134e67417740800f97b42e61. Não atribuir crédito de contraste renderizado nem alterar paleta, materiais ou opacidades. Revisão em emulador, pixels de gradiente e fundo de alta frequência, hardware e aprovação continuam pendentes.
