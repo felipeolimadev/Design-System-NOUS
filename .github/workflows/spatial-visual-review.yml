@@ -46,6 +46,7 @@ jobs:
           bash -n tools/spatial-review.sh
           bash -n tools/spatial-shader-validation.sh
           python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
+          python3 -m unittest discover -s tools -p 'test_figma_catalogue.py'
       - name: Build actual sample and instrumentation APKs
         run: gradle :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Enable KVM
