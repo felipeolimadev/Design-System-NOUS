@@ -135,3 +135,8 @@ New JVM tests inspect Compose outlines for RTL logical-corner mirroring, nested 
 ## P0-10 — four-way geometry specimen (pending)
 
 The P0 sample compares content, panel, asymmetric editorial and a sample-only exponent-4 superellipse at actual emulator size. Each variant nests the same 12dp content role inside a 16dp inset. No production shape/default changed. Four variants are captured in both themes; review and API29/35 validation pending. Superellipse is exploratory only.
+
+
+## P0-08 — font-scale restoration harness correction
+
+The API29 test body passed at 100/130/200%, including role visibility and clipping checks. Failure was in @After: Android reports effective 1.0 when the original system key was absent. Restoration now checks the actual stored `font_scale=` entry in both instrumentation suites and the shell guard. Rerun pending; no visual approval or maturity credit.

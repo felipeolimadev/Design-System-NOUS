@@ -785,3 +785,8 @@ Added focused JVM outline tests for logical start/end mirroring in RTL, nested c
 ## P0-10 — forma contínua em estudo (2026-12-11)
 
 The geometry P0 lab now compares four actual Compose outlines: content 12dp, panel 28dp, logical asymmetric editorial corners, and a sample-only exponent-4 superellipse using the existing panel radius. Every outer specimen contains the same 12dp inner content role with a 16dp inset. No shared component, theme default or production shape changed. SpatialJourneyTest captures all four variants in light/dark and verifies the nested content node. The visual board now expects four geometry captures; API29/35 run pending. This is an exploration, not approval to make superellipse the default.
+
+
+## P0-08 Android font-scale restoration fix — 2026-12-11
+
+API29's editorial scale test body passed all 16 roles at 100/130/200%, but its @After check failed because `settings get system font_scale` returns effective default `1.0` after deleting an originally absent key. Both instrumentation suites and the shell guard now compare the exact stored `font_scale=` entry, preserving absent-vs-explicit-default state. This is a harness correction, not a layout regression. Re-run API29/35 and verify no key remains when initially absent.

@@ -24,33 +24,33 @@ if [[ "$scope" == full || "$scope" == focus ]]; then
   fi
 fi
 if [[ "$scope" == full || "$scope" == accessibility ]]; then
-  original_font_scale="$(adb shell settings get system font_scale | tr -d '\r')"
+  original_font_scale_entry="$(adb shell settings list system | tr -d '\r' | grep '^font_scale=' || true)"
   adb shell am force-stop "$pkg"
   adb shell am instrument -w -r -e class "$pkg.CatalogueFontScaleTest" "$runner" 2>&1 |
     tee captures/catalogue-font-scale-instrumentation.txt || status=1
   if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-font-scale-instrumentation.txt; then
     status=1
   fi
-  restored_font_scale="$(adb shell settings get system font_scale | tr -d '\r')"
-  if [[ "$restored_font_scale" != "$original_font_scale" ]]; then
-    echo "::error::Instrumentation did not restore font scale ($original_font_scale -> $restored_font_scale)"
+  restored_font_scale_entry="$(adb shell settings list system | tr -d '\r' | grep '^font_scale=' || true)"
+  if [[ "$restored_font_scale_entry" != "$original_font_scale_entry" ]]; then
+    echo "::error::Instrumentation did not restore the stored font_scale entry ($original_font_scale_entry -> $restored_font_scale_entry)"
     status=1
-    # Restore even when instrumentation crashed before its @After hook.
-    if [[ "$original_font_scale" == null ]]; then
+    # Restore the exact stored state, including an absent key whose effective value is 1.0.
+    if [[ -z "$original_font_scale_entry" ]]; then
       adb shell settings delete system font_scale
-    elif [[ "$original_font_scale" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-      adb shell settings put system font_scale "$original_font_scale"
+    elif [[ "$original_font_scale_entry" =~ ^font_scale=([0-9]+([.][0-9]+)?)$ ]]; then
+      adb shell settings put system font_scale "${BASH_REMATCH[1]}"
     else
-      echo "::error::Unexpected original font scale; refusing to write it"
+      echo "::error::Unexpected original font_scale entry; refusing to write it"
       exit 1
     fi
-    restored_font_scale="$(adb shell settings get system font_scale | tr -d '\r')"
-    if [[ "$restored_font_scale" != "$original_font_scale" ]]; then
-      echo "::error::Could not restore original font scale"
+    restored_font_scale_entry="$(adb shell settings list system | tr -d '\r' | grep '^font_scale=' || true)"
+    if [[ "$restored_font_scale_entry" != "$original_font_scale_entry" ]]; then
+      echo "::error::Could not restore original stored font_scale entry"
       exit 1
     fi
   fi
-  printf 'original=%s\nrestored=%s\n' "$original_font_scale" "$restored_font_scale" > captures/font-scale-restoration.txt
+  printf 'original=%s\nrestored=%s\n' "$original_font_scale_entry" "$restored_font_scale_entry" > captures/font-scale-restoration.txt
 fi
 if [[ "$scope" == full || "$scope" == overlays ]]; then
 # Exercise real windows separately, without clearing the first suite's captures.
