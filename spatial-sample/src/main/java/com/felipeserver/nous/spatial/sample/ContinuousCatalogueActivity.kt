@@ -13,6 +13,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,6 +108,9 @@ private fun RecordingCatalogue(updateBars: (Boolean) -> Unit) {
                         val previous = entries.getOrNull(index-1)
                         val familyStart = previous?.family != entry.family || previous?.dark != entry.dark
                         val componentStart = familyStart || previous?.component != entry.component
+                        val following=entries.getOrNull(index+1)
+                        val componentEnd=following?.component!=entry.component || following?.dark!=entry.dark
+                        val visible by remember(scroll,entry.id){derivedStateOf{scroll.layoutInfo.visibleItemsInfo.any{it.key==entry.id}}}
                         Column(Modifier.fillMaxWidth().background(NousColors.Canvas).padding(horizontal = 16.dp, vertical = 9.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (familyStart) {
@@ -120,8 +126,11 @@ private fun RecordingCatalogue(updateBars: (Boolean) -> Unit) {
                                 Text(entry.id, color = NousColors.Secondary, fontSize = 11.sp, fontFamily = NousFonts.Technical)
                             }
                             Box(Modifier.fillMaxWidth().testTag("figma-master-" + entry.id)) {
-                                CatalogueSpecimen(entry)
+                                CompositionLocalProvider(LocalNousSpecimenState provides entry.state.ifBlank { null }) {
+                                    CatalogueSpecimen(entry)
+                                }
                             }
+                            if(componentEnd && entry.component in MotionComponents) CatalogueMotionPreview(entry.component,visible)
                         }
                     }
                 }
@@ -160,7 +169,7 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
     val index = options.indexOfFirst { it.first == active }.coerceAtLeast(0)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         when (e.component) {
-            "NousButton" -> NousButton({ act("Ação executada") }, enabled = enabled,
+            "NousButton" -> NousButton({ act("Ação executada") }, modifier=Modifier.widthIn(min=144.dp), enabled = enabled,
                 style = NousButtonStyle.valueOf(e.axes.getValue("Style"))) { Text("Continuar") }
             "NousIconButton" -> NousIconButton(NousSymbols.Bookmark,"Salvar",{act("Salvo")},enabled=enabled)
             "NousFloatingButton" -> NousFloatingButton(NousSymbols.Add,"Criar",{act("Criado")})
@@ -228,7 +237,7 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
                 if(popup) NousPermissionRationale("Permissão","Permitir acesso para continuar.","Continuar","Cancelar",{popup=false},{popup=false})
             }
             "NousCollapsingHeader" -> NousCollapsingHeader("Coleção","Conteúdo editorial",if(state=="Collapsed")1f else 0f)
-            "NousActionButton" -> NousActionButton("Continuar",{act("Ação")},variant=NousActionVariant.valueOf(e.axes.getValue("Style")),enabled=enabled,loading=state=="Loading")
+            "NousActionButton" -> NousActionButton("Continuar",{act("Ação")},Modifier.widthIn(min=184.dp),variant=NousActionVariant.valueOf(e.axes.getValue("Style")),enabled=enabled,loading=state=="Loading")
             "NousNavigationBar" -> NousNavigationBar(destinations,active,{selected=it},Modifier.fillMaxWidth())
             "NousToolbar" -> NousToolbar(listOf(NousToolbarAction("Buscar",NousSymbols.Search),NousToolbarAction("Salvar",NousSymbols.Bookmark)),{act(it.toString())})
             "NousTabBar" -> NousTabBar(options.map{it.second},index,{selected=options[it].first})
@@ -296,10 +305,10 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
             else -> error("Unmapped component: "+e.component)
         }
         val note = when {
-            state=="Pressed" || state=="Focused" -> "Estado de interação: toque ou focalize o componente real; não forçado."
-            e.component=="NousPasswordField" && state!="Hidden" -> "API não expõe este estado inicial; use o controle nativo."
-            e.component=="NousSettingsRow" && state=="Disabled" -> "API não expõe disabled neste componente."
-            e.component=="SpatialPrecisionSlider" && state=="Disabled" -> "API não expõe disabled neste componente."
+            state=="Pressed" || state=="Focused" -> "Estado visual de referência; não injeta toques nem abre o teclado."
+            e.component=="NousPasswordField" && state!="Hidden" -> "Estado visual inicial do catálogo."
+            e.component=="NousSettingsRow" && state=="Disabled" -> "Prévia visual desativada."
+            
             e.component=="SpatialEditorialGrid" && e.axes["Layout"]=="SideBySide" -> "Layout responsivo: empilha em telas estreitas."
             e.component=="SpatialDetentSheet" || e.component=="SpatialActionSheet" || e.component=="NousSheet" || e.component=="NousDialog" || e.component=="NousPermissionRationale" || e.component=="NousDropdownMenu" || e.component=="NousTooltip" -> "Prévia inline; janela real pode ser aberta separadamente."
             else -> ""
@@ -325,4 +334,56 @@ private fun OpticalStage(height:Int=116, content:@Composable BoxScope.()->Unit){
     NousGlassHost(Modifier.fillMaxWidth().height(height.dp),background={
         Row(Modifier.fillMaxSize()){colors.forEach{c->Box(Modifier.weight(1f).fillMaxHeight().background(c))}}
     },content={Box(Modifier.align(Alignment.Center).padding(8.dp),content=content)})
+}
+
+
+private val MotionComponents=setOf("NousButton","NousIconButton","NousActionButton","NousSwitch",
+    "NousCheckbox","NousSlider","SpatialPrecisionSlider","SpatialTactileSwitch","SpatialDock","SpatialMorphMenu","NousExpandableCard","NousTabBar")
+
+/** Motion runs only while the row is visible, then stops. No programmatic scrolling,
+ * simulated user events, or automatic modal popups. */
+@Composable
+private fun CatalogueMotionPreview(component:String, visible:Boolean) {
+    val reduced=LocalReduceMotion.current
+    var phase by remember(component){mutableIntStateOf(0)}
+    LaunchedEffect(visible,reduced,component){
+        phase=0
+        if(visible && !reduced)repeat(3){
+            delay(650);phase=1
+            delay(950);phase=2
+            delay(850);phase=0
+        }
+    }
+    val fraction by animateFloatAsState(if(phase==1).82f else if(phase==2).22f else .45f,
+        animationSpec=tween(if(reduced)0 else 420),label="Catalogue instrument motion")
+    val expanded=phase==1
+    val selected=when(phase){1->"second";2->"third";else->"first"}
+    val preview=when(phase){1->"Pressed";2->"Focused";else->"Default"}
+    val options=listOf("first" to "Um","second" to "Dois","third" to "Três")
+    val destinations=listOf(NousDestination("first","Início",NousSymbols.Home),
+        NousDestination("second","Coleção",NousSymbols.Bookmark),NousDestination("third","Busca",NousSymbols.Search))
+    val actions=listOf(NousAction("search","Buscar",NousSymbols.Search),NousAction("save","Salvar",NousSymbols.Bookmark))
+    Column(Modifier.fillMaxWidth().background(NousColors.Surface,NousShapes.card)
+        .border(1.dp,NousColors.Border,NousShapes.card).padding(12.dp),
+        verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Text("MOVIMENTO · demonstração automática",color=NousColors.Secondary,fontSize=11.sp)
+        when(component){
+            "NousButton" -> CompositionLocalProvider(LocalNousSpecimenState provides preview){
+                NousButton({},Modifier.widthIn(min=144.dp)){Text("Continuar")}
+            }
+            "NousIconButton" -> CompositionLocalProvider(LocalNousSpecimenState provides preview){
+                NousIconButton(NousSymbols.Bookmark,"Salvar",{})
+            }
+            "NousActionButton" -> NousActionButton("Continuar",{},Modifier.widthIn(min=184.dp),loading=expanded)
+            "NousSwitch" -> NousSwitch(expanded,{})
+            "NousCheckbox" -> NousCheckbox(expanded,{})
+            "NousSlider" -> NousSlider(fraction,{},Modifier.fillMaxWidth())
+            "SpatialPrecisionSlider" -> SpatialPrecisionSlider(fraction,{},"ISO",display={(it*400).toInt().toString()})
+            "SpatialTactileSwitch" -> SpatialTactileSwitch("Controle tátil","Movimento",expanded,{})
+            "SpatialDock" -> OpticalStage { SpatialDock(destinations,selected,{},"Mais") }
+            "SpatialMorphMenu" -> SpatialMorphMenu(expanded,{},"Criar","Fechar",actions,{})
+            "NousExpandableCard" -> NousExpandableCard("Detalhes",expanded,{}){Text("Conteúdo expandido")}
+            "NousTabBar" -> NousTabBar(options.map{it.second},phase,{})
+        }
+    }
 }

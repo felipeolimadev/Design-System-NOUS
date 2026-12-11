@@ -109,6 +109,6 @@ fun NousActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Mo
             CircularProgressIndicator(Modifier.size(18.dp), color=if(enabled) ink else p.secondary, strokeWidth=2.dp)
             Spacer(Modifier.width(NousSpacing.sm))
         }
-        Text(if(loading) "Aguarde" else label)
+        Text(label)
     }
 }

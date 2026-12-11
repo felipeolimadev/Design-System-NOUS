@@ -363,7 +363,8 @@ private object ReferenceGpu {
             float2 q=float2(p.x+.18*p.y,p.y);
             float lamella=field(q*float2(.095,.52)).x*band(.52);
             float3 planes=field(q*float2(.038,.19));
-            float sheen=exp(-pow((y-.25)*3.3,2.0))*.045;
+            float t=(y-.25)*3.3;
+            float sheen=exp(-t*t)*.045;
             return .13*lamella+.048*planes.x+.022*planes.z+sheen-finish.w*y*y;
         }
         float mineral(float2 p) {

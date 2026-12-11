@@ -59,7 +59,7 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
         animationSpec = if(reduced) snap() else tween(140), label="NOUS button depth")
     Box(modifier.heightIn(min=height).then(if(focus) Modifier.border(2.dp,p.olive,shape) else Modifier)
         .clickable(interactionSource=source, indication=null, enabled=usable, role=Role.Button, onClick=onClick),
-        contentAlignment=Alignment.Center) {
+        contentAlignment=Alignment.Center, propagateMinConstraints=true) {
         Surface(Modifier.padding(inset), shape=shape, color=bg, contentColor=ink,
             border=if(outlined || (press && !transparent)) BorderStroke(1.dp,if(enabled) p.secondary else p.border) else null,
             shadowElevation=depth) {
