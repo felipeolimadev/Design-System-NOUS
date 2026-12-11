@@ -1,7 +1,6 @@
 name: Publish design system
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
   packages: write
@@ -37,6 +36,7 @@ jobs:
       - name: Validate release tag
         shell: bash
         run: |
+          test "$GITHUB_REF_TYPE" = tag
           version="${GITHUB_REF_NAME#v}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
           test "$(sed -n 's/^nousVersion=//p' gradle.properties)" = "$version"

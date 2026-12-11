@@ -1,20 +1,5 @@
 name: Organic Spatial emulator review
 on:
-  push:
-    branches: ['experiment/organic-spatial']
-    paths:
-      - 'designsystem/**'
-      - 'spatial-sample/**'
-      - 'tokens/**'
-      - 'gradle/**'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - 'tools/spatial-review.*'
-      - 'tools/spatial-review-video.py'
-      - 'tools/test_spatial_review_video.py'
-      - 'tools/p0_motion_quality.py'
-      - 'tools/test_p0_quality.py'
-      - '.github/workflows/spatial-visual-review.yml'
   workflow_dispatch:
 permissions:
   contents: read

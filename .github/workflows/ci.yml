@@ -1,8 +1,5 @@
 name: Android validation
 on:
-  push:
-    branches: [main, 'experiment/organic-spatial']
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read

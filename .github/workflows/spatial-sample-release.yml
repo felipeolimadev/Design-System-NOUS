@@ -1,8 +1,5 @@
 name: Publish approved Spatial Sample APK
 on:
-  push:
-    branches: ['experiment/organic-spatial']
-    paths: ['.github/workflows/spatial-sample-release.yml']
   workflow_dispatch:
 permissions:
   contents: write
