@@ -23,3 +23,7 @@ Twenty-one normalized numeric roles in `spatialCandidate.material` define the ex
 ### Procedural finish presets
 
 35 normalized roles in `spatialCandidate.procedural` preserve the paper presets, porcelain roughness/highlight/shadow and graphite/mineral finish inputs. Values remain [0,1] Float constants. AGSL mathematics, algorithm constants, contrast bound, hardware gating and fallback are unchanged. Some graphite/mineral inputs are not consumed by every shader branch; tokenization does not imply visual effect. Renderer regression and physical approval pending.
+
+### Typography metrics (value-preserving)
+
+35 existing text size, line-height and signed tracking roles in `spatialCandidate.typography` resolve through primitive/semantic/component aliases. Reference size/line dimensions use px, mapped to Android sp (not dp), and follow system font scaling; tracking is a signed numeric reference-unit role, mapped to sp. Preserve font families, weights, default/unset tracking and the inherited Material styles. Require positive integer sizes/lines, line-height at least font size and tracking within -4..4. This does not redesign the scale or certify 200% accessibility. No new fonts or assets. Android regression and density policies remain pending.

@@ -150,6 +150,42 @@ class SpatialTokenTest(unittest.TestCase):
         with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "material fraction"):
             gen.generate()
 
+    def test_typography_values_and_line_heights(self):
+        expected = {"displaySmall": (36, 42, -0.7),
+                    "headlineLarge": (34, 40, -0.5),
+                    "headlineMedium": (24, 30),
+                    "titleLarge": (20, 27),
+                    "titleMedium": (16, 22),
+                    "titleSmall": (14, 20),
+                    "bodyLarge": (16, 24),
+                    "bodyMedium": (14, 20),
+                    "bodySmall": (12, 17),
+                    "labelLarge": (13, 18),
+                    "labelMedium": (12, 16, 0.2),
+                    "labelSmall": (12, 16, 0.25),
+                    "displayLarge": (48, 54, -1),
+                    "displayMedium": (42, 48),
+                    "headlineSmall": (20, 26)}
+        for name, values in expected.items():
+            for key, value in zip(("Size", "Line"), values):
+                self.assertEqual(gen.resolve(f"component.spatialCandidate.typography.{name}{key}"),
+                                 {"value": value, "unit": "px"})
+            if len(values) == 3:
+                self.assertEqual(gen.resolve(f"component.spatialCandidate.typography.{name}Tracking"), values[2])
+        self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
+
+    def test_typography_rejects_short_line_height(self):
+        data = copy.deepcopy(gen.DATA)
+        data["primitive"]["spatialCandidate"]["typography"]["bodyLargeLine"]["$value"]["value"] = 15
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Line height below"):
+            gen.generate()
+
+    def test_typography_rejects_invalid_tracking(self):
+        data = copy.deepcopy(gen.DATA)
+        data["primitive"]["spatialCandidate"]["typography"]["displayLargeTracking"]["$value"] = -5
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "typography tracking"):
+            gen.generate()
+
     def test_alias_type_mismatch(self):
         data = copy.deepcopy(gen.DATA)
         data["component"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = "{semantic.light.canvas}"

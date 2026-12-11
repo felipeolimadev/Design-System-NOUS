@@ -20,12 +20,12 @@ object NousFonts {
 private fun editorial(style: TextStyle) = style.copy(fontFamily = NousFonts.Editorial)
 private fun functional(style: TextStyle) = style.copy(fontFamily = NousFonts.Interface)
 val NousEditorialTypography = NousTypography.copy(
-    displayLarge = editorial(TextStyle(fontSize = 48.sp, lineHeight = 54.sp, letterSpacing = (-1).sp)),
-    displayMedium = editorial(TextStyle(fontSize = 42.sp, lineHeight = 48.sp)),
+    displayLarge = editorial(TextStyle(fontSize = NousGeneratedTokens.spatialTypographyDisplayLargeSize.sp, lineHeight = NousGeneratedTokens.spatialTypographyDisplayLargeLine.sp, letterSpacing = NousGeneratedTokens.spatialTypographyDisplayLargeTracking.sp)),
+    displayMedium = editorial(TextStyle(fontSize = NousGeneratedTokens.spatialTypographyDisplayMediumSize.sp, lineHeight = NousGeneratedTokens.spatialTypographyDisplayMediumLine.sp)),
     displaySmall = editorial(NousTypography.displaySmall),
     headlineLarge = editorial(NousTypography.headlineLarge),
     headlineMedium = editorial(NousTypography.headlineMedium),
-    headlineSmall = editorial(TextStyle(fontSize = 20.sp, lineHeight = 26.sp)),
+    headlineSmall = editorial(TextStyle(fontSize = NousGeneratedTokens.spatialTypographyHeadlineSmallSize.sp, lineHeight = NousGeneratedTokens.spatialTypographyHeadlineSmallLine.sp)),
     titleLarge = functional(NousTypography.titleLarge),
     titleMedium = functional(NousTypography.titleMedium),
     titleSmall = functional(NousTypography.titleSmall),

@@ -1070,6 +1070,238 @@
           "$type": "number",
           "$value": 0.022
         }
+      },
+      "typography": {
+        "displaySmallSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 36,
+            "unit": "px"
+          }
+        },
+        "displaySmallLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 42,
+            "unit": "px"
+          }
+        },
+        "displaySmallTracking": {
+          "$type": "number",
+          "$value": -0.7
+        },
+        "headlineLargeSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 34,
+            "unit": "px"
+          }
+        },
+        "headlineLargeLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 40,
+            "unit": "px"
+          }
+        },
+        "headlineLargeTracking": {
+          "$type": "number",
+          "$value": -0.5
+        },
+        "headlineMediumSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        },
+        "headlineMediumLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 30,
+            "unit": "px"
+          }
+        },
+        "titleLargeSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "titleLargeLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 27,
+            "unit": "px"
+          }
+        },
+        "titleMediumSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "titleMediumLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 22,
+            "unit": "px"
+          }
+        },
+        "titleSmallSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "titleSmallLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "bodyLargeSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "bodyLargeLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        },
+        "bodyMediumSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "bodyMediumLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "bodySmallSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "bodySmallLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
+        },
+        "labelLargeSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 13,
+            "unit": "px"
+          }
+        },
+        "labelLargeLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 18,
+            "unit": "px"
+          }
+        },
+        "labelMediumSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "labelMediumLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "labelMediumTracking": {
+          "$type": "number",
+          "$value": 0.2
+        },
+        "labelSmallSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "labelSmallLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "labelSmallTracking": {
+          "$type": "number",
+          "$value": 0.25
+        },
+        "displayLargeSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        },
+        "displayLargeLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 54,
+            "unit": "px"
+          }
+        },
+        "displayLargeTracking": {
+          "$type": "number",
+          "$value": -1
+        },
+        "displayMediumSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 42,
+            "unit": "px"
+          }
+        },
+        "displayMediumLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        },
+        "headlineSmallSize": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "headlineSmallLine": {
+          "$type": "dimension",
+          "$value": {
+            "value": 26,
+            "unit": "px"
+          }
+        }
       }
     }
   },
@@ -1730,6 +1962,148 @@
           "$type": "number",
           "$value": "{primitive.spatialCandidate.procedural.mineralDarkShadow}"
         }
+      },
+      "typography": {
+        "displaySmallSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.displaySmallSize}"
+        },
+        "displaySmallLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.displaySmallLine}"
+        },
+        "displaySmallTracking": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.typography.displaySmallTracking}"
+        },
+        "headlineLargeSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.headlineLargeSize}"
+        },
+        "headlineLargeLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.headlineLargeLine}"
+        },
+        "headlineLargeTracking": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.typography.headlineLargeTracking}"
+        },
+        "headlineMediumSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.headlineMediumSize}"
+        },
+        "headlineMediumLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.headlineMediumLine}"
+        },
+        "titleLargeSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.titleLargeSize}"
+        },
+        "titleLargeLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.titleLargeLine}"
+        },
+        "titleMediumSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.titleMediumSize}"
+        },
+        "titleMediumLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.titleMediumLine}"
+        },
+        "titleSmallSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.titleSmallSize}"
+        },
+        "titleSmallLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.titleSmallLine}"
+        },
+        "bodyLargeSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.bodyLargeSize}"
+        },
+        "bodyLargeLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.bodyLargeLine}"
+        },
+        "bodyMediumSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.bodyMediumSize}"
+        },
+        "bodyMediumLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.bodyMediumLine}"
+        },
+        "bodySmallSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.bodySmallSize}"
+        },
+        "bodySmallLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.bodySmallLine}"
+        },
+        "labelLargeSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.labelLargeSize}"
+        },
+        "labelLargeLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.labelLargeLine}"
+        },
+        "labelMediumSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.labelMediumSize}"
+        },
+        "labelMediumLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.labelMediumLine}"
+        },
+        "labelMediumTracking": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.typography.labelMediumTracking}"
+        },
+        "labelSmallSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.labelSmallSize}"
+        },
+        "labelSmallLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.labelSmallLine}"
+        },
+        "labelSmallTracking": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.typography.labelSmallTracking}"
+        },
+        "displayLargeSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.displayLargeSize}"
+        },
+        "displayLargeLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.displayLargeLine}"
+        },
+        "displayLargeTracking": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.typography.displayLargeTracking}"
+        },
+        "displayMediumSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.displayMediumSize}"
+        },
+        "displayMediumLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.displayMediumLine}"
+        },
+        "headlineSmallSize": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.headlineSmallSize}"
+        },
+        "headlineSmallLine": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.typography.headlineSmallLine}"
+        }
       }
     }
   },
@@ -2225,6 +2599,148 @@
         "mineralDarkShadow": {
           "$type": "number",
           "$value": "{semantic.spatialCandidate.procedural.mineralDarkShadow}"
+        }
+      },
+      "typography": {
+        "displaySmallSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.displaySmallSize}"
+        },
+        "displaySmallLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.displaySmallLine}"
+        },
+        "displaySmallTracking": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.typography.displaySmallTracking}"
+        },
+        "headlineLargeSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.headlineLargeSize}"
+        },
+        "headlineLargeLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.headlineLargeLine}"
+        },
+        "headlineLargeTracking": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.typography.headlineLargeTracking}"
+        },
+        "headlineMediumSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.headlineMediumSize}"
+        },
+        "headlineMediumLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.headlineMediumLine}"
+        },
+        "titleLargeSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.titleLargeSize}"
+        },
+        "titleLargeLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.titleLargeLine}"
+        },
+        "titleMediumSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.titleMediumSize}"
+        },
+        "titleMediumLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.titleMediumLine}"
+        },
+        "titleSmallSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.titleSmallSize}"
+        },
+        "titleSmallLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.titleSmallLine}"
+        },
+        "bodyLargeSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.bodyLargeSize}"
+        },
+        "bodyLargeLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.bodyLargeLine}"
+        },
+        "bodyMediumSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.bodyMediumSize}"
+        },
+        "bodyMediumLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.bodyMediumLine}"
+        },
+        "bodySmallSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.bodySmallSize}"
+        },
+        "bodySmallLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.bodySmallLine}"
+        },
+        "labelLargeSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.labelLargeSize}"
+        },
+        "labelLargeLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.labelLargeLine}"
+        },
+        "labelMediumSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.labelMediumSize}"
+        },
+        "labelMediumLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.labelMediumLine}"
+        },
+        "labelMediumTracking": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.typography.labelMediumTracking}"
+        },
+        "labelSmallSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.labelSmallSize}"
+        },
+        "labelSmallLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.labelSmallLine}"
+        },
+        "labelSmallTracking": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.typography.labelSmallTracking}"
+        },
+        "displayLargeSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.displayLargeSize}"
+        },
+        "displayLargeLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.displayLargeLine}"
+        },
+        "displayLargeTracking": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.typography.displayLargeTracking}"
+        },
+        "displayMediumSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.displayMediumSize}"
+        },
+        "displayMediumLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.displayMediumLine}"
+        },
+        "headlineSmallSize": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.headlineSmallSize}"
+        },
+        "headlineSmallLine": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.typography.headlineSmallLine}"
         }
       }
     }

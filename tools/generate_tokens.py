@@ -109,6 +109,21 @@ def generate():
             path = "component.spatialCandidate." + profile + "." + key
             value = resolve(path)
             kind = token_at(path)["$type"]
+            if profile == "typography":
+                if key.endswith("Tracking"):
+                    # Signed reference design units; mapped to sp by Android.
+                    if kind != "number" or not -4 <= value <= 4:
+                        raise ValueError("Expected typography tracking in [-4,4]: " + path)
+                    lines.append(f"    const val spatialTypography{cap(key)} = {float(value)}f")
+                else:
+                    if kind != "dimension" or type(value["value"]) is not int or value["value"] <= 0:
+                        raise ValueError("Expected positive integral typography dimension: " + path)
+                    if key.endswith("Line"):
+                        size = resolve(path[:-4] + "Size")["value"]
+                        if value["value"] < size:
+                            raise ValueError("Line height below font size: " + path)
+                    lines.append(f"    const val spatialTypography{cap(key)} = {value['value']}")
+                continue
             if profile in ("material", "procedural"):
                 if kind != "number" or not 0 <= value <= 1:
                     raise ValueError("Expected material fraction in [0,1]: " + path)
