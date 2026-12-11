@@ -18,7 +18,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
@@ -355,12 +358,23 @@ private fun LivingSelectionStudy(variant: Int) {
                                     onClick = { selected = index })
                                 .testTag("p0-living-choice-$id").padding(horizontal = 4.dp),
                                 contentAlignment = Alignment.Center) {
-                                if (selected == index) {
-                                    Box(Modifier.matchParentSize().padding(vertical = 4.dp)
-                                        .graphicsLayer {
-                                            scaleX = reveal.value * scale
-                                            scaleY = 2f - scale
-                                        }.background(NousColors.OliveSoft, shape))
+                                // Keep one draw node in every cell, selected or not.
+                                // Draw the pigment directly instead of adding/removing a
+                                // transformed graphics layer beside the labels.
+                                val pigment = NousColors.OliveSoft
+                                Canvas(Modifier.matchParentSize().padding(vertical = 4.dp)) {
+                                    if (selected == index) {
+                                        val w = (size.width * reveal.value * scale).coerceIn(0f, size.width)
+                                        val h = (size.height * (2f - scale)).coerceIn(0f, size.height)
+                                        if (w > 0f && h > 0f) {
+                                            drawRoundRect(
+                                                color = pigment,
+                                                topLeft = Offset((size.width - w) / 2f, (size.height - h) / 2f),
+                                                size = Size(w, h),
+                                                cornerRadius = CornerRadius(minOf(w, h) / 2f)
+                                            )
+                                        }
+                                    }
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(16.dp)) {

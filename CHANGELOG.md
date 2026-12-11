@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-m01-stable-draw-r11] [experiment/organic-spatial] **Correções:** Mantém desenho direto do indicador em células persistentes e distingue entrega da tecla de falhas de apresentação do cartão.
 - [organic-m01-selection-interruptions-r10] [experiment/organic-spatial] **Correções:** Verifica seleção exclusiva pelas tags nativas no gravador e coleta evidência de pressionamento, cancelamento e inversão no laboratório.
 - [organic-m01-keyboard-contract-r9] [experiment/organic-spatial] **Correções:** Exige testes nativos de teclado, eixo RTL do cartão e coerência do valor anunciado no instrumento ISO.
 - [organic-m01-optical-recorder-r8] [experiment/organic-spatial] **Correções:** Centraliza legendas do seletor experimental e preserva diagnóstico de processos e arquivos na falha de encerramento do gravador.

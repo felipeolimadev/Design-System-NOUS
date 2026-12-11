@@ -106,8 +106,17 @@ class AdvancedComponentTest {
         instrumentation.waitForIdleSync()
         heading.performSemanticsAction(SemanticsActions.RequestFocus) { request -> check(request()) }
         heading.assertIsFocused()
+        compose.waitUntil(5_000) {
+            compose.runOnIdle { compose.activity.window.decorView.hasWindowFocus() }
+        }
+        instrumentation.waitForIdleSync()
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
         compose.waitForIdle()
+        compose.runOnIdle {
+            check(changes == 1) {
+                "Native Enter callback count=$changes; windowFocus=${compose.activity.window.decorView.hasWindowFocus()}; touchMode=${compose.activity.window.decorView.isInTouchMode}"
+            }
+        }
         val body = compose.onNodeWithTag("expanded-body").assertIsDisplayed()
         val titleBounds = text.fetchSemanticsNode().boundsInRoot
         val bodyBounds = body.fetchSemanticsNode().boundsInRoot
