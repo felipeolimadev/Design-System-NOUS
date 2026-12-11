@@ -8,6 +8,9 @@ class QualityTest(unittest.TestCase):
         for mode in ('light','dark'):
             result = palette.audit(mode)
             self.assertTrue(all(p['passed'] for p in result['pairs']), result['pairs'])
+            self.assertEqual(len(result['roles']), 48)
+            self.assertEqual(len(result['pairs']), 64)
+            self.assertEqual(result['roles']['scrim'], 'neutral.black')
             self.assertEqual(result['roles']['outline'], mode+'.secondary')
             self.assertEqual(result['roles']['outlineVariant'], mode+'.border')
 

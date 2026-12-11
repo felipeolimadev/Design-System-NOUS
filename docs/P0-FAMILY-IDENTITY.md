@@ -80,3 +80,7 @@ A [revisão #24](https://github.com/felipeolimadev/Design-System-NOUS/actions/ru
 ### Revisão #25
 
 Os 24 testes instrumentados passaram, incluindo retorno do filtro Folio e troca de direção. Pranchas de ambos os APIs e temas inspecionadas: contorno Orbit mais visível, composição de família preservada. Scroll exato e aprovação humana ainda pendentes. Falha de gravação API35 descrita em LIVING-MATERIALS.md.
+
+### Revisão #27 — continuidade
+
+Pranchas claro/escuro de [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977/artifacts/16504728606) e [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977/artifacts/16507530409) inspecionadas localmente. Hub mantém hierarquia de modelo/dados, mas composer inferior ainda genérico; Orbit mantém Link Sheet contextual sem dock permanente e contorno funcional; Folio mantém leitura/seleção editorial, porém dock convencional; Lens mantém visor/obturador instrumental. Sem regressão evidente nas pranchas reduzidas. Priorizar candidatos de Hub/Folio e testes de scroll exato e acessibilidade. Nenhum novo aceite humano.

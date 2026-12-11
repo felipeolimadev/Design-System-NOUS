@@ -122,11 +122,11 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-03 | DONE (estudo e seleção experimental) | Proprietário + agente | 18c7652 (evidência) | [192 capturas e matriz](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950), [rubrica e decisão](P0-ART-DIRECTION-RESEARCH.md) | 2026-12-10: Hub editorial funcional; Orbit Spatial contextual Link Sheet; Folio editorial imersivo; Lens tátil instrumental; combinar por função. Reduzir semelhança com Material You. |
 
-| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#26](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48723725428): API29 interrompido ao limpar logcat antes do tema escuro; API35 104 capturas, 12 testes e 5 vídeos, timeout no dump da galeria | Cursor de logs sem limpeza, atividade isolada debug com a mesma fixture A/B/C e verificação de seleção; revalidar ambos APIs. Frames dos 3 clipes #25 API29 inspecionados, sem certificação temporal. |
+| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#27](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977) aprovada API29/35, 208 capturas, 24 testes, 16 vídeos; frames A/B/C inspecionados | Seleção confirmada; FPS médio 2,82–5,84, não certifica movimento. Comparação pareada opcional na próxima revisão; acessibilidade e hardware pendentes. |
 
-| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas API29/35 inspecionadas; filtro Folio movido para estado do caller e scroll separado | Retorno do filtro passou na #25; testar scroll exato, foco/RTL/fonte ampliada e obter parecer. |
+| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas #27 claro/escuro de ambos APIs inspecionadas | Refinar composer Hub e navegação Folio, testar scroll exato, foco/RTL/fonte ampliada e obter parecer. |
 
-| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Contrato candidato executável de 47 roles, 128 pares opacos aprovados no modelo; Android #145 aprovado no SHA anterior | Aplicar roles ao tema experimental, medir foco/fallback, pixels renderizados e variações minerais; aprovação pendente. |
+| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Android #146 aprovado; contrato dos 48 roles aplicado exclusivamente em OrganicSpatialTheme, 128 verificações previstas no teste Kotlin real | Validar novo SHA, foco/fallback e pixels renderizados, variações minerais e aprovação. |
 
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 

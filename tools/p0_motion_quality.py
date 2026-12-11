@@ -121,6 +121,9 @@ def main():
     sub = parser.add_subparsers(dest='command',required=True)
     analyze = sub.add_parser('analyze')
     analyze.add_argument('videos',nargs='+',type=Path)
+    compare = sub.add_parser('compare', help='Matched capture profiles; preserve errors')
+    compare.add_argument('directory', type=Path)
+    compare.add_argument('--variant', type=int, choices=(1,2,3), default=3)
     record = sub.add_parser('capture')
     record.add_argument('--profile',choices=PROFILES,required=True)
     record.add_argument('--variant',type=int,choices=(1,2,3),required=True)
@@ -128,6 +131,20 @@ def main():
     args = parser.parse_args()
     if args.command == 'analyze':
         result = [probe(v) for v in args.videos]
+    elif args.command == 'compare':
+        args.directory.mkdir(parents=True, exist_ok=True)
+        result = []
+        for profile in PROFILES:
+            destination = args.directory / (profile + '.mp4')
+            try:
+                item = capture(profile, args.variant, destination)
+            except Exception as exc:
+                item = dict(profile=profile, variant=args.variant, error=str(exc))
+            result.append(item)
+            destination.with_suffix('.json').write_text(json.dumps(item, indent=2), encoding='utf-8')
+        (args.directory / 'comparison.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+        print(json.dumps(result, indent=2))
+        return int(any('error' in item for item in result))
     else:
         result = capture(args.profile,args.variant,args.output)
         args.output.with_suffix('.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
@@ -135,4 +152,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

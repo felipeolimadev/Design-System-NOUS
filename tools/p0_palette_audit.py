@@ -5,6 +5,8 @@ import generate_tokens as tokens
 
 
 def rgb(path):
+    if path == 'neutral.black':
+        return (0., 0., 0.)
     mode, name = path.split('.')
     value = tokens.resolve(f'semantic.{mode}.{name}')
     return tuple(int(value['hex'][i:i+2], 16) / 255 for i in (1, 3, 5))
@@ -42,7 +44,8 @@ def roles(mode):
         'surfaceTint':'olive', 'surfaceBright':'surface', 'surfaceDim':'canvas', 'surfaceContainerLowest':'canvas',
         'surfaceContainerLow':'surface', 'surfaceContainer':'surface', 'surfaceContainerHigh':'muted', 'surfaceContainerHighest':'muted',
         'error':'error', 'onError':'errorSoft', 'errorContainer':'errorSoft', 'onErrorContainer':'error'}.items()})
-    result.update(inverseSurface=opposite+'.surface', inverseOnSurface=opposite+'.ink', inversePrimary=opposite+'.olive')
+    result.update(inverseSurface=opposite+'.surface', inverseOnSurface=opposite+'.ink',
+                  inversePrimary=opposite+'.olive', scrim='neutral.black')
     return result
 
 

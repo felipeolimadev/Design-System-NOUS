@@ -12,6 +12,8 @@ on:
       - 'tools/spatial-review.*'
       - 'tools/spatial-review-video.py'
       - 'tools/test_spatial_review_video.py'
+      - 'tools/p0_motion_quality.py'
+      - 'tools/test_p0_quality.py'
       - '.github/workflows/spatial-visual-review.yml'
   workflow_dispatch:
 permissions:
@@ -48,7 +50,7 @@ jobs:
       - name: Validate review tooling before booting emulator
         shell: bash
         run: |
-          python3 -m py_compile tools/spatial-review.py tools/spatial-review-video.py
+          python3 -m py_compile tools/spatial-review.py tools/spatial-review-video.py tools/p0_motion_quality.py
           python3 -m unittest discover -s tools -p 'test_spatial_review_video.py'
           if ! command -v ffprobe >/dev/null; then
             sudo apt-get update -qq
@@ -72,7 +74,8 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash tools/spatial-review.sh && python3 tools/spatial-review-video.py
+          script: |
+            bash tools/spatial-review.sh && python3 tools/spatial-review-video.py && (python3 tools/p0_motion_quality.py compare captures/quality --variant 3 || echo "::warning::Optional matched motion quality experiment failed; inspect captures/quality/comparison.json")
       - name: Prepare review sheets and manifest
         if: always()
         run: |

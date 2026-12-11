@@ -111,3 +111,18 @@ python tools/p0_motion_quality.py analyze captures/quality/a-baseline.mp4 captur
 ```
 
 Análise offline executada com MP4 reais; caminho de captura ADB novo ainda não executado por falta de emulador local. Não promover o perfil ao gravador obrigatório antes de concluir #27 e executar comparação. P0-04 segue aberta.
+
+### Revisão #27 aprovada — qualidade temporal
+
+[Emulator #27](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977), SHA `2b2ce94e7d28431cfedf48a41bc06e8033b6fd83`, passou nos dois APIs, 104 capturas e 8 clipes em cada. Frames dos seis clipes A/B/C inspecionados localmente: Todos, Salvos, Lidos, Todos visíveis. Artefatos [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977/artifacts/16504728606) e [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977/artifacts/16507530409).
+
+| API | Variante | Frames | FPS por PTS | P95 (ms) | Máximo (ms) |
+|---|---|---:|---:|---:|---:|
+| 29 | A | 34 | 2,82 | 1044,5 | 1330,1 |
+| 29 | B | 39 | 3,16 | 1086,6 | 1327,2 |
+| 29 | C | 36 | 2,97 | 1031,0 | 1331,0 |
+| 35 | A | 90 | 5,57 | 1034,0 | 1335,1 |
+| 35 | B | 94 | 5,84 | 1024,9 | 1357,9 |
+| 35 | C | 84 | 5,22 | 1043,1 | 1355,3 |
+
+FFprobe sobre MP4 originais; média de clipe inclui períodos estáticos e não representa taxa de renderização. O isolamento resolveu navegação, não a amostragem temporal. Após as oito jornadas obrigatórias, a próxima revisão executará comparação opcional da variante C, mesma sequência de inputs em processos novos, 720x1600/4 Mbps versus 540x1200/2,5 Mbps. `captures/quality/comparison.json` registra resultados ou erros dos dois perfis, sem declarar vencedor automático. A falha experimental não oculta falhas obrigatórias, nem certifica movimento. Não promover perfil antes de verificar legibilidade e ganho real. Objetivo: reduzir lacunas durante interação e aproximar-se de 30 FPS reais quando houver movimento. Novo teste de emulador pendente.
