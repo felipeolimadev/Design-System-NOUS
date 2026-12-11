@@ -6,6 +6,10 @@ on:
         description: 'Successful visual review run IDs, oldest first (space separated); empty uses archived evidence'
         type: string
         default: ''
+      web_candidate_run:
+        description: 'Successful NOUS Reference Web candidate run ID; empty publishes static documentation only'
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -27,6 +31,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Markdown==3.8.2 Pillow==11.3.0
+      - name: Validate publication inputs
+        env:
+          WEB_RUN: ${{ inputs.web_candidate_run }}
+          EVIDENCE_RUNS: ${{ inputs.evidence_runs }}
+        run: |
+          if [[ -n "$WEB_RUN" ]]; then
+            [[ "$WEB_RUN" =~ ^[0-9]+$ ]]
+            [[ -z "$EVIDENCE_RUNS" ]] || { echo "Publish evidence and runtime in separate runs to preserve exact SHA"; exit 1; }
+          fi
       - name: Archive verified real screenshots
         if: inputs.evidence_runs != ''
         env:
@@ -47,10 +60,80 @@ jobs:
             git commit -m "docs(reference): archive verified emulator evidence" -m "Changelog: $entry"
             git push origin HEAD:experiment/organic-spatial
           fi
-      - name: Build and verify reference
+      - name: Download exact verified web candidate
+        if: inputs.web_candidate_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEB_RUN: ${{ inputs.web_candidate_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(git rev-parse HEAD)"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN" > "$RUNNER_TEMP/web-run.json"
+          jq -e --arg sha "$expected" '.conclusion == "success" and .head_sha == $sha and .head_branch == "experiment/organic-spatial" and .path == ".github/workflows/reference-web.yml"' "$RUNNER_TEMP/web-run.json"
+          gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name nous-reference-web-candidate --dir "$RUNNER_TEMP/web-candidate"
+          jq -e --arg sha "$expected" '.sha == $sha' "$RUNNER_TEMP/web-candidate/catalogue.json"
+          test -f "$RUNNER_TEMP/web-candidate/runtime/index.html"
+          python tools/build_reference.py --sha "$expected" --out _reference --playground "$RUNNER_TEMP/web-candidate/runtime"
+          python tools/test_reference_site.py _reference
+      - name: Build and verify static reference
+        if: inputs.web_candidate_run == ''
         run: |
           python tools/build_reference.py --sha "$(git rev-parse HEAD)" --out _reference
           python tools/test_reference_site.py _reference
+      - name: Install browser for runtime validation
+        if: inputs.web_candidate_run != ''
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Validate deployed-path runtime in Chromium
+        if: inputs.web_candidate_run != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/site/Design-System-NOUS" "$RUNNER_TEMP/web-evidence"
+          cp -a _reference/. "$RUNNER_TEMP/site/Design-System-NOUS/"
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/web-evidence/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          python - <<'PY'
+          import os, time
+          from pathlib import Path
+          from urllib.request import urlopen
+          from playwright.sync_api import sync_playwright
+          base = "http://127.0.0.1:8765/Design-System-NOUS/"
+          for i in range(30):
+              try:
+                  urlopen(base + "index.html", timeout=1).close()
+                  break
+              except OSError:
+                  time.sleep(1)
+          out = Path(os.environ["RUNNER_TEMP"]) / "web-evidence"
+          with sync_playwright() as p:
+              browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+              page = browser.new_page(viewport={"width": 1000, "height": 900}, device_scale_factor=1)
+              errors = []
+              page.on("pageerror", lambda error: errors.append(str(error)))
+              try:
+                  page.goto(base + "components/NousButton.html", wait_until="networkidle")
+                  page.get_by_role("link", name="Abrir demonstração Compose").click()
+                  page.wait_for_url("**/runtime/index.html")
+                  page.locator("#fallback").wait_for(state="detached", timeout=120000)
+                  page.locator("canvas").first.wait_for(state="visible", timeout=30000)
+                  page.wait_for_timeout(1500)
+                  assert not errors, errors
+                  assert page.locator("canvas").first.evaluate("(c) => c.width > 0 && c.height > 0")
+              finally:
+                  page.screenshot(path=str(out / "playground-chromium.png"))
+                  (out / "page-errors.txt").write_text("\n".join(errors))
+                  browser.close()
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.web_candidate_run != ''
+        with:
+          name: reference-web-browser-evidence
+          path: ${{ runner.temp }}/web-evidence/
+          if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _reference
