@@ -39,6 +39,11 @@ def resolve(path, seen=()):
     elif kind == "dimension":
         if not isinstance(value, dict) or value.get("unit") != "px" or isinstance(value.get("value"), bool) or not isinstance(value.get("value"), (float, int)) or not math.isfinite(value["value"]) or value["value"] < 0:
             raise ValueError("Invalid dimension token: " + path)
+    elif kind == "duration":
+        if (not isinstance(value, dict) or value.get("unit") != "ms"
+                or type(value.get("value")) not in (int, float)
+                or not math.isfinite(value["value"]) or value["value"] < 0):
+            raise ValueError("Invalid duration token: " + path)
     elif kind == "color":
         if not isinstance(value, dict) or value.get("colorSpace") != "srgb":
             raise ValueError("Invalid color token: " + path)
@@ -101,7 +106,20 @@ def generate():
             lines.append(f"    val {group}{cap(key)} = {value['value']}.dp")
     for profile, roles in DATA["component"]["spatialCandidate"].items():
         for key in roles:
-            value = resolve("component.spatialCandidate." + profile + "." + key)
+            path = "component.spatialCandidate." + profile + "." + key
+            value = resolve(path)
+            kind = token_at(path)["$type"]
+            if key.endswith("Millis"):
+                if kind != "duration":
+                    raise ValueError("Expected duration role: " + path)
+                value = value["value"]
+            elif key in ("navigationRadius", "contextualRadius", "immersiveNavigationRadius",
+                         "immersiveContextualRadius", "workspaceNavigationRadius", "utilityNavigationRadius"):
+                if kind != "dimension":
+                    raise ValueError("Expected dimension role: " + path)
+                value = value["value"]
+            elif kind != "number":
+                raise ValueError("Expected legacy number role: " + path)
             if type(value) is not int or value < 0:
                 raise ValueError("Expected non-negative integer spatial role: " + profile + "." + key)
             if key == "technicalHeadlines" and value not in (0, 1):

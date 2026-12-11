@@ -576,6 +576,41 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": 0
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 18,
+            "unit": "px"
+          }
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 120,
+            "unit": "ms"
+          }
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 220,
+            "unit": "ms"
+          }
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 320,
+            "unit": "ms"
+          }
         }
       },
       "spatial": {
@@ -606,6 +641,41 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": 0
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 28,
+            "unit": "px"
+          }
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 140,
+            "unit": "ms"
+          }
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 240,
+            "unit": "ms"
+          }
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 360,
+            "unit": "ms"
+          }
         }
       },
       "tactile": {
@@ -636,6 +706,41 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": 1
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 100,
+            "unit": "ms"
+          }
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 180,
+            "unit": "ms"
+          }
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 300,
+            "unit": "ms"
+          }
         }
       },
       "limits": {
@@ -646,6 +751,41 @@
         "utilityGap": {
           "$type": "number",
           "$value": 10
+        },
+        "immersiveNavigationRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "immersiveContextualRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 18,
+            "unit": "px"
+          }
+        },
+        "workspaceNavigationRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 18,
+            "unit": "px"
+          }
+        },
+        "utilityNavigationRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        },
+        "utilityExpansionMillis": {
+          "$type": "duration",
+          "$value": {
+            "value": 320,
+            "unit": "ms"
+          }
         }
       }
     }
@@ -894,6 +1034,26 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": "{primitive.spatialCandidate.editorial.technicalHeadlines}"
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.editorial.navigationRadius}"
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.editorial.contextualRadius}"
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.editorial.feedbackMillis}"
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.editorial.transitionMillis}"
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.editorial.expansionMillis}"
         }
       },
       "spatial": {
@@ -924,6 +1084,26 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": "{primitive.spatialCandidate.spatial.technicalHeadlines}"
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.spatial.navigationRadius}"
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.spatial.contextualRadius}"
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.spatial.feedbackMillis}"
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.spatial.transitionMillis}"
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.spatial.expansionMillis}"
         }
       },
       "tactile": {
@@ -954,6 +1134,26 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": "{primitive.spatialCandidate.tactile.technicalHeadlines}"
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.tactile.navigationRadius}"
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.tactile.contextualRadius}"
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.tactile.feedbackMillis}"
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.tactile.transitionMillis}"
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.tactile.expansionMillis}"
         }
       },
       "limits": {
@@ -964,6 +1164,26 @@
         "utilityGap": {
           "$type": "number",
           "$value": "{primitive.spatialCandidate.limits.utilityGap}"
+        },
+        "immersiveNavigationRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.limits.immersiveNavigationRadius}"
+        },
+        "immersiveContextualRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.limits.immersiveContextualRadius}"
+        },
+        "workspaceNavigationRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.limits.workspaceNavigationRadius}"
+        },
+        "utilityNavigationRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.limits.utilityNavigationRadius}"
+        },
+        "utilityExpansionMillis": {
+          "$type": "duration",
+          "$value": "{primitive.spatialCandidate.limits.utilityExpansionMillis}"
         }
       }
     }
@@ -1048,6 +1268,26 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": "{semantic.spatialCandidate.editorial.technicalHeadlines}"
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.editorial.navigationRadius}"
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.editorial.contextualRadius}"
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.editorial.feedbackMillis}"
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.editorial.transitionMillis}"
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.editorial.expansionMillis}"
         }
       },
       "spatial": {
@@ -1078,6 +1318,26 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": "{semantic.spatialCandidate.spatial.technicalHeadlines}"
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.spatial.navigationRadius}"
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.spatial.contextualRadius}"
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.spatial.feedbackMillis}"
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.spatial.transitionMillis}"
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.spatial.expansionMillis}"
         }
       },
       "tactile": {
@@ -1108,6 +1368,26 @@
         "technicalHeadlines": {
           "$type": "number",
           "$value": "{semantic.spatialCandidate.tactile.technicalHeadlines}"
+        },
+        "navigationRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.tactile.navigationRadius}"
+        },
+        "contextualRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.tactile.contextualRadius}"
+        },
+        "feedbackMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.tactile.feedbackMillis}"
+        },
+        "transitionMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.tactile.transitionMillis}"
+        },
+        "expansionMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.tactile.expansionMillis}"
         }
       },
       "limits": {
@@ -1118,6 +1398,26 @@
         "utilityGap": {
           "$type": "number",
           "$value": "{semantic.spatialCandidate.limits.utilityGap}"
+        },
+        "immersiveNavigationRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.limits.immersiveNavigationRadius}"
+        },
+        "immersiveContextualRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.limits.immersiveContextualRadius}"
+        },
+        "workspaceNavigationRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.limits.workspaceNavigationRadius}"
+        },
+        "utilityNavigationRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.limits.utilityNavigationRadius}"
+        },
+        "utilityExpansionMillis": {
+          "$type": "duration",
+          "$value": "{semantic.spatialCandidate.limits.utilityExpansionMillis}"
         }
       }
     }

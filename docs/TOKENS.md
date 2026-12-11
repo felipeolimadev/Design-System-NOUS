@@ -7,3 +7,7 @@ Run python3 tools/generate_tokens.py after editing the token file and python3 to
 ## Validation contract (P0-07)
 
 The NOUS generator supports its explicit opaque sRGB color, nonnegative px dimension and finite number subset of DTCG, not all DTCG formats. Every token and alias is validated, including colors that are not emitted in Kotlin: three finite RGB channels in [0,1], a six-digit hex agreeing with the channels, and opaque alpha only. Unknown paths, aliases to groups, incompatible types, cycles and malformed tokens fail with contextual errors. The palette is unchanged. Run `python3 -m unittest discover -s tools -p 'test_spatial_tokens.py'` and `python3 tools/generate_tokens.py --check` before accepting token changes.
+
+## Spatial role geometry and timing
+
+P0-07: navigation/contextual radii and feedback/transition/expansion durations, including product caps, now resolve through primitive → semantic → component spatialCandidate aliases. New radii use DTCG dimension px (mapped to dp); durations use DTCG duration ms. The generator requires integral nonnegative values and preserves the existing Int role contract and legacy number tokens. Values and material choices are unchanged. Material policies and remaining geometry/density roles are still candidates for separate migration. No Figma master edits or stable approval.

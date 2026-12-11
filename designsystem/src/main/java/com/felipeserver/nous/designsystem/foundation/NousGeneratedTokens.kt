@@ -63,6 +63,11 @@ internal object NousGeneratedTokens {
     const val spatialEditorialContentRadius = 12
     const val spatialEditorialNavigationElevation = 2
     const val spatialEditorialTechnicalHeadlines = 0
+    const val spatialEditorialNavigationRadius = 18
+    const val spatialEditorialContextualRadius = 20
+    const val spatialEditorialFeedbackMillis = 120
+    const val spatialEditorialTransitionMillis = 220
+    const val spatialEditorialExpansionMillis = 320
     const val spatialSpatialDisplaySize = 34
     const val spatialSpatialDisplayLine = 42
     const val spatialSpatialPanelRadius = 32
@@ -70,6 +75,11 @@ internal object NousGeneratedTokens {
     const val spatialSpatialContentRadius = 18
     const val spatialSpatialNavigationElevation = 4
     const val spatialSpatialTechnicalHeadlines = 0
+    const val spatialSpatialNavigationRadius = 28
+    const val spatialSpatialContextualRadius = 24
+    const val spatialSpatialFeedbackMillis = 140
+    const val spatialSpatialTransitionMillis = 240
+    const val spatialSpatialExpansionMillis = 360
     const val spatialTactileDisplaySize = 32
     const val spatialTactileDisplayLine = 40
     const val spatialTactilePanelRadius = 20
@@ -77,6 +87,16 @@ internal object NousGeneratedTokens {
     const val spatialTactileContentRadius = 10
     const val spatialTactileNavigationElevation = 3
     const val spatialTactileTechnicalHeadlines = 1
+    const val spatialTactileNavigationRadius = 12
+    const val spatialTactileContextualRadius = 16
+    const val spatialTactileFeedbackMillis = 100
+    const val spatialTactileTransitionMillis = 180
+    const val spatialTactileExpansionMillis = 300
     const val spatialLimitsImmersiveGap = 8
     const val spatialLimitsUtilityGap = 10
+    const val spatialLimitsImmersiveNavigationRadius = 16
+    const val spatialLimitsImmersiveContextualRadius = 18
+    const val spatialLimitsWorkspaceNavigationRadius = 18
+    const val spatialLimitsUtilityNavigationRadius = 24
+    const val spatialLimitsUtilityExpansionMillis = 320
 }

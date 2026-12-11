@@ -16,6 +16,40 @@ class SpatialTokenTest(unittest.TestCase):
                 self.assertEqual(value, gen.resolve(f"component.spatialCandidate.{name}.{role}"))
         self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
 
+    def test_role_geometry_and_motion_values(self):
+        expected = {
+            "editorial": (18, 20, 120, 220, 320),
+            "spatial": (28, 24, 140, 240, 360),
+            "tactile": (12, 16, 100, 180, 300),
+        }
+        keys = ("navigationRadius", "contextualRadius", "feedbackMillis", "transitionMillis", "expansionMillis")
+        for profile, values in expected.items():
+            for key, value in zip(keys, values):
+                path = f"component.spatialCandidate.{profile}.{key}"
+                unit = "ms" if key.endswith("Millis") else "px"
+                self.assertEqual(gen.resolve(path), {"value": value, "unit": unit})
+        for key, value in {"immersiveNavigationRadius": 16, "immersiveContextualRadius": 18,
+                           "workspaceNavigationRadius": 18, "utilityNavigationRadius": 24,
+                           "utilityExpansionMillis": 320}.items():
+            self.assertEqual(gen.resolve(f"component.spatialCandidate.limits.{key}"),
+                             {"value": value, "unit": "ms" if key.endswith("Millis") else "px"})
+        self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
+
+    def test_duration_rejects_wrong_unit_or_value(self):
+        for value in ({"value": 1, "unit": "s"}, {"value": -1, "unit": "ms"},
+                      {"value": True, "unit": "ms"}, {"value": float("inf"), "unit": "ms"}):
+            with self.subTest(value=value):
+                data = copy.deepcopy(gen.DATA)
+                data["primitive"]["spatialCandidate"]["editorial"]["feedbackMillis"]["$value"] = value
+                with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Invalid duration"):
+                    gen.generate()
+
+    def test_duration_alias_cannot_point_to_dimension(self):
+        data = copy.deepcopy(gen.DATA)
+        data["component"]["spatialCandidate"]["editorial"]["feedbackMillis"]["$value"] = "{semantic.spatialCandidate.editorial.navigationRadius}"
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Alias type mismatch"):
+            gen.generate()
+
     def test_alias_type_mismatch(self):
         data = copy.deepcopy(gen.DATA)
         data["component"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = "{semantic.light.canvas}"

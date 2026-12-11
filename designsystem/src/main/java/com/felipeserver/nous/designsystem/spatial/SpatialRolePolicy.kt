@@ -8,6 +8,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.felipeserver.nous.designsystem.foundation.LocalReduceMotion
 import com.felipeserver.nous.designsystem.foundation.NousProductProfile
+import com.felipeserver.nous.designsystem.foundation.NousGeneratedTokens
 import com.felipeserver.nous.designsystem.motion.NousMotion
 
 /** Experimental role policy. Keep SpatialArtProfile constructor and legacy themes unchanged.
@@ -45,11 +46,26 @@ object SpatialRolePolicy {
         val art = SpatialArtPolicy.resolve(direction, profile)
         val base = when (direction) {
             SpatialDirection.Editorial -> SpatialRoleProfile(art,
-                SpatialMaterial.Frost, SpatialMaterial.Frost, 18, 20, 120, 220, 320)
+                SpatialMaterial.Frost, SpatialMaterial.Frost,
+                NousGeneratedTokens.spatialEditorialNavigationRadius,
+                NousGeneratedTokens.spatialEditorialContextualRadius,
+                NousGeneratedTokens.spatialEditorialFeedbackMillis,
+                NousGeneratedTokens.spatialEditorialTransitionMillis,
+                NousGeneratedTokens.spatialEditorialExpansionMillis)
             SpatialDirection.Spatial -> SpatialRoleProfile(art,
-                SpatialMaterial.Frost, SpatialMaterial.Optical, 28, 24, 140, 240, 360)
+                SpatialMaterial.Frost, SpatialMaterial.Optical,
+                NousGeneratedTokens.spatialSpatialNavigationRadius,
+                NousGeneratedTokens.spatialSpatialContextualRadius,
+                NousGeneratedTokens.spatialSpatialFeedbackMillis,
+                NousGeneratedTokens.spatialSpatialTransitionMillis,
+                NousGeneratedTokens.spatialSpatialExpansionMillis)
             SpatialDirection.Tactile -> SpatialRoleProfile(art,
-                SpatialMaterial.Porcelain, SpatialMaterial.Porcelain, 12, 16, 100, 180, 300)
+                SpatialMaterial.Porcelain, SpatialMaterial.Porcelain,
+                NousGeneratedTokens.spatialTactileNavigationRadius,
+                NousGeneratedTokens.spatialTactileContextualRadius,
+                NousGeneratedTokens.spatialTactileFeedbackMillis,
+                NousGeneratedTokens.spatialTactileTransitionMillis,
+                NousGeneratedTokens.spatialTactileExpansionMillis)
         }
         // Product constraints apply independently of direction. Never force optics
         // over a precision instrument or turn a dense workspace into a glass plane.
@@ -57,14 +73,14 @@ object SpatialRolePolicy {
             NousProductProfile.Immersive -> base.copy(
                 navigationMaterial = SpatialMaterial.Porcelain,
                 contextualMaterial = SpatialMaterial.Porcelain,
-                navigationRadius = minOf(base.navigationRadius, 16),
-                contextualRadius = minOf(base.contextualRadius, 18))
+                navigationRadius = minOf(base.navigationRadius, NousGeneratedTokens.spatialLimitsImmersiveNavigationRadius),
+                contextualRadius = minOf(base.contextualRadius, NousGeneratedTokens.spatialLimitsImmersiveContextualRadius))
             NousProductProfile.Workspace -> base.copy(
                 navigationMaterial = SpatialMaterial.Porcelain,
-                navigationRadius = minOf(base.navigationRadius, 18))
+                navigationRadius = minOf(base.navigationRadius, NousGeneratedTokens.spatialLimitsWorkspaceNavigationRadius))
             NousProductProfile.Utility -> base.copy(
-                navigationRadius = minOf(base.navigationRadius, 24),
-                expansionMillis = minOf(base.expansionMillis, 320))
+                navigationRadius = minOf(base.navigationRadius, NousGeneratedTokens.spatialLimitsUtilityNavigationRadius),
+                expansionMillis = minOf(base.expansionMillis, NousGeneratedTokens.spatialLimitsUtilityExpansionMillis))
             NousProductProfile.Editorial -> base
         }
     }
