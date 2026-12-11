@@ -76,3 +76,8 @@ P0-04 continua DOING; P0-05 continua REVIEW. P0-06 é o próximo refinamento dep
 ### Revisão #24 e continuação
 
 API29/35 passaram (208 capturas, 24 testes, 10 clipes), ver [run #24](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586). Adicionadas jornadas de vídeo isoladas A/B/C após as jornadas de produto, com toque prolongado real, e teste de press cancelado. Não equivalem a teste de GPU; novo SHA ainda não validado. A aprovação visual e os gates de acessibilidade continuam pendentes.
+
+
+### Revisão #25 — diagnóstico e correção candidata
+
+SHA `35aab463e00b0f59d8bf7cc10feb57cf0d963e20`: [Android #143](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48700399009) passou. [Emulator #25](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48700398922): API29 passou com oito clipes; API35 executou os 12 testes e cinco clipes de produto, mas falhou ao localizar `Abrir laboratório P0` na árvore de acessibilidade. Ambos geraram 104 capturas. A causa de navegação exata não foi comprovada pelo XML; a busca anterior era unidirecional. O script agora confirma o retorno à galeria e busca em ambas as direções com tentativas limitadas. Não altera a UI nem suprime falhas. Validar em novo SHA. Pranchas de ambos os temas e APIs inspecionadas; vídeos A/B/C registrados no API29, frames ainda não inspecionados nesta rodada.

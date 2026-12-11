@@ -52,3 +52,8 @@ Estado: DOING. Base auditada: `58df87c5490d22165a4aabcbd529a397f0f10cf2`. Cores 
 - Status semânticos são pares específicos, não Clay como erro universal. Ações de tinta mantêm Canvas sobre Ink. Não usar Border isolado para foco, controle ou estado.
 - Teste NousContrastTest cobre superfícies opacas, seleção, contorno funcional, ações e status. SpatialFinishPolicyTest e SpatialOpticalPolicyTest existentes cobrem modelo de acabamento/estimativa; não substituem leitura real da superfície, nem certificam alpha, HDR ou outros foregrounds.
 - Pendências: mapear todos os roles Material 3 ainda herdados (incluindo estados desabilitados, scrims e inversos), revisar contraste sobre gradientes e conteúdo em movimento, verificar fonte, foco, RTL, translucidez e fallback em dispositivo, comparar variações minerais sem alterar padrão. Validação CI e parecer sobre a alteração candidata pendentes. Não fechar P0-06.
+
+
+### Revisão #25
+
+Android #143 passou; pranchas API29/35 mostram o contorno Orbit mais legível em claro/escuro. Não equivale a medição de pixels, foco ou aprovação da alteração. P0-06 permanece DOING.

@@ -122,11 +122,11 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-03 | DONE (estudo e seleção experimental) | Proprietário + agente | 18c7652 (evidência) | [192 capturas e matriz](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950), [rubrica e decisão](P0-ART-DIRECTION-RESEARCH.md) | 2026-12-10: Hub editorial funcional; Orbit Spatial contextual Link Sheet; Folio editorial imersivo; Lens tátil instrumental; combinar por função. Reduzir semelhança com Material You. |
 
-| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#24](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586) verde API29/35: 208 capturas, 24 testes, 10 clipes; comparação das direções | Novos clipes A/B/C e teste de cancelamento adicionados; validar no novo SHA antes de fechar. |
+| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#24](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586) verde API29/35: 208 capturas, 24 testes, 10 clipes; comparação das direções | #25: 24 testes passaram, API29 gravou A/B/C; API35 falhou na busca do laboratório. Busca bidirecional candidata; revalidar e inspecionar frames. |
 
-| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas API29/35 inspecionadas; filtro Folio movido para estado do caller e scroll separado | Testar retorno, revisar foco/RTL/fonte ampliada e obter parecer do proprietário. |
+| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas API29/35 inspecionadas; filtro Folio movido para estado do caller e scroll separado | Retorno do filtro passou na #25; testar scroll exato, foco/RTL/fonte ampliada e obter parecer. |
 
-| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Medição sRGB dos pares opacos, testes adicionados e outline funcional candidato | CI, evidência de foco/fallback, demais roles e aprovação; sem alterar a paleta. |
+| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Medição sRGB dos pares opacos, testes adicionados e outline funcional candidato | Android #143 passou; pranchas mostram contorno mais legível; foco/fallback, demais roles e aprovação pendentes. |
 
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 

@@ -69,7 +69,8 @@ def matching(root, label):
 
 def find(label, scroll=False, attempts=None):
     last = None
-    for attempt in range(attempts if attempts is not None else (7 if scroll else 4)):
+    # Search both directions when the initial viewport is unknown.
+    for attempt in range(attempts if attempts is not None else (15 if scroll == "both" else 7 if scroll else 4)):
         try:
             root = hierarchy()
             found = matching(root, label)
@@ -85,7 +86,7 @@ def find(label, scroll=False, attempts=None):
                     if y2-y1 > 100:
                         x = (x1+x2)//2
                         start, end = (y1+int((y2-y1)*.80), y1+int((y2-y1)*.25))
-                        if scroll == "up":
+                        if scroll == "up" or (scroll == "both" and attempt < 7):
                             start, end = end, start
                         adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "350")
         except (subprocess.SubprocessError, ET.ParseError, RuntimeError) as exc:
@@ -263,7 +264,8 @@ def main():
         # Run the isolated study after the four product clips. Use the same
         # choices and real input actions for every variant, not static frames.
         enter_demo("Componentes")
-        tap("Abrir laboratório P0", scroll=True)
+        find("Interfaces que respiram.", scroll="both", attempts=15)
+        tap("Abrir laboratório P0", scroll="both")
         tap("Materiais", scroll=True)
         tap("Interação")
         variants = ("A · Imediata", "B · Contínua", "C · Tátil")

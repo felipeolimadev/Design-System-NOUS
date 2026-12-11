@@ -75,3 +75,8 @@ As três variantes de seleção em repouso apresentam o mesmo desenho nas captur
 ## Complemento #24 — API35
 
 A [revisão #24](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586) passou nos dois APIs; [artefato API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586/artifacts/16480925181) contém 104 capturas, 12 testes e 5 clipes. Pranchas claro/escuro inspecionadas: Hub mantém plano editorial; Orbit mantém foco no encaminhamento; Folio mantém hierarquia de leitura; Lens mantém visor e obturador. Não houve novo aceite do proprietário. O contorno do campo Orbit é pouco perceptível no claro: candidato de contraste em [P0-PALETTE-CONTRAST.md](P0-PALETTE-CONTRAST.md). Corrigida no sample a propriedade do filtro e dos estados de scroll independentes de biblioteca/leitura; testes exercitam o filtro após retorno e mudança de direção. A restauração exata de scroll ainda requer teste específico em viewport que permita rolagem. P0-05 permanece REVIEW até validação das mudanças, revisão de acessibilidade e parecer.
+
+
+### Revisão #25
+
+Os 24 testes instrumentados passaram, incluindo retorno do filtro Folio e troca de direção. Pranchas de ambos os APIs e temas inspecionadas: contorno Orbit mais visível, composição de família preservada. Scroll exato e aprovação humana ainda pendentes. Falha de gravação API35 descrita em LIVING-MATERIALS.md.
