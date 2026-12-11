@@ -99,3 +99,5 @@
 - [p008-editorial-typography-specimen] [experiment/organic-spatial] **Estudo:** O laboratório P0 agora compara a hierarquia editorial completa (15 estilos), PT-BR/EN, texto longo e numerais técnicos. Nova instrumentação verifica fonte real do Android em 100%, 130% e 200%, com capturas claro/escuro e restauração da configuração. Sem alteração nos defaults ou componentes compartilhados; validação visual pendente.
 
 - [reference-inline-maturity-indicator] [experiment/organic-spatial] **Melhorias:** Adicionado indicador compacto de completude no canto direito das abas de cada componente, vinculado ao mesmo cálculo da aba Maturidade, com atalho para os critérios. Validação estática das 71 páginas e navegação Chromium em 1440, 1024 e 390 px aprovada.
+
+- [reference-auto-pages-contract] [experiment/organic-spatial] **Melhorias:** Registrada publicação automática do portal após candidata WebAssembly aprovada e ampliados gatilhos para recursos, tokens, catálogo, documentação e maturidade. Preservados os gates de navegador, SHA e origem.
