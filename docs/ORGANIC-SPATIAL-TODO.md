@@ -790,3 +790,5 @@ The geometry P0 lab now compares four actual Compose outlines: content 12dp, pan
 ## P0-08 Android font-scale restoration fix — 2026-12-11
 
 API29's editorial scale test body passed all 16 roles at 100/130/200%, but its @After check failed because `settings get system font_scale` returns effective default `1.0` after deleting an originally absent key. Both instrumentation suites and the shell guard now compare the exact stored `font_scale=` entry, preserving absent-vs-explicit-default state. This is a harness correction, not a layout regression. Re-run API29/35 and verify no key remains when initially absent.
+
+P0-06: focused API35 accessibility review 48856686205 validated 130/200% default button/field specimens in both themes; P0-06 remains DOING. P0-08: full review 48859003081 API35 passed, API29 restoration assertion failed; existing correction requires rerun. P0-10: corrected sample superellipse corner symmetry and four-column geometry evidence board; real review pending.

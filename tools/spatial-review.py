@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageStat
 root = Path("captures")
 root.mkdir(exist_ok=True)
 result = []
+issues = []
 for theme in ("light", "dark"):
     paths = sorted(root.glob(f"{theme}-*.png"))
     for p in paths:
@@ -120,7 +121,7 @@ for theme in ("light", "dark"):
                 scale = min(1, (w - 8) / source_width)
                 factor_images.append(im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.Resampling.LANCZOS))
         h = max(im.height for im in factor_images)
-        board = Image.new("RGB", (w * 3, h + 32), "#20231e")
+        board = Image.new("RGB", (w * len(factor_images), h + 32), "#20231e")
         draw = ImageDraw.Draw(board)
         for i, im in enumerate(factor_images):
             board.paste(im, (i * w + (w - im.width) // 2, 24))
@@ -144,7 +145,6 @@ for theme in ("light", "dark"):
 # Detect identical light/dark screenshots or stale frames. This is a sanity
 # check, not a semantic screenshot test or a golden comparison.
 from PIL import ImageChops
-issues = []
 for theme in ("light", "dark"):
     for fixture in ("hub", "orbit", "orbit-sheet", "orbit-result", "folio", "folio-reader", "lens"):
         if not (root / f"{theme}-task-{fixture}.png").exists():

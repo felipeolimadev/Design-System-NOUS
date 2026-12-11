@@ -140,3 +140,7 @@ The P0 sample compares content, panel, asymmetric editorial and a sample-only ex
 ## P0-08 — font-scale restoration harness correction
 
 The API29 test body passed at 100/130/200%, including role visibility and clipping checks. Failure was in @After: Android reports effective 1.0 when the original system key was absent. Restoration now checks the actual stored `font_scale=` entry in both instrumentation suites and the shell guard. Rerun pending; no visual approval or maturity credit.
+
+## P0-06/P0-08 — confirmed results and review fixes
+
+Device matrix 48856160257 passed API29/31/35 at b283937. Focused accessibility run 48856686205 passed API35 at 54d6afc: 2 tests, 8 decoded PNGs verified against manifest hashes/dimensions, original=1.0 restored=1.0. User-facing boards shown in chat. Record partial layout/touch evidence for NousButton/NousTextField, not full approval. Full review 48859003081 at fbc8d42: API35 success; API29 failed only observed editorial font teardown assertion (null vs 1.0); restoration correction already landed in p008-font-scale-restoration, needs rerun. Audit of the new sample-only geometry found nonconvex corner calculations and a 3-column review sheet truncating the fourth variant; correct symmetric corner equations and allocate all columns. Initialize capture issues before use, so missing typography files yield an explicit failure instead of NameError. No production component changed, no new maturity credit.

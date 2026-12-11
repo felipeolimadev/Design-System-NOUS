@@ -136,8 +136,7 @@ private fun GeometrySpecimen(variant: Int) {
     }
 }
 
-/** P0-08 evidence fixture. It displays the complete existing role scale without
- * changing shared typography defaults. Only heading family/weight varies. */
+/** Sample-only symmetric, convex superellipse corner approximation. */
 private class ContinuousSuperellipseShape(
     private val radius: androidx.compose.ui.unit.Dp,
     private val exponent: Double = 4.0
@@ -164,17 +163,17 @@ private class ContinuousSuperellipseShape(
         path.lineTo(size.width, size.height - r)
         for (step in 0..48) {
             val angle = Math.PI / 2.0 * step / 48.0
-            path.lineTo(size.width - r * sinPower(angle), size.height - r + r * (1f - cosPower(angle)))
+            path.lineTo(size.width - r + r * cosPower(angle), size.height - r + r * sinPower(angle))
         }
         path.lineTo(r, size.height)
         for (step in 0..48) {
             val angle = Math.PI / 2.0 * step / 48.0
-            path.lineTo(r - r * sinPower(angle), size.height - r * (1f - cosPower(angle)))
+            path.lineTo(r - r * sinPower(angle), size.height - r + r * cosPower(angle))
         }
         path.lineTo(0f, r)
         for (step in 0..48) {
             val angle = Math.PI / 2.0 * step / 48.0
-            path.lineTo(r * sinPower(angle), r * cosPower(angle))
+            path.lineTo(r - r * cosPower(angle), r - r * sinPower(angle))
         }
         path.close()
         return androidx.compose.ui.graphics.Outline.Generic(path)
