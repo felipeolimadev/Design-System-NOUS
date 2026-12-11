@@ -103,7 +103,7 @@ private fun RecordingCatalogue(updateBars: (Boolean) -> Unit) {
                 itemsIndexed(entries, key = { _, item -> item.id }) { index, entry ->
                     OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = entry.dark) {
                         val previous = entries.getOrNull(index-1)
-                        val familyStart = previous?.family != entry.family || previous.dark != entry.dark
+                        val familyStart = previous?.family != entry.family || previous?.dark != entry.dark
                         val componentStart = familyStart || previous?.component != entry.component
                         Column(Modifier.fillMaxWidth().background(NousColors.Canvas).padding(horizontal = 16.dp, vertical = 9.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
