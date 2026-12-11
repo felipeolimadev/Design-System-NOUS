@@ -148,6 +148,21 @@ for theme in light dark; do
     fi
   done
 done
+# Original iconography review, separate from the catalogue and factor count.
+adb shell am force-stop "$pkg"
+adb shell am instrument -w -r -e class "$pkg.IconographyReviewTest" "$runner" 2>&1 |
+  tee captures/iconography-instrumentation.txt || status=1
+if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/iconography-instrumentation.txt; then status=1; fi
+mkdir -p captures/iconography
+for theme in light dark; do
+  for fixture in board-navigation board-commands board-instrument ltr-back rtl-back ltr-search rtl-search unselected selected; do
+    name="$theme-$fixture.png"
+    if ! adb exec-out run-as "$pkg" cat "files/iconography-review/$name" > "captures/iconography/$name" || ! test -s "captures/iconography/$name"; then
+      echo "::error::Missing iconography capture: $name"
+      status=1
+    fi
+  done
+done
 # Exercise the actual catalogue launcher after the historical fixtures.
 # Keep its captures separate from the 63 sample fixtures per theme.
 bash tools/spatial-catalogue-validation.sh "$runner" || status=1

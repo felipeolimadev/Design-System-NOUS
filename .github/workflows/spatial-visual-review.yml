@@ -101,6 +101,8 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_p0_clock_motion.py'
           python3 tools/p0_clock_motion.py captures/clock-motion captures/clock-motion-review.json
           python3 tools/visual_diff.py /nonexistent/content-kit-baseline captures/content-kit content-kit-diffs
+          python3 -m unittest discover -s tools -p 'test_p0_icon_review.py'
+          python3 tools/p0_icon_review.py captures/iconography captures/iconography-review.json
       - name: Inventory neutral family evidence
         if: always() && inputs.scope == 'full'
         run: |
