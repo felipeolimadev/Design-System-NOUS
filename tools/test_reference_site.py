@@ -11,7 +11,7 @@ assert len(pages)==71
 assert set(meta["maturity"])=={p.stem for p in pages}
 assert all(0<=v["percent"]<=100 and v["verified"]<=v["applicable"] for v in meta["maturity"].values())
 class Links(HTMLParser):
-    def __init__(self): super().__init__(); self.links=[]; self.frames=[]; self.images=[]; self.tabs=set()
+    def __init__(self): super().__init__(); self.links=[]; self.frames=[]; self.images=[]; self.tabs=set(); self.maturity=[]
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
         for key in ("href","src"):
@@ -19,6 +19,7 @@ class Links(HTMLParser):
         if tag=="iframe": self.frames.append(attrs)
         if tag=="img": self.images.append(attrs)
         if "data-doc-tab" in attrs: self.tabs.add(attrs["data-doc-tab"])
+        if tag=="a" and "maturity-inline" in attrs.get("class","").split(): self.maturity.append(attrs)
 for page in root.rglob("*.html"):
     parser=Links();parser.feed(page.read_text())
     for url in parser.links:
@@ -28,6 +29,10 @@ for page in root.rglob("*.html"):
             assert p.is_relative_to(root) and p.exists(),(page,url)
     if page in pages:
         assert parser.tabs=={"overview","specs","guidelines","accessibility","maturity"},page
+        score=meta["maturity"][page.stem]
+        assert len(parser.maturity)==1,page
+        assert parser.maturity[0]["href"]=="#maturity",page
+        assert parser.maturity[0]["aria-label"]==f'Maturidade NOUS: {score["percent"]}%, {score["verified"]} de {score["applicable"]} critérios comprovados',page
         assert not parser.images,page
         supported=page.stem in meta["live_components"]
         assert len(parser.frames)==int(supported),page

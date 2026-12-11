@@ -97,3 +97,5 @@
 
 - [reference-web-standard-27] [experiment/organic-spatial] **Novidades:** Preparados 27 componentes convencionais adicionais para WebAssembly (35 candidatos no total), registro único e exemplos interativos de Compose, preservando fontes Android. Testes estáticos aprovados; compilação e revisão em navegador pendentes.
 - [p008-editorial-typography-specimen] [experiment/organic-spatial] **Estudo:** O laboratório P0 agora compara a hierarquia editorial completa (15 estilos), PT-BR/EN, texto longo e numerais técnicos. Nova instrumentação verifica fonte real do Android em 100%, 130% e 200%, com capturas claro/escuro e restauração da configuração. Sem alteração nos defaults ou componentes compartilhados; validação visual pendente.
+
+- [reference-inline-maturity-indicator] [experiment/organic-spatial] **Melhorias:** Adicionado indicador compacto de completude no canto direito das abas de cada componente, vinculado ao mesmo cálculo da aba Maturidade, com atalho para os critérios. Validação estática das 71 páginas e navegação Chromium em 1440, 1024 e 390 px aprovada.

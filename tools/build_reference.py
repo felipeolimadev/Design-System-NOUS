@@ -156,7 +156,9 @@ def build(out,sha,playground=None):
         }.get(name,"Medidas específicas ainda em revisão; consulte as variantes e a API abaixo.")
         intro=f'<div class="component-hero"><div class="breadcrumb"><a href="../components.html">Componentes</a> / {ESC(family.split(" — ",1)[-1])}</div><h1>{ESC(name)}</h1><p class="intro">{ESC(PURPOSE[name])}</p><div class="resource-row"><span class="status-pill">Experimental</span><a href="{FIGMA+rows[0][1].replace(":","-")}">Figma</a><a href="{href(sources[name][0][0],sha)}">Kotlin</a><a href="../quality.html">Validação</a></div></div>'
         tabs=[("overview","Visão geral"),("specs","Especificações"),("guidelines","Diretrizes"),("accessibility","Acessibilidade"),("maturity","Maturidade")]
-        content=intro+'<nav class="component-tabs" aria-label="Documentação do componente">'+''.join(f'<a data-doc-tab="{key}" href="#{key}">{label}</a>' for key,label in tabs)+'</nav><div class="article-layout"><div class="article-body">'
+        score=scores[name]
+        indicator=f'<a class="maturity-inline" href="#maturity" aria-label="Maturidade NOUS: {score["percent"]}%, {score["verified"]} de {score["applicable"]} critérios comprovados"><span class="maturity-inline-label">Completude</span><strong>{score["percent"]}%</strong><progress aria-hidden="true" max="100" value="{score["percent"]}"></progress></a>'
+        content=intro+'<div class="component-tab-row"><nav class="component-tabs" aria-label="Documentação do componente">'+''.join(f'<a data-doc-tab="{key}" href="#{key}">{label}</a>' for key,label in tabs)+'</nav>'+indicator+'</div><div class="article-layout"><div class="article-body">'
         content+='<section data-doc-panel="overview" id="overview"><h2 id="demo">Demonstração</h2>'
         if available:
             height=360 if name in ("NousGlassHost","NousGlassSurface","NousButton") else 272 if name=="NousSlider" else 216
