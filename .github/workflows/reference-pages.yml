@@ -68,9 +68,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected="$(git rev-parse HEAD)"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN" > "$RUNNER_TEMP/web-run.json"
-          jq -e --arg sha "$expected" '.conclusion == "success" and .head_sha == $sha and .head_branch == "experiment/organic-spatial" and .path == ".github/workflows/reference-web.yml"' "$RUNNER_TEMP/web-run.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .head_branch == "experiment/organic-spatial" and .path == ".github/workflows/reference-web.yml" and .head_repository.full_name == $repo and .repository.full_name == $repo' "$RUNNER_TEMP/web-run.json"
+          expected="$(jq -er '.head_sha | select(test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/web-run.json")"
+          current="$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$expected" "$current" || { echo "::error::Candidate SHA is not in experimental branch history"; exit 1; }
+          # Publish a coherent, immutable snapshot; concurrent agents can advance HEAD.
+          echo "Publishing candidate $expected (current experimental HEAD $current)"
+          git checkout --detach "$expected"
           gh run download "$WEB_RUN" --repo "$GITHUB_REPOSITORY" --name nous-reference-web-candidate --dir "$RUNNER_TEMP/web-candidate"
           jq -e --arg sha "$expected" '.sha == $sha' "$RUNNER_TEMP/web-candidate/catalogue.json"
           test -f "$RUNNER_TEMP/web-candidate/runtime/index.html"
