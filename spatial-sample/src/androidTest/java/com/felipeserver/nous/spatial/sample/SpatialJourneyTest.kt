@@ -3,6 +3,12 @@ package com.felipeserver.nous.spatial.sample
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import com.felipeserver.nous.designsystem.spatial.SpatialGeometry
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.unit.dp
 import org.junit.Before
 import androidx.compose.ui.test.*
@@ -168,8 +174,24 @@ class SpatialJourneyTest {
         }
     }
 
+    // Non-uniform Outline.Rounded can construct a native android.graphics.Path.
+    // Verify the real shape on Android instead of the mockable JVM android.jar.
+    private fun verifyEditorialOutlineMirroring() {
+        val density = Density(1f)
+        val shape = SpatialGeometry.editorial
+        val ltr = (shape.createOutline(Size(120f, 100f), LayoutDirection.Ltr, density) as Outline.Rounded).roundRect
+        val rtl = (shape.createOutline(Size(120f, 100f), LayoutDirection.Rtl, density) as Outline.Rounded).roundRect
+        assertEquals(shape.topStart.toPx(Size(120f, 100f), density), ltr.topLeftCornerRadius.x, .001f)
+        assertEquals(shape.topEnd.toPx(Size(120f, 100f), density), ltr.topRightCornerRadius.x, .001f)
+        assertEquals(ltr.topLeftCornerRadius.x, rtl.topRightCornerRadius.x, .001f)
+        assertEquals(ltr.topRightCornerRadius.x, rtl.topLeftCornerRadius.x, .001f)
+        assertEquals(ltr.bottomLeftCornerRadius.x, rtl.bottomRightCornerRadius.x, .001f)
+        assertEquals(ltr.bottomRightCornerRadius.x, rtl.bottomLeftCornerRadius.x, .001f)
+    }
+
     /** One factor at a time, in the same gallery/profile/viewport. */
     @Test fun isolatedArtFactors() {
+        verifyEditorialOutlineMirroring()
         data class Axis(val key: String, val label: String, val variants: List<String>)
         val axes = listOf(
             Axis("material", "Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
