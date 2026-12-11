@@ -1,6 +1,14 @@
 package com.felipeserver.nous.spatial.sample
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -9,6 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,7 +34,8 @@ private enum class StudyAxis(val label: String, val variants: List<String>) {
     Material("Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
     Geometry("Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
     Typography("Tipografia", listOf("A · Serif normal", "B · Sans normal", "C · Sans semibold")),
-    Density("Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20"))
+    Density("Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
+    Interaction("Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil"))
 }
 
 @Composable
@@ -57,6 +69,8 @@ internal fun P0StudyLab() {
                     SpecimenContents(StudyAxis.Material, 0)
                 }
             })
+        } else if (axis == StudyAxis.Interaction) {
+            LivingSelectionStudy(variant)
         } else {
             val shape = when {
                 axis != StudyAxis.Geometry || variant == 0 -> RoundedCornerShape(12.dp)
@@ -83,5 +97,68 @@ private fun SpecimenContents(axis: StudyAxis, variant: Int) {
             fontFamily = font, fontWeight = weight, fontSize = 24.sp, lineHeight = 30.sp))
         Text("Uma pausa em meio ao ruído.", style = MaterialTheme.typography.bodyMedium)
         NousButton({}, Modifier.heightIn(min = 48.dp)) { Text("Continuar") }
+    }
+}
+
+/** Isolated P0 comparison, opaque by design. No shared API or real optical
+ * refraction is introduced. Only indicator motion/press differs by variant. */
+@Composable
+private fun LivingSelectionStudy(variant: Int) {
+    val choices = listOf("all" to "Todos", "read" to "Lidos", "saved" to "Salvos")
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val reduced = LocalReduceMotion.current
+    val roles = LocalSpatialRoleProfile.current
+    val sources = remember { List(choices.size) { MutableInteractionSource() } }
+    val allPressed by sources[0].collectIsPressedAsState()
+    val readPressed by sources[1].collectIsPressedAsState()
+    val savedPressed by sources[2].collectIsPressedAsState()
+    val pressed = when (selected) { 0 -> allPressed; 1 -> readPressed; else -> savedPressed }
+    val position by animateFloatAsState(selected.toFloat(),
+        animationSpec = if (reduced || variant == 0) snap() else
+            tween(roles.duration(SpatialMotionPhase.Transition)), label = "P0 selection position")
+    val scale by animateFloatAsState(if (!reduced && variant == 2 && pressed) 1.06f else 1f,
+        animationSpec = if (reduced || variant != 2) snap() else
+            tween(roles.duration(SpatialMotionPhase.Feedback)), label = "P0 selection press")
+    val shape = SpatialGeometry.capsule
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Seleção por tarefa", style = MaterialTheme.typography.titleMedium)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val stacked = maxWidth < 260.dp || LocalDensity.current.fontScale > 1.3f
+            if (stacked) {
+                Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    choices.forEachIndexed { index, (id, label) ->
+                        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .background(if (selected == index) NousColors.OliveSoft else NousColors.Surface, shape)
+                            .selectable(selected == index, role = Role.RadioButton, onClick = { selected = index })
+                            .testTag("p0-living-choice-$id").padding(8.dp), contentAlignment = Alignment.CenterStart) {
+                            Text(if (selected == index) "✓ $label" else label, color = NousColors.Ink)
+                        }
+                    }
+                }
+            } else {
+                val slot = maxWidth / choices.size
+                Box(Modifier.fillMaxWidth().background(NousColors.Muted, shape)) {
+                    Box(Modifier.align(Alignment.CenterStart).offset(x = slot * position)
+                        .width(slot).height(48.dp).padding(4.dp)
+                        .graphicsLayer { scaleX = scale; scaleY = 2f - scale }
+                        .background(NousColors.OliveSoft, shape))
+                    Row(Modifier.fillMaxWidth().selectableGroup()) {
+                        choices.forEachIndexed { index, (id, label) ->
+                            Box(Modifier.weight(1f).heightIn(min = 48.dp)
+                                .selectable(selected = selected == index, interactionSource = sources[index],
+                                    indication = LocalIndication.current, role = Role.RadioButton,
+                                    onClick = { selected = index })
+                                .testTag("p0-living-choice-$id").padding(horizontal = 4.dp),
+                                contentAlignment = Alignment.Center) {
+                                Text(if (selected == index) "✓ $label" else label,
+                                    color = NousColors.Ink, style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text("Indicador opaco · estado e rótulos preservados", color = NousColors.Secondary,
+            style = MaterialTheme.typography.bodySmall)
     }
 }

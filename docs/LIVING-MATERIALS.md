@@ -1,0 +1,68 @@
+# NOUS Living Materials — integração experimental
+
+Estado: proposta autorizada para integração ao roadmap Organic Spatial e estudo P0, não aprovação visual definitiva. Base: `8b27f1375884de481635ff3004c2221bdd89028d`. Branch: `experiment/organic-spatial`. Fonte de verdade: [TODO mestre](ORGANIC-SPATIAL-TODO.md), [gramática de família](P0-FAMILY-IDENTITY.md) e código existente. Este documento complementa os sete princípios, não cria uma quarta direção visual, nem reabre P0-03.
+
+## Referência e decisão
+
+Referência externa: [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs), [Tabs](https://liquidglass.onemorethink.dev/docs/tabs/), [Slider](https://liquidglass.onemorethink.dev/docs/slider/), [Changelog](https://liquidglass.onemorethink.dev/changelog), consultados em 2026-12-10. O projeto web separa renderização óptica de semântica/gestos e explora indicador contínuo, elasticidade em controles, união de formas, expansão ancorada e suspensão de renderização em repouso. A documentação identifica licença MIT; antes de copiar qualquer código, verificar LICENSE e SHA de origem e preservar os avisos exigidos. Nenhum código, shader, asset ou constante externa é copiado neste commit; os estudos são implementações originais em Compose.
+
+Living Materials é uma **gramática de comportamento transversal**, não novo tema nem segunda biblioteca: o material reage quando isso explica estado, manipulação ou continuidade. Paper e Porcelain podem ter comportamento físico sem transparência; vidro não é obrigatório. Preservar Paper/Porcelain/Frost/Optical/Graphite/Mineral e o legado Paper/Ink/Frost/Clear/Dense, sem substituir tokens. Não importar React, WebGL, UI SDK ou três.js para Android. Não depender de NOUS-Components.
+
+## Encaixe na arquitetura existente
+
+| Responsabilidade | Base atual | Direção |
+|---|---|---|
+| Identidade e papéis | SpatialArtPolicy, SpatialRolePolicy, LocalSpatialRoleProfile | Decidir intensidade por função e perfil; usar tempos/raios existentes durante P0. |
+| Óptica | NousGlassHost, NousGlassSurface, SpatialOpticalPolicy, SpatialSurface | Reutilizar Haze e política de contraste/fallback; investigar AGSL apenas se necessário após P0. Não prometer refração real em uma ilustração. |
+| Física e estados | spatialMotionSpec, NousMotion, NousHaptics | Evoluir para press/drag/settle, elasticidade e amortecimento por função em P3. Sem loop próprio em repouso. |
+| Geometria e continuidade | SpatialMorphMenu, SpatialSplitBar, SpatialDock, SpatialDetentSheet | Bounds reais, estado único, retorno à origem quando âncora existe, cancelamento e back; se janela diferente, transição sólida contextual. |
+| Componentes | SpatialPrecisionSlider, SpatialPrecisionDial, SpatialTactileSwitch, NousSegmentedControl, NousFloatingActionGroup, NousSearchField, NousCommandPalette | Evoluir variantes/APIs existentes; inventário e contrato antes de criar novos nomes. |
+| Laboratório | P0StudyLab, SpatialLab, Studio, spatial-sample, revisão API29/API35 | Comparações isoladas, captura e vídeo, parâmetros candidatos; depois unificar playground de materiais e motion. |
+
+Manter papéis, parâmetros e dependências internos; tipos de Haze e shader não escapam para a API pública. Evitar motores paralelos e dependências novas sem benchmark. Não mudar minSdk, defaults, coordenadas Maven, assinaturas, publicação ou código dos consumidores.
+
+## Intensidade por tarefa (candidata, não token aprovado)
+
+| Produto | Adoção | Limite |
+|---|---|---|
+| Hub editorial funcional | Indicador contínuo discreto onde a seleção é central, comando ancorado, busca contextual, agrupamento. | Manter dados, cards e navegação predominante sólidos; sem física ornamental. |
+| Orbit spatial contextual / Link Sheet | Ações agrupadas, continuidade local, expansão ancorada, seleção clara de destino; Frost/Optical somente quando policy permite. | Não prometer morph entre Activity/Custom Tab; manter sheet de outra janela sólida; back e retorno ao contexto são requisitos funcionais. |
+| Folio editorial imersivo | Ferramentas de leitura que se recolhem, ajustes tipográficos locais, seleção moderada. | Texto e página opacos; preservar posição de leitura. |
+| Lens tátil instrumental | Resposta física de slider, dial e switch, detents e haptics; comportamento sem vidro também é válido. | Visor imprevisível: controles Porcelain/Graphite com contraste, sem custo gráfico competindo com câmera/IA. |
+
+## Regras verificáveis
+
+- Uma seleção = um estado controlado; indicador compartilhado não substitui rótulo, semântica, foco, clique, teclado ou TalkBack. Arraste é opcional; cancelar não confirma ações. Evitar criar gestos obrigatórios.
+- Press/drag/settle devem distinguir toque, manipulação contínua e cancelamento; não atrasar callback ou navegação até animação terminar. Movimento reduzido usa estado final imediato. Haptics apenas em eventos/detents relevantes.
+- Refração, difusão, dispersão, iluminação de borda, ampliação, elasticidade, damping, stiffness, velocity stretch, surface tension e morph progress são **candidatos a propriedades de estudo**, não parâmetros aprovados nem todos implementados. Centralizar após evidência em P0-07/P1/P3; não copiar constantes de outro motor.
+- Material óptico somente com host válido e política de contraste; sem vidro sobre vidro, sem amostrar a própria superfície, menus/modais entre janelas sólidos. API29–32, transparência reduzida e ausência de suporte preservam a tarefa via fallback opaco. Reduced motion e reduced transparency são independentes.
+- Full/Balanced/Opaque permanecem os níveis existentes. Um nível Efficient separado é hipótese a medir em P1-12/P7; não introduzir enum ou default agora. Limitar superfícies concorrentes; nenhuma animação infinita, nenhum render loop próprio por decoração. Não afirmar zero trabalho de GPU apenas pela ausência de loop.
+- Touch targets >=48dp, texto ampliado, RTL, foco, estado não só por cor, contraste e acessibilidade. Comparar frames reais; medir frame pacing, jank, CPU/GPU e consumo em hardware (especialmente Lens). Sem nota de desempenho baseada só em emulador.
+- Não aplicar animação de badge, vidro de conteúdo, sweep de navegação indiscriminado ou reprodução literal da estética iOS.
+
+## Fatias no backlog existente (sem duplicar IDs)
+
+| Proposta | IDs existentes | Critério adicional |
+|---|---|---|
+| Living Materials / Optics & Physics | P0-04/05/07, P1-01/04/05/08/11/12/14/15, P3-01/02/07 | Política por papel, invariantes, contraste e fallback; motor incremental. |
+| Optical Selection Lens | P2-05/26, P3-03/07/08 | Um indicador, seleção estável, toque/teclado/RTL/fonte; óptica só se permitida. |
+| Spatial Morphing | P2-11/12/15/16, P3-03/04/08/09/11, P4-05 | Bounds e retorno, interruptibilidade e dismiss/back sem perda de contexto. |
+| Tactile Controls | P2-18/21/23/24, P3-07/10 | Ajustes precisos, detents, alternativa acessível, sem comprometer visor. |
+| Unified Glass Groups | P2-02/04/05, P1-10/14/15 | Agrupamento sem fontes ópticas redundantes; overflow/foco. |
+| Layered Search | P2-08/09/10/25/27, P3-06 | Busca expansível no contexto, teclado, resultados estáveis; sem lógica de busca na biblioteca. |
+| Living Materials Lab | P1-16, P3-12, P6-03/04/07/08/09 | Comparações controladas, parâmetros, evidência por SHA, sem uso de dados reais. |
+| Motion & Performance Validation | P7-01/02/03/04/05/06/07/08/09/10/11/12/13 | Testar semântica, fallback, estado, performance e regressão de API. |
+
+Slide to confirm, date reel e sweep ficam como referências de baixa prioridade, não novas tarefas obrigatórias; avaliar demanda e alternativas em P2-19/20/37 ou P3 após gates.
+
+## Entrega P0 deste commit
+
+No laboratório de fatores do sample, acrescentar estudo de seleção com três variantes: A indicador imediato, B deslocamento único contínuo, C deslocamento com pequena deformação durante press. Mesmos dados, geometria, cores e semântica; apenas o comportamento muda. Usar o tempo do perfil P0, estado salvo, seleção textual, clique e alvo mínimo; snap sob redução de movimento, alternativa vertical com fonte ampliada/largura estreita. Estudo **opaco**, sem refração, sem shader novo e sem alterar os componentes estáveis. Capturar cada variante em claro/escuro, exercitar mudança de seleção e manter a evidência identificada como candidata. A implementação não é a futura lente óptica.
+
+P0-04 continua DOING; P0-05 continua REVIEW. P0-06 é o próximo refinamento depois das evidências e parecer. Não iniciar P1–P8 antes do gate P0 conforme AGENTS. As propostas aprovadas estão integradas ao TODO, mas não são entregas concluídas. Esta integração não autoriza merge, release estável, Maven ou migração de consumidores. A amostra experimental continua sob os gates de entrega já definidos.
+
+## Evidência e pendências
+
+- Android validation #139 no SHA 8b27f1375884 passou: https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48693009501.
+- Emulator review #22 no SHA 0f194a077ff5: API29 passou, API35 falhou na execução/captura: https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48691950794. Investigar logs/artefatos antes de marcar P0-04 concluída. Não confundir compile verde com vídeo aprovado.
+- A nova fixture, instrumentação e análise de evidência precisam ser executadas neste novo SHA. Nenhuma aprovação visual, medição de GPU ou compatibilidade final foi inferida. Hardware real, RTL, fonte 200%, redução de movimento/transparência e parecer continuam gates.

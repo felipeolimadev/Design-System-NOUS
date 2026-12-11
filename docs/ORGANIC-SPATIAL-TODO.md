@@ -45,6 +45,10 @@
 - Não publicar fora dos escopos autorizados; private prerelease do sample é distinta de versão estável e de Maven. Não mexer em credenciais, signing de consumidores ou visibilidade do repo.
 - Verificar SHA e atualizações concorrentes antes de cada mudança; commits por fatia revisável, sem force push ou overwrite de trabalho alheio. Não remover gates para obter verde.
 
+### Living Materials — evolução transversal aprovada para estudo
+
+[Especificação de integração e mapeamento ao backlog](LIVING-MATERIALS.md). Incorporar comportamento físico, indicador contínuo, expansão ancorada, agrupamento, busca contextual e validação ao Organic Spatial sem uma quarta direção, nova biblioteca ou mudança de defaults. A primeira fatia é um estudo P0 no sample; as demais seguem os IDs existentes de P1–P7 **somente após o gate P0**. Nenhuma tarefa adicional é marcada concluída, e as quatro direções aprovadas permanecem intactas.
+
 ## 0.2 — Situação inicial verificada
 
 | Área | Evidência presente | Limite conhecido / próximo trabalho |
@@ -130,6 +134,8 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 ## P0 — Refinamento artístico e fundações
 
 **Objetivo:** Transformar a direção conceitual em regras mensuráveis, uma identidade reconhecível e tokens de produção, sem trocar a paleta aprovada por acidente.
+
+**Living Materials (integração de pesquisa e estudo):** referência registrada em [LIVING-MATERIALS.md](LIVING-MATERIALS.md); novo fator de interação A/B/C no laboratório P0, com teste de seleção e captura por variante. Evidência da revisão nova pendente. A execução avançada fica mapeada aos IDs existentes; P0-04/P0-05 não foram encerradas.
 
 **Evidência P0-01/02:** [auditoria, inventário e protocolo de estudos](P0-FOUNDATIONS-AUDIT.md). Os quatro repositórios foram lidos em SHAs fixos; nenhuma alteração nos consumidores. P0-03 concluída como estudo e escolha experimental (não aprovação final visual), P0-04/P0-05 em refinamento; demais gates permanecem abertos.
 

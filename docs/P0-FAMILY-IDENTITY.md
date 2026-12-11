@@ -25,6 +25,10 @@ Estado: REVIEW de especificação, não aprovação visual. Base: 0f194a077ff552
 
 As quatro composições compartilham fontes, cores semânticas, símbolos, níveis de interação, foco e alvo mínimo de 48dp. Material 3 pode continuar como implementação de semântica e interação; não deve determinar automaticamente a aparência final. Não há nova paleta, fonte, raio ou duração aprovada por este documento. As políticas candidatas em SpatialArtPolicy e SpatialRolePolicy permanecem como implementação de referência, não como especificação final dos tokens.
 
+## Living Materials — comportamento transversal
+
+Aplicar a [especificação candidata](LIVING-MATERIALS.md) como extensão de Physical Intuition, Visual Continuity, Intentional Depth e Calm Technology. Não adicionar uma quarta direção, nem transformar toda superfície em vidro. Uma seleção contínua deve continuar legível em repouso e com movimento reduzido; expansão deve preservar origem quando possível e manter o painel sólido em outra janela. Lens mantém acabamento instrumental opaco sobre visor imprevisível. A revisão compara comportamento isolado no laboratório P0, sem aprovar estética ou física final.
+
 ## Protocolo de comparação P0-05
 
 1. Fixar SHA, API, densidade, largura, tema, direção e conteúdo sintético. Usar as mesmas condições para cada comparação.
