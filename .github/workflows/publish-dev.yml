@@ -67,7 +67,7 @@ jobs:
 
       - name: Upload publication performance profile
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: publication-profile-${{ github.run_attempt }}
           path: build/reports/profile/
