@@ -55,6 +55,8 @@ jobs:
           bash -n tools/spatial-shader-validation.sh
           bash -n tools/spatial-catalogue-validation.sh
           bash -n tools/spatial-instrument-review.sh
+          bash -n tools/spatial-review-dispatch.sh
+          python3 -m unittest discover -s tools -p 'test_spatial_review_dispatch.py'
           python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
           python3 -m unittest discover -s tools -p 'test_figma_catalogue.py'
       - name: Build actual sample and instrumentation APKs
@@ -73,12 +75,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            if [ "${{ inputs.scope }}" = instruments ]; then
-              bash tools/spatial-instrument-review.sh
-            else
-              bash tools/spatial-review.sh && python3 tools/spatial-review-video.py && (python3 tools/p0_motion_quality.py compare captures/quality --variant 3 || echo "::warning::Optional matched motion quality experiment failed; inspect captures/quality/comparison.json")
-            fi
+          script: bash tools/spatial-review-dispatch.sh "${{ inputs.scope }}"
       - name: Prepare review sheets and manifest
         if: always() && inputs.scope != 'instruments'
         run: |
