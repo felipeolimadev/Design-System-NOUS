@@ -73,12 +73,16 @@ object SpatialArtPolicy {
 val LocalSpatialArtProfile = staticCompositionLocalOf { SpatialArtPolicy.resolve(SpatialDirection.Editorial, NousProductProfile.Editorial) }
 
 object SpatialGeometry {
-    val content = RoundedCornerShape(12.dp)
-    val panel = RoundedCornerShape(28.dp)
-    val editorial = RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomEnd = 30.dp, bottomStart = 12.dp)
-    val capsule = RoundedCornerShape(50)
-    val touch = 48.dp
-    val gutter = 20.dp
+    val content = RoundedCornerShape(NousGeneratedTokens.spatialGeometryContentRadius.dp)
+    val panel = RoundedCornerShape(NousGeneratedTokens.spatialGeometryPanelRadius.dp)
+    val editorial = RoundedCornerShape(
+        topStart = NousGeneratedTokens.spatialGeometryEditorialLargeRadius.dp,
+        topEnd = NousGeneratedTokens.spatialGeometryEditorialSmallRadius.dp,
+        bottomEnd = NousGeneratedTokens.spatialGeometryEditorialLargeRadius.dp,
+        bottomStart = NousGeneratedTokens.spatialGeometryEditorialSmallRadius.dp)
+    val capsule = RoundedCornerShape(NousGeneratedTokens.spatialGeometryCapsulePercent)
+    val touch = NousGeneratedTokens.spatialGeometryTouchTarget.dp
+    val gutter = NousGeneratedTokens.spatialGeometryGutter.dp
 }
 @Composable
 fun OrganicSpatialTheme(profile: NousProductProfile, direction: SpatialDirection = SpatialDirection.Editorial,
@@ -182,7 +186,7 @@ fun SpatialEditorialHeader(index: String, title: String, subtitle: String? = nul
 }
 @Composable
 fun SpatialMetadata(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(NousGeneratedTokens.spatialGeometryMetadataGap.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = LocalContentColor.current.copy(alpha = .8f))
         Text(value, style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
     }

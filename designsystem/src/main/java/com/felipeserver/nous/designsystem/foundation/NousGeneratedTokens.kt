@@ -99,4 +99,12 @@ internal object NousGeneratedTokens {
     const val spatialLimitsWorkspaceNavigationRadius = 18
     const val spatialLimitsUtilityNavigationRadius = 24
     const val spatialLimitsUtilityExpansionMillis = 320
+    const val spatialGeometryContentRadius = 12
+    const val spatialGeometryPanelRadius = 28
+    const val spatialGeometryEditorialLargeRadius = 30
+    const val spatialGeometryEditorialSmallRadius = 12
+    const val spatialGeometryTouchTarget = 48
+    const val spatialGeometryGutter = 20
+    const val spatialGeometryMetadataGap = 3
+    const val spatialGeometryCapsulePercent = 50
 }

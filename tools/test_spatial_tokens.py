@@ -50,6 +50,27 @@ class SpatialTokenTest(unittest.TestCase):
         with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Alias type mismatch"):
             gen.generate()
 
+    def test_shared_geometry_values(self):
+        expected = {"contentRadius": 12, "panelRadius": 28, "editorialLargeRadius": 30,
+                    "editorialSmallRadius": 12, "touchTarget": 48, "gutter": 20, "metadataGap": 3}
+        for key, value in expected.items():
+            self.assertEqual(gen.resolve(f"component.spatialCandidate.geometry.{key}"),
+                             {"value": value, "unit": "px"})
+        self.assertEqual(gen.resolve("component.spatialCandidate.geometry.capsulePercent"), 50)
+        self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
+
+    def test_touch_target_minimum(self):
+        data = copy.deepcopy(gen.DATA)
+        data["primitive"]["spatialCandidate"]["geometry"]["touchTarget"]["$value"]["value"] = 47
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "touch target"):
+            gen.generate()
+
+    def test_capsule_percentage_bounds(self):
+        data = copy.deepcopy(gen.DATA)
+        data["primitive"]["spatialCandidate"]["geometry"]["capsulePercent"]["$value"] = 51
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "capsule percent"):
+            gen.generate()
+
     def test_alias_type_mismatch(self):
         data = copy.deepcopy(gen.DATA)
         data["component"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = "{semantic.light.canvas}"

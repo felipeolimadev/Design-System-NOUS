@@ -113,7 +113,8 @@ def generate():
                 if kind != "duration":
                     raise ValueError("Expected duration role: " + path)
                 value = value["value"]
-            elif key in ("navigationRadius", "contextualRadius", "immersiveNavigationRadius",
+            elif (profile == "geometry" and key != "capsulePercent") or key in (
+                         "navigationRadius", "contextualRadius", "immersiveNavigationRadius",
                          "immersiveContextualRadius", "workspaceNavigationRadius", "utilityNavigationRadius"):
                 if kind != "dimension":
                     raise ValueError("Expected dimension role: " + path)
@@ -124,6 +125,10 @@ def generate():
                 raise ValueError("Expected non-negative integer spatial role: " + profile + "." + key)
             if key == "technicalHeadlines" and value not in (0, 1):
                 raise ValueError("Expected 0/1 technicalHeadlines")
+            if profile == "geometry" and key == "capsulePercent" and value > 50:
+                raise ValueError("Expected capsule percent in [0,50]")
+            if profile == "geometry" and key == "touchTarget" and value < 48:
+                raise ValueError("Expected spatial touch target >= 48dp")
             lines.append(f"    const val spatial{cap(profile)}{cap(key)} = {value}")
     return "\n".join(lines + ["}", ""])
 

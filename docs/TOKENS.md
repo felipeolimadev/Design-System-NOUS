@@ -11,3 +11,7 @@ The NOUS generator supports its explicit opaque sRGB color, nonnegative px dimen
 ## Spatial role geometry and timing
 
 P0-07: navigation/contextual radii and feedback/transition/expansion durations, including product caps, now resolve through primitive → semantic → component spatialCandidate aliases. New radii use DTCG dimension px (mapped to dp); durations use DTCG duration ms. The generator requires integral nonnegative values and preserves the existing Int role contract and legacy number tokens. Values and material choices are unchanged. Material policies and remaining geometry/density roles are still candidates for separate migration. No Figma master edits or stable approval.
+
+### Shared spatial geometry
+
+Eight canonical geometry values now resolve from `spatialCandidate.geometry`: content/panel/editorial corner radii, minimum touch target, gutter, metadata gap, and capsule corner percent. Dimensions use DTCG px mapped to dp; the capsule is a bounded integer percentage (0–50), not a dp radius. The generator enforces the existing 48dp minimum target token. `SpatialGeometry` retains its public property types and values; metadata spacing remains 3dp. This is a value-preserving migration, not a change to measured accessibility coverage or a new visual direction.

@@ -787,6 +787,61 @@
             "unit": "ms"
           }
         }
+      },
+      "geometry": {
+        "contentRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "panelRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 28,
+            "unit": "px"
+          }
+        },
+        "editorialLargeRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 30,
+            "unit": "px"
+          }
+        },
+        "editorialSmallRadius": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "touchTarget": {
+          "$type": "dimension",
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        },
+        "gutter": {
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
+        },
+        "metadataGap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 3,
+            "unit": "px"
+          }
+        },
+        "capsulePercent": {
+          "$type": "number",
+          "$value": 50
+        }
       }
     }
   },
@@ -1185,6 +1240,40 @@
           "$type": "duration",
           "$value": "{primitive.spatialCandidate.limits.utilityExpansionMillis}"
         }
+      },
+      "geometry": {
+        "contentRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.geometry.contentRadius}"
+        },
+        "panelRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.geometry.panelRadius}"
+        },
+        "editorialLargeRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.geometry.editorialLargeRadius}"
+        },
+        "editorialSmallRadius": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.geometry.editorialSmallRadius}"
+        },
+        "touchTarget": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.geometry.touchTarget}"
+        },
+        "gutter": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.geometry.gutter}"
+        },
+        "metadataGap": {
+          "$type": "dimension",
+          "$value": "{primitive.spatialCandidate.geometry.metadataGap}"
+        },
+        "capsulePercent": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.geometry.capsulePercent}"
+        }
       }
     }
   },
@@ -1418,6 +1507,40 @@
         "utilityExpansionMillis": {
           "$type": "duration",
           "$value": "{semantic.spatialCandidate.limits.utilityExpansionMillis}"
+        }
+      },
+      "geometry": {
+        "contentRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.geometry.contentRadius}"
+        },
+        "panelRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.geometry.panelRadius}"
+        },
+        "editorialLargeRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.geometry.editorialLargeRadius}"
+        },
+        "editorialSmallRadius": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.geometry.editorialSmallRadius}"
+        },
+        "touchTarget": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.geometry.touchTarget}"
+        },
+        "gutter": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.geometry.gutter}"
+        },
+        "metadataGap": {
+          "$type": "dimension",
+          "$value": "{semantic.spatialCandidate.geometry.metadataGap}"
+        },
+        "capsulePercent": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.geometry.capsulePercent}"
         }
       }
     }
