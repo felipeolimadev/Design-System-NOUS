@@ -3,3 +3,7 @@
 tokens/nous.tokens.json follows the DTCG 2025.10 color/dimension representation with primitive, semantic and component aliases. The Android generator validates aliases and generates the existing palette, spacing, radius, elevation and status constants. The px dimension represents the same design-unit number as Android dp; it is not a physical device pixel.
 
 Run python3 tools/generate_tokens.py after editing the token file and python3 tools/generate_tokens.py --check in CI. Import the DTCG source into a compatible Figma token tool; verify alias resolution and mode mapping before changing approved variables. No Figma file is modified automatically. Source: https://www.designtokens.org/tr/2025.10/format/.
+
+## Validation contract (P0-07)
+
+The NOUS generator supports its explicit opaque sRGB color, nonnegative px dimension and finite number subset of DTCG, not all DTCG formats. Every token and alias is validated, including colors that are not emitted in Kotlin: three finite RGB channels in [0,1], a six-digit hex agreeing with the channels, and opaque alpha only. Unknown paths, aliases to groups, incompatible types, cycles and malformed tokens fail with contextual errors. The palette is unchanged. Run `python3 -m unittest discover -s tools -p 'test_spatial_tokens.py'` and `python3 tools/generate_tokens.py --check` before accepting token changes.

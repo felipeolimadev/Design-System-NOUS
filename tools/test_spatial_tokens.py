@@ -34,5 +34,43 @@ class SpatialTokenTest(unittest.TestCase):
         with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Invalid number"):
             gen.generate()
 
+    def test_unknown_alias(self):
+        data = copy.deepcopy(gen.DATA)
+        data["component"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = "{semantic.noSuchToken}"
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Unknown token"):
+            gen.generate()
+
+    def test_group_alias(self):
+        data = copy.deepcopy(gen.DATA)
+        data["component"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = "{semantic.spatialCandidate}"
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Expected typed token"):
+            gen.generate()
+
+    def test_color_rejects_invalid_channels(self):
+        for bad in ([1, 0], [1, 0, 2], [True, 0, 0], [float("nan"), 0, 0], ["1", 0, 0]):
+            with self.subTest(bad=bad):
+                data = copy.deepcopy(gen.DATA)
+                data["primitive"]["light"]["canvas"]["$value"]["components"] = bad
+                with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Invalid sRGB"):
+                    gen.generate()
+
+    def test_color_rejects_mismatched_hex(self):
+        data = copy.deepcopy(gen.DATA)
+        data["primitive"]["light"]["canvas"]["$value"]["hex"] = "#000000"
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "disagree"):
+            gen.generate()
+
+    def test_color_rejects_alpha_loss(self):
+        data = copy.deepcopy(gen.DATA)
+        data["primitive"]["light"]["canvas"]["$value"]["alpha"] = .5
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "non-opaque"):
+            gen.generate()
+
+    def test_malformed_token(self):
+        data = copy.deepcopy(gen.DATA)
+        del data["primitive"]["light"]["canvas"]["$value"]
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "missing value"):
+            gen.generate()
+
 if __name__ == "__main__":
     unittest.main()

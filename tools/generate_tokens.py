@@ -3,25 +3,33 @@
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / "tokens/nous.tokens.json").read_text(encoding="utf-8"))
 TARGET = ROOT / "designsystem/src/main/java/com/felipeserver/nous/designsystem/foundation/NousGeneratedTokens.kt"
 
+def token_at(path):
+    token = DATA
+    for segment in path.split("."):
+        if not segment or not isinstance(token, dict) or segment not in token:
+            raise ValueError("Unknown token: " + path)
+        token = token[segment]
+    if not isinstance(token, dict) or "$value" not in token or "$type" not in token:
+        raise ValueError("Expected typed token: " + path)
+    return token
+
+
 def resolve(path, seen=()):
     if path in seen:
         raise ValueError("Circular alias: " + path)
-    token = DATA
-    for segment in path.split("."):
-        token = token[segment]
+    token = token_at(path)
     value = token["$value"]
     kind = token["$type"]
     if isinstance(value, str) and value.startswith("{") and value.endswith("}"):
         target = value[1:-1]
-        ref = DATA
-        for segment in target.split("."):
-            ref = ref[segment]
+        ref = token_at(target)
         if ref["$type"] != kind:
             raise ValueError("Alias type mismatch: " + path)
         return resolve(target, seen + (path,))
@@ -34,6 +42,20 @@ def resolve(path, seen=()):
     elif kind == "color":
         if not isinstance(value, dict) or value.get("colorSpace") != "srgb":
             raise ValueError("Invalid color token: " + path)
+        components = value.get("components")
+        hex_value = value.get("hex")
+        if (not isinstance(components, list) or len(components) != 3
+                or any(type(x) not in (int, float) or not math.isfinite(x)
+                       or not 0 <= x <= 1 for x in components)
+                or not isinstance(hex_value, str)
+                or re.fullmatch(r"#[0-9a-fA-F]{6}", hex_value) is None):
+            raise ValueError("Invalid sRGB components/hex: " + path)
+        actual = "#" + "".join(f"{round(x * 255):02X}" for x in components)
+        if actual != hex_value.upper():
+            raise ValueError("sRGB components disagree with hex: " + path)
+        # This project's generated palette is opaque; never silently drop alpha.
+        if "alpha" in value and (type(value["alpha"]) not in (int, float) or value["alpha"] != 1):
+            raise ValueError("Unsupported non-opaque color: " + path)
     else:
         raise ValueError("Unsupported token type: " + kind)
     return value
@@ -43,9 +65,13 @@ def validate(node, prefix=()):
         if key.startswith("$"):
             continue
         path = prefix + (key,)
+        if not isinstance(val, dict):
+            raise ValueError("Invalid token/group: " + ".".join(path))
         if "$value" in val:
             resolve(".".join(path))
         else:
+            if "$type" in val:
+                raise ValueError("Typed token missing value: " + ".".join(path))
             validate(val, path)
 
 def cap(value):
