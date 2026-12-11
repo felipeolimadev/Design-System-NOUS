@@ -21,3 +21,4 @@
 <!-- NOUS-CHANGELOG-ENTRIES -->
 - [hybrid-changelog-v1] [experiment/organic-spatial] **Melhorias:** O histórico de mudanças combina notas registradas pelos agentes e commits não documentados, organizado por categoria na release e no Updates.
 - [p0-role-grammar-20261210] [experiment/organic-spatial] **Design:** Direções experimentais aprovadas e registradas. O sample testa ações retangulares de tinta, listas editoriais, seleções por marcação, Link Sheet contextual e obturador instrumental, reduzindo a aparência genérica do Material Design; a validação visual desta revisão permanece pendente.
+- [p0-grammar-validation-133] [experiment/organic-spatial] **Design:** Validação da revisão visual #133 concluída nos emuladores Android 10 e 15, com 196 capturas geradas e 20 execuções de testes aprovadas. Registrados os refinamentos pendentes da navegação compartilhada e dos controles; sem aprovação visual definitiva.
