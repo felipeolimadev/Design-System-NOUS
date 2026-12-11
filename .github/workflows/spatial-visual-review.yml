@@ -62,6 +62,8 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_spatial_review_dispatch.py'
           python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
           python3 -m unittest discover -s tools -p 'test_figma_catalogue.py'
+      - name: Test dual-edge focus contrast
+        run: gradle :designsystem:testDebugUnitTest --tests com.felipeserver.nous.designsystem.components.NousFocusIndicatorTest --stacktrace
       - name: Build actual sample and instrumentation APKs
         run: gradle :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Enable KVM
