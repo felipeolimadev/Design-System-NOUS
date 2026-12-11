@@ -108,14 +108,24 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash tools/spatial-review-dispatch.sh motion
+      - name: Audit original logical-clock evidence
+        if: always() && inputs.scope == 'full'
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tools -p 'test_p0_clock_motion.py'
+          python3 tools/p0_clock_motion.py captures/clock-motion captures/clock-motion-review.json
+      - name: Audit isolated logical-clock evidence
+        if: always() && inputs.scope == 'full'
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tools -p 'test_p0_clock_isolation.py'
+          python3 tools/p0_clock_isolation.py captures/clock-motion captures/clock-isolation-review.json
       - name: Prepare review sheets and manifest
         if: always() && inputs.scope == 'full'
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 -m unittest discover -s tools -p 'test_spatial_review_boards.py'
           python3 tools/spatial-review.py
-          python3 -m unittest discover -s tools -p 'test_p0_clock_motion.py'
-          python3 tools/p0_clock_motion.py captures/clock-motion captures/clock-motion-review.json
           python3 tools/visual_diff.py /nonexistent/content-kit-baseline captures/content-kit content-kit-diffs
           python3 -m unittest discover -s tools -p 'test_p0_icon_review.py'
           python3 tools/p0_icon_review.py captures/iconography captures/iconography-review.json

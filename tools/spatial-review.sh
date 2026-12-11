@@ -133,6 +133,21 @@ for variant in 0 1 2; do
     done
   done
 done
+# Additional exact-bounds clock evidence; retain the original four-phase files.
+for variant in 0 1 2; do
+  for phase in before before-repeat early middle settled; do
+    name="variant-$variant-$phase-option.png"
+    if ! adb exec-out run-as "$pkg" cat "files/clock-motion/$name" > "captures/clock-motion/$name" || ! test -s "captures/clock-motion/$name"; then
+      echo "::error::Missing isolated clock evidence: $name"
+      status=1
+    fi
+  done
+  name="variant-$variant-before-repeat.png"
+  if ! adb exec-out run-as "$pkg" cat "files/clock-motion/$name" > "captures/clock-motion/$name" || ! test -s "captures/clock-motion/$name"; then
+    echo "::error::Missing repeated clock evidence: $name"
+    status=1
+  fi
+done
 # Debug-only neutral content kit, separate from the existing capture contracts.
 adb shell am force-stop "$pkg"
 adb shell am instrument -w -r -e class "$pkg.ContentKitReviewTest" "$runner" 2>&1 |

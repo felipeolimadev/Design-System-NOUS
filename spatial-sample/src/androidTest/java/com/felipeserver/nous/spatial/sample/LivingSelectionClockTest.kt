@@ -26,6 +26,13 @@ class LivingSelectionClockTest {
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
         }
         bitmap.recycle()
+        // Capture the actual untouched option, not an estimated strip that also includes text.
+        val untouched = choice("read").assertIsNotSelected().assertIsDisplayed()
+            .captureToImage().asAndroidBitmap()
+        File(directory, "variant-$variant-$label-option.png").outputStream().use {
+            check(untouched.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+        untouched.recycle()
         File(directory, "variant-$variant-$label.txt").writeText(
             (ui.mainClock.currentTime - start).toString())
     }
@@ -47,6 +54,8 @@ class LivingSelectionClockTest {
                 ui.mainClock.autoAdvance = false
                 val start = ui.mainClock.currentTime
                 capture(variant, "before", start, directory)
+                // Repeat at the same logical clock tick to detect capture instability.
+                capture(variant, "before-repeat", start, directory)
                 // Semantics click isolates indicator transition from pointer ripple.
                 choice("saved").performClick()
                 ui.mainClock.advanceTimeBy(32)
