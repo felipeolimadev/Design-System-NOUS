@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-label="Synthetic crop test with center target and edge markers">
+  <rect width="960" height="640" fill="#20231E"/>
+  <rect x="24" y="24" width="912" height="592" rx="12" fill="none" stroke="#B8C99F" stroke-width="4"/>
+  <path d="M0 160H960 M0 480H960 M240 0V640 M720 0V640" stroke="#737B6C" stroke-width="2"/>
+  <rect x="346" y="192" width="268" height="256" rx="16" fill="#F4F1E9"/>
+  <circle cx="480" cy="320" r="82" fill="#944E37"/>
+  <circle cx="480" cy="320" r="34" fill="#F4F1E9"/>
+  <path d="M440 320H520 M480 280V360" stroke="#252922" stroke-width="4"/>
+  <g fill="#B8C99F">
+    <circle cx="72" cy="72" r="14"/><circle cx="888" cy="72" r="14"/>
+    <circle cx="72" cy="568" r="14"/><circle cx="888" cy="568" r="14"/>
+  </g>
+</svg>

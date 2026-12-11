@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img" aria-label="Abstract paper composition">
+  <rect width="640" height="480" fill="#E9E3D7"/>
+  <rect x="112" y="96" width="296" height="320" rx="10" fill="#C9CBB5"/>
+  <rect x="136" y="68" width="296" height="320" rx="10" fill="#FAF7EC" stroke="#B8B6A7" stroke-width="2"/>
+  <circle cx="420" cy="188" r="84" fill="#7D8B6D"/>
+  <path d="M188 132 H328 M188 150 H300 M188 168 H320" stroke="#4C5147" stroke-width="4" stroke-linecap="round"/>
+  <path d="M176 330 C232 216 310 324 378 242" fill="none" stroke="#9C6048" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="378" cy="242" r="12" fill="#9C6048"/>
+</svg>

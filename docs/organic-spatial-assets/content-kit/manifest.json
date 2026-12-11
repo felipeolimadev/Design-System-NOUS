@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "editorial-study",
+      "file": "editorial-illustration.svg",
+      "size": [
+        640,
+        480
+      ],
+      "provenance": "Original geometric illustration created for P0-15; synthetic, no imported imagery.",
+      "rights": "Original synthetic project fixture; no external assets. Repository redistribution terms not verified; internal review until owner defines them.",
+      "kind": "illustration"
+    },
+    {
+      "id": "crop-stress",
+      "file": "crop-stress.svg",
+      "size": [
+        960,
+        640
+      ],
+      "provenance": "Original geometric test scene created for P0-15; not a photograph, personal data or product UI.",
+      "rights": "Original synthetic project fixture; no external assets. Repository redistribution terms not verified; internal review until owner defines them.",
+      "kind": "synthetic-media"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "editorial-illustration",
+      "role": "illustration",
+      "asset": "editorial-study",
+      "fit": "contain",
+      "ratios": [
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          16,
+          9
+        ]
+      ],
+      "decorative": false,
+      "essentialTextOutsideImage": true,
+      "alt": {
+        "pt": "Composição abstrata de folhas, círculo e linhas.",
+        "en": "Abstract composition of sheets, a circle and lines."
+      },
+      "caption": {
+        "pt": "Estudo de ritmo e forma",
+        "en": "Study of rhythm and form"
+      }
+    },
+    {
+      "id": "thumbnail-cover",
+      "role": "thumbnail",
+      "asset": "crop-stress",
+      "fit": "cover",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "protected": [
+        0.36,
+        0.3,
+        0.64,
+        0.7
+      ],
+      "ratios": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          16,
+          9
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "decorative": true,
+      "essentialTextOutsideImage": true,
+      "alt": {
+        "pt": "",
+        "en": ""
+      },
+      "caption": {
+        "pt": "Composição geométrica · amostra",
+        "en": "Geometric composition · specimen"
+      }
+    },
+    {
+      "id": "loading-placeholder",
+      "role": "placeholder",
+      "asset": null,
+      "fit": "none",
+      "ratios": [
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          16,
+          9
+        ]
+      ],
+      "decorative": true,
+      "essentialTextOutsideImage": true,
+      "alt": {
+        "pt": "",
+        "en": ""
+      },
+      "caption": {
+        "pt": "Carregando conteúdo…",
+        "en": "Loading content…"
+      },
+      "state": "loading",
+      "syntheticData": false
+    },
+    {
+      "id": "empty-collection",
+      "role": "empty",
+      "asset": null,
+      "fit": "none",
+      "ratios": [],
+      "decorative": true,
+      "essentialTextOutsideImage": true,
+      "alt": {
+        "pt": "",
+        "en": ""
+      },
+      "caption": {
+        "pt": "Nenhum item nesta coleção.",
+        "en": "No items in this collection."
+      },
+      "action": {
+        "pt": "Adicionar item",
+        "en": "Add item"
+      },
+      "state": "empty",
+      "syntheticData": false
+    },
+    {
+      "id": "unavailable-media",
+      "role": "unavailable",
+      "asset": null,
+      "fit": "none",
+      "ratios": [
+        [
+          4,
+          3
+        ],
+        [
+          16,
+          9
+        ]
+      ],
+      "decorative": true,
+      "essentialTextOutsideImage": true,
+      "alt": {
+        "pt": "",
+        "en": ""
+      },
+      "caption": {
+        "pt": "Imagem indisponível.",
+        "en": "Image unavailable."
+      },
+      "action": {
+        "pt": "Tentar novamente",
+        "en": "Try again"
+      },
+      "state": "error",
+      "syntheticData": false
+    },
+    {
+      "id": "media-crop-protection",
+      "role": "media",
+      "asset": "crop-stress",
+      "fit": "contain",
+      "ratios": [
+        [
+          16,
+          9
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "decorative": false,
+      "essentialTextOutsideImage": true,
+      "alt": {
+        "pt": "Cena de teste com alvo central e marcadores nas bordas.",
+        "en": "Test scene with a central target and edge markers."
+      },
+      "caption": {
+        "pt": "Mídia sintética · teste de recorte, não fotografia.",
+        "en": "Synthetic media · crop test, not a photograph."
+      }
+    }
+  ]
+}
