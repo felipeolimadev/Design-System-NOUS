@@ -173,7 +173,7 @@ class SpatialJourneyTest {
         data class Axis(val key: String, val label: String, val variants: List<String>)
         val axes = listOf(
             Axis("material", "Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
-            Axis("geometry", "Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
+            Axis("geometry", "Geometria", listOf("A · Conteúdo", "B · Painel", "C · Assimétrica", "D · Superelipse contínua")),
             Axis("typography", "Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold")),
             Axis("density", "Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
             Axis("interaction", "Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
@@ -243,6 +243,9 @@ class SpatialJourneyTest {
                         check(bounds.width + 1f >= semantics.size.width) { "Typography role clipped horizontally: $role / $bounds" }
                     }
                     ui.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+                }
+                if (axis.key == "geometry") {
+                    ui.onNodeWithTag("p0-geometry-inner").performScrollTo().assertIsDisplayed()
                 }
                 capture("factor-${axis.key}-$i", tag)
             }

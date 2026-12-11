@@ -107,7 +107,7 @@ for theme in ("light", "dark"):
         board.save(root / f"{theme}-study-{fixture}.jpg", quality=88, optimize=True)
     # Isolated factor boards preserve relative specimen height, including density.
     for factor in ("material", "geometry", "typography", "density", "interaction", "states"):
-        candidates = [root / f"{theme}-factor-{factor}-{i}.png" for i in range(3)]
+        candidates = [root / f"{theme}-factor-{factor}-{i}.png" for i in range(4 if factor == "geometry" else 3)]
         if not all(p.exists() for p in candidates):
             continue
         with Image.open(candidates[0]) as first:
@@ -151,7 +151,7 @@ for theme in ("light", "dark"):
             issues.append(f"missing task candidate: {theme}/{fixture}")
 for theme in ("light", "dark"):
     for factor in ("material", "geometry", "typography", "density", "interaction", "states"):
-        for i in range(3):
+        for i in range(4 if factor == "geometry" else 3):
             if not (root / f"{theme}-factor-{factor}-{i}.png").exists():
                 issues.append(f"missing factor: {theme}/{factor}/{i}")
 for theme in ("light", "dark"):

@@ -94,7 +94,7 @@ for theme in light dark; do
   done
   count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
   # 52 prior fixtures + 3 neutral input/action states per theme.
-  expected=58
+  expected=59
   if [ "$count" -ne "$expected" ]; then echo "::error::Expected $expected $theme screenshots, got $count"; status=1; fi
 done
 # Exercise the actual catalogue launcher after the historical fixtures.

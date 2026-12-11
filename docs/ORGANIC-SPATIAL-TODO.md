@@ -780,3 +780,8 @@ Both bundled variable TTFs were inspected from repository revision 904f185. Manr
 ## P0-10 geometry verification — 2026-12-11
 
 Added focused JVM outline tests for logical start/end mirroring in RTL, nested content/panel radii, percentage capsule behavior at two aspect ratios, and direction/product radius constraints. The tests use actual Compose Shape outlines and generated DTCG roles. They do not change shapes, tokens, components or defaults. Remaining P0-10 work: replace remaining production/sample radius literals only where the design role is explicit, create a visual comparison for circular vs continuous corners, inspect clipping at compact sizes and review actual emulator captures. No continuous/squircle default is approved.
+
+
+## P0-10 — forma contínua em estudo (2026-12-11)
+
+The geometry P0 lab now compares four actual Compose outlines: content 12dp, panel 28dp, logical asymmetric editorial corners, and a sample-only exponent-4 superellipse using the existing panel radius. Every outer specimen contains the same 12dp inner content role with a 16dp inset. No shared component, theme default or production shape changed. SpatialJourneyTest captures all four variants in light/dark and verifies the nested content node. The visual board now expects four geometry captures; API29/35 run pending. This is an exploration, not approval to make superellipse the default.

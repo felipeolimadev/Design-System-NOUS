@@ -130,3 +130,8 @@ Binary inspection at source revision 904f185 confirmed direct glyph coverage for
 ## P0-10 — semantic geometry verification (pending)
 
 New JVM tests inspect Compose outlines for RTL logical-corner mirroring, nested content/panel radii, percentage capsule scaling at different aspect ratios and product-specific radius caps. No visual implementation or component defaults changed. Tests and real emulator shape-board evidence pending; no maturity credit.
+
+
+## P0-10 — four-way geometry specimen (pending)
+
+The P0 sample compares content, panel, asymmetric editorial and a sample-only exponent-4 superellipse at actual emulator size. Each variant nests the same 12dp content role inside a 16dp inset. No production shape/default changed. Four variants are captured in both themes; review and API29/35 validation pending. Superellipse is exploratory only.

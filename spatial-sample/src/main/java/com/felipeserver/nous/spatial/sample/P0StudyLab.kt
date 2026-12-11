@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
+import kotlin.math.pow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
@@ -33,7 +34,7 @@ import com.felipeserver.nous.designsystem.spatial.*
 /** Sample-only study controls: not new public design-system components or approved tokens. */
 private enum class StudyAxis(val label: String, val variants: List<String>) {
     Material("Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
-    Geometry("Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
+    Geometry("Geometria", listOf("A · Conteúdo", "B · Painel", "C · Assimétrica", "D · Superelipse contínua")),
     Typography("Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold")),
     Density("Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
     Interaction("Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
@@ -81,9 +82,11 @@ internal fun P0StudyLab(initialInteractionVariant: Int? = null) {
             FoundationStateSpecimen(variant)
         } else {
             val shape = when {
-                axis != StudyAxis.Geometry || variant == 0 -> RoundedCornerShape(12.dp)
-                variant == 1 -> RoundedCornerShape(28.dp)
-                else -> RoundedCornerShape(topStart = 30.dp, topEnd = 12.dp, bottomStart = 12.dp, bottomEnd = 30.dp)
+                axis != StudyAxis.Geometry -> RoundedCornerShape(12.dp)
+                variant == 0 -> SpatialGeometry.content
+                variant == 1 -> SpatialGeometry.panel
+                variant == 2 -> SpatialGeometry.editorial
+                else -> ContinuousSuperellipseShape(NousGeneratedTokens.spatialGeometryPanelRadius.dp)
             }
             Surface(Modifier.fillMaxWidth(), shape = shape, color = NousColors.Surface,
                 contentColor = NousColors.Ink, border = androidx.compose.foundation.BorderStroke(1.dp, NousColors.Border)) {
@@ -95,22 +98,89 @@ internal fun P0StudyLab(initialInteractionVariant: Int? = null) {
 
 @Composable
 private fun SpecimenContents(axis: StudyAxis, variant: Int) {
-    if (axis == StudyAxis.Typography) {
-        EditorialTypographySpecimen(variant)
-    } else {
-        val gap = if (axis == StudyAxis.Density) listOf(8, 12, 20)[variant].dp else 12.dp
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap),
-            horizontalAlignment = if (axis == StudyAxis.Material) Alignment.CenterHorizontally else Alignment.Start) {
-            Text("ESTUDO / 01", style = MaterialTheme.typography.labelSmall)
-            Text("A arte de observar", style = MaterialTheme.typography.headlineMedium)
-            Text("Uma pausa em meio ao ruído.", style = MaterialTheme.typography.bodyMedium)
-            NousButton({}, Modifier.heightIn(min = 48.dp)) { Text("Continuar") }
+    when (axis) {
+        StudyAxis.Typography -> EditorialTypographySpecimen(variant)
+        StudyAxis.Geometry -> GeometrySpecimen(variant)
+        else -> {
+            val gap = if (axis == StudyAxis.Density) listOf(8, 12, 20)[variant].dp else 12.dp
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap),
+                horizontalAlignment = if (axis == StudyAxis.Material) Alignment.CenterHorizontally else Alignment.Start) {
+                Text("ESTUDO / 01", style = MaterialTheme.typography.labelSmall)
+                Text("A arte de observar", style = MaterialTheme.typography.headlineMedium)
+                Text("Uma pausa em meio ao ruído.", style = MaterialTheme.typography.bodyMedium)
+                NousButton({}, Modifier.heightIn(min = 48.dp)) { Text("Continuar") }
+            }
         }
+    }
+}
+
+@Composable
+private fun GeometrySpecimen(variant: Int) {
+    val labels = listOf("Conteúdo · raio 12dp", "Painel · raio 28dp",
+        "Editorial · cantos assimétricos", "Superelipse · expoente 4")
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("P0 / GEOMETRIA SEMÂNTICA", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+        Text(labels[variant], style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+        Box(Modifier.fillMaxWidth().background(NousColors.Muted, SpatialGeometry.content).padding(16.dp)) {
+            Box(Modifier.fillMaxWidth().background(NousColors.Surface, SpatialGeometry.content)
+                .padding(14.dp).testTag("p0-geometry-inner")) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Conteúdo interno", style = MaterialTheme.typography.titleSmall)
+                    Text("Inset de 16dp · raio interno de 12dp",
+                        style = MaterialTheme.typography.bodySmall, color = NousColors.Secondary)
+                }
+            }
+        }
+        Text("A forma externa muda; o papel do conteúdo permanece consistente.",
+            style = MaterialTheme.typography.bodySmall, color = NousColors.Secondary)
     }
 }
 
 /** P0-08 evidence fixture. It displays the complete existing role scale without
  * changing shared typography defaults. Only heading family/weight varies. */
+private class ContinuousSuperellipseShape(
+    private val radius: androidx.compose.ui.unit.Dp,
+    private val exponent: Double = 4.0
+) : androidx.compose.ui.graphics.Shape {
+    @Suppress("UNUSED_PARAMETER")
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density
+    ): androidx.compose.ui.graphics.Outline {
+        val r = with(density) { radius.toPx() }.coerceAtMost(minOf(size.width, size.height) / 2f)
+        if (r <= 0f) return androidx.compose.ui.graphics.Outline.Rectangle(
+            androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height))
+        val power = 2.0 / exponent
+        fun sinPower(angle: Double) = kotlin.math.sin(angle).coerceAtLeast(0.0).pow(power).toFloat()
+        fun cosPower(angle: Double) = kotlin.math.cos(angle).coerceAtLeast(0.0).pow(power).toFloat()
+        val path = androidx.compose.ui.graphics.Path()
+        path.moveTo(r, 0f)
+        path.lineTo(size.width - r, 0f)
+        for (step in 0..48) {
+            val angle = Math.PI / 2.0 * step / 48.0
+            path.lineTo(size.width - r + r * sinPower(angle), r - r * cosPower(angle))
+        }
+        path.lineTo(size.width, size.height - r)
+        for (step in 0..48) {
+            val angle = Math.PI / 2.0 * step / 48.0
+            path.lineTo(size.width - r * sinPower(angle), size.height - r + r * (1f - cosPower(angle)))
+        }
+        path.lineTo(r, size.height)
+        for (step in 0..48) {
+            val angle = Math.PI / 2.0 * step / 48.0
+            path.lineTo(r - r * sinPower(angle), size.height - r * (1f - cosPower(angle)))
+        }
+        path.lineTo(0f, r)
+        for (step in 0..48) {
+            val angle = Math.PI / 2.0 * step / 48.0
+            path.lineTo(r * sinPower(angle), r * cosPower(angle))
+        }
+        path.close()
+        return androidx.compose.ui.graphics.Outline.Generic(path)
+    }
+}
+
 private data class TypographySpecimenRow(
     val id: String,
     val label: String,
