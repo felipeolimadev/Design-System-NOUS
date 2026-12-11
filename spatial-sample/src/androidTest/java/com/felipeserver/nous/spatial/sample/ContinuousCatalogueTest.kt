@@ -54,23 +54,41 @@ class ContinuousCatalogueTest {
             useUnmergedTree = true)
         fun action(id: String, label: String) = inRow(id, hasText(label) and hasClickAction())
 
+        // Password semantics intentionally remains present while revealed: this preserves
+        // the sensitive autofill/accessibility classification independently of visual masking.
         show(ids.passwordHidden)
         masked(ids.passwordHidden).assertExists()
         action(ids.passwordHidden, "Mostrar").assertIsEnabled()
         capture(ids.passwordHidden, ids.theme + "-password-hidden")
+        val hiddenPixels = masked(ids.passwordHidden).captureToImage().asAndroidBitmap()
         action(ids.passwordHidden, "Mostrar").performClick()
-        masked(ids.passwordHidden).assertDoesNotExist()
+        masked(ids.passwordHidden).assertExists()
+        action(ids.passwordHidden, "Ocultar").assertExists()
         action(ids.passwordHidden, "Ocultar").performClick()
         masked(ids.passwordHidden).assertExists()
+        action(ids.passwordHidden, "Mostrar").assertExists()
 
         show(ids.passwordVisible)
-        masked(ids.passwordVisible).assertDoesNotExist()
+        masked(ids.passwordVisible).assertExists()
         action(ids.passwordVisible, "Ocultar").assertIsEnabled()
         capture(ids.passwordVisible, ids.theme + "-password-visible")
+        val visiblePixels = masked(ids.passwordVisible).captureToImage().asAndroidBitmap()
+        assertEquals("Password input dimensions", hiddenPixels.width, visiblePixels.width)
+        assertEquals("Password input dimensions", hiddenPixels.height, visiblePixels.height)
+        var changedInputPixels = 0
+        // Exclude the trailing visibility action; compare the actual text-entry region.
+        for (y in 0 until hiddenPixels.height) for (x in 0 until (hiddenPixels.width * .65f).toInt()) {
+            if (hiddenPixels.getPixel(x, y) != visiblePixels.getPixel(x, y)) changedInputPixels++
+        }
+        hiddenPixels.recycle()
+        visiblePixels.recycle()
+        assertTrue("Hidden and revealed password text must render differently", changedInputPixels > 8)
         action(ids.passwordVisible, "Ocultar").performClick()
         masked(ids.passwordVisible).assertExists()
+        action(ids.passwordVisible, "Mostrar").assertExists()
         action(ids.passwordVisible, "Mostrar").performClick()
-        masked(ids.passwordVisible).assertDoesNotExist()
+        masked(ids.passwordVisible).assertExists()
+        action(ids.passwordVisible, "Ocultar").assertExists()
 
         show(ids.passwordDisabled)
         action(ids.passwordDisabled, "Mostrar").assertIsNotEnabled()
