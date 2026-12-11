@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import com.felipeserver.nous.designsystem.foundation.NousGeneratedTokens
 import kotlin.math.max
 import kotlin.math.min
 
@@ -29,25 +30,53 @@ object SpatialProceduralMaterials {
         }
         val parameters=when(material){
             SpatialMaterial.Paper->when(finish){
-                "FineGrain"->floatArrayOf(.48f,.24f,.16f,0f)
-                "Fiber"->floatArrayOf(.32f,.80f,.23f,0f)
-                "Laid"->floatArrayOf(.45f,.40f,.25f,.50f)
-                "Pressed"->floatArrayOf(.65f,.50f,.65f,0f)
-                else->floatArrayOf(.15f,.08f,0f,0f)
+                "FineGrain"->floatArrayOf(
+                    NousGeneratedTokens.spatialProceduralPaperFineGrainGrain,
+                    NousGeneratedTokens.spatialProceduralPaperFineGrainFiber,
+                    NousGeneratedTokens.spatialProceduralPaperFineGrainRelief,
+                    NousGeneratedTokens.spatialProceduralPaperFineGrainLaid)
+                "Fiber"->floatArrayOf(
+                    NousGeneratedTokens.spatialProceduralPaperFiberGrain,
+                    NousGeneratedTokens.spatialProceduralPaperFiberFiber,
+                    NousGeneratedTokens.spatialProceduralPaperFiberRelief,
+                    NousGeneratedTokens.spatialProceduralPaperFiberLaid)
+                "Laid"->floatArrayOf(
+                    NousGeneratedTokens.spatialProceduralPaperLaidGrain,
+                    NousGeneratedTokens.spatialProceduralPaperLaidFiber,
+                    NousGeneratedTokens.spatialProceduralPaperLaidRelief,
+                    NousGeneratedTokens.spatialProceduralPaperLaidLaid)
+                "Pressed"->floatArrayOf(
+                    NousGeneratedTokens.spatialProceduralPaperPressedGrain,
+                    NousGeneratedTokens.spatialProceduralPaperPressedFiber,
+                    NousGeneratedTokens.spatialProceduralPaperPressedRelief,
+                    NousGeneratedTokens.spatialProceduralPaperPressedLaid)
+                else->floatArrayOf(
+                    NousGeneratedTokens.spatialProceduralPaperSmoothGrain,
+                    NousGeneratedTokens.spatialProceduralPaperSmoothFiber,
+                    NousGeneratedTokens.spatialProceduralPaperSmoothRelief,
+                    NousGeneratedTokens.spatialProceduralPaperSmoothLaid)
             }
             else->floatArrayOf(0f,0f,0f,0f)
         }
-        val rough=when(finish){"Matte"->.82f;"Glazed"->.18f;else->.46f}
+        val rough=when(finish){
+            "Matte"->NousGeneratedTokens.spatialProceduralPorcelainMatteRoughness
+            "Glazed"->NousGeneratedTokens.spatialProceduralPorcelainGlazedRoughness
+            else->NousGeneratedTokens.spatialProceduralPorcelainSatinRoughness
+        }
         val high=when(material){
-            SpatialMaterial.Porcelain->(when(finish){"Matte"->.018f;"Glazed"->.085f;else->.05f})*(if(dark).55f else 1f)
-            SpatialMaterial.Graphite->.055f
-            SpatialMaterial.Mineral->if(dark).042f else .024f
+            SpatialMaterial.Porcelain->(when(finish){
+                "Matte"->NousGeneratedTokens.spatialProceduralPorcelainMatteHighlight
+                "Glazed"->NousGeneratedTokens.spatialProceduralPorcelainGlazedHighlight
+                else->NousGeneratedTokens.spatialProceduralPorcelainSatinHighlight
+            })*(if(dark)NousGeneratedTokens.spatialProceduralPorcelainDarkHighlightScale else 1f)
+            SpatialMaterial.Graphite->NousGeneratedTokens.spatialProceduralGraphiteHighlight
+            SpatialMaterial.Mineral->if(dark)NousGeneratedTokens.spatialProceduralMineralDarkHighlight else NousGeneratedTokens.spatialProceduralMineralLightHighlight
             else->0f
         }
         val low=when(material){
-            SpatialMaterial.Porcelain->if(dark).022f else .025f
-            SpatialMaterial.Graphite->.075f
-            SpatialMaterial.Mineral->if(dark).022f else .04f
+            SpatialMaterial.Porcelain->if(dark)NousGeneratedTokens.spatialProceduralPorcelainDarkShadow else NousGeneratedTokens.spatialProceduralPorcelainLightShadow
+            SpatialMaterial.Graphite->NousGeneratedTokens.spatialProceduralGraphiteShadow
+            SpatialMaterial.Mineral->if(dark)NousGeneratedTokens.spatialProceduralMineralDarkShadow else NousGeneratedTokens.spatialProceduralMineralLightShadow
             else->0f
         }
         val black=safeAlpha(pigment,foreground,secondary,false)/255f

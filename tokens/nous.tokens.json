@@ -928,6 +928,148 @@
           "$type": "number",
           "$value": 0.5
         }
+      },
+      "procedural": {
+        "paperFineGrainGrain": {
+          "$type": "number",
+          "$value": 0.48
+        },
+        "paperFineGrainFiber": {
+          "$type": "number",
+          "$value": 0.24
+        },
+        "paperFineGrainRelief": {
+          "$type": "number",
+          "$value": 0.16
+        },
+        "paperFineGrainLaid": {
+          "$type": "number",
+          "$value": 0
+        },
+        "paperFiberGrain": {
+          "$type": "number",
+          "$value": 0.32
+        },
+        "paperFiberFiber": {
+          "$type": "number",
+          "$value": 0.8
+        },
+        "paperFiberRelief": {
+          "$type": "number",
+          "$value": 0.23
+        },
+        "paperFiberLaid": {
+          "$type": "number",
+          "$value": 0
+        },
+        "paperLaidGrain": {
+          "$type": "number",
+          "$value": 0.45
+        },
+        "paperLaidFiber": {
+          "$type": "number",
+          "$value": 0.4
+        },
+        "paperLaidRelief": {
+          "$type": "number",
+          "$value": 0.25
+        },
+        "paperLaidLaid": {
+          "$type": "number",
+          "$value": 0.5
+        },
+        "paperPressedGrain": {
+          "$type": "number",
+          "$value": 0.65
+        },
+        "paperPressedFiber": {
+          "$type": "number",
+          "$value": 0.5
+        },
+        "paperPressedRelief": {
+          "$type": "number",
+          "$value": 0.65
+        },
+        "paperPressedLaid": {
+          "$type": "number",
+          "$value": 0
+        },
+        "paperSmoothGrain": {
+          "$type": "number",
+          "$value": 0.15
+        },
+        "paperSmoothFiber": {
+          "$type": "number",
+          "$value": 0.08
+        },
+        "paperSmoothRelief": {
+          "$type": "number",
+          "$value": 0
+        },
+        "paperSmoothLaid": {
+          "$type": "number",
+          "$value": 0
+        },
+        "porcelainMatteRoughness": {
+          "$type": "number",
+          "$value": 0.82
+        },
+        "porcelainGlazedRoughness": {
+          "$type": "number",
+          "$value": 0.18
+        },
+        "porcelainSatinRoughness": {
+          "$type": "number",
+          "$value": 0.46
+        },
+        "porcelainMatteHighlight": {
+          "$type": "number",
+          "$value": 0.018
+        },
+        "porcelainGlazedHighlight": {
+          "$type": "number",
+          "$value": 0.085
+        },
+        "porcelainSatinHighlight": {
+          "$type": "number",
+          "$value": 0.05
+        },
+        "porcelainDarkHighlightScale": {
+          "$type": "number",
+          "$value": 0.55
+        },
+        "porcelainLightShadow": {
+          "$type": "number",
+          "$value": 0.025
+        },
+        "porcelainDarkShadow": {
+          "$type": "number",
+          "$value": 0.022
+        },
+        "graphiteHighlight": {
+          "$type": "number",
+          "$value": 0.055
+        },
+        "graphiteShadow": {
+          "$type": "number",
+          "$value": 0.075
+        },
+        "mineralLightHighlight": {
+          "$type": "number",
+          "$value": 0.024
+        },
+        "mineralDarkHighlight": {
+          "$type": "number",
+          "$value": 0.042
+        },
+        "mineralLightShadow": {
+          "$type": "number",
+          "$value": 0.04
+        },
+        "mineralDarkShadow": {
+          "$type": "number",
+          "$value": 0.022
+        }
       }
     }
   },
@@ -1446,6 +1588,148 @@
           "$type": "number",
           "$value": "{primitive.spatialCandidate.material.balancedRefractionScale}"
         }
+      },
+      "procedural": {
+        "paperFineGrainGrain": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFineGrainGrain}"
+        },
+        "paperFineGrainFiber": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFineGrainFiber}"
+        },
+        "paperFineGrainRelief": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFineGrainRelief}"
+        },
+        "paperFineGrainLaid": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFineGrainLaid}"
+        },
+        "paperFiberGrain": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFiberGrain}"
+        },
+        "paperFiberFiber": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFiberFiber}"
+        },
+        "paperFiberRelief": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFiberRelief}"
+        },
+        "paperFiberLaid": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperFiberLaid}"
+        },
+        "paperLaidGrain": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperLaidGrain}"
+        },
+        "paperLaidFiber": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperLaidFiber}"
+        },
+        "paperLaidRelief": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperLaidRelief}"
+        },
+        "paperLaidLaid": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperLaidLaid}"
+        },
+        "paperPressedGrain": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperPressedGrain}"
+        },
+        "paperPressedFiber": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperPressedFiber}"
+        },
+        "paperPressedRelief": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperPressedRelief}"
+        },
+        "paperPressedLaid": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperPressedLaid}"
+        },
+        "paperSmoothGrain": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperSmoothGrain}"
+        },
+        "paperSmoothFiber": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperSmoothFiber}"
+        },
+        "paperSmoothRelief": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperSmoothRelief}"
+        },
+        "paperSmoothLaid": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.paperSmoothLaid}"
+        },
+        "porcelainMatteRoughness": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainMatteRoughness}"
+        },
+        "porcelainGlazedRoughness": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainGlazedRoughness}"
+        },
+        "porcelainSatinRoughness": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainSatinRoughness}"
+        },
+        "porcelainMatteHighlight": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainMatteHighlight}"
+        },
+        "porcelainGlazedHighlight": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainGlazedHighlight}"
+        },
+        "porcelainSatinHighlight": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainSatinHighlight}"
+        },
+        "porcelainDarkHighlightScale": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainDarkHighlightScale}"
+        },
+        "porcelainLightShadow": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainLightShadow}"
+        },
+        "porcelainDarkShadow": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.porcelainDarkShadow}"
+        },
+        "graphiteHighlight": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.graphiteHighlight}"
+        },
+        "graphiteShadow": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.graphiteShadow}"
+        },
+        "mineralLightHighlight": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.mineralLightHighlight}"
+        },
+        "mineralDarkHighlight": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.mineralDarkHighlight}"
+        },
+        "mineralLightShadow": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.mineralLightShadow}"
+        },
+        "mineralDarkShadow": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.procedural.mineralDarkShadow}"
+        }
       }
     }
   },
@@ -1799,6 +2083,148 @@
         "balancedRefractionScale": {
           "$type": "number",
           "$value": "{semantic.spatialCandidate.material.balancedRefractionScale}"
+        }
+      },
+      "procedural": {
+        "paperFineGrainGrain": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFineGrainGrain}"
+        },
+        "paperFineGrainFiber": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFineGrainFiber}"
+        },
+        "paperFineGrainRelief": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFineGrainRelief}"
+        },
+        "paperFineGrainLaid": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFineGrainLaid}"
+        },
+        "paperFiberGrain": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFiberGrain}"
+        },
+        "paperFiberFiber": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFiberFiber}"
+        },
+        "paperFiberRelief": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFiberRelief}"
+        },
+        "paperFiberLaid": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperFiberLaid}"
+        },
+        "paperLaidGrain": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperLaidGrain}"
+        },
+        "paperLaidFiber": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperLaidFiber}"
+        },
+        "paperLaidRelief": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperLaidRelief}"
+        },
+        "paperLaidLaid": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperLaidLaid}"
+        },
+        "paperPressedGrain": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperPressedGrain}"
+        },
+        "paperPressedFiber": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperPressedFiber}"
+        },
+        "paperPressedRelief": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperPressedRelief}"
+        },
+        "paperPressedLaid": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperPressedLaid}"
+        },
+        "paperSmoothGrain": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperSmoothGrain}"
+        },
+        "paperSmoothFiber": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperSmoothFiber}"
+        },
+        "paperSmoothRelief": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperSmoothRelief}"
+        },
+        "paperSmoothLaid": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.paperSmoothLaid}"
+        },
+        "porcelainMatteRoughness": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainMatteRoughness}"
+        },
+        "porcelainGlazedRoughness": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainGlazedRoughness}"
+        },
+        "porcelainSatinRoughness": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainSatinRoughness}"
+        },
+        "porcelainMatteHighlight": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainMatteHighlight}"
+        },
+        "porcelainGlazedHighlight": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainGlazedHighlight}"
+        },
+        "porcelainSatinHighlight": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainSatinHighlight}"
+        },
+        "porcelainDarkHighlightScale": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainDarkHighlightScale}"
+        },
+        "porcelainLightShadow": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainLightShadow}"
+        },
+        "porcelainDarkShadow": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.porcelainDarkShadow}"
+        },
+        "graphiteHighlight": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.graphiteHighlight}"
+        },
+        "graphiteShadow": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.graphiteShadow}"
+        },
+        "mineralLightHighlight": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.mineralLightHighlight}"
+        },
+        "mineralDarkHighlight": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.mineralDarkHighlight}"
+        },
+        "mineralLightShadow": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.mineralLightShadow}"
+        },
+        "mineralDarkShadow": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.procedural.mineralDarkShadow}"
         }
       }
     }

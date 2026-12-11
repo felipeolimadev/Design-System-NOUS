@@ -19,3 +19,7 @@ Eight canonical geometry values now resolve from `spatialCandidate.geometry`: co
 ### Solid and optical material policy
 
 Twenty-one normalized numeric roles in `spatialCandidate.material` define the existing upper/lower gradient strengths, frost/optical diffusion and refraction, minimum scrim alpha, and balanced-quality multipliers. All are bounded in [0,1], resolved via primitive → semantic → component aliases and emitted as Kotlin Float constants. These are fractions rather than physical px, percent literals or milliseconds. The migration preserves original Float values, contrast thresholds, palette, elevation policy, adaptive opaque fallback and scrim search. It does not migrate the separate procedural shader parameters or establish physical-device visual parity. No public API or portal changes.
+
+### Procedural finish presets
+
+35 normalized roles in `spatialCandidate.procedural` preserve the paper presets, porcelain roughness/highlight/shadow and graphite/mineral finish inputs. Values remain [0,1] Float constants. AGSL mathematics, algorithm constants, contrast bound, hardware gating and fallback are unchanged. Some graphite/mineral inputs are not consumed by every shader branch; tokenization does not imply visual effect. Renderer regression and physical approval pending.

@@ -103,3 +103,7 @@ Previous device regression 48853606116 for f566163 is still running on API29/31/
 ## P0-07 — solid and optical material tokens
 
 Matrices 48853606116 and 48854005552 remain in progress on API29/31/35; no completed regression claim. Move 21 existing gradient/optical fraction values to DTCG and generated Float constants. Preserve contrast guards 4.5/4.6, 14-iteration scrim search, elevation, material selection and procedural renderer. Reject values outside [0,1]. No intentional appearance or public API change; separate procedural parameters still pending. Validate generator parity and exact source values locally; Android regression pending. Keep portal untouched.
+
+## P0-07 — procedural finish presets
+
+API35 job 150225365803 of 48853606116 failed resolving JUnit platform launcher/engine 1.13.3 (Maven Central HTTP 429), not an observed rendering defect. Other matrices 48854005552/48854367962 remain active. No extra full matrix until results. Migrate 35 existing Float values to DTCG aliases; AGSL source and safety mechanisms unchanged. Shared material consumers need current regression evidence; retain earlier screenshots at their original SHAs. The new maturity contract is present in AGENTS.md but no canonical maturity record exists in the observed tree; do not fabricate scores, coordinate with portal agent, and leave shared-material regression pending. No portal source edits.

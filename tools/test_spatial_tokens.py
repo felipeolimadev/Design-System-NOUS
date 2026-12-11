@@ -104,6 +104,52 @@ class SpatialTokenTest(unittest.TestCase):
             with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "material fraction"):
                 gen.generate()
 
+    def test_procedural_material_values(self):
+        expected = {"paperFineGrainGrain": 0.48,
+                    "paperFineGrainFiber": 0.24,
+                    "paperFineGrainRelief": 0.16,
+                    "paperFineGrainLaid": 0,
+                    "paperFiberGrain": 0.32,
+                    "paperFiberFiber": 0.8,
+                    "paperFiberRelief": 0.23,
+                    "paperFiberLaid": 0,
+                    "paperLaidGrain": 0.45,
+                    "paperLaidFiber": 0.4,
+                    "paperLaidRelief": 0.25,
+                    "paperLaidLaid": 0.5,
+                    "paperPressedGrain": 0.65,
+                    "paperPressedFiber": 0.5,
+                    "paperPressedRelief": 0.65,
+                    "paperPressedLaid": 0,
+                    "paperSmoothGrain": 0.15,
+                    "paperSmoothFiber": 0.08,
+                    "paperSmoothRelief": 0,
+                    "paperSmoothLaid": 0,
+                    "porcelainMatteRoughness": 0.82,
+                    "porcelainGlazedRoughness": 0.18,
+                    "porcelainSatinRoughness": 0.46,
+                    "porcelainMatteHighlight": 0.018,
+                    "porcelainGlazedHighlight": 0.085,
+                    "porcelainSatinHighlight": 0.05,
+                    "porcelainDarkHighlightScale": 0.55,
+                    "porcelainLightShadow": 0.025,
+                    "porcelainDarkShadow": 0.022,
+                    "graphiteHighlight": 0.055,
+                    "graphiteShadow": 0.075,
+                    "mineralLightHighlight": 0.024,
+                    "mineralDarkHighlight": 0.042,
+                    "mineralLightShadow": 0.04,
+                    "mineralDarkShadow": 0.022}
+        for key, value in expected.items():
+            self.assertEqual(gen.resolve(f"component.spatialCandidate.procedural.{key}"), value)
+        self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
+
+    def test_procedural_fraction_rejects_out_of_bounds(self):
+        data = copy.deepcopy(gen.DATA)
+        data["primitive"]["spatialCandidate"]["procedural"]["paperFiberGrain"]["$value"] = 1.1
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "material fraction"):
+            gen.generate()
+
     def test_alias_type_mismatch(self):
         data = copy.deepcopy(gen.DATA)
         data["component"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = "{semantic.light.canvas}"
