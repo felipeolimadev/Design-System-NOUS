@@ -28,7 +28,11 @@ def adb(*args, timeout=30, check=True):
 
 def hierarchy():
     # UIAutomator waits for idle, but each tap is a real Android input event.
-    adb("shell", "uiautomator", "dump", DUMP, timeout=20)
+    # Never reuse stale XML after a failed dump.
+    adb("shell", "rm", "-f", DUMP)
+    output = adb("shell", "uiautomator", "dump", DUMP, timeout=20)
+    if "ERROR" in output.upper():
+        raise RuntimeError(output)
     return ET.fromstring(adb("exec-out", "cat", DUMP))
 
 
@@ -37,11 +41,18 @@ def bounds(node):
     return nums if len(nums) == 4 else [0, 0, 0, 0]
 
 
+def normalized(value):
+    return " ".join(value.split()).removeprefix("✓ ")
+
+
 def matching(root, label):
+    label = normalized(label)
     parents = {child: parent for parent in root.iter() for child in parent}
     for node in root.iter("node"):
-        values = [node.get("text", ""), node.get("content-desc", "")]
-        if not any(label == v or label in v.splitlines() or v.startswith(label + ",") for v in values):
+        if node.get("package") != PKG:
+            continue
+        values = [normalized(node.get("text", "")), normalized(node.get("content-desc", ""))]
+        if not any(label == v or v.startswith(label + ",") for v in values):
             continue
         target = node
         while target.get("clickable") != "true" and target in parents and parents[target].tag == "node":
@@ -54,9 +65,9 @@ def matching(root, label):
     return None
 
 
-def find(label, scroll=False):
+def find(label, scroll=False, attempts=None):
     last = None
-    for attempt in range(7 if scroll else 4):
+    for attempt in range(attempts if attempts is not None else (7 if scroll else 4)):
         try:
             root = hierarchy()
             found = matching(root, label)
@@ -64,16 +75,29 @@ def find(label, scroll=False):
                 return found
             last = "label not in visible accessibility tree"
             if scroll:
-                containers = [n for n in root.iter("node") if n.get("scrollable") == "true"]
+                containers = [n for n in root.iter("node")
+                              if n.get("scrollable") == "true" and n.get("package") == PKG]
                 if containers:
                     node = max(containers, key=lambda n: (bounds(n)[2]-bounds(n)[0]) * (bounds(n)[3]-bounds(n)[1]))
                     x1, y1, x2, y2 = bounds(node)
                     if y2-y1 > 100:
                         x = (x1+x2)//2
                         adb("shell", "input", "swipe", str(x), str(y1+int((y2-y1)*.80)), str(x), str(y1+int((y2-y1)*.25)), "350")
-        except (subprocess.SubprocessError, ET.ParseError) as exc:
+        except (subprocess.SubprocessError, ET.ParseError, RuntimeError) as exc:
             last = str(exc)
         time.sleep(.3)
+    # Preserve actual foreground diagnostics; never dismiss an ANR dialog.
+    (OUT / "last-missing-label.txt").write_text(f"{label}: {last}", encoding="utf-8")
+    for name, args in (
+        ("last-window.txt", ("shell", "dumpsys", "window", "windows")),
+        ("last-activity.txt", ("shell", "dumpsys", "activity", "activities")),
+        ("last-hierarchy.xml", ("exec-out", "cat", DUMP)),
+        ("last-crashes.txt", ("logcat", "-d", "-s", "AndroidRuntime:E")),
+    ):
+        try:
+            (OUT / name).write_text(adb(*args, check=False), encoding="utf-8")
+        except subprocess.SubprocessError:
+            pass
     raise RuntimeError(f"Cannot find {label!r}: {last}")
 
 
@@ -161,8 +185,12 @@ def main():
             adb("shell", "settings", "put", "global", key, "1.0")
         adb("shell", "am", "force-stop", PKG)
         adb("shell", "pm", "clear", PKG)
-        adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivity")
-        find("Interfaces que respiram.")
+        adb("shell", "input", "keyevent", "KEYCODE_WAKEUP")
+        adb("shell", "wm", "dismiss-keyguard", check=False)
+        launch = adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivity")
+        (OUT / "launch.txt").write_text(launch, encoding="utf-8")
+        # Allow the sample-owned window to become visible before interacting.
+        find("Interfaces que respiram.", attempts=12)
         # Put the menu in view before starting the short motion clip.
         find("Criar", scroll=True)
 
@@ -177,6 +205,15 @@ def main():
         tap("Preferências")
         tap("Composição por tarefa (P0)", scroll=True)
         tap("Concluir")
+        enter_demo("NOUS Hub")
+        find("Abrir modelo", scroll=True)
+
+        def hub(t):
+            t("Abrir modelo")
+            find("Selecionado")
+            t("Limpar seleção")
+
+        record("hub-workspace", hub)
         enter_demo("Orbit")
         tap("Endereço HTTP(S)")
         adb("shell", "input", "text", "https://example.org")

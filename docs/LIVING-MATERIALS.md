@@ -66,3 +66,9 @@ P0-04 continua DOING; P0-05 continua REVIEW. P0-06 é o próximo refinamento dep
 - Android validation #139 no SHA 8b27f1375884 passou: https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48693009501.
 - Emulator review #22 no SHA 0f194a077ff5: API29 passou, API35 falhou na execução/captura: https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48691950794. Investigar logs/artefatos antes de marcar P0-04 concluída. Não confundir compile verde com vídeo aprovado.
 - A nova fixture, instrumentação e análise de evidência precisam ser executadas neste novo SHA. Nenhuma aprovação visual, medição de GPU ou compatibilidade final foi inferida. Hardware real, RTL, fonte 200%, redução de movimento/transparência e parecer continuam gates.
+
+### Continuação da validação P0
+
+- Android #140 passou no SHA df11fedacda27cf31f714ca50d58a0b8fd01dee1. Na revisão #22, API35 executou 6 testes instrumentados no segundo tema, mas não encontrou o título da galeria no início do vídeo. A causa exata da janela não estava registrada; não assumir defeito do motor óptico. API29 passou. Prévia real API29 da #22 mostra paleta coerente, mas as demos originais ainda compartilham uma shell e cápsulas genéricas; não equivale a revisão das composições por tarefa.
+- Corrigido gate de capturas: 52 por tema (49 anteriores + 3 variantes). Preservar falhas e adicionar diagnóstico de janela/atividade/XML no vídeo; incluir jornada Hub e prancha das composições por tarefa. A seleção mantém estado ao mudar variante; usar easing compartilhado e press de qualquer opção. Tudo permanece sample-only, opaco e candidato.
+- A revisão #23 estava em andamento sem artefatos ao consultar. Não encerrar P0-04/P0-05 nem inferir sucesso da nova execução; inspecionar evidências da revisão corrigida. P0-06 continua pendente.

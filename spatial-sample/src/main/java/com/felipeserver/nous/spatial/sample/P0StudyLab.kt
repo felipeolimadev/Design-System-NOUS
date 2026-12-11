@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.felipeserver.nous.designsystem.components.*
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.materials.*
+import com.felipeserver.nous.designsystem.motion.NousMotion
 import com.felipeserver.nous.designsystem.spatial.*
 
 /** Sample-only study controls: not new public design-system components or approved tokens. */
@@ -112,13 +113,14 @@ private fun LivingSelectionStudy(variant: Int) {
     val allPressed by sources[0].collectIsPressedAsState()
     val readPressed by sources[1].collectIsPressedAsState()
     val savedPressed by sources[2].collectIsPressedAsState()
-    val pressed = when (selected) { 0 -> allPressed; 1 -> readPressed; else -> savedPressed }
+    // Any option press deforms the shared indicator; commit selection on click.
+    val pressed = allPressed || readPressed || savedPressed
     val position by animateFloatAsState(selected.toFloat(),
         animationSpec = if (reduced || variant == 0) snap() else
-            tween(roles.duration(SpatialMotionPhase.Transition)), label = "P0 selection position")
+            tween(roles.duration(SpatialMotionPhase.Transition), easing = NousMotion.easing), label = "P0 selection position")
     val scale by animateFloatAsState(if (!reduced && variant == 2 && pressed) 1.06f else 1f,
         animationSpec = if (reduced || variant != 2) snap() else
-            tween(roles.duration(SpatialMotionPhase.Feedback)), label = "P0 selection press")
+            tween(roles.duration(SpatialMotionPhase.Feedback), easing = NousMotion.easing), label = "P0 selection press")
     val shape = SpatialGeometry.capsule
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Seleção por tarefa", style = MaterialTheme.typography.titleMedium)

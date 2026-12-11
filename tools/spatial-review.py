@@ -36,6 +36,23 @@ for theme in ("light", "dark"):
     # connector without exposing the private repository or uploading externally.
     for i in range(0, len(encoded), 3000):
         print(f"SPATIAL_PREVIEW {theme} {i//3000:04d} {encoded[i:i+3000]}")
+    # Actual task compositions, not the legacy demos.
+    task_names = ("hub", "orbit", "orbit-sheet", "folio", "lens")
+    tasks = [root / f"{theme}-task-{name}.png" for name in task_names]
+    if all(p.exists() for p in tasks):
+        board = Image.new("RGB", (216 * len(tasks), 493), "#20231e")
+        draw = ImageDraw.Draw(board)
+        for i, (name, p) in enumerate(zip(task_names, tasks)):
+            with Image.open(p) as im:
+                im = im.convert("RGB")
+                im.thumbnail((210, 465), Image.Resampling.LANCZOS)
+                board.paste(im, (i * 216 + (216 - im.width) // 2, 0))
+            draw.text((i * 216 + 6, 469), name, fill="white")
+        task_out = root / f"{theme}-task-review.jpg"
+        board.save(task_out, quality=76, optimize=True)
+        encoded = base64.b64encode(task_out.read_bytes()).decode()
+        for i in range(0, len(encoded), 3000):
+            print(f"SPATIAL_TASK {theme} {i//3000:04d} {encoded[i:i+3000]}")
     # Separate close-up review sheet for material and interaction fixtures.
     detail = [p for p in paths if any(f"-{i:02d}-" in p.name for i in (10,12,13,14,15))]
     if detail:

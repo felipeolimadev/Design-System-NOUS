@@ -196,8 +196,11 @@ class SpatialJourneyTest {
                 val tag = "p0-factor-${axis.key}-$i"
                 ui.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
                 if (axis.key == "interaction") {
-                    ui.onNodeWithTag("p0-living-choice-all").performClick().assertIsSelected()
-                    ui.onNodeWithTag("p0-living-choice-saved").performClick().assertIsSelected()
+                    if (i > 0) ui.onNodeWithTag("p0-living-choice-saved").assertIsSelected()
+                    ui.onNodeWithTag("p0-living-choice-all").assertHeightIsAtLeast(48.dp)
+                        .performClick().assertIsSelected()
+                    ui.onNodeWithTag("p0-living-choice-saved").assertHeightIsAtLeast(48.dp)
+                        .performClick().assertIsSelected()
                     ui.onNodeWithTag("p0-living-choice-all").assertIsNotSelected()
                 }
                 capture("factor-${axis.key}-$i", tag)
