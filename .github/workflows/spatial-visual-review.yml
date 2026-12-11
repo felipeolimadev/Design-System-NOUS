@@ -69,6 +69,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_iconography_geometry.py'
           python3 -m unittest discover -s tools -p 'test_content_kit.py'
           python3 -m unittest discover -s tools -p 'test_token_boundary.py'
+          python3 -m unittest discover -s tools -p 'test_figma_token_handoff.py'
       - name: Test dual-edge focus contrast
         run: gradle :designsystem:testDebugUnitTest --tests com.felipeserver.nous.designsystem.components.NousFocusIndicatorTest --tests com.felipeserver.nous.designsystem.spatial.SpatialGeometryTest --stacktrace
       - name: Build actual sample and instrumentation APKs
