@@ -45,6 +45,22 @@ class SelectionReviewTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 video.prepare_living_variant(0, "A · Imediata")
 
+    def test_anr_is_not_treated_as_missing_label_or_scrolled(self):
+        dialog = self.node('<hierarchy><node package="android" text="NOUS Spatial Sample isn\'t responding"/></hierarchy>')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(video, "OUT", Path(tmp)), \
+             patch.object(video, "hierarchy", return_value=dialog) as hierarchy, \
+             patch.object(video, "adb", return_value="") as adb, \
+             patch.object(video.time, "sleep") as sleep:
+            with self.assertRaisesRegex(RuntimeError, "Android ANR"):
+                video.find("Criar", scroll="both")
+            hierarchy.assert_called_once()
+            sleep.assert_not_called()
+            self.assertFalse(any("swipe" in c.args for c in adb.call_args_list))
+            self.assertTrue((Path(tmp) / "last-anr-events.txt").is_file())
+
+    def test_non_system_message_is_not_anr(self):
+        video.check_foreground_anr(self.node('<node package="com.example" text="Service is not responding"/>'))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -67,12 +67,27 @@ def matching(root, label):
     return None
 
 
+class ForegroundAnr(RuntimeError):
+    """A real Android ANR is a failure, not a missing control to scroll past."""
+
+
+def check_foreground_anr(root):
+    for node in root.iter("node"):
+        if node.get("package") != "android":
+            continue
+        label = " ".join((node.get("text", ""), node.get("content-desc", ""))).lower()
+        if ("isn't responding" in label or "is not responding" in label or
+                "não está respondendo" in label):
+            raise ForegroundAnr(label.strip())
+
+
 def find(label, scroll=False, attempts=None):
     last = None
     # Search both directions when the initial viewport is unknown.
     for attempt in range(attempts if attempts is not None else (15 if scroll == "both" else 7 if scroll else 4)):
         try:
             root = hierarchy()
+            check_foreground_anr(root)
             found = matching(root, label)
             if found:
                 return found
@@ -89,6 +104,9 @@ def find(label, scroll=False, attempts=None):
                         if scroll == "up" or (scroll == "both" and attempt < 7):
                             start, end = end, start
                         adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "350")
+        except ForegroundAnr as exc:
+            last = f"Android ANR: {exc}"
+            break
         except (subprocess.SubprocessError, ET.ParseError, RuntimeError) as exc:
             last = str(exc)
         time.sleep(.3)
@@ -99,6 +117,8 @@ def find(label, scroll=False, attempts=None):
         ("last-activity.txt", ("shell", "dumpsys", "activity", "activities")),
         ("last-hierarchy.xml", ("exec-out", "cat", DUMP)),
         ("last-crashes.txt", ("logcat", "-d", "-s", "AndroidRuntime:E")),
+        ("last-anr-events.txt", ("logcat", "-d", "-b", "events", "-s", "am_anr")),
+        ("last-anr-activity.txt", ("shell", "dumpsys", "activity", "lastanr")),
     ):
         try:
             (OUT / name).write_text(adb(*args, check=False), encoding="utf-8")
@@ -236,7 +256,7 @@ def main():
         # Allow the sample-owned window to become visible before interacting.
         find("Interfaces que respiram.", attempts=12)
         # Put the menu in view before starting the short motion clip.
-        find("Criar", scroll=True)
+        find("Criar", scroll="both")
 
         def gallery(t):
             t("Criar")
