@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-m01-keyboard-contract-r9] [experiment/organic-spatial] **Correções:** Exige testes nativos de teclado, eixo RTL do cartão e coerência do valor anunciado no instrumento ISO.
 - [organic-m01-optical-recorder-r8] [experiment/organic-spatial] **Correções:** Centraliza legendas do seletor experimental e preserva diagnóstico de processos e arquivos na falha de encerramento do gravador.
 - [organic-m02-native-evidence-r6] [experiment/organic-spatial] **Correções:** Exige os contratos nativos de interruptores e coleta as quatro configurações de estado nas três apresentações em claro/escuro, sem substituir as referências editoriais.
 - [organic-m02-staged-consolidation-r5] [experiment/organic-spatial] **Correções:** Preserva o candidato revisado de consolidação dos switches como patch ainda não aplicado e registra os resultados nativos do baseline, sem alterar os componentes ativos.
