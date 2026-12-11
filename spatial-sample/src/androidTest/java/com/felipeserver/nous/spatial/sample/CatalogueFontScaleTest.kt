@@ -22,7 +22,7 @@ import java.io.File
 class CatalogueFontScaleTest {
     @get:Rule val ui = createAndroidComposeRule<ContinuousCatalogueActivity>()
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
-    private var originalFontScale = "1.0"
+    private var originalFontScale: String? = null
 
     private fun shell(command: String): String {
         val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
@@ -30,8 +30,11 @@ class CatalogueFontScaleTest {
     }
 
     @Before fun enableLargeFont() {
-        originalFontScale = shell("settings get system font_scale").trim()
-            .takeIf { it.toFloatOrNull() != null } ?: "1.0"
+        val original = shell("settings get system font_scale").trim()
+        check(original == "null" || original.toFloatOrNull()?.let { it.isFinite() && it > 0f } == true) {
+            "Unexpected original font scale: $original"
+        }
+        originalFontScale = original
         shell("settings put system font_scale 1.3")
         ui.activityRule.scenario.recreate()
         ui.waitForIdle()
@@ -39,9 +42,12 @@ class CatalogueFontScaleTest {
     }
 
     @After fun restoreSystemFontScale() {
-        shell("settings put system font_scale $originalFontScale")
+        val original = originalFontScale ?: return
+        if (original == "null") shell("settings delete system font_scale")
+        else shell("settings put system font_scale $original")
         ui.activityRule.scenario.recreate()
         ui.waitForIdle()
+        assertEquals(original, shell("settings get system font_scale").trim())
     }
 
     private fun show(id: String) {
@@ -53,13 +59,17 @@ class CatalogueFontScaleTest {
         ui.onNode(matcher and hasAnyAncestor(hasTestTag("figma-master-" + id)))
 
     private fun assertVisibleAndTarget(id: String, node: SemanticsNodeInteraction) {
-        node.assertIsDisplayed()
-        val bounds = node.fetchSemanticsNode().boundsInRoot
+        node.performScrollTo().assertIsDisplayed()
+        ui.waitForIdle()
+        val semantics = node.fetchSemanticsNode()
+        val bounds = semantics.boundsInRoot
         val density = ui.activity.resources.displayMetrics.density
-        assertTrue(id + " target height=" + (bounds.height / density) + "dp", bounds.height >= 48f * density)
-        val root = ui.onRoot().fetchSemanticsNode().boundsInRoot
-        assertTrue(id + " clipped at top", bounds.top >= root.top)
-        assertTrue(id + " clipped at bottom", bounds.bottom <= root.bottom)
+        assertTrue(id + " target height=" + (bounds.height / density) + "dp", bounds.height + 1f >= 48f * density)
+        assertTrue(id + " target width=" + (bounds.width / density) + "dp", bounds.width + 1f >= 48f * density)
+        // boundsInRoot is clipped by ancestors. Compare with measured size, not
+        // only root bounds (which alone would also accept a partially clipped node).
+        assertTrue(id + " clipped vertically: " + bounds, bounds.height + 1f >= semantics.size.height)
+        assertTrue(id + " clipped horizontally: " + bounds, bounds.width + 1f >= semantics.size.width)
     }
 
     private fun capture(id: String, name: String) {
