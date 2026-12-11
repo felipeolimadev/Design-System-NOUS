@@ -125,3 +125,8 @@ Sample-only comparison now renders the 15 existing roles, bilingual content, lon
 ## P0-08 — font provenance and optical sizing audit
 
 Binary inspection at source revision 904f185 confirmed direct glyph coverage for the 33 characters used by the PT-BR/EN specimen, SIL OFL license files in the library assets, Manrope wght 200–800 and Source Serif 4 wght 200–900 / opsz 8–60. The current loader only sets weight; explicit optical sizing is a candidate for the next isolated comparison, not yet approved for shared defaults. This is not a full Unicode coverage audit or an AAR packaging verification.
+
+
+## P0-10 — semantic geometry verification (pending)
+
+New JVM tests inspect Compose outlines for RTL logical-corner mirroring, nested content/panel radii, percentage capsule scaling at different aspect ratios and product-specific radius caps. No visual implementation or component defaults changed. Tests and real emulator shape-board evidence pending; no maturity credit.

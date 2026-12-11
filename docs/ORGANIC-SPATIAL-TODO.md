@@ -775,3 +775,8 @@ The P0 sample-only typography factor now presents all 15 existing Material typog
 ## P0-08 typography font audit — 2026-12-11
 
 Both bundled variable TTFs were inspected from repository revision 904f185. Manrope has wght 200–800 (default 400); Source Serif 4 has wght 200–900 (default 400) and opsz 8–60 (default 20). Both directly cover the 33 required PT-BR/EN, accented, punctuation, currency, minus and numeric specimen characters. Their SIL OFL 1.1 license texts exist under designsystem/src/main/assets/licenses. Compose BOM 2026.09.00 resolves ui/ui-text 1.12.1, which supports FontVariation.opticalSizing (added 1.10.0). Current shared font loader only sets wght. Next: compare current default opsz against per-style opticalSizing in the isolated specimen; do not alter shared typography until the Android captures and visual review are complete. This audit does not prove glyph coverage for all Unicode scripts or AAR packaging of the license files.
+
+
+## P0-10 geometry verification — 2026-12-11
+
+Added focused JVM outline tests for logical start/end mirroring in RTL, nested content/panel radii, percentage capsule behavior at two aspect ratios, and direction/product radius constraints. The tests use actual Compose Shape outlines and generated DTCG roles. They do not change shapes, tokens, components or defaults. Remaining P0-10 work: replace remaining production/sample radius literals only where the design role is explicit, create a visual comparison for circular vs continuous corners, inspect clipping at compact sizes and review actual emulator captures. No continuous/squircle default is approved.

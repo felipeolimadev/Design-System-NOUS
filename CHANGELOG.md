@@ -104,3 +104,4 @@
 - [p008-font-provenance-audit] [experiment/organic-spatial] **Auditoria:** Verificados hashes, eixos variáveis, cobertura dos 33 glifos do espécime PT-BR/EN e licenças OFL das fontes; identificado eixo `opsz` no Source Serif 4 para comparação isolada antes de qualquer mudança compartilhada.
 
 - [reference-docked-contextual-navigation] [experiment/organic-spatial] **Correções:** Menu contextual acoplado ao layout desktop, com altura limitada à viewport, rolagem independente, título fixo e persistência de abertura; painel adaptativo em telas estreitas. Validação Chromium em seis viewports, incluindo acesso ao último componente.
+- [p010-spatial-geometry-tests] [experiment/organic-spatial] **Validação:** Acrescentados testes de outline Compose para espelhamento RTL, relação de raios aninhados, cápsula responsiva e limites de geometria por perfil/produto. Nenhuma forma ou default foi alterado; execução pendente.
