@@ -269,7 +269,7 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
             "SpatialPrecisionDial" -> SpatialPrecisionDial(value,{value=it},0f..1f,.05f,"ISO","Menos","Mais",display={(it*400).toInt().toString()})
             "SpatialComposer" -> SpatialComposer(text,{text=it},"Pesquisar ou perguntar","Enviar",{act(text)},actions=actions,onAction=act,moreLabel="Mais")
             "SpatialCompactComposer" -> SpatialCompactComposer(text,{text=it},"Pesquisar","Enviar",{act(text)},actions=actions.take(2),onAction=act,moreLabel="Mais")
-            "SpatialPrecisionSlider" -> SpatialPrecisionSlider(value,{value=it},"ISO",range=0f..1f,display={(it*400).toInt().toString()})
+            "SpatialPrecisionSlider" -> SpatialPrecisionSlider(value,{value=it},"ISO",enabled=enabled,range=0f..1f,display={(it*400).toInt().toString()})
             "SpatialSurface" -> ContinuousMaterialSpecimen(e.axes.getValue("Material"),e.axes.getValue("Finish"))
             "SpatialEditorialHeader" -> SpatialEditorialHeader("COLEÇÃO / 01","A arte de ler.","Uma pausa no ruído.")
             "SpatialMetadata" -> SpatialMetadata("CAPTURA","ISO 100")

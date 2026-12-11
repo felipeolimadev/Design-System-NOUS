@@ -1,6 +1,15 @@
 package com.felipeserver.nous.designsystem.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -46,10 +55,30 @@ fun NousSkeleton(modifier: Modifier = Modifier) {
 fun NousExpandableCard(title: String, expanded: Boolean, onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     NousCard(modifier) {
-        NousButton({ onExpandedChange(!expanded) }, Modifier.fillMaxWidth(), style = NousButtonStyle.Text) {
-            Text(title)
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
+                .clickable(role = Role.Button) { onExpandedChange(!expanded) }
+                .semantics {
+                    if (expanded) collapse { onExpandedChange(false); true }
+                    else expand { onExpandedChange(true); true }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NousSpacing.md)
+        ) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+            val ink = NousColors.Olive
+            Canvas(Modifier.size(24.dp)) {
+                val dy = size.height * (if (expanded) -.11f else .11f)
+                val tip = Offset(center.x, center.y + dy)
+                val dx = size.width * .22f
+                drawLine(ink, Offset(center.x - dx, center.y - dy), tip, 1.8.dp.toPx(), StrokeCap.Round)
+                drawLine(ink, Offset(center.x + dx, center.y - dy), tip, 1.8.dp.toPx(), StrokeCap.Round)
+            }
         }
-        if (expanded) content()
+        if (expanded) {
+            HorizontalDivider(color = NousColors.Border)
+            content()
+        }
     }
 }
 

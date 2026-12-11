@@ -920,3 +920,7 @@ Run [48877768501](https://github.com/felipeolimadev/Design-System-NOUS/actions/r
 ### P0-06 — espécimes Android de gradiente mineral
 
 Gerador debug deriva as oito amostras do auditor anterior, quantiza também extremos RGB8, revalida contraste mínimo 4,5:1 e exige sincronização byte a byte no preflight. MineralReviewActivity usa tipografia e geometria semântica existentes, conteúdo idêntico, três stops sólidos e pares de foreground do relatório; mostra cores semânticas canônicas separadamente. Não é o renderer procedural de SpatialSurface, não muda produção, não compara shader nem aprova variação. Teste instrumentado prepara oito PNGs/API, verifica bounds visíveis; coletor exige arquivo e sucesso da instrumentação. Quatro testes Python e check do gerador passaram, bash -n passou. Kotlin/capturas ainda pendentes. Matriz 48881340128 em instrumentação no SHA anterior; não cancelar. Sem alteração de maturidade.
+
+## P0-05 · Revisão visual 01
+
+[Escolha, detalhe e precisão](P0-ORGANIC-REVIEW.md). Candidatos em revisão. Capturas e validação no Android pendentes.

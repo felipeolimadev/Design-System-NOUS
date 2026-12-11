@@ -145,3 +145,4 @@
 - [p009-technical-font-probe] [experiment/organic-spatial] **Melhorias:** Auditados numerais e sinais das fontes incorporadas; preparada comparação de avanços nativos de Manrope tabular e mono do sistema, sem novas fontes. Instrumentação pendente.
 - [p006-mineral-candidate-matrix] [experiment/organic-spatial] **Melhorias:** Exploração de três variações minerais derivadas da paleta atual, comparação de contraste com controle e quatro testes aprovados; sem alteração de defaults.
 - [p006-mineral-debug-specimens] [experiment/organic-spatial] **Melhorias:** Laboratório debug de gradientes minerais gerados a partir da auditoria, 8 capturas previstas por API; gerador e testes estáticos aprovados. Sem alteração de material de produção.
+- [organic-review-r1] [experiment/organic-spatial] **Design:** Seleção em trilho único, detalhes com seta e ações de expansão, controle de precisão desabilitável e transição local no laboratório. Validação visual pendente.

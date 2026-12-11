@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
+import com.felipeserver.nous.designsystem.spatial.SpatialPrecisionSlider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.felipeserver.nous.designsystem.components.*
@@ -32,6 +34,24 @@ class AdvancedComponentTest {
         compose.onNodeWithText("Expanded body").assertDoesNotExist()
         compose.onNodeWithText("Details").performClick()
         compose.onNodeWithText("Expanded body").assertExists()
+        compose.onNodeWithText("Details").performSemanticsAction(SemanticsActions.Collapse)
+        compose.onNodeWithText("Expanded body").assertDoesNotExist()
+        compose.onNodeWithText("Details").performSemanticsAction(SemanticsActions.Expand)
+        compose.onNodeWithText("Expanded body").assertExists()
+        compose.onNodeWithText("Alpha").assertIsNotSelected()
+        compose.onNodeWithText("Beta").assertIsSelected()
+    }
+
+    @Test fun disabledPrecisionIsOwnedByCaller() {
+        compose.setContent {
+            NousTheme(reduceTransparency = true) {
+                SpatialPrecisionSlider(.5f, { error("Disabled slider changed") }, "ISO", enabled = false)
+            }
+        }
+        compose.onNodeWithContentDescription("ISO").assertIsNotEnabled().performTouchInput {
+            swipeRight()
+        }
+        compose.waitForIdle()
     }
 
     @Test fun stableActionsAndDisabledLoading() {

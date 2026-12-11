@@ -1,6 +1,8 @@
 package com.felipeserver.nous.designsystem.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.*
@@ -71,14 +73,16 @@ fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String
     BoxWithConstraints(modifier) {
         val compact = LocalDensity.current.fontScale > 1.3f || options.size > 4 ||
             maxWidth < 88.dp * options.size
+        val rail = Modifier.fillMaxWidth().selectableGroup()
+            .background(NousColors.Muted, NousShapes.control).padding(NousSpacing.xs)
         if (compact) {
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(  NousSpacing.xs)) {
+            Column(rail) {
                 options.forEach { (id, label) ->
                     key(id) { NousSegmentOption(label, selectedId == id, { onSelect(id) }, Modifier.fillMaxWidth()) }
                 }
             }
         } else {
-            Row(Modifier.selectableGroup().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(NousSpacing.xs)) {
+            Row(rail, verticalAlignment = Alignment.CenterVertically) {
                 options.forEach { (id, label) ->
                     key(id) { NousSegmentOption(label, selectedId == id, { onSelect(id) }, Modifier.weight(1f)) }
                 }
@@ -89,18 +93,19 @@ fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String
 
 @Composable
 private fun NousSegmentOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    Surface(modifier, shape = NousShapes.pill,
-        color = if (selected) NousColors.Olive else NousColors.Surface,
-        contentColor = if(selected) MaterialTheme.colorScheme.onPrimary else NousColors.Ink,
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) NousColors.Olive else NousColors.Border)) {
+    // Reserve the mark even when idle so changing selection cannot reflow a label.
+    Surface(modifier, shape = NousShapes.compact,
+        color = if (selected) NousColors.Surface else Color.Transparent,
+        contentColor = if (selected) NousColors.Ink else NousColors.Secondary,
+        border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, NousColors.Olive) else null) {
         Row(Modifier.heightIn(min = NousSpacing.touchTarget)
             .selectable(selected, onClick = onClick, role = Role.RadioButton)
-            .padding(horizontal = NousSpacing.sm), horizontalArrangement = Arrangement.Center,
+            .padding(horizontal = NousSpacing.xs), horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically) {
-            if (selected) {
-                Icon(NousIcons.Check, null, Modifier.size(16.dp))
-                Spacer(Modifier.width(NousSpacing.xs))
+            Box(Modifier.size(16.dp)) {
+                if (selected) Icon(NousIcons.Check, null, Modifier.fillMaxSize(), tint = NousColors.Olive)
             }
+            Spacer(Modifier.width(NousSpacing.xs))
             Text(label, style = MaterialTheme.typography.labelLarge)
         }
     }

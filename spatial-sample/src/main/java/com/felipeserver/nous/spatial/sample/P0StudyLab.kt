@@ -1,5 +1,6 @@
 package com.felipeserver.nous.spatial.sample
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -312,11 +313,19 @@ private fun LivingSelectionStudy(variant: Int) {
     val allPressed by sources[0].collectIsPressedAsState()
     val readPressed by sources[1].collectIsPressedAsState()
     val savedPressed by sources[2].collectIsPressedAsState()
-    // Any option press deforms the shared indicator; commit selection on click.
-    val pressed = allPressed || readPressed || savedPressed
-    val position by animateFloatAsState(selected.toFloat(),
-        animationSpec = if (reduced || variant == 0) snap() else
-            tween(roles.duration(SpatialMotionPhase.Transition), easing = NousMotion.easing), label = "P0 selection position")
+    // A press on another option must not deform the current selection.
+    val pressed = when (selected) { 0 -> allPressed; 1 -> readPressed; else -> savedPressed }
+    // A distant selection must never illuminate a third option in transit.
+    val reveal = remember { Animatable(1f) }
+    var lastChoice by remember { mutableIntStateOf(selected) }
+    LaunchedEffect(selected, reduced, variant) {
+        val changed = selected != lastChoice
+        lastChoice = selected
+        if (changed && !reduced && variant != 0) {
+            reveal.snapTo(.82f)
+            reveal.animateTo(1f, tween(roles.duration(SpatialMotionPhase.Transition), easing = NousMotion.easing))
+        } else reveal.snapTo(1f)
+    }
     val scale by animateFloatAsState(if (!reduced && variant == 2 && pressed) 1.06f else 1f,
         animationSpec = if (reduced || variant != 2) snap() else
             tween(roles.duration(SpatialMotionPhase.Feedback), easing = NousMotion.easing), label = "P0 selection press")
@@ -337,12 +346,7 @@ private fun LivingSelectionStudy(variant: Int) {
                     }
                 }
             } else {
-                val slot = maxWidth / choices.size
                 Box(Modifier.fillMaxWidth().background(NousColors.Muted, shape)) {
-                    Box(Modifier.align(Alignment.CenterStart).offset(x = slot * position)
-                        .width(slot).height(48.dp).padding(4.dp)
-                        .graphicsLayer { scaleX = scale; scaleY = 2f - scale }
-                        .background(NousColors.OliveSoft, shape))
                     Row(Modifier.fillMaxWidth().selectableGroup()) {
                         choices.forEachIndexed { index, (id, label) ->
                             Box(Modifier.weight(1f).heightIn(min = 48.dp)
@@ -351,8 +355,22 @@ private fun LivingSelectionStudy(variant: Int) {
                                     onClick = { selected = index })
                                 .testTag("p0-living-choice-$id").padding(horizontal = 4.dp),
                                 contentAlignment = Alignment.Center) {
-                                Text(if (selected == index) "✓ $label" else label,
-                                    color = NousColors.Ink, style = MaterialTheme.typography.labelLarge)
+                                if (selected == index) {
+                                    Box(Modifier.matchParentSize().padding(vertical = 4.dp)
+                                        .graphicsLayer {
+                                            scaleX = reveal.value * scale
+                                            scaleY = 2f - scale
+                                        }.background(NousColors.OliveSoft, shape))
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(16.dp)) {
+                                        if (selected == index) Icon(
+                                            com.felipeserver.nous.designsystem.iconography.NousSymbols.Check,
+                                            null, Modifier.fillMaxSize(), tint = NousColors.Olive)
+                                    }
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(label, color = NousColors.Ink, style = MaterialTheme.typography.labelLarge)
+                                }
                             }
                         }
                     }

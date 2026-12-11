@@ -923,7 +923,7 @@
         },
         "parity": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
+          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
         },
         "api": {
           "status": "verified",
@@ -949,7 +949,7 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
         },
         "motion": {
           "status": "pending",
@@ -957,11 +957,11 @@
         },
         "themes": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Inspecionar capturas de ambos os temas no SHA atual."
+          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Inspecionar capturas de ambos os temas no SHA atual."
         },
         "layouts": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
+          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
         },
         "contrast": {
           "status": "pending",
@@ -969,11 +969,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
         },
         "pacing": {
           "status": "pending",
@@ -988,7 +988,12 @@
           "next": "Apresentar capturas reais, obter aprovação visual explícita e registrar aceite."
         }
       },
-      "historical_captures": []
+      "historical_captures": [],
+      "pending_review": {
+        "baseline": "dfbdb503a3f8503b59a7dd55dea577a3d04f6de2",
+        "source": "docs/P0-ORGANIC-REVIEW.md",
+        "next": "Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva."
+      }
     },
     "NousAdaptiveNavigation": {
       "family": "03 — Navegação avançada",
@@ -4145,7 +4150,7 @@
         },
         "parity": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
+          "next": "R1 · Cabeçalho alinhado, seta e semântica de expansão. Conferir TalkBack, retorno de foco e título multilinha. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
         },
         "api": {
           "status": "verified",
@@ -4171,19 +4176,19 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "R1 · Cabeçalho alinhado, seta e semântica de expansão. Conferir TalkBack, retorno de foco e título multilinha. Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
         },
         "motion": {
           "status": "pending",
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "partial",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
+          "status": "pending",
+          "next": "R1 · Cabeçalho alinhado, seta e semântica de expansão. Conferir TalkBack, retorno de foco e título multilinha. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
         },
         "layouts": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
+          "next": "R1 · Cabeçalho alinhado, seta e semântica de expansão. Conferir TalkBack, retorno de foco e título multilinha. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
         },
         "contrast": {
           "status": "pending",
@@ -4191,11 +4196,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "R1 · Cabeçalho alinhado, seta e semântica de expansão. Conferir TalkBack, retorno de foco e título multilinha. Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "R1 · Cabeçalho alinhado, seta e semântica de expansão. Conferir TalkBack, retorno de foco e título multilinha. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
         },
         "pacing": {
           "status": "pending",
@@ -4239,7 +4244,12 @@
           "theme": "light",
           "state": "card-expanded"
         }
-      ]
+      ],
+      "pending_review": {
+        "baseline": "dfbdb503a3f8503b59a7dd55dea577a3d04f6de2",
+        "source": "docs/P0-ORGANIC-REVIEW.md",
+        "next": "Cabeçalho alinhado, seta e semântica de expansão. Conferir TalkBack, retorno de foco e título multilinha."
+      }
     },
     "NousBottomActionBar": {
       "family": "09 — Estados e feedback semântico",
@@ -5032,7 +5042,7 @@
         },
         "parity": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
+          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
         },
         "api": {
           "status": "verified",
@@ -5058,19 +5068,19 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
         },
         "motion": {
           "status": "pending",
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "partial",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
+          "status": "pending",
+          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
         },
         "layouts": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
+          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
         },
         "contrast": {
           "status": "pending",
@@ -5078,11 +5088,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
         },
         "pacing": {
           "status": "pending",
@@ -5126,7 +5136,12 @@
           "theme": "light",
           "state": "precision-slider-disabled"
         }
-      ]
+      ],
+      "pending_review": {
+        "baseline": "dfbdb503a3f8503b59a7dd55dea577a3d04f6de2",
+        "source": "docs/P0-ORGANIC-REVIEW.md",
+        "next": "Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível."
+      }
     },
     "SpatialSurface": {
       "family": "12 — Fundações Spatial",
@@ -5981,7 +5996,7 @@
         },
         "parity": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
+          "next": "R1 · Rever hierarquia entre escolha e confirmação com o novo seletor. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
         },
         "api": {
           "status": "verified",
@@ -6007,19 +6022,19 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "R1 · Rever hierarquia entre escolha e confirmação com o novo seletor. Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
         },
         "motion": {
           "status": "pending",
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "partial",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
+          "status": "pending",
+          "next": "R1 · Rever hierarquia entre escolha e confirmação com o novo seletor. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
         },
         "layouts": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
+          "next": "R1 · Rever hierarquia entre escolha e confirmação com o novo seletor. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
         },
         "contrast": {
           "status": "pending",
@@ -6027,11 +6042,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "R1 · Rever hierarquia entre escolha e confirmação com o novo seletor. Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "R1 · Rever hierarquia entre escolha e confirmação com o novo seletor. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
         },
         "pacing": {
           "status": "pending",
@@ -6061,7 +6076,12 @@
           "theme": "light",
           "state": "overlay-action-sheet"
         }
-      ]
+      ],
+      "pending_review": {
+        "baseline": "dfbdb503a3f8503b59a7dd55dea577a3d04f6de2",
+        "source": "docs/P0-ORGANIC-REVIEW.md",
+        "next": "Rever hierarquia entre escolha e confirmação com o novo seletor."
+      }
     },
     "SpatialEditorialGrid": {
       "family": "14 — Padrões Spatial",

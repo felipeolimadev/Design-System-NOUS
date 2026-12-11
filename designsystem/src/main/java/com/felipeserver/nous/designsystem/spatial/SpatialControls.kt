@@ -212,13 +212,21 @@ fun SpatialCompactComposer(value: String, onValueChange: (String) -> Unit, place
 @Composable
 fun SpatialPrecisionSlider(value: Float, onValueChange: (Float) -> Unit, label: String,
     modifier: Modifier = Modifier, range: ClosedFloatingPointRange<Float> = 0f..1f, steps: Int = 0,
+    display: (Float) -> String = { it.toString() }) =
+    SpatialPrecisionSlider(value, onValueChange, label, enabled = LocalNousSpecimenState.current != "Disabled",
+        modifier = modifier, range = range, steps = steps, display = display)
+
+@Composable
+fun SpatialPrecisionSlider(value: Float, onValueChange: (Float) -> Unit, label: String, enabled: Boolean,
+    modifier: Modifier = Modifier, range: ClosedFloatingPointRange<Float> = 0f..1f, steps: Int = 0,
     display: (Float) -> String = { it.toString() }) {
+    val reading = display(value)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            Text(display(value), style = MaterialTheme.typography.labelMedium.copy(fontFamily = NousFonts.Technical))
+            Text(reading, style = MaterialTheme.typography.labelMedium.copy(fontFamily = NousFonts.Technical))
         }
         NousInstrumentSlider(value, onValueChange, range=range, steps=steps, graduations=true,
-            enabled=LocalNousSpecimenState.current!="Disabled", modifier=Modifier.semantics { contentDescription=label })
+            enabled = enabled, modifier = Modifier.semantics { contentDescription = label; stateDescription = reading })
     }
 }

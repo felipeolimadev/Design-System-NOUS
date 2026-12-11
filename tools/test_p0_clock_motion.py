@@ -14,7 +14,9 @@ class ClockMotionTest(unittest.TestCase):
         for variant in range(3):
             for phase, elapsed, color in zip(PHASES, (0,32,112,512), ("black","gray","white","white")):
                 stem = self.root / f"variant-{variant}-{phase}"
-                Image.new("RGB", (20,20), color).save(stem.with_suffix(".png"))
+                frame = Image.new("RGB", (20,20), "black")
+                frame.paste(color, (14, 0, 20, 20))
+                frame.save(stem.with_suffix(".png"))
                 stem.with_suffix(".txt").write_text(str(elapsed))
 
     def test_complete(self):
@@ -23,6 +25,13 @@ class ClockMotionTest(unittest.TestCase):
         self.assertEqual(r["issues"], [])
         self.assertFalse(r["visual_approval"])
         self.assertTrue(all(v["middle_equals_settled"] for v in r["variants"]))
+
+    def test_mid_transition_cannot_select_unrelated_option(self):
+        path = self.root / "variant-1-middle.png"
+        with Image.open(path) as image:
+            image.paste("white", (8, 5, 12, 10))
+            image.save(path)
+        self.assertIn("unrelated middle option changed at middle", audit(self.root)["issues"][0])
 
     def test_missing_capture(self):
         (self.root / "variant-2-middle.png").unlink()

@@ -37,6 +37,14 @@ def audit(root):
         equal = lambda a, b: ImageChops.difference(a, b).getbbox() is None
         if equal(images[0], images[-1]):
             issues.append(f"variant {variant}: unchanged selection image")
+        # The neutral clock fixture clicks the first then the last of three
+        # equal options. The middle fifth is safely inside the untouched one.
+        w, h = images[0].size
+        middle = (2*w//5, 0, 3*w//5, h)
+        idle = images[0].crop(middle)
+        for phase, frame in zip(PHASES[1:], images[1:]):
+            if not equal(idle, frame.crop(middle)):
+                issues.append(f"variant {variant}: unrelated middle option changed at {phase}")
         rows.append({"variant": variant, "captures": files,
                      "early_equals_settled": equal(images[1], images[-1]),
                      "middle_equals_settled": equal(images[2], images[-1])})
