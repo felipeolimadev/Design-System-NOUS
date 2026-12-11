@@ -141,7 +141,7 @@ private fun GeometrySpecimen(variant: Int) {
 }
 
 /** Sample-only symmetric, convex superellipse corner approximation. */
-private class ContinuousSuperellipseShape(
+internal class ContinuousSuperellipseShape(
     private val radius: androidx.compose.foundation.shape.CornerSize,
     private val exponent: Double = 4.0
 ) : androidx.compose.ui.graphics.Shape {

@@ -192,6 +192,7 @@ class SpatialJourneyTest {
     /** One factor at a time, in the same gallery/profile/viewport. */
     @Test fun isolatedArtFactors() {
         verifyEditorialOutlineMirroring()
+        GeometryOutlineChecks.verify()
         data class Axis(val key: String, val label: String, val variants: List<String>)
         val axes = listOf(
             Axis("material", "Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
