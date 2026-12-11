@@ -22,6 +22,11 @@ on:
       - 'tools/build_reference.py'
       - '.github/workflows/reference-web.yml'
   workflow_dispatch:
+    inputs:
+      m02_candidate:
+        description: "Validate isolated, unapproved M02 patch"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -32,6 +37,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - name: Stage isolated M02 preview
+        if: inputs.m02_candidate == true
+        run: python3 tools/stage_m02_preview.py
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -57,6 +65,9 @@ jobs:
         run: |
           python3 tools/build_reference.py --sha "$GITHUB_SHA" --playground reference-playground/build/dist/wasmJs/productionExecutable
           python3 tools/test_reference_site.py _reference
+      - name: Identify candidate artifact
+        if: inputs.m02_candidate == true
+        run: cp m02-preview-provenance.json _reference/m02-preview-provenance.json
       - name: Install shader browser QA
         run: |
           python3 -m pip install playwright==1.56.0 Pillow==11.3.0
@@ -66,11 +77,11 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: reference-web-shader-evidence
+          name: ${{ inputs.m02_candidate && 'm02-preview-web-shader-evidence' || 'reference-web-shader-evidence' }}
           path: _shader-evidence/
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: nous-reference-web-candidate
+          name: ${{ inputs.m02_candidate && 'm02-preview-web' || 'nous-reference-web-candidate' }}
           path: _reference/
           if-no-files-found: error

@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from verify_device_test_report import REQUIRED, verify
+from verify_device_test_report import REQUIRED, M02_REQUIRED, verify
 
 class DeviceReportTest(unittest.TestCase):
     def setUp(self):
@@ -26,6 +26,19 @@ class DeviceReportTest(unittest.TestCase):
     def test_complete(self):
         self.write_report()
         self.assertEqual(set(verify(self.root)["passed"]), REQUIRED)
+    def test_candidate_requires_haptic_contract(self):
+        self.write_report()
+        with self.assertRaisesRegex(ValueError, "Missing required"):
+            verify(self.root, candidate=True)
+        path = self.root / "TEST-fixture.xml"
+        tree = ET.parse(path)
+        suite = next(tree.getroot().iter("testsuite"))
+        for name in M02_REQUIRED:
+            cls, method = name.rsplit(".", 1)
+            ET.SubElement(suite, "testcase", classname=cls, name=method)
+        tree.write(path)
+        self.assertEqual(set(verify(self.root, candidate=True)["passed"]), REQUIRED | M02_REQUIRED)
+
     def test_missing(self):
         self.write_report(omit=sorted(REQUIRED)[0])
         with self.assertRaisesRegex(ValueError, "Missing required"):

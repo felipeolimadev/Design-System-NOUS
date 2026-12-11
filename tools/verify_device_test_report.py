@@ -2,6 +2,7 @@
 """Require named device test cases in fresh AGP JUnit reports, not just a green job."""
 import argparse
 import json
+import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -24,7 +25,11 @@ REQUIRED = {
     PREFIX + "VisualFixtureTest.light",
 }
 
-def verify(directory):
+M02_REQUIRED = {PREFIX + "SwitchHapticContractTest.exactlyOnePulsePerValidChangeAndNoneOnCancelOrDisabled"}
+
+
+def verify(directory, candidate=False):
+    required = REQUIRED | (M02_REQUIRED if candidate else set())
     files = sorted(directory.rglob("TEST-*.xml"))
     if not files:
         raise ValueError("No AGP JUnit XML reports")
@@ -34,13 +39,13 @@ def verify(directory):
             name = case.attrib.get("classname", "") + "." + case.attrib.get("name", "")
             status = next((tag for tag in ("failure", "error", "skipped") if case.find(tag) is not None), "passed")
             results.setdefault(name, []).append(status)
-    absent = sorted(REQUIRED - results.keys())
+    absent = sorted(required - results.keys())
     if absent:
         raise ValueError("Missing required tests: " + ", ".join(absent))
     bad = sorted(name for name, statuses in results.items() if any(s != "passed" for s in statuses))
     if bad:
         raise ValueError("Non-passing device tests: " + ", ".join(bad))
-    return {"required": sorted(REQUIRED), "passed": sorted(results), "reports": len(files)}
+    return {"required": sorted(required), "passed": sorted(results), "reports": len(files)}
 
 def main():
     p = argparse.ArgumentParser()
@@ -48,7 +53,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     try:
-        summary = verify(a.directory)
+        summary = verify(a.directory, candidate=os.environ.get("NOUS_M02_CANDIDATE") == "1")
     except (ValueError, ET.ParseError, OSError) as exc:
         raise SystemExit(str(exc)) from exc
     a.out.parent.mkdir(parents=True, exist_ok=True)
