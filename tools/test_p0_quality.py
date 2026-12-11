@@ -76,7 +76,7 @@ class QualityTest(unittest.TestCase):
         command = motion.guest_record_command('720x1600', 4000000, '/sdcard/nous-p0-motion-quality.mp4')
         self.assertTrue(command.startswith('echo $; exec screenrecord '))
         self.assertIn('--size 720x1600 --bit-rate 4000000 --time-limit 90', command)
-        self.assertNotIn('echo $;', command)
+        self.assertFalse(command.startswith('echo $;'))
 
     def test_profile_extensions(self):
         self.assertEqual(motion.output_suffix('host'), '.webm')

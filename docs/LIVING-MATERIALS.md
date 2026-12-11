@@ -158,3 +158,5 @@ Cinco testes locais de Python aprovados (repetições, limiares, taxa, timestamp
 ### P0-04 — correção do PID do screenrecord guest
 
 A revisão #29 (SHA fbccbf954c0b3863d1f14edd357fe554b9346450; APIs 29 e 35) foi concluída. O fluxo de captura baseline/lighter no código tinha `echo $`, que não imprime PID; a shell precisava de `echo $$` antes de `exec screenrecord`, para que SIGINT encerrasse o processo correto. Extraído em `guest_record_command` e coberto por teste de regressão. O perfil host falhou separadamente ao finalizar WebM (`Recorder did not stop cleanly`) em ambos os APIs; permanece experimental/WAITING_FOR_EXTERNAL_RESULT até identificar suporte do console headless. A falha do host é opcional e não invalida a revisão obrigatória. Próximo passo: executar comparação P0 em API29/35 após corrigir PID e inspecionar JSON/MP4 originais; não inferir FPS de GPU.
+
+O primeiro teste local da correção de PID encontrou um falso positivo no próprio matcher: a substring `echo $;` também ocorre dentro de `echo $$;`. A verificação foi ajustada para comparar o prefixo exato, sem alterar a implementação corrigida. Reexecutar a suíte antes da revisão completa.
