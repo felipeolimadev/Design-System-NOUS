@@ -86,7 +86,7 @@ internal fun P0StudyLab(initialInteractionVariant: Int? = null) {
                 variant == 0 -> SpatialGeometry.content
                 variant == 1 -> SpatialGeometry.panel
                 variant == 2 -> SpatialGeometry.editorial
-                else -> ContinuousSuperellipseShape(NousGeneratedTokens.spatialGeometryPanelRadius.dp)
+                else -> ContinuousSuperellipseShape(SpatialGeometry.panel.topStart)
             }
             Surface(Modifier.fillMaxWidth(), shape = shape, color = NousColors.Surface,
                 contentColor = NousColors.Ink, border = androidx.compose.foundation.BorderStroke(1.dp, NousColors.Border)) {
@@ -138,7 +138,7 @@ private fun GeometrySpecimen(variant: Int) {
 
 /** Sample-only symmetric, convex superellipse corner approximation. */
 private class ContinuousSuperellipseShape(
-    private val radius: androidx.compose.ui.unit.Dp,
+    private val radius: androidx.compose.foundation.shape.CornerSize,
     private val exponent: Double = 4.0
 ) : androidx.compose.ui.graphics.Shape {
     @Suppress("UNUSED_PARAMETER")
@@ -147,7 +147,7 @@ private class ContinuousSuperellipseShape(
         layoutDirection: androidx.compose.ui.unit.LayoutDirection,
         density: androidx.compose.ui.unit.Density
     ): androidx.compose.ui.graphics.Outline {
-        val r = with(density) { radius.toPx() }.coerceAtMost(minOf(size.width, size.height) / 2f)
+        val r = radius.toPx(size, density).coerceAtMost(minOf(size.width, size.height) / 2f)
         if (r <= 0f) return androidx.compose.ui.graphics.Outline.Rectangle(
             androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height))
         val power = 2.0 / exponent

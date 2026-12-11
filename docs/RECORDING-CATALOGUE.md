@@ -148,3 +148,7 @@ Device matrix 48856160257 passed API29/31/35 at b283937. Focused accessibility r
 ## P0 static QA — 2026-12-11
 
 Actual Python checks on SHA 33af92e270d9bc21fc9754a1d06a32620786bd9a: 11 exact Git blobs verified in a temporary directory, generator parity passed, 25 token tests + 4 icon tests + 4 content fixture tests = 33/33. No Android SDK or emulator on that VM. Full review 48868025931 dispatched against that exact SHA, APIs 29/35, queued at observation. Record the current CI result separately when available. New preflight commands added to existing review workflow, not executed by the already-dispatched run. No changed visual component, capture, physical approval or maturity credit.
+
+## P0-10 — correção de fronteira entre módulos
+
+A revisão [48868025931](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48868025931), SHA 33af92e2, passou pela etapa de testes JVM de geometria/foco nas APIs 29 e 35. Ambas falharam posteriormente em :spatial-sample:compileDebugKotlin, P0StudyLab.kt:89: NousGeneratedTokens é internal na biblioteca. O espécime de superelipse agora recebe CornerSize de SpatialGeometry.panel.topStart, API pública, e resolve o raio no tamanho/densidade efetivos. Mantém o raio de 28dp, o clamp existente e as mesmas equações; não expõe tokens internos nem altera a biblioteca. Sem capturas válidas dessa execução. P0-10/P0-08 aguardam nova revisão Android no SHA corrigido; nenhum crédito de maturidade.
