@@ -56,3 +56,5 @@
 - [r37-focused-overlay-evidence] [experiment/organic-spatial] **Melhorias:** Adicionado escopo manual focado nos seis overlays nativos, com 12 capturas previstas, três pranchas comparativas e grupo de execução independente. Sem mudança visual adicional; evidências R3.6 pendentes.
 - [reference-pages-v1] [experiment/organic-spatial] **Novidades:** Portal público NOUS Design System Reference com documentação, 71 páginas de componentes, 342 variantes e importação rastreável de capturas reais de emulador; publicação independente pelo GitHub Pages e regra permanente em AGENTS.md. Publicação inicial e evidências sujeitas à validação do workflow.
 - [reference-pages-protected-deployment] [experiment/organic-spatial] **Correções:** Documentada a publicação manual via workflow registrado em main, que usa exclusivamente as fontes e capturas experimentais e preserva as regras de proteção do ambiente GitHub Pages.
+
+- [reference-evidence-48839592968-1] [experiment/organic-spatial] **Melhorias:** Arquivadas capturas reais de emulador verificadas para o portal NOUS Reference.
