@@ -100,3 +100,7 @@ R3.10 build attempt [48844904090](https://github.com/felipeolimadev/Design-Syste
 R3.10 compile correction: Compose 1.9.0 does not expose the assumed drawOutline import. The focus indicator now builds paths from Outline.Rectangle/Rounded/Generic and renders them with DrawScope.drawPath; this keeps custom Shape support without relying on an unavailable symbol. Both the focus and unit-test workflow must validate this implementation before accepting it.
 
 R3.10 compile correction #3: the first Path conversion left the obsolete drawOutline import in the file even though all drawing calls had been switched to drawPath. Removed that stale import; rerun the actual Gradle compile and focus tests before acceptance.
+
+### P0-06 — escala de fonte 130% no emulador
+
+Nova revisão dedicada com scope accessibility altera Settings.System.font_scale para 1,3 antes de recriar a Activity, verifica Configuration.fontScale, semântica e alvos mínimos de 48dp em NousButton e NousTextField, e captura claro/escuro. O teste restaura a escala original em @After e o shell valida que o valor do sistema voltou exatamente ao anterior. Capturas light/dark-button-font130.png e light/dark-field-font130.png são evidência de emulador, não aprovação física. A revisão completa inclui esse grupo; teste, captura e auditoria de clipping pendentes.

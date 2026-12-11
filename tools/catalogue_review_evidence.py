@@ -26,12 +26,16 @@ INSTRUMENTS = {
 FOCUS = {
     "focus": ("button-focused-actual", "field-focused-actual"),
 }
+ACCESSIBILITY = {
+    "accessibility": ("button-font130", "field-font130"),
+}
 GROUPS = {
     "states": STATES,
     "focus": FOCUS,
+    "accessibility": ACCESSIBILITY,
     "instruments": INSTRUMENTS,
     "overlays": OVERLAYS,
-    "full": {**STATES, **FOCUS, **OVERLAYS, **INSTRUMENTS},
+    "full": {**STATES, **FOCUS, **ACCESSIBILITY, **OVERLAYS, **INSTRUMENTS},
 }
 
 

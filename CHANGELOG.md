@@ -79,3 +79,4 @@
 - [p0-decoded-host-review] [experiment/organic-spatial] **Melhorias:** Decodificados os WebM host da revisão #29 em resolução comum; documentadas repetições exatas, mudanças materiais e caveats para não confundir gravação com FPS de GPU.
 - [p0-decoded-motion-automation] [experiment/organic-spatial] **Melhorias:** Revisão completa agora arquiva análise de conteúdo decodificado para cada vídeo disponível, com teste de dispatcher e validação de FFmpeg, mantendo o passo opcional e sem mascarar falhas de captura.
 - [p0-decoded-dispatch-test-fixture] [experiment/organic-spatial] **Correções:** Reescrito o fixture do teste de dispatcher para gerar scripts auxiliares válidos com quebras de linha reais.
+- [p006-font-scale-130] [experiment/organic-spatial] **Melhorias:** Teste Android real com font_scale do sistema em 130%, verificação de alvos/visibilidade, restauração da configuração e quatro capturas claro/escuro para NousButton e NousTextField.

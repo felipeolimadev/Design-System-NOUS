@@ -1,0 +1,97 @@
+package com.felipeserver.nous.spatial.sample
+
+import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Uses the Android system font scale, not a local Compose Density override. */
+@RunWith(AndroidJUnit4::class)
+class CatalogueFontScaleTest {
+    @get:Rule val ui = createAndroidComposeRule<ContinuousCatalogueActivity>()
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    private var originalFontScale = "1.0"
+
+    private fun shell(command: String): String {
+        val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader().use { it.readText() }
+    }
+
+    @Before fun enableLargeFont() {
+        originalFontScale = shell("settings get system font_scale").trim()
+            .takeIf { it.toFloatOrNull() != null } ?: "1.0"
+        shell("settings put system font_scale 1.3")
+        ui.activityRule.scenario.recreate()
+        ui.waitForIdle()
+        assertEquals(1.3f, ui.activity.resources.configuration.fontScale, 0.02f)
+    }
+
+    @After fun restoreSystemFontScale() {
+        shell("settings put system font_scale $originalFontScale")
+        ui.activityRule.scenario.recreate()
+        ui.waitForIdle()
+    }
+
+    private fun show(id: String) {
+        ui.onNodeWithTag("recording-catalogue").performScrollToKey(id)
+        ui.onNodeWithTag("figma-master-" + id).assertIsDisplayed()
+    }
+
+    private fun inRow(id: String, matcher: SemanticsMatcher) =
+        ui.onNode(matcher and hasAnyAncestor(hasTestTag("figma-master-" + id)), useUnmergedTree = true)
+
+    private fun assertVisibleAndTarget(id: String, node: SemanticsNodeInteraction) {
+        node.assertIsDisplayed()
+        val bounds = node.fetchSemanticsNode().boundsInRoot
+        val density = ui.activity.resources.displayMetrics.density
+        assertTrue(id + " target height=" + (bounds.height / density) + "dp", bounds.height >= 48f * density)
+        val root = ui.onRoot().fetchSemanticsNode().boundsInRoot
+        assertTrue(id + " clipped at top", bounds.top >= root.top)
+        assertTrue(id + " clipped at bottom", bounds.bottom <= root.bottom)
+    }
+
+    private fun capture(id: String, name: String) {
+        ui.waitForIdle()
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(450)
+        val bitmap = ui.onNodeWithTag("figma-master-" + id).assertIsDisplayed()
+            .captureToImage().asAndroidBitmap()
+        val directory = File(instrumentation.targetContext.filesDir, "catalogue-review")
+        check(directory.isDirectory || directory.mkdirs())
+        File(directory, "$name.png").outputStream().use {
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+        bitmap.recycle()
+    }
+
+    @Test fun largeSystemFontPreservesButtonAndFieldInBothThemes() {
+        assertEquals(1.3f, ui.activity.resources.configuration.fontScale, 0.02f)
+        val cases = listOf(
+            Triple("10:127", "10:1786", "light"),
+            Triple("10:130", "10:1793", "dark")
+        )
+        cases.forEach { (buttonId, fieldId, theme) ->
+            show(buttonId)
+            val button = inRow(buttonId, hasText("Continuar") and hasClickAction())
+            assertVisibleAndTarget(buttonId, button)
+            capture(buttonId, "$theme-button-font130")
+
+            show(fieldId)
+            val field = inRow(fieldId, hasSetTextAction())
+            assertVisibleAndTarget(fieldId, field)
+            capture(fieldId, "$theme-field-font130")
+        }
+    }
+}

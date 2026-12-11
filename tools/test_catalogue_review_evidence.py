@@ -32,6 +32,18 @@ class CatalogueEvidenceTest(unittest.TestCase):
         self.assertTrue(all(len(c["sha256"]) == 64 for c in result["captures"]))
         self.assertTrue((self.output / "instruments.png").is_file())
 
+    def test_accessibility_scope(self):
+        for path in self.source.glob("*.png"):
+            path.unlink()
+        for names in GROUPS["accessibility"].values():
+            for name in names:
+                for theme in ("light", "dark"):
+                    Image.new("RGB", (80, 24), "white" if theme == "light" else "black").save(
+                        self.source / f"{theme}-{name}.png")
+        result = render(self.source, self.output, "accessibility", "1234567890abcdef", "35")
+        self.assertEqual(len(result["captures"]), 4)
+        self.assertEqual(result["boards"], [{"file": "accessibility.png", "pairs": 2}])
+
     def test_focus_scope(self):
         for path in self.source.glob("*.png"):
             path.unlink()

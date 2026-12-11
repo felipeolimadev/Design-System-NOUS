@@ -71,3 +71,7 @@ R3.10 compile correction #2: drawOutline is not available in the project's Compo
 R3.10 compile correction #3: removed the stale drawOutline import left after switching both rings to drawPath. The previous focus builds failed at that unused import; no screenshot or visual approval is claimed until the next build and full capture succeed.
 
 R3.9 compile correction: the pixel-comparison assertions introduced into ContinuousCatalogueTest require explicit JUnit assertEquals/assertTrue imports. The full review #30 failed at androidTest Kotlin compilation for these missing imports; the component implementation and prior local tooling checks were not the cause. Imports added; rerun the full matrix before accepting R3.9/R3.10.
+
+## P0-06 — fonte ampliada
+
+A revisão de acessibilidade usa fonte do sistema a 130% (não override local de Compose), recria a Activity e verifica Configuration.fontScale. O teste inspeciona alvos de ação/edição com altura mínima 48dp, limites visíveis e captura os mestres default do botão e campo em ambos os temas. A escala original é restaurada e verificada no shell mesmo se o teste falhar. Capturas: button-font130 e field-font130. Mapeamento para o portal: NousButton e NousTextField. Execução dedicada scope=accessibility pendente.
