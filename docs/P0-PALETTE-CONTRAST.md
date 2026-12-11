@@ -80,3 +80,7 @@ Três testes Kotlin acrescentados: igualdade dos roles com os tokens existentes,
 ### Validação #147 / #28
 
 Android #147 e revisão #28 passaram para o SHA `4d18ce74f327ff9fb20fd537fe782d0da65137c9`. Contrato aplicado e testes de CI aprovados; nova inspeção visual dos artefatos ainda pendente. Não há aprovação humana nem medição de contraste dos pixels.
+
+### Inspeção visual #28
+
+Oito composições (quatro apps, claro/escuro) de cada API foram inspecionadas após aplicar o contrato. Não há regressão evidente na hierarquia ou paleta nas pranchas reduzidas. Os contornos de Orbit estão presentes; estado desabilitado é visualmente atenuado. Não inferir contraste de pixels a partir da miniatura, nem aprovar foco/estados não inspecionados. P0-06 permanece DOING.

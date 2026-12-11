@@ -137,3 +137,18 @@ FFprobe sobre MP4 originais; média de clipe inclui períodos estáticos e não 
 | 35 | 6,77 | 7,08 | 1006,9 / 946,1 |
 
 Menor resolução não resolve os intervalos longos. Novo terceiro perfil `host` usa `adb emu screenrecord start --time-limit 90 <path.webm>` e `adb emu screenrecord stop`, gravando em arquivo local do runner. Documentação: https://developer.android.com/studio/run/emulator-record-screen e https://developer.android.com/studio/run/emulator-console. Sem assumir suporte de flags de tamanho/FPS no console. Preservar resolução/codec medidos, timestamps, duração e três inputs verificados; erros KO e arquivo ausente/incompleto não contam como sucesso. Mesmo laboratório e mesma sequência que os outros perfis; controle MP4 obrigatório intacto. Não há conversão/interpolação. Comparação inclui os três perfis na próxima revisão, mantendo erros opcionais separados. Testes unitários novos simulam o console; execução real do host ainda pendente e depende do suporte headless da versão instalada. FPS codificado não comprova frames distintos, nem desempenho de renderização. A captura determinística Compose e Perfetto permanecem frentes separadas; não implementadas neste commit. Não fechar P0-04.
+
+### Análise de conteúdo decodificado — revisão #28
+
+[Android #148](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48763472951) passou no SHA `fbccbf954c0b3863d1f14edd357fe554b9346450`. [Revisão #29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48763472454) em execução no momento desta rodada; preservar sem cancelamento. Os MP4 originais da comparação C da #28 foram extraídos dos artefatos [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820/artifacts/16510046731) e [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820/artifacts/16511241795). Inspecionados frames amostrados dos quatro vídeos; estados e mudanças intermediárias visíveis, não prova de fluidez ou deformação.
+
+Nova ferramenta independente `tools/p0_decoded_motion.py` (Python 3.11+, FFmpeg/FFprobe): pareia PTS de frames decodificados com RGB24 reamostrado para 180×400, preservando proporção. Sem inserir frames. Conta repetições consecutivas exatas nessa resolução e mudanças acima de limiar configurável (diferença de pelo menos 8 níveis em qualquer canal de pelo menos 0,1% dos pixels); mantém timestamp de cada mudança e SHA256 do original. Não mede FPS da GPU, nem separa atividade/repouso ou ruído de codec. Resultados medidos localmente:
+
+| API | Perfil | Frames | FPS decodificado | Repetições exatas | Mudanças | Mudanças/s |
+|---|---|---:|---:|---:|---:|---:|
+| 29 | baseline | 34 | 4,424 | 3 | 16 | 2,145 |
+| 29 | lighter | 43 | 5,755 | 2 | 17 | 2,330 |
+| 35 | baseline | 70 | 6,768 | 18 | 12 | 1,177 |
+| 35 | lighter | 72 | 7,084 | 0 | 14 | 1,397 |
+
+Cinco testes locais de Python aprovados (repetições, limiares, taxa, timestamps e contagem divergente). Exemplo: `python tools/p0_decoded_motion.py captures/quality/baseline.mp4 captures/quality/lighter.mp4 captures/quality/host.webm --output decoded.json` quando os três arquivos existirem. Nova ferramenta fora dos paths da revisão emulador para não cancelar #29; CI Android já descobre test_*.py. Ainda não se sabe se a captura host funciona nem se melhora as mudanças visíveis. Captura determinística Compose (clock controlado, screenshots com estados intermediários e tempos lógicos, não benchmark), e Perfetto continuam pendentes. Na inspeção do gravador experimental neste HEAD, o comando de PID aparece como `echo $` em vez de `echo $$`; verificar nos logs #29 e corrigir se confirmado assim que a revisão terminar, sem mascarar erro dos controles ADB. Não alterar o gravador em uso nesta rodada.

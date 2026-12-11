@@ -84,3 +84,7 @@ Os 24 testes instrumentados passaram, incluindo retorno do filtro Folio e troca 
 ### Revisão #27 — continuidade
 
 Pranchas claro/escuro de [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977/artifacts/16504728606) e [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977/artifacts/16507530409) inspecionadas localmente. Hub mantém hierarquia de modelo/dados, mas composer inferior ainda genérico; Orbit mantém Link Sheet contextual sem dock permanente e contorno funcional; Folio mantém leitura/seleção editorial, porém dock convencional; Lens mantém visor/obturador instrumental. Sem regressão evidente nas pranchas reduzidas. Priorizar candidatos de Hub/Folio e testes de scroll exato e acessibilidade. Nenhum novo aceite humano.
+
+### Revisão visual #28 — contrato de cor aplicado
+
+Pranchas de quatro apps em claro/escuro dos artefatos [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820/artifacts/16510046731) e [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820/artifacts/16511241795) montadas e inspecionadas localmente. Hub preserva plano de dados/editorial, composer permanece genérico; Orbit mantém campo funcional e ausência de dock; Folio mantém leitura/editorial, dock ainda convencional; Lens mantém visor/controle instrumental. Nenhuma regressão evidente nas pranchas reduzidas, sem certificação pixel a pixel. P0-05 permanece REVIEW. Não há novo aceite humano.

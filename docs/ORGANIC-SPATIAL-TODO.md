@@ -122,11 +122,11 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-03 | DONE (estudo e seleção experimental) | Proprietário + agente | 18c7652 (evidência) | [192 capturas e matriz](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950), [rubrica e decisão](P0-ART-DIRECTION-RESEARCH.md) | 2026-12-10: Hub editorial funcional; Orbit Spatial contextual Link Sheet; Folio editorial imersivo; Lens tátil instrumental; combinar por função. Reduzir semelhança com Material You. |
 
-| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#28](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820) aprovada; comparação ADB 4,42→5,76 fps API29 e 6,77→7,08 API35 | Terceiro perfil host WebM, comparar frames/legibilidade e duração; inspeção dos novos artefatos, acessibilidade e hardware pendentes. |
+| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#28](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820) aprovada; quatro vídeos C inspecionados e analisados por conteúdo; Android #148 passou | Revisão #29 em execução; comparar host por PTS e conteúdo decodificado, corrigir possível regressão PID do gravador experimental; captura determinística, acessibilidade e hardware pendentes. |
 
-| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas #27 claro/escuro de ambos APIs inspecionadas | Refinar composer Hub e navegação Folio, testar scroll exato, foco/RTL/fonte ampliada e obter parecer. |
+| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas #28 dos quatro apps claro/escuro API29/35 inspecionadas; sem regressão evidente | Refinar composer Hub e navegação Folio, testar scroll exato, foco/RTL/fonte ampliada e obter parecer. |
 
-| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Android [#147](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249813) e revisão #28 aprovadas no SHA com contrato de 48 roles | Inspecionar novas pranchas, foco/fallback, pixels renderizados, variações minerais e aprovação. |
+| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Android #147 e revisão #28 aprovadas; pranchas após contrato dos 48 roles inspecionadas | Foco/fallback, pixels compostos, variações minerais e aprovação pendentes. |
 
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 
