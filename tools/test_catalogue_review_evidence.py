@@ -86,8 +86,9 @@ class CatalogueEvidenceTest(unittest.TestCase):
                     Image.new("RGB", (80, 24), "white" if theme == "light" else "black").save(
                         self.source / f"{theme}-{name}.png")
         result = render(self.source, self.output, "states", "1234567890abcdef", "35")
-        self.assertEqual(len(result["captures"]), 26)
-        self.assertEqual(len(result["boards"]), 3)
+        self.assertEqual(len(result["captures"]), 34)
+        self.assertEqual(len(result["boards"]), 4)
+        self.assertIn({"file": "search.png", "pairs": 2}, result["boards"])
         self.assertIn({"file": "password.png", "pairs": 3}, result["boards"])
 
     def test_missing_pair(self):

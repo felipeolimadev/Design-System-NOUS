@@ -28,6 +28,10 @@ import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.iconography.NousIcons
 import com.felipeserver.nous.designsystem.iconography.NousSymbols
 
+/** Enabled fields need a functional outline; disabled and decorative roles remain separate. */
+internal fun nousUnfocusedFieldBorder(palette: NousPalette, forced: Boolean): Color =
+    if (forced) palette.olive else palette.secondary
+
 @Composable
 internal fun nousFieldColors(): TextFieldColors {
     val p=NousColors.current
@@ -36,7 +40,7 @@ internal fun nousFieldColors(): TextFieldColors {
     return OutlinedTextFieldDefaults.colors(
         focusedContainerColor=p.surface, unfocusedContainerColor=p.surface,
         disabledContainerColor=p.muted, errorContainerColor=p.surface,
-        focusedBorderColor=p.olive, unfocusedBorderColor=if(forced)p.olive else p.border,
+        focusedBorderColor=p.olive, unfocusedBorderColor=nousUnfocusedFieldBorder(p, forced),
         disabledBorderColor=p.border,errorBorderColor=status.foreground,
         focusedLabelColor=p.olive,unfocusedLabelColor=p.secondary,
         disabledLabelColor=p.secondary,errorLabelColor=status.foreground,

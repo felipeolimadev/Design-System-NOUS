@@ -9,7 +9,10 @@ REPO = "felipeolimadev/Design-System-NOUS"
 DEST = ROOT / "reference/evidence"
 MAP = {
  "button-default":"NousButton","button-pressed-reference":"NousButton","button-focused-reference":"NousButton","button-disabled":"NousButton",
- "field-error":"NousTextField","switch-off":"NousSwitch","switch-on":"NousSwitch","switch-disabled":"NousSwitch",
+ "field-default":"NousTextField","field-disabled":"NousTextField","field-error":"NousTextField",
+ "search-empty":"NousSearchBar","search-filled":"NousSearchBar",
+ "password-hidden":"NousPasswordField","password-visible":"NousPasswordField","password-disabled":"NousPasswordField",
+ "switch-off":"NousSwitch","switch-on":"NousSwitch","switch-disabled":"NousSwitch",
  "card-collapsed":"NousExpandableCard","card-expanded":"NousExpandableCard",
  "overlay-select":"NousSelectField","overlay-dialog":"NousDialog","overlay-permission-rationale":"NousPermissionRationale",
  "overlay-menu":"NousDropdownMenu","overlay-sheet":"NousSheet","overlay-action-sheet":"SpatialActionSheet",

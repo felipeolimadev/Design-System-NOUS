@@ -10,8 +10,9 @@ from visual_diff import load_png
 
 STATES = {
     "buttons": ("button-default", "button-pressed-reference", "button-focused-reference", "button-disabled"),
-    "controls": ("field-error", "switch-off", "switch-on", "switch-disabled", "card-collapsed", "card-expanded"),
+    "controls": ("field-default", "field-disabled", "field-error", "switch-off", "switch-on", "switch-disabled", "card-collapsed", "card-expanded"),
     "password": ("password-hidden", "password-visible", "password-disabled"),
+    "search": ("search-empty", "search-filled"),
 }
 OVERLAYS = {
     "overlay-fields": ("overlay-select", "overlay-menu"),

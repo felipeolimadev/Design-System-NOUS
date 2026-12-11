@@ -1564,7 +1564,7 @@
       "criteria": {
         "tokens": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Auditar cores, tipografia, geometria, densidade e hierarquia contra DESIGN e P0."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar papéis semânticos e tokens. Evidência anterior, se presente, permanece histórica."
         },
         "originality": {
           "status": "pending",
@@ -1582,7 +1582,7 @@
         },
         "parity": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar mestres Figma e capturas atuais. Evidência anterior, se presente, permanece histórica."
         },
         "api": {
           "status": "verified",
@@ -1596,7 +1596,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Disabled; State=Hidden; State=Visible."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar estados normal, foco e indisponível aplicáveis. Evidência anterior, se presente, permanece histórica."
         },
         "material_roles": {
           "status": "pending",
@@ -1616,7 +1616,7 @@
         },
         "themes": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Inspecionar capturas de ambos os temas no SHA atual."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas reais claro/escuro. Evidência anterior, se presente, permanece histórica."
         },
         "layouts": {
           "status": "pending",
@@ -1624,7 +1624,7 @@
         },
         "contrast": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Medir contraste e verificar alvos de 48 dp quando interativos."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar contorno 3:1, texto e alvo 48dp. Evidência anterior, se presente, permanece histórica."
         },
         "semantics": {
           "status": "pending",
@@ -1632,7 +1632,7 @@
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar build e testes no SHA novo. Evidência anterior, se presente, permanece histórica."
         },
         "pacing": {
           "status": "pending",
@@ -1640,11 +1640,11 @@
         },
         "device": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Executar API 29/31/35 e validação física quando exigida."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar matriz e dispositivo físico. Evidência anterior, se presente, permanece histórica."
         },
         "owner": {
           "status": "pending",
-          "next": "Apresentar capturas reais, obter aprovação visual explícita e registrar aceite."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas e aceite explícito. Evidência anterior, se presente, permanece histórica."
         }
       },
       "historical_captures": []
@@ -1947,7 +1947,7 @@
       "criteria": {
         "tokens": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Auditar cores, tipografia, geometria, densidade e hierarquia contra DESIGN e P0."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar papéis semânticos e tokens. Evidência anterior, se presente, permanece histórica."
         },
         "originality": {
           "status": "pending",
@@ -1965,7 +1965,7 @@
         },
         "parity": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar mestres Figma e capturas atuais. Evidência anterior, se presente, permanece histórica."
         },
         "api": {
           "status": "verified",
@@ -1979,7 +1979,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Default; State=Disabled; State=Error; State=Focused."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar estados normal, foco e indisponível aplicáveis. Evidência anterior, se presente, permanece histórica."
         },
         "material_roles": {
           "status": "pending",
@@ -1998,8 +1998,8 @@
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "partial",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
+          "status": "pending",
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas reais claro/escuro. Evidência anterior, se presente, permanece histórica."
         },
         "layouts": {
           "status": "partial",
@@ -2011,8 +2011,8 @@
           ]
         },
         "contrast": {
-          "status": "partial",
-          "next": "Alvo mínimo 48dp e visibilidade testados no estado padrão com fonte ampliada (API35, SHA 54d6afc). Faltam medir contraste, todos os estados e revalidar SHA atual.",
+          "status": "pending",
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar contorno 3:1, texto e alvo 48dp. Evidência anterior, se presente, permanece histórica.",
           "sha": "54d6afcc772e496b6d28f690526135d9b0d4a090",
           "evidence": [
             "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48856686205",
@@ -2025,7 +2025,7 @@
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar build e testes no SHA novo. Evidência anterior, se presente, permanece histórica."
         },
         "pacing": {
           "status": "pending",
@@ -2033,11 +2033,11 @@
         },
         "device": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Executar API 29/31/35 e validação física quando exigida."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar matriz e dispositivo físico. Evidência anterior, se presente, permanece histórica."
         },
         "owner": {
           "status": "pending",
-          "next": "Apresentar capturas reais, obter aprovação visual explícita e registrar aceite."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas e aceite explícito. Evidência anterior, se presente, permanece histórica."
         }
       },
       "historical_captures": [
@@ -2064,7 +2064,7 @@
       "criteria": {
         "tokens": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Auditar cores, tipografia, geometria, densidade e hierarquia contra DESIGN e P0."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar papéis semânticos e tokens. Evidência anterior, se presente, permanece histórica."
         },
         "originality": {
           "status": "pending",
@@ -2082,7 +2082,7 @@
         },
         "parity": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Comparar capturas atuais claro/escuro, dimensões e estados com os mestres; registrar diferenças."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar mestres Figma e capturas atuais. Evidência anterior, se presente, permanece histórica."
         },
         "api": {
           "status": "verified",
@@ -2096,7 +2096,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Empty; State=Filled."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar estados normal, foco e indisponível aplicáveis. Evidência anterior, se presente, permanece histórica."
         },
         "material_roles": {
           "status": "pending",
@@ -2116,7 +2116,7 @@
         },
         "themes": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Inspecionar capturas de ambos os temas no SHA atual."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas reais claro/escuro. Evidência anterior, se presente, permanece histórica."
         },
         "layouts": {
           "status": "pending",
@@ -2124,7 +2124,7 @@
         },
         "contrast": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Medir contraste e verificar alvos de 48 dp quando interativos."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar contorno 3:1, texto e alvo 48dp. Evidência anterior, se presente, permanece histórica."
         },
         "semantics": {
           "status": "pending",
@@ -2132,7 +2132,7 @@
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar build e testes no SHA novo. Evidência anterior, se presente, permanece histórica."
         },
         "pacing": {
           "status": "pending",
@@ -2140,11 +2140,11 @@
         },
         "device": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Executar API 29/31/35 e validação física quando exigida."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar matriz e dispositivo físico. Evidência anterior, se presente, permanece histórica."
         },
         "owner": {
           "status": "pending",
-          "next": "Apresentar capturas reais, obter aprovação visual explícita e registrar aceite."
+          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas e aceite explícito. Evidência anterior, se presente, permanece histórica."
         }
       },
       "historical_captures": []

@@ -119,6 +119,19 @@ class ContinuousCatalogueTest {
         inRow(ids.disabledButton, hasText("Continuar") and hasClickAction()).assertIsNotEnabled()
         capture(ids.disabledButton, "$theme-button-disabled")
 
+        // Canonical master IDs: capture all affected input families without
+        // pretending a reference-only Focused specimen is actual focus.
+        val inputIds = if (theme == "light")
+            listOf("10:1786", "10:1826", "10:1880", "10:1896")
+        else listOf("10:1793", "10:1833", "10:1888", "10:1906")
+        val editable = SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
+        for ((index, name) in listOf("field-default", "field-disabled", "search-empty", "search-filled").withIndex()) {
+            val id = inputIds[index]
+            show(id)
+            val input = ui.onNode(editable and hasAnyAncestor(hasTestTag("figma-master-" + id)), useUnmergedTree = true)
+            if (index == 1) input.assertIsNotEnabled() else input.assertIsEnabled()
+            capture(id, "$theme-$name")
+        }
         show(ids.error)
         inRow(ids.error, hasText("Texto inválido")).assertExists()
         inRow(ids.error, hasText("Confira o valor")).assertExists()

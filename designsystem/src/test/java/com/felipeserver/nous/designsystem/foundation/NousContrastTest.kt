@@ -4,6 +4,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NousContrastTest {
+    @Test fun sharedEnabledFieldOutlineUsesFunctionalRole() {
+        for (palette in listOf(NousLightPalette, NousDarkPalette)) {
+            val normal = com.felipeserver.nous.designsystem.components.nousUnfocusedFieldBorder(palette, false)
+            val forced = com.felipeserver.nous.designsystem.components.nousUnfocusedFieldBorder(palette, true)
+            org.junit.Assert.assertEquals(palette.secondary, normal)
+            org.junit.Assert.assertEquals(palette.olive, forced)
+            for (background in listOf(palette.surface, palette.canvas, palette.muted, palette.oliveSoft)) {
+                assertTrue("Enabled field boundary needs 3:1", NousSemantic.contrast(normal, background) >= 3f)
+            }
+        }
+    }
+
     @Test fun coreTextContrast() {
         for (palette in listOf(NousLightPalette, NousDarkPalette)) {
             for (foreground in listOf(palette.ink, palette.secondary, palette.tertiary)) {

@@ -80,7 +80,7 @@ if [[ "$scope" == full || "$scope" == overlays ]]; then
   specimens+=(overlay-select overlay-dialog overlay-permission-rationale overlay-menu overlay-sheet overlay-action-sheet overlay-detent-partial overlay-detent-expanded)
 fi
 if [[ "$scope" == full || "$scope" == states ]]; then
-  specimens+=(button-default button-pressed-reference button-focused-reference button-disabled field-error switch-off switch-on switch-disabled card-collapsed card-expanded password-hidden password-visible password-disabled)
+  specimens+=(button-default button-pressed-reference button-focused-reference button-disabled field-default field-disabled field-error search-empty search-filled switch-off switch-on switch-disabled card-collapsed card-expanded password-hidden password-visible password-disabled)
 fi
 if [[ "$scope" == full || "$scope" == focus ]]; then
   specimens+=(button-focused-actual field-focused-actual)
