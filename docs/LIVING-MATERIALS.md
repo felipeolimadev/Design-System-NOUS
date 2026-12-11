@@ -177,3 +177,7 @@ Aplicado `tools/p0_decoded_motion.py` aos WebM host originais, com FFmpeg/FFprob
 | 35 | 269 | 0 | 13 | 1,135 | 4,85% |
 
 Isso confirma mudanças de pixels durante os três inputs; não comprova fluidez contínua. O restante do vídeo é majoritariamente repouso e o encoder pode produzir ruído/movimento aparente. Não interpretar `decodedFps` como FPS de GPU, nem `materialChanges/s` como frequência de animação. O script registra SHA256 e timestamps individuais. Os perfis guest baseline/lighter falharam na #29 por PID inválido; correção aplicada em `p0_motion_quality.py`, comparação nova em execução.
+
+### Automação da análise de frames decodificados
+
+A revisão completa agora chama p0_decoded_motion.py sobre cada MP4/WebM que realmente exista em captures/quality após a comparação, e arquiva decoded-motion.json junto dos vídeos. A etapa é opcional e não mascara falha do gravador: erros de ffmpeg/ffprobe geram warning, mantendo os vídeos originais. O preflight executa py_compile e test_p0_decoded_motion.py; os testes de dispatcher verificam que o decoder roda depois do comparador e que falhas opcionais não interrompem a revisão. Isso mede conteúdo decodificado e repetições, não FPS da GPU.

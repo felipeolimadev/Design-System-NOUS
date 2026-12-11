@@ -11,6 +11,12 @@ case "${1:-full}" in
     python3 tools/spatial-review-video.py
     python3 tools/p0_motion_quality.py compare captures/quality --variant 3 ||
       echo "::warning::Optional matched motion quality experiment failed; inspect captures/quality/comparison.json"
+    shopt -s nullglob
+    videos=(captures/quality/*.mp4 captures/quality/*.webm)
+    if (("${#videos[@]}" > 0)); then
+      python3 tools/p0_decoded_motion.py "${videos[@]}" --output captures/quality/decoded-motion.json ||
+        echo "::warning::Optional decoded-motion analysis failed; inspect the source video and ffmpeg logs"
+    fi
     ;;
   *)
     echo "Invalid spatial review scope" >&2

@@ -18,11 +18,14 @@ class ReviewDispatchTest(unittest.TestCase):
                 (tools / name).write_text(
                     'echo "' + name + '" >> calls\n'
                     'if [[ "$FAIL" == "' + name + '" ]]; then exit 7; fi\n')
-            for name in ("spatial-review-video.py", "p0_motion_quality.py"):
+            for name in ("spatial-review-video.py", "p0_motion_quality.py", "p0_decoded_motion.py"):
+                extra = ''
+                if name == "p0_motion_quality.py":
+                    extra = 'Path("captures/quality").mkdir(parents=True, exist_ok=True)\\nPath("captures/quality/host.webm").write_bytes(b"video")\\n'
                 (tools / name).write_text(
-                    'import os,sys\nfrom pathlib import Path\n'
-                    'with Path("calls").open("a") as f: f.write("' + name + '\\n")\n'
-                    'sys.exit(8 if os.environ.get("FAIL") == "' + name + '" else 0)\n')
+                    'import os,sys\\nfrom pathlib import Path\\n' + extra +
+                    'with Path("calls").open("a") as f: f.write("' + name + '\\n")\\n'
+                    'sys.exit(8 if os.environ.get("FAIL") == "' + name + '" else 0)\\n')
             result = subprocess.run(["bash", str(SCRIPT), scope], cwd=root,
                                     env=dict(os.environ, FAIL=fail), capture_output=True,
                                     text=True, timeout=10)
@@ -51,7 +54,7 @@ class ReviewDispatchTest(unittest.TestCase):
     def test_full(self):
         result, calls = self.run_scope("full")
         self.assertEqual(result.returncode, 0)
-        self.assertEqual(calls, ["spatial-review.sh", "spatial-review-video.py", "p0_motion_quality.py"])
+        self.assertEqual(calls, ["spatial-review.sh", "spatial-review-video.py", "p0_motion_quality.py", "p0_decoded_motion.py"])
 
     def test_invalid_scope(self):
         result, calls = self.run_scope("invalid")
@@ -73,11 +76,17 @@ class ReviewDispatchTest(unittest.TestCase):
         self.assertEqual(result.returncode, 8)
         self.assertEqual(calls, ["spatial-review.sh", "spatial-review-video.py"])
 
+    def test_optional_decoded_motion_failure(self):
+        result, calls = self.run_scope("full", "p0_decoded_motion.py")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Optional decoded-motion analysis failed", result.stdout)
+        self.assertEqual(calls, ["spatial-review.sh", "spatial-review-video.py", "p0_motion_quality.py", "p0_decoded_motion.py"])
+
     def test_optional_quality_failure(self):
         result, calls = self.run_scope("full", "p0_motion_quality.py")
         self.assertEqual(result.returncode, 0)
         self.assertIn("Optional matched motion quality", result.stdout)
-        self.assertEqual(len(calls), 3)
+        self.assertEqual(calls, ["spatial-review.sh", "spatial-review-video.py", "p0_motion_quality.py", "p0_decoded_motion.py"])
 
 
 if __name__ == "__main__":
