@@ -129,3 +129,16 @@ Novo auditor offline `python3 tools/p0_material_contrast.py` resolve os tokens a
 | dark | optical (óptico) | 4.600 | 0.7091 |
 
 12/12 acabamentos sólidos >=4,5:1 (mínimo 4.896); 4/4 configurações ópticas >=4,6:1 (mínimo 4.600). 500 amostras de backdrops (125 por combinação) não violaram o limite analítico. 4/4 testes Python aprovados com blobs exatos de tokens/gerador/auditoria no SHA 3d34697d0c298d9e134e67417740800f97b42e61. Não atribuir crédito de contraste renderizado nem alterar paleta, materiais ou opacidades. Revisão em emulador, pixels de gradiente e fundo de alta frequência, hardware e aprovação continuam pendentes.
+
+### P0-06 — contraste de pixels reais: campo neutro
+
+Evidência parcial, não publicável como gate verde: [run 48868796883 / artefato API35 16567504046](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48868796883/artifacts/16567504046), SHA af9c80a775f9b0071ea2dae2ca6ce16815a9edf8. O job falhou posteriormente em ANR de vídeo; jornada e captura de estados anteriores passaram. Pranchas A/B/C claro/escuro inspecionadas. Medição em quatro PNGs originais opacos de 974×654 (420dpi), com regiões fixadas após inspeção, contagem de pixels exatos das cores semânticas e contraste entre contorno e fundo dominante dentro/fora do campo. Não usa miniaturas JPEG nem antialiasing como cor de texto; não representa todos os pixels do gradiente ou foco. Reproduzir com `python3 tools/p0_field_pixel_audit.py captures --sha af9c80a775f9b0071ea2dae2ca6ce16815a9edf8 --run 48868796883`. Três testes do auditor aprovados.
+
+| Tema | Estado | Role contorno observado | Texto | Contorno (menor) | 3:1 funcional |
+|---|---|---|---:|---:|---|
+| light | Normal | border | 14.07 | 1.29 | Falha |
+| light | Erro | error | 14.07 | 7.61 | Passa |
+| dark | Normal | border | 11.77 | 1.61 | Falha |
+| dark | Erro | error | 11.77 | 8.25 | Passa |
+
+Causa de código confirmada em `NousInputs.kt::nousFieldColors`: `unfocusedBorderColor=if(forced)p.olive else p.border` sobrepõe outline do ColorScheme. A função também é usada por NousSearchBar; auditar demais callers antes de alterar. O contorno de erro passa. Estado desabilitado não medido pelo auditor; não usar exceção de disabled para estado ativo. Próxima correção prioritária: role funcional Secondary no repouso habilitado, preservar erro, foco e disabled; reavaliar todos os callers e registrar maturidade/paridade; nova captura real e revisão antes de aceitar. Não alterar produção nesta fatia de diagnóstico enquanto a matriz está em execução. P0-06 continua DOING.

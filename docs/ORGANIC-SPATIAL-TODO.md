@@ -852,3 +852,7 @@ Revisão [48872427368](https://github.com/felipeolimadev/Design-System-NOUS/acti
 ## P0-06 — limite conservador de contraste composto
 
 Novo auditor de materiais lê tokens existentes: 12/12 casos sólidos >=4,5:1 (mínimo 4.896), 4/4 casos ópticos >=4,6:1 (mínimo 4.600), 500 amostras sRGB e 4/4 testes aprovados. Incluído no preflight Android. Modelo offline não mede pixels ou shaders e não altera UI, tokens, maturidade nem fecha P0-06. Revisão [48872427368](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48872427368) compilou nas APIs 29/35 e executava instrumentação; mantida sem cancelamento.
+
+## P0-06 — desvio de contraste renderizado
+
+Auditor de pixels de campo neutro executado em quatro PNGs API35 históricos do SHA af9c80a (run 48868796883), três testes do auditor passaram. Texto medido passa, contorno normal falha 3:1 nos dois temas, erro passa. Causa confirmada em nousFieldColors: Border decorativo sobrescreve outline funcional. Ver [medições e reprodução](P0-PALETTE-CONTRAST.md). Correção de campo/search e evidência atual são próxima ação; nenhum componente alterado ou crédito de maturidade nesta rodada. Revisão 48872427368 permanece em execução.
