@@ -114,7 +114,7 @@ jobs:
           import os, time
           from pathlib import Path
           from urllib.request import urlopen
-          from playwright.sync_api import sync_playwright
+          from playwright.sync_api import sync_playwright, expect
           base = "http://127.0.0.1:8765/Design-System-NOUS/"
           for i in range(30):
               try:
@@ -156,20 +156,22 @@ jobs:
                                   with Image.open(shot).convert("RGB") as img:
                                       assert len(img.getcolors(maxcolors=1000000) or []) > 8, "Blank specimen"
                                   if name == "NousButton":
-                                      page.get_by_role("link",name="Especificações",exact=True).click()
-                                      assert page.locator("#specs").is_visible()
-                                      page.get_by_role("link",name="Diretrizes",exact=True).click()
-                                      assert page.locator("#guidelines").is_visible()
-                                      page.get_by_role("link",name="Acessibilidade",exact=True).last.click()
-                                      assert page.locator("#accessibility").is_visible()
-                                      page.get_by_role("link",name="Visão geral",exact=True).last.click()
-                                      assert page.locator("#overview").is_visible()
+                                      # Hash changes are asynchronous; wait for the actual panel and active tab.
+                                      for key in ("specs", "guidelines", "accessibility", "overview"):
+                                          tab = page.locator('[data-doc-tab="' + key + '"]')
+                                          tab.click()
+                                          expect(page.locator("#" + key)).to_be_visible(timeout=5000)
+                                          expect(tab).to_have_attribute("aria-current", "true")
                                       page.set_viewport_size({"width":390,"height":844})
-                                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Mobile horizontal overflow"
                                       page.screenshot(path=str(out / ("mobile-" + tag + ".png")),full_page=True)
+                                      old = page.locator("html").get_attribute("data-theme")
                                       page.locator("#theme").click()
-                                      frame.locator("#fallback").wait_for(state="detached", timeout=45000)
-                                      assert frame.locator("canvas").first.is_visible()
+                                      new = "dark" if old == "light" else "light"
+                                      # Wait for the new iframe document, not the previous runtime.
+                                      expect(frame.locator("html")).to_have_attribute("data-theme", new, timeout=30000)
+                                      expect(frame.locator("#fallback")).to_have_count(0, timeout=45000)
+                                      expect(frame.locator("canvas").first).to_be_visible(timeout=30000)
                               else:
                                   page.get_by_role("link", name="Abrir demonstração Compose").click()
                                   page.wait_for_url("**/runtime/index.html")
