@@ -37,6 +37,8 @@ class CatalogueInstrumentCaptureTest {
         capture("10:2072", "light-slider-disabled")
         capture("10:2117", "light-range-default")
         capture("10:2129", "light-range-disabled")
+        capture("10:3883", "light-precision-slider-default")
+        capture("10:3913", "light-precision-slider-disabled")
     }
 
     @Test fun darkInstruments() {
@@ -44,5 +46,7 @@ class CatalogueInstrumentCaptureTest {
         capture("10:2077", "dark-slider-disabled")
         capture("10:2123", "dark-range-default")
         capture("10:2135", "dark-range-disabled")
+        capture("10:3898", "dark-precision-slider-default")
+        capture("10:3928", "dark-precision-slider-disabled")
     }
 }

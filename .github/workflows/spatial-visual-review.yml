@@ -1,10 +1,18 @@
 name: Organic Spatial emulator review
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: "Review full sample or only changed instrument screenshots"
+        type: choice
+        options:
+          - full
+          - instruments
+        default: full
 permissions:
   contents: read
 concurrency:
-  group: spatial-review-${{ github.ref }}
+  group: spatial-review-${{ github.ref }}${{ inputs.scope == 'instruments' && '-instruments' || '' }}
   cancel-in-progress: true
 jobs:
   review:
@@ -14,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 35]
+        api: ${{ fromJSON(inputs.scope == 'instruments' && '[35]' || '[29,35]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -46,6 +54,7 @@ jobs:
           bash -n tools/spatial-review.sh
           bash -n tools/spatial-shader-validation.sh
           bash -n tools/spatial-catalogue-validation.sh
+          bash -n tools/spatial-instrument-review.sh
           python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
           python3 -m unittest discover -s tools -p 'test_figma_catalogue.py'
       - name: Build actual sample and instrumentation APKs
@@ -65,9 +74,13 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            bash tools/spatial-review.sh && python3 tools/spatial-review-video.py && (python3 tools/p0_motion_quality.py compare captures/quality --variant 3 || echo "::warning::Optional matched motion quality experiment failed; inspect captures/quality/comparison.json")
+            if [ "${{ inputs.scope }}" = instruments ]; then
+              bash tools/spatial-instrument-review.sh
+            else
+              bash tools/spatial-review.sh && python3 tools/spatial-review-video.py && (python3 tools/p0_motion_quality.py compare captures/quality --variant 3 || echo "::warning::Optional matched motion quality experiment failed; inspect captures/quality/comparison.json")
+            fi
       - name: Prepare review sheets and manifest
-        if: always()
+        if: always() && inputs.scope != 'instruments'
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/spatial-review.py
@@ -79,7 +92,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: spatial-review-api-${{ matrix.api }}
+          name: spatial-review-api-${{ matrix.api }}${{ inputs.scope == 'instruments' && '-instruments' || '' }}
           path: |
             captures/
             spatial-sample/build/reports/
