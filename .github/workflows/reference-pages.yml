@@ -69,7 +69,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # The user can dispatch Pages while a specific candidate is building.
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN" > "$RUNNER_TEMP/web-run.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.head_branch == "experiment/organic-spatial" and .path == ".github/workflows/reference-web.yml" and .head_repository.full_name == $repo and .repository.full_name == $repo' "$RUNNER_TEMP/web-run.json"
+          for attempt in $(seq 1 90); do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$WEB_RUN" > "$RUNNER_TEMP/web-run.json"
+            status="$(jq -r '.status' "$RUNNER_TEMP/web-run.json")"
+            [[ "$status" == "completed" ]] && break
+            sleep 15
+          done
           jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .head_branch == "experiment/organic-spatial" and .path == ".github/workflows/reference-web.yml" and .head_repository.full_name == $repo and .repository.full_name == $repo' "$RUNNER_TEMP/web-run.json"
           expected="$(jq -er '.head_sha | select(test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/web-run.json")"
           current="$(git rev-parse HEAD)"
@@ -118,31 +126,62 @@ jobs:
           with sync_playwright() as p:
               browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
               try:
-                  # Headless Chromium on POSIX defaults to en-US@posix, which is not BCP 47.
-                  # Both actual browser locales were reproduced on a separate Noble ARM64 host.
+                  import json
+                  from PIL import Image
+                  meta = json.loads((Path("_reference") / "catalogue.json").read_text())
+                  components = meta.get("live_components", ["NousButton"])
                   for locale in ("pt-BR", "en-US"):
-                      page = browser.new_page(locale=locale, viewport={"width": 1000, "height": 900}, device_scale_factor=1)
-                      errors, messages = [], []
-                      page.on("pageerror", lambda error: errors.append(str(error)))
-                      page.on("console", lambda msg: messages.append(msg.type + ": " + msg.text))
-                      page.on("requestfailed", lambda request: messages.append("requestfailed: " + request.url + " " + str(request.failure)))
-                      try:
-                          print("Testing", locale, flush=True)
-                          page.goto(base + "components/NousButton.html", wait_until="networkidle")
-                          page.get_by_role("link", name="Abrir demonstração Compose").click()
-                          page.wait_for_url("**/runtime/index.html")
-                          print("Browser languages:", page.evaluate("navigator.languages"), flush=True)
-                          page.locator("#fallback").wait_for(state="detached", timeout=30000)
-                          page.locator("canvas").first.wait_for(state="visible", timeout=30000)
-                          page.wait_for_timeout(1500)
-                          assert not errors, errors
-                          assert page.locator("canvas").first.evaluate("(c) => c.width > 0 && c.height > 0")
-                      finally:
-                          print("Browser errors:", errors, flush=True)
-                          (out / ("page-errors-" + locale + ".txt")).write_text("\n".join(errors))
-                          (out / ("console-" + locale + ".txt")).write_text("\n".join(messages))
-                          page.screenshot(path=str(out / ("playground-" + locale + ".png")))
-                          page.close()
+                      for name in (components if locale == "pt-BR" else ["NousButton"]):
+                          page = browser.new_page(locale=locale, viewport={"width": 1440, "height": 960}, device_scale_factor=1)
+                          errors, messages = [], []
+                          page.on("pageerror", lambda error: errors.append(str(error)))
+                          page.on("console", lambda msg: messages.append(msg.type + ": " + msg.text))
+                          page.on("requestfailed", lambda request: messages.append("requestfailed: " + request.url + " " + str(request.failure)))
+                          tag = name + "-" + locale
+                          try:
+                              page.goto(base + "components/" + name + ".html", wait_until="networkidle")
+                              if page.locator("iframe[data-preview]").count():
+                                  assert page.locator("iframe[data-preview]").count() == 1
+                                  assert not page.locator("main img").count()
+                                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                                  frame = page.frame_locator("iframe[data-preview]")
+                                  page.locator("iframe[data-preview]").scroll_into_view_if_needed()
+                                  frame.locator("#fallback").wait_for(state="detached", timeout=45000)
+                                  canvas = frame.locator("canvas").first
+                                  canvas.wait_for(state="visible", timeout=30000)
+                                  assert canvas.evaluate("(c) => c.width > 0 && c.height > 0")
+                                  page.wait_for_timeout(700)
+                                  shot = out / ("specimen-" + tag + ".png")
+                                  canvas.screenshot(path=str(shot))
+                                  with Image.open(shot).convert("RGB") as img:
+                                      assert len(img.getcolors(maxcolors=1000000) or []) > 8, "Blank specimen"
+                                  if name == "NousButton":
+                                      page.get_by_role("link",name="Especificações",exact=True).click()
+                                      assert page.locator("#specs").is_visible()
+                                      page.get_by_role("link",name="Diretrizes",exact=True).click()
+                                      assert page.locator("#guidelines").is_visible()
+                                      page.get_by_role("link",name="Acessibilidade",exact=True).last.click()
+                                      assert page.locator("#accessibility").is_visible()
+                                      page.get_by_role("link",name="Visão geral",exact=True).last.click()
+                                      assert page.locator("#overview").is_visible()
+                                      page.set_viewport_size({"width":390,"height":844})
+                                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                                      page.screenshot(path=str(out / ("mobile-" + tag + ".png")),full_page=True)
+                                      page.locator("#theme").click()
+                                      frame.locator("#fallback").wait_for(state="detached", timeout=45000)
+                                      assert frame.locator("canvas").first.is_visible()
+                              else:
+                                  page.get_by_role("link", name="Abrir demonstração Compose").click()
+                                  page.wait_for_url("**/runtime/index.html")
+                                  page.locator("#fallback").wait_for(state="detached", timeout=30000)
+                                  assert page.locator("canvas").first.is_visible()
+                              assert not errors, errors
+                          finally:
+                              print(tag, "Browser errors:", errors, flush=True)
+                              (out / ("errors-" + tag + ".txt")).write_text("\n".join(errors))
+                              (out / ("console-" + tag + ".txt")).write_text("\n".join(messages))
+                              page.screenshot(path=str(out / ("page-" + tag + ".png")))
+                              page.close()
               finally:
                   browser.close()
           PY
