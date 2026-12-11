@@ -122,9 +122,9 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-03 | DONE (estudo e seleção experimental) | Proprietário + agente | 18c7652 (evidência) | [192 capturas e matriz](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950), [rubrica e decisão](P0-ART-DIRECTION-RESEARCH.md) | 2026-12-10: Hub editorial funcional; Orbit Spatial contextual Link Sheet; Folio editorial imersivo; Lens tátil instrumental; combinar por função. Reduzir semelhança com Material You. |
 
-| P0-04 | DOING | Agente | Política por camada/perfil + Living Materials | [Android #140](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48696360192) passou; [revisão #22](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48691950794) API29 passou, API35 falhou ao localizar título no início do vídeo; [#23](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48696360195) em execução na consulta | Corrigir contagem 52 por tema, startup/diagnóstico e press no estudo; validar novamente antes de fechar. |
+| P0-04 | DOING | Agente | Política por camada/perfil + Living Materials | [Android #141](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197566) passou; [#24 API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586/artifacts/16478669592) 104 capturas, 12 testes, 5 vídeos | API35 em execução; gravar variantes A/B/C e completar inspeção. [Parecer parcial](P0-FAMILY-IDENTITY.md). |
 
-| P0-05 | REVIEW (especificação candidata) | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Protocolo e critérios dos sete princípios; evidência por produto pendente | Revisar quatro composições sem logo, claro/escuro, acessibilidade e parecer do proprietário. |
+| P0-05 | REVIEW (especificação candidata) | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Revisão parcial API29 #24, claro/escuro e pranchas sem cabeçalho; ferramenta offline executada | Corrigir preservação de filtro/scroll no Folio, completar API35, acessibilidade e parecer do proprietário. |
 
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 

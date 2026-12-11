@@ -56,3 +56,18 @@ Evidência de base: [Android validation #138](https://github.com/felipeolimadev/
 - P0-05: preencher matriz e revisar com o proprietário. Estado REVIEW de especificação até que as quatro composições tenham evidência e parecer.
 - P0-06: trabalhar paleta e contraste sem mudar defaults; P0-07: centralizar tokens candidatos somente após evidência dos papéis semânticos.
 - Não avançar em P1–P8, migrar consumidores, alterar main ou publicar stable/Maven com este guia.
+
+## Revisão parcial #24 — API29 (2026-12-10)
+
+SHA de origem: `6a4b06e6dfa9e84bad61a534ad96e55cf7b6c4f4`. [Android #141](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197566) passou. [Artefato API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586/artifacts/16478669592): 104 capturas, 12 testes (6 por tema), 5 clipes reais. API35 ainda em execução no momento da consulta. A revisão #23 foi cancelada ao ser substituída pela #24. Não cancelar a #24 com outra alteração de código antes de coletar o resultado do API35.
+
+Ferramenta de revisão offline: `python tools/p0-family-review.py captures /tmp/p0-family --header-px 245` (245 px inspecionados apenas para a captura 1080×2400 deste artefato; verificar novamente em outro dispositivo). Executada localmente sobre o ZIP original: 38 entradas com SHA256, 30 pares de direção; diferenças médias RGB entre 4,316 e 31,817 em escala 0–255. Nenhum par idêntico. Não é uma métrica perceptual, contraste ou golden. Pranchas removem o cabeçalho da apresentação, sem alterar capturas ou acessibilidade do aplicativo; nomes no conteúdo podem permanecer.
+
+| Produto | Parecer preliminar claro/escuro e sem cabeçalho | Evidência comportamental e pendências |
+|---|---|---|
+| Hub | Editorial funcional coerente, hierarquia de dados e plano contínuo. | Seleção e limpeza da cápsula visíveis no vídeo; texto da nota continua histórico de seleção. Composer genérico, refinar hierarquia e foco. |
+| Orbit | Sem dock persistente, ação contextual e seleção por regra/check; campo ainda convencional e contorno discreto. | Vídeo confirma escolha de destino, confirmação e retorno ao endereço. Sheet sólida, não morph ancorado. |
+| Folio | Ritmo editorial, página e filtros reconhecíveis; dock ainda genérico. | Vídeo confirma leitura/retorno. Auditoria de código: filtro dentro do ramo biblioteca e chave de composição inclui reading; estado do filtro e scroll podem ser descartados na transição. Corrigir no sample e testar retorno. |
+| Lens | Visor dominante, valores técnicos e obturador de geometria própria. | Vídeo confirma mudança ISO 100→110 e captura; painel ainda genérico, não inferir desempenho de GPU. |
+
+As três variantes de seleção em repouso apresentam o mesmo desenho nas capturas, conforme experimento; faltam clipes específicos de A/B/C, incluindo press/cancel e movimento reduzido. Não confundir teste de seleção com validação temporal. Os vídeos existentes têm baixa frequência média de frames; não avaliam fluidez de hardware. P0-04 continua DOING até API35 e inspeção completa; P0-05 permanece REVIEW, parecer do proprietário e acessibilidade pendentes. P0-06 ainda TODO; nenhuma cor alterada.
