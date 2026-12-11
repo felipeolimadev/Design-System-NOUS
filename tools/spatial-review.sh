@@ -19,6 +19,24 @@ adb shell wm size > captures/device.txt
 adb shell wm density >> captures/device.txt
 adb shell getprop ro.build.version.sdk >> captures/device.txt
 adb shell settings get system font_scale >> captures/device.txt
+# Snapshot a device-time cursor instead of clearing logd. Clearing can fail
+# on API29 even after a successful test, aborting the second theme.
+# Retry reads into a temporary file; failure remains a review failure.
+capture_retry() {
+  local destination="$1"
+  shift
+  local attempt
+  for attempt in 1 2 3; do
+    if "$@" > "${destination}.tmp" 2> "${destination}.stderr"; then
+      mv "${destination}.tmp" "$destination"
+      return 0
+    fi
+    sleep 2
+  done
+  mv "${destination}.tmp" "$destination"
+  echo "::error::Diagnostic capture failed: $destination" >&2
+  return 1
+}
 status=0
 for theme in light dark; do
   # The instrumentation selects and verifies the actual app palette using its preferences.
@@ -27,14 +45,26 @@ for theme in light dark; do
   adb shell pm clear "$pkg" >/dev/null
   # Wait for night-mode configuration dispatch before Activity startup.
   sleep 3
-  adb logcat -c
-  adb logcat -b events -c
+  # Use the emulator's own wall clock, not the runner's clock.
+  # If the cursor cannot be obtained, preserve full logs and fail the gate,
+  # but still run instrumentation and collect partial evidence.
+  since=""
+  if capture_retry "captures/$theme-log-start.txt" adb shell "date '+%m-%d %H:%M:%S.000'"; then
+    since="$(tr -d '\r\n' < "captures/$theme-log-start.txt")"
+  fi
+  if [[ "$since" =~ ^[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}$ ]]; then
+    cursor="-T '$since'"
+  else
+    echo "::error::Invalid device log cursor for $theme"
+    status=1
+    cursor=""
+  fi
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
   if ! grep -Eq 'OK \(6 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
   # Record focused-window diagnostics without dismissing or suppressing errors.
   adb shell dumpsys window windows > "captures/$theme-windows.txt" || true
-  adb logcat -d -s AndroidRuntime:E > "captures/$theme-crashes.txt" || true
-  adb logcat -d -b events > "captures/$theme-events.txt" || true
+  capture_retry "captures/$theme-crashes.txt" adb shell "logcat -d -b main -b crash $cursor -s AndroidRuntime:E" || status=1
+  capture_retry "captures/$theme-events.txt" adb shell "logcat -d -b events $cursor" || status=1
   if grep -E 'am_anr.*(com.felipeserver.nous.spatial.sample|com.google.android.apps.nexuslauncher)' "captures/$theme-events.txt"; then
     echo "::error::ANR during screenshot capture; review evidence is not reliable"
     status=1

@@ -1,0 +1,50 @@
+"""Pure regression checks for selection validation; no emulator or network."""
+import importlib.util
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("review_video", Path(__file__).with_name("spatial-review-video.py"))
+video = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(video)
+
+
+class SelectionReviewTest(unittest.TestCase):
+    def node(self, xml):
+        return ET.fromstring(xml)
+
+    def test_checked_or_selected_is_recognized(self):
+        for attribute in ("checked", "selected"):
+            with self.subTest(attribute=attribute):
+                self.assertTrue(video.selection_is_active(self.node(f'<node {attribute}="true"/>'), "Salvos"))
+
+    def test_label_is_not_enough(self):
+        self.assertFalse(video.selection_is_active(self.node('<node text="Salvos" checked="false"/>'), "Salvos"))
+
+    def test_checkmark_is_specific_to_choice(self):
+        n = self.node('<node><node text="✓ Salvos"/></node>')
+        self.assertTrue(video.selection_is_active(n, "Salvos"))
+        self.assertFalse(video.selection_is_active(n, "Todos"))
+
+    def test_isolated_launch_validates_variant_and_initial_selection(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(video, "OUT", Path(tmp)), \
+             patch.object(video, "adb", side_effect=["", "Status: ok"]) as adb, \
+             patch.object(video, "find") as find, patch.object(video, "assert_selected") as selected:
+            video.prepare_living_variant(2, "C · Tátil")
+            adb.assert_any_call("shell", "am", "force-stop", video.PKG)
+            adb.assert_any_call("shell", "am", "start", "-W", "-n",
+                                video.PKG + "/.LivingSelectionReviewActivity", "--ei", "variant", "2")
+            find.assert_any_call("C · Tátil", attempts=4)
+            selected.assert_called_once_with("Todos")
+
+    def test_failed_launch_is_not_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(video, "OUT", Path(tmp)), \
+             patch.object(video, "adb", side_effect=["", "Error: activity not found"]):
+            with self.assertRaises(RuntimeError):
+                video.prepare_living_variant(0, "A · Imediata")
+
+
+if __name__ == "__main__":
+    unittest.main()

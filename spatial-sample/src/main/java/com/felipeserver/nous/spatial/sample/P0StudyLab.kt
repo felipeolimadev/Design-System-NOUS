@@ -40,9 +40,13 @@ private enum class StudyAxis(val label: String, val variants: List<String>) {
 }
 
 @Composable
-internal fun P0StudyLab() {
-    var axisId by rememberSaveable { mutableStateOf(StudyAxis.Material.name) }
-    var variant by rememberSaveable { mutableIntStateOf(0) }
+internal fun P0StudyLab(initialInteractionVariant: Int? = null) {
+    // Debug review can start on a specific factor. Normal gallery is unchanged.
+    val initial = initialInteractionVariant?.takeIf { it in 0..2 }
+    var axisId by rememberSaveable { mutableStateOf(
+        if (initial == null) StudyAxis.Material.name else StudyAxis.Interaction.name
+    ) }
+    var variant by rememberSaveable { mutableIntStateOf(initial ?: 0) }
     val axis = StudyAxis.valueOf(axisId)
     Text("Laboratório de fatores", style = MaterialTheme.typography.headlineSmall)
     Text("Amostra controlada: altere um grupo de propriedades por vez.", color = NousColors.Secondary)

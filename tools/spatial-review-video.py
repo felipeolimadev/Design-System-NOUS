@@ -124,6 +124,40 @@ def enter_demo(label):
     tap(label)
 
 
+def selection_is_active(node, label):
+    # Android may expose RadioButton selection as checked or selected,
+    # or merge the visible checkmark and label into its text.
+    for child in node.iter("node"):
+        values = [child.get("text", ""), child.get("content-desc", "")]
+        for value in values:
+            lines = [" ".join(line.split()) for line in value.splitlines()]
+            if "✓ " + label in lines:
+                return True
+        if child is node and (child.get("checked") == "true" or child.get("selected") == "true"):
+            return True
+    return False
+
+
+def assert_selected(label):
+    node, _ = find(label, attempts=3)
+    if not selection_is_active(node, label):
+        raise RuntimeError(f"Input did not select {label!r}")
+
+
+def prepare_living_variant(index, variant):
+    # Fresh task and process for each sample: no inherited navigation,
+    # scroll, optical gallery, or input state from product journeys.
+    adb("shell", "am", "force-stop", PKG)
+    launch = adb("shell", "am", "start", "-W", "-n",
+                 PKG + "/.LivingSelectionReviewActivity", "--ei", "variant", str(index))
+    (OUT / f"living-selection-{index+1}-launch.txt").write_text(launch, encoding="utf-8")
+    if "Status: ok" not in launch:
+        raise RuntimeError(f"Living Materials activity launch failed: {launch}")
+    find("Seleção por tarefa", attempts=4)
+    find(variant, attempts=4)
+    assert_selected("Todos")
+
+
 def record(name, actions):
     remote = f"/sdcard/nous-motion-{name}.mp4"
     local = OUT / f"{name}.mp4"
@@ -261,25 +295,19 @@ def main():
 
         record("lens-instrument", lens)
 
-        # Run the isolated study after the four product clips. Use the same
-        # choices and real input actions for every variant, not static frames.
-        enter_demo("Componentes")
-        find("Interfaces que respiram.", scroll="both", attempts=15)
-        tap("Abrir laboratório P0", scroll="both")
-        tap("Materiais", scroll=True)
-        tap("Interação")
+        # The normal gallery remains covered by instrumented tests.
+        # Record the same actual specimen in a debug-only isolated activity.
         variants = ("A · Imediata", "B · Contínua", "C · Tátil")
         for index, variant in enumerate(variants):
-            if index:
-                tap(variants[index-1], scroll="up")
-                tap(variant)
-            tap("Todos", scroll=True)
+            prepare_living_variant(index, variant)
 
             def selection(t):
                 t("Salvos", hold_ms=300)
+                assert_selected("Salvos")
                 t("Lidos")
+                assert_selected("Lidos")
                 t("Todos")
-                find("Todos")
+                assert_selected("Todos")
 
             record(f"living-selection-{index+1}", selection)
     finally:
