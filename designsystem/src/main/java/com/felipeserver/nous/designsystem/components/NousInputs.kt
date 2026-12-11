@@ -105,7 +105,7 @@ internal fun NousInstrumentSlider(value:Float,onValueChange:(Float)->Unit,modifi
     val ink=if(enabled)p.olive else p.secondary
     val fraction=((value-range.start)/(range.endInclusive-range.start).coerceAtLeast(.00001f)).coerceIn(0f,1f)
     // Material3 1.5 exposes custom thumb and track only through SliderState.
-    val state = remember(range, steps) { SliderState(value=value, steps=steps, valueRange=range) }
+    val state = remember(range, steps) { SliderState(value=value, steps=steps, trackRange=range) }
     SideEffect { if (state.value != value) state.value = value }
     Slider(state=state, onValueChange=onValueChange, modifier=modifier.heightIn(min=48.dp), enabled=enabled,
         thumb={Surface(Modifier.size(20.dp),shape=CircleShape,color=p.surface,
