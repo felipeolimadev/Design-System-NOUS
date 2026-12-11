@@ -3,8 +3,8 @@ set -euo pipefail
 # android-emulator-runner executes each line of its script input separately.
 # Keep the workflow invocation on one line; dispatch inside this file.
 case "${1:-full}" in
-  instruments)
-    bash tools/spatial-instrument-review.sh
+  instruments|overlays)
+    bash tools/spatial-instrument-review.sh "$1"
     ;;
   full)
     bash tools/spatial-review.sh

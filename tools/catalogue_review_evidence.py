@@ -24,6 +24,7 @@ INSTRUMENTS = {
 GROUPS = {
     "states": STATES,
     "instruments": INSTRUMENTS,
+    "overlays": OVERLAYS,
     "full": {**STATES, **OVERLAYS, **INSTRUMENTS},
 }
 

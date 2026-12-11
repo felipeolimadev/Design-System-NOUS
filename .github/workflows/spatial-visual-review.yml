@@ -3,16 +3,17 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "Review full sample or only changed instrument screenshots"
+        description: "Review full sample, instruments, or native overlays"
         type: choice
         options:
           - full
           - instruments
+          - overlays
         default: full
 permissions:
   contents: read
 concurrency:
-  group: spatial-review-${{ github.ref }}${{ inputs.scope == 'instruments' && '-instruments' || '' }}
+  group: spatial-review-${{ github.ref }}${{ inputs.scope != 'full' && format('-{0}', inputs.scope) || '' }}
   cancel-in-progress: true
 jobs:
   review:
@@ -22,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON(inputs.scope == 'instruments' && '[35]' || '[29,35]') }}
+        api: ${{ fromJSON(inputs.scope == 'full' && '[29,35]' || '[35]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -77,7 +78,7 @@ jobs:
           disable-animations: true
           script: bash tools/spatial-review-dispatch.sh "${{ inputs.scope }}"
       - name: Prepare review sheets and manifest
-        if: always() && inputs.scope != 'instruments'
+        if: always() && inputs.scope == 'full'
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/spatial-review.py
@@ -95,7 +96,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: spatial-review-api-${{ matrix.api }}${{ inputs.scope == 'instruments' && '-instruments' || '' }}
+          name: spatial-review-api-${{ matrix.api }}${{ inputs.scope != 'full' && format('-{0}', inputs.scope) || '' }}
           path: |
             captures/
             spatial-sample/build/reports/

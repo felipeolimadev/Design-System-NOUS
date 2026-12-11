@@ -3,7 +3,7 @@ set -euo pipefail
 runner="${1:?instrumentation runner required}"
 pkg=com.felipeserver.nous.spatial.sample
 scope="${2:-full}"
-case "$scope" in full|instruments) ;; *) echo "Invalid scope: $scope" >&2; exit 2 ;; esac
+case "$scope" in full|instruments|overlays) ;; *) echo "Invalid scope: $scope" >&2; exit 2 ;; esac
 mkdir -p captures/catalogue
 status=0
 adb shell am force-stop "$pkg"
@@ -14,6 +14,8 @@ adb shell am instrument -w -r -e class "$pkg.ContinuousCatalogueTest" "$runner" 
 if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-instrumentation.txt; then
   status=1
 fi
+fi
+if [[ "$scope" == full || "$scope" == overlays ]]; then
 # Exercise real windows separately, without clearing the first suite's captures.
 adb shell am force-stop "$pkg"
 adb shell am instrument -w -r -e class "$pkg.CatalogueOverlayTest" "$runner" 2>&1 |
@@ -22,16 +24,24 @@ if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-overlay-instrume
   status=1
 fi
 fi
-# Capture the R3.5 instrument changes from the actual launcher.
+if [[ "$scope" == full || "$scope" == instruments ]]; then
+# Capture the instrument changes from the actual launcher.
 adb shell am force-stop "$pkg"
 adb shell am instrument -w -r -e class "$pkg.CatalogueInstrumentCaptureTest" "$runner" 2>&1 |
   tee captures/catalogue-instrument-capture.txt || status=1
 if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-instrument-capture.txt; then
   status=1
 fi
-specimens=(slider-default slider-disabled range-default range-disabled precision-slider-default precision-slider-disabled)
+fi
+specimens=()
+if [[ "$scope" == full || "$scope" == instruments ]]; then
+  specimens+=(slider-default slider-disabled range-default range-disabled precision-slider-default precision-slider-disabled)
+fi
+if [[ "$scope" == full || "$scope" == overlays ]]; then
+  specimens+=(overlay-select overlay-dialog overlay-permission-rationale overlay-menu overlay-sheet overlay-action-sheet)
+fi
 if [[ "$scope" == full ]]; then
-  specimens+=(button-default button-pressed-reference button-focused-reference button-disabled field-error switch-off switch-on switch-disabled card-collapsed card-expanded overlay-select overlay-dialog overlay-permission-rationale overlay-menu overlay-sheet overlay-action-sheet)
+  specimens+=(button-default button-pressed-reference button-focused-reference button-disabled field-error switch-off switch-on switch-disabled card-collapsed card-expanded)
 fi
 for theme in light dark; do
   for specimen in "${specimens[@]}"; do

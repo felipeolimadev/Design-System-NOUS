@@ -32,6 +32,19 @@ class CatalogueEvidenceTest(unittest.TestCase):
         self.assertTrue(all(len(c["sha256"]) == 64 for c in result["captures"]))
         self.assertTrue((self.output / "instruments.png").is_file())
 
+    def test_overlay_scope(self):
+        for path in self.source.glob("*.png"):
+            path.unlink()
+        for names in GROUPS["overlays"].values():
+            for name in names:
+                for theme in ("light", "dark"):
+                    Image.new("RGB", (80, 24), "white" if theme == "light" else "black").save(
+                        self.source / f"{theme}-{name}.png")
+        result = render(self.source, self.output, "overlays", "1234567890abcdef", "35")
+        self.assertEqual(len(result["captures"]), 12)
+        self.assertEqual(len(result["boards"]), 3)
+        self.assertTrue(all(b["pairs"] == 2 for b in result["boards"]))
+
     def test_missing_pair(self):
         (self.source / "light-slider-default.png").unlink()
         with self.assertRaisesRegex(ValueError, "missing light-slider-default"):

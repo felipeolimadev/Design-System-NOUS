@@ -33,6 +33,11 @@ class ReviewDispatchTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(calls, ["spatial-instrument-review.sh"])
 
+    def test_overlays_only(self):
+        result, calls = self.run_scope("overlays")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(calls, ["spatial-instrument-review.sh"])
+
     def test_full(self):
         result, calls = self.run_scope("full")
         self.assertEqual(result.returncode, 0)
