@@ -72,3 +72,4 @@
 - [p0-motion-pid-test-fix] [experiment/organic-spatial] **Correções:** Ajustada a asserção de regressão do PID para não confundir `echo $$;` com a substring `echo $;`; execução local novamente pendente.
 - [r310-focus-import-cleanup] [experiment/organic-spatial] **Correções:** Removido import residual de drawOutline após migração para drawPath. Próxima revisão completa valida compilação, testes e capturas reais.
 - [p0-motion-pid-expansion-fix] [experiment/organic-spatial] **Correções:** Geração do PID do screenrecord agora constrói o operador $$ com chr(36)*2 e teste exige o token exato antes de exec.
+- [reference-inline-ia] [experiment/organic-spatial] **Design:** Reorganizado portal em quatro abas, índice contextual e famílias; removida galeria PNG pública e preparada integração Wasm por componente. Validação pendente.

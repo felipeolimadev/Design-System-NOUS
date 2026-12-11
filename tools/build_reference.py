@@ -10,6 +10,7 @@ REPO="https://github.com/felipeolimadev/Design-System-NOUS"
 FIGMA="https://www.figma.com/design/UVlibwJxWnsyEQydpeU5RX?node-id="
 BRANCH="experiment/organic-spatial"
 ESC=lambda x: html.escape(str(x),quote=True)
+LIVE_COMPONENTS=("NousButton","NousIconButton","NousFloatingButton","NousSwitch","NousCheckbox","NousSlider","NousGlassHost","NousGlassSurface")
 SECTIONS=[
  ("index","Visão geral",[]),
  ("foundations","Fundamentos",["DESIGN.md","TOKENS.md","P0-FOUNDATIONS-AUDIT.md","P0-PALETTE-CONTRAST.md"]),
@@ -66,12 +67,12 @@ def build(out,sha,playground=None):
     by=defaultdict(list)
     out.mkdir(parents=True,exist_ok=True); (out/"assets").mkdir(exist_ok=True)
     for f in ("style.css","site.js"): shutil.copyfile(ROOT/"reference"/f,out/"assets"/f)
-    (out/"evidence").mkdir(exist_ok=True)
+    # Android evidence remains in the repository; no public PNG gallery.
     for name,item in sorted(evid.items()):
         if not re.fullmatch(r"(light|dark)-[a-z-]+\.png",name) or item["component"] not in data: raise ValueError(name)
         p=evdir/name
         if hashlib.sha256(p.read_bytes()).hexdigest()!=item["sha256"]: raise ValueError("Evidence hash mismatch "+name)
-        shutil.copyfile(p,out/"evidence"/name); by[item["component"]].append((name,item))
+        by[item["component"]].append((name,item))
     live = playground is not None
     if live:
         if not (playground/"index.html").is_file() or not any(playground.rglob("*.wasm")):
@@ -79,12 +80,17 @@ def build(out,sha,playground=None):
         shutil.copytree(playground,out/"runtime",dirs_exist_ok=True)
     groups = [("Começar",("index","foundations")),("Biblioteca",("materials","components","playground","motion","patterns")),("Construir",("accessibility","develop","quality","whats-new"))]
     labels = {slug:label for slug,label,_ in SECTIONS}
+    families=defaultdict(list)
+    for name,rows in data.items(): families[rows[0][0]].append(name)
     def page(key,title,body,prefix="",section=None):
         nav="".join('<div class="nav-group"><div class="eyebrow">'+ESC(group)+'</div>'+''.join('<a '+('aria-current="page" ' if slug==(section or key) else '')+'href="'+prefix+slug+'.html">'+ESC(labels[slug])+'</a>' for slug in slugs)+'</div>' for group,slugs in groups)
+        if section=="components" or key=="components":
+            selected=key.split("/")[-1]
+            nav+='<div class="nav-group component-tree"><div class="eyebrow">Catálogo</div>'+''.join('<details '+('open' if selected in names else '')+'><summary>'+ESC(family.split(" — ",1)[-1])+'</summary>'+''.join('<a '+('aria-current="page" ' if name==selected else '')+'href="'+prefix+'components/'+name+'.html">'+ESC(name)+'</a>' for name in names)+'</details>' for family,names in sorted(families.items()))+'</div>'
         doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ESC(title)+' · NOUS Reference</title><link rel="stylesheet" href="'+prefix+'assets/style.css"><script defer src="'+prefix+'assets/site.js"></script></head><body><a class="skip" href="#content">Pular para conteúdo</a><header><a class="brand" href="'+prefix+'index.html">NOUS <small>DESIGN SYSTEM</small></a><div><button id="menu" class="mobile" aria-expanded="false" aria-controls="navigation">Menu</button><button id="theme" aria-pressed="false">Tema</button><a href="'+REPO+'">GitHub</a></div></header><div class="shell"><nav id="navigation" aria-label="Navegação principal"><div class="eyebrow">Reference · experimental</div>'+nav+'</nav><main id="content">'+body+'<footer>NOUS Organic Spatial · referência experimental, não aprovação de release estável. <a href="'+REPO+'/commit/'+sha+'">Fonte '+sha[:12]+'</a></footer></main></div></body></html>'
         path=out/(key+".html");path.parent.mkdir(parents=True,exist_ok=True);path.write_text(doc,encoding="utf-8")
-    stats=f'<div class="grid"><div class="tile"><div class="metric">{len(data)}</div>Componentes</div><div class="tile"><div class="metric">{sum(map(len,data.values()))}</div>Variantes Figma</div><div class="tile"><div class="metric">{len([v for v in by.values() if v])}</div>Componentes com capturas reais</div></div>'
-    page("index","Visão geral",'<section class="hero"><div class="eyebrow">Organic Spatial · Design reference</div><h1>Conteúdo em primeiro plano. Interação com presença.</h1><p class="intro">Um sistema Android editorial, tátil e espacial. Materiais intencionais, controles precisos e composição adaptativa.</p><div class="hero-actions"><a class="button" href="components.html">Explorar componentes</a><a class="button secondary-button" href="playground.html">Laboratório web</a></div></section>'+stats+'<h2>Explore o sistema</h2><div class="grid">'+''.join('<a class="tile" href="'+k+'.html"><h3>'+ESC(t)+'</h3></a>' for k,t,_ in SECTIONS[1:])+'</div><p class="notice">Todos os componentes são candidatos experimentais. Capturas exibidas são do emulador, identificadas por SHA e execução. Ausência de captura é uma pendência, nunca uma imagem simulada.</p>')
+    stats=f'<div class="grid"><div class="tile"><div class="metric">{len(data)}</div>Componentes</div><div class="tile"><div class="metric">{sum(map(len,data.values()))}</div>Variantes Figma</div><div class="tile"><div class="metric">{len(LIVE_COMPONENTS) if live else 0}</div>Demonstrações Web</div></div>'
+    page("index","Visão geral",'<section class="hero"><div class="eyebrow">Organic Spatial · Design reference</div><h1>Conteúdo em primeiro plano. Interação com presença.</h1><p class="intro">Um sistema Android editorial, tátil e espacial. Materiais intencionais, controles precisos e composição adaptativa.</p><div class="hero-actions"><a class="button" href="components.html">Explorar componentes</a><a class="button secondary-button" href="playground.html">Laboratório web</a></div></section>'+stats+'<h2>Explore o sistema</h2><div class="grid">'+''.join('<a class="tile" href="'+k+'.html"><h3>'+ESC(t)+'</h3></a>' for k,t,_ in SECTIONS[1:])+'</div><p class="notice">Todos os componentes são candidatos experimentais. As demonstrações usam Kotlin compilado para WebAssembly. Evidências Android permanecem no repositório e CI. Componentes não portados são identificados.</p>')
     families=defaultdict(list)
     for name,rows in data.items(): families[rows[0][0]].append(name)
     blocks=[]
@@ -92,24 +98,49 @@ def build(out,sha,playground=None):
         tiles=[]
         for name in names:
             count=len(by[name])
-            tiles.append(f'<a class="tile" data-component="{ESC(name+" "+family+" "+PURPOSE[name])}" data-captured="{int(count>0)}" href="components/{name}.html"><h3>{ESC(name)}</h3><p>{ESC(PURPOSE[name])}</p><p class="meta">{len(data[name])} variantes · {count} capturas reais</p></a>')
+            tiles.append(f'<a class="tile" data-component="{ESC(name+" "+family+" "+PURPOSE[name])}" data-live="{int(live and name in LIVE_COMPONENTS)}" href="components/{name}.html"><h3>{ESC(name)}</h3><p>{ESC(PURPOSE[name])}</p><p class="meta">{len(data[name])} variantes · {"Web interativo" if live and name in LIVE_COMPONENTS else "Web pendente"}</p></a>')
         blocks.append(f'<section data-family><h2>{ESC(family)}</h2><div class="grid">{"".join(tiles)}</div></section>')
-    page("components","Componentes",'<div class="eyebrow">Biblioteca de componentes</div><h1>Componentes</h1><p class="intro">Inventário de APIs reutilizáveis, variantes e evidências reais.</p><label for="search">Buscar por nome, uso ou família</label><input id="search" type="search" placeholder="Ex.: slider, painel, navegação"><p id="result-count" class="meta" aria-live="polite"></p><label class="filter-label"><input id="captured-only" type="checkbox"> Apenas com capturas Android</label>'+"".join(blocks))
+    page("components","Componentes",'<div class="eyebrow">Biblioteca de componentes</div><h1>Componentes</h1><p class="intro">Controles, superfícies e padrões reutilizáveis, organizados por finalidade.</p><label for="search">Buscar por nome, uso ou família</label><input id="search" type="search" placeholder="Ex.: slider, painel, navegação"><p id="result-count" class="meta" aria-live="polite"></p><label class="filter-label"><input id="live-only" type="checkbox"> Somente demonstrações interativas</label>'+"".join(blocks))
     for name,rows in data.items():
-        intro=f'<a href="../components.html">Componentes</a> / {ESC(rows[0][0])}<h1>{ESC(name)}</h1><p class="intro">{ESC(PURPOSE[name])}</p><p class="notice">Candidato experimental. Testes executados e captura não equivalem a aprovação visual, acessibilidade integral ou validação física.</p>'
-        images=[]
-        for file,item in sorted(by[name],key=lambda pair:(pair[1]["state"],pair[1]["theme"])):
-            images.append(f'<figure><a href="../evidence/{file}"><img loading="lazy" src="../evidence/{file}" width="{item["width"]}" height="{item["height"]}" alt="{ESC(name+" — "+item["theme"]+" — "+item["state"])}"></a><figcaption>{ESC(item["state"])} · {ESC(item["theme"])}<br>Android API {item["api"]} · <a href="{REPO}/commit/{item["sha"]}">{item["sha"][:12]}</a> · <a href="{REPO}/actions/runs/{item["run"]}">Execução</a><br>Última evidência registrada; consulte o SHA.</figcaption></figure>')
-        content=intro+'<div class="page-sections"><a href="#preview">Laboratório</a><a href="#captures">Android</a><a href="#variants">Variantes</a><a href="#api">API Kotlin</a></div><h2 id="preview">Laboratório web</h2>'
-        if name in ("NousButton","NousSlider","NousGlassHost","NousGlassSurface"):
-            content+=('<p><a class="button" href="../runtime/index.html">Abrir demonstração Compose</a></p>' if live else '<p class="notice">Prova de conceito em validação; nenhuma renderização web publicada ainda.</p>')
+        family=rows[0][0]
+        available=live and name in LIVE_COMPONENTS
+        guidance={
+          "NousButton": "Reserve a ação principal para a decisão mais importante; use a secundária para alternativas e a textual para menor ênfase.",
+          "NousIconButton": "Use para ações reconhecíveis em espaços compactos, com rótulo contextual.",
+          "NousFloatingButton": "Reserve para uma ação primária contextual.",
+          "NousSwitch": "Use para alternar uma preferência binária com efeito imediato.",
+          "NousCheckbox": "Use para seleção binária independente.",
+          "NousSlider": "Use para ajustar um valor contínuo dentro de limites conhecidos.",
+          "NousGlassHost": "Coloque o conteúdo amostrado no fundo e controles flutuantes fora da fonte.",
+          "NousGlassSurface": "Reserve a óptica para controles flutuantes; preserve superfícies sólidas para conteúdo."
+        }.get(name,"Diretrizes específicas em revisão; consulte a API canônica e a política de contribuição.")
+        geometry={
+          "NousButton":"Área mínima de 48 dp; forma control; conteúdo fornecido pelo chamador.",
+          "NousIconButton":"Área mínima de 48 dp; glifo de 24 dp; forma menu.",
+          "NousFloatingButton":"Área mínima de 56 dp; glifo de 24 dp; forma card.",
+          "NousSwitch":"Trilho 54 × 32 dp, polegar 26 dp; área mínima 80 × 48 dp.",
+          "NousCheckbox":"Indicador 22 dp; área mínima 48 dp.",
+          "NousSlider":"Trilho 6 dp, polegar 20 dp, área mínima 48 dp; desabilitado com opacidade 48%.",
+          "NousGlassHost":"Fonte Haze; fallback sólido sem capacidade óptica.",
+          "NousGlassSurface":"Regular e Thin podem usar óptica; Dense e Solid são opacos."
+        }.get(name,"Medidas específicas ainda em revisão; consulte as variantes e a API abaixo.")
+        intro=f'<div class="component-hero"><div class="breadcrumb"><a href="../components.html">Componentes</a> / {ESC(family.split(" — ",1)[-1])}</div><h1>{ESC(name)}</h1><p class="intro">{ESC(PURPOSE[name])}</p><div class="resource-row"><span class="status-pill">Experimental</span><a href="{FIGMA+rows[0][1].replace(":","-")}">Figma</a><a href="{href(sources[name][0][0],sha)}">Kotlin</a><a href="../quality.html">Validação</a></div></div>'
+        tabs=[("overview","Visão geral"),("specs","Especificações"),("guidelines","Diretrizes"),("accessibility","Acessibilidade")]
+        content=intro+'<nav class="component-tabs" aria-label="Documentação do componente">'+''.join(f'<a data-doc-tab="{key}" href="#{key}">{label}</a>' for key,label in tabs)+'</nav><div class="article-layout"><div class="article-body">'
+        content+='<section data-doc-panel="overview" id="overview"><h2 id="demo">Demonstração</h2>'
+        if available:
+            height=440 if name in ("NousGlassHost","NousGlassSurface") else 360
+            content+=f'<div class="live-demo"><div class="demo-head"><span>Compose · WebAssembly</span><span class="meta">Interaja com o componente</span></div><iframe class="component-preview" title="Demonstração de {ESC(name)}" data-preview="{ESC(name)}" src="../runtime/index.html?component={ESC(name)}" height="{height}" loading="lazy"></iframe></div><p class="meta">Código Kotlin canônico com adaptadores web quando necessários; paridade visual ainda em validação.</p>'
         else:
-            content+='<p class="meta">Este componente ainda não faz parte da prova de conceito web.</p>'
-        content+='<h2 id="captures">Capturas do Android</h2>'+('<div class="captures">'+''.join(images)+'</div>' if images else '<p class="notice">Capturas reais específicas ainda pendentes. Não existe prévia substituta.</p>')
-        content+='<h2 id="variants">Variantes</h2><div class="table-wrap"><table><thead><tr><th>Propriedades Figma</th><th>Mestre</th></tr></thead><tbody>'+''.join(f'<tr><td>{ESC(axes)}</td><td><a href="{FIGMA+node.replace(":","-")}">{ESC(node)}</a></td></tr>' for _,node,axes in rows)+'</tbody></table></div><h2 id="api">API Kotlin</h2>'
+            content+='<div class="pending-preview"><strong>Demonstração em preparação</strong><p>Portabilidade WebAssembly pendente. Não usamos PNG nem réplicas HTML.</p></div>'
+        content+=f'<h2 id="purpose">Quando usar</h2><p>{ESC(guidance)}</p><h2 id="resources">Disponibilidade e recursos</h2><div class="table-wrap"><table><thead><tr><th>Plataforma</th><th>Estado</th></tr></thead><tbody><tr><td>Android / Compose</td><td>API experimental</td></tr><tr><td>WebAssembly</td><td>{"Demonstração disponível" if available else "Portabilidade pendente"}</td></tr><tr><td>Figma</td><td>{len(rows)} variantes registradas</td></tr></tbody></table></div></section>'
+        content+=f'<section data-doc-panel="specs" id="specs"><h2 id="geometry">Geometria e estados</h2><p>{ESC(geometry)}</p><h2 id="variants">Variantes Figma</h2><div class="table-wrap"><table><thead><tr><th>Propriedades</th><th>Mestre</th></tr></thead><tbody>'+''.join(f'<tr><td>{ESC(axes)}</td><td><a href="{FIGMA+node.replace(":","-")}">{ESC(node)}</a></td></tr>' for _,node,axes in rows)+'</tbody></table></div><h2 id="api">API Kotlin</h2>'
         for path,line,signature in sources[name]:
             content+=f'<pre><code>{ESC(signature)}</code></pre><p><a href="{href(path,sha)}#L{line}">Código-fonte</a></p>'
-        content+='<h2>Uso e validação</h2><p>Use o componente compartilhado e os tokens NOUS; preserve estado controlado pelo chamador quando aplicável. Forneça rótulos localizados e valide os estados relevantes em claro/escuro, fonte ampliada, RTL e acessibilidade. Consulte o código e as orientações de contribuição antes de integrar.</p><p><a href="../develop.html">Guia de desenvolvimento</a> · <a href="../quality.html">Validação</a></p>'
+        content+='</section>'
+        content+=f'<section data-doc-panel="guidelines" id="guidelines"><h2 id="usage">Uso recomendado</h2><p>{ESC(guidance)}</p><h2 id="implementation">Implementação</h2><p>Use a API compartilhada, tokens NOUS e estado controlado pelo chamador quando aplicável. Não reproduza componentes por conta própria.</p><p><a href="../develop.html">Guia de desenvolvimento</a> · <a href="../foundations.html">Fundamentos</a></p></section>'
+        content+='<section data-doc-panel="accessibility" id="accessibility"><h2 id="interaction">Interação e leitura</h2><p>Valide foco, rótulos, estados desabilitados, RTL, fontes ampliadas e tecnologias assistivas. Não declare aprovação sem evidência específica.</p><h2 id="validation">Validação</h2><p><a href="../accessibility.html">Requisitos de acessibilidade</a> · <a href="../quality.html">Evidências e testes</a></p></section>'
+        content+='</div><aside class="article-toc" aria-label="Nesta página"><div class="eyebrow">Nesta página</div><div id="article-links"></div></aside></div>'
         page("components/"+name,name,content,"../","components")
     def render_doc(path):
         p=ROOT/path; text=p.read_text()
@@ -123,7 +154,7 @@ def build(out,sha,playground=None):
         if key=="playground":
             body+='<p class="intro">Componentes compilados a partir do código Kotlin do Android. A renderização web não substitui evidências Android.</p>'
             body+=('<a class="button" href="runtime/index.html">Abrir laboratório Compose</a>' if live else '<p class="notice">Runtime ainda não incluído nesta publicação; consulte a prova de conceito abaixo.</p>')
-            body+='<h2>Primeira fatia</h2><div class="grid">'+''.join('<a class="tile" href="components/'+name+'.html"><h3>'+name+'</h3><p>Escopo experimental</p></a>' for name in ("NousButton","NousSlider","NousGlassHost","NousGlassSurface"))+'</div>'
+            body+='<h2>Primeira fatia</h2><div class="grid">'+''.join('<a class="tile" href="components/'+name+'.html"><h3>'+name+'</h3><p>Escopo experimental</p></a>' for name in LIVE_COMPONENTS)+'</div>'
         if key=="quality":
             body+=stats+'<h2>Estado da evidência</h2><div class="table-wrap"><table><tr><th>Componente</th><th>Capturas</th><th>Estado</th></tr>'+''.join(f'<tr><td><a href="components/{name}.html">{name}</a></td><td>{len(by[name])}</td><td>{"Evidência de emulador; candidato" if by[name] else "Captura pendente"}</td></tr>' for name in data)+'</table></div>'
         if key=="whats-new": docs=["../CHANGELOG.md"]
@@ -132,7 +163,7 @@ def build(out,sha,playground=None):
             body+='<section class="doc"><p class="meta"><a href="'+href(str((ROOT/path).resolve().relative_to(ROOT)),sha)+'">Documento de origem · '+ESC(d)+'</a></p>'+render_doc(path)+'</section>'
         page(key,title,body)
     (out/".nojekyll").touch()
-    (out/"catalogue.json").write_text(json.dumps({"sha":sha,"components":len(data),"variants":sum(map(len,data.values())),"captured_components":len([k for k,v in by.items() if v]),"captures":len(evid)},indent=2))
+    (out/"catalogue.json").write_text(json.dumps({"sha":sha,"components":len(data),"variants":sum(map(len,data.values())),"captured_components":len([k for k,v in by.items() if v]),"captures":len(evid),"live_components":list(LIVE_COMPONENTS) if live else []},indent=2))
     print("Generated",len(data),"component pages;",len(evid),"actual captures")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--out",type=Path,default=ROOT/"_reference");p.add_argument("--sha",required=True);p.add_argument("--playground",type=Path)

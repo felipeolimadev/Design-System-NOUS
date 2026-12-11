@@ -32,3 +32,6 @@ Navegação agrupada, laboratório e evidências Android separados, filtro de ca
 
 ## W1 — capacidade de memória para Wasm de produção
 [Run 48842089043](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48842089043), SHA cace3ee: os testes do bridge e compileKotlinWasmJs passaram; compileProductionExecutableKotlinWasmJs falhou com Java heap space durante lowering IR de programa completo. O módulo Gradle é independente e não herda gradle.properties da raiz Android. Configuração própria: Kotlin daemon 8 GiB, Gradle 2 GiB, máximo de dois workers, paralelismo desabilitado e cache habilitado. CI registra capacidade e valida portal estático separadamente antes do link Wasm. Nova execução necessária; nenhum artefato Wasm ou screenshot de navegador confirmado ainda. Não reduzir qualidade do runtime, remover Haze ou alterar builds Android para contornar esta falha.
+
+## W5 — referência editorial integrada
+Análise direta em Chromium de m3.material.io: catálogo por famílias, cabeçalho de recursos, quatro abas e índice contextual. Adotar arquitetura de informação, não identidade visual Material. Páginas individuais usam uma instância Wasm integrada, tema sincronizado e nenhuma galeria PNG. Evidências Android permanecem em git/CI. Primeira expansão prevista: oito componentes. Portabilidade restante e paridade visual pendentes.

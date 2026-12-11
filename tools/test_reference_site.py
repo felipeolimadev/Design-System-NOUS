@@ -2,16 +2,21 @@
 import json,sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit,unquote
+from urllib.parse import urlsplit,unquote,parse_qs
 root=Path(sys.argv[1]).resolve()
 meta=json.loads((root/"catalogue.json").read_text())
 assert meta["components"]==71 and meta["variants"]==342
-assert len(list((root/"components").glob("*.html")))==71
+pages=list((root/"components").glob("*.html"))
+assert len(pages)==71
 class Links(HTMLParser):
-    def __init__(self): super().__init__(); self.links=[]
+    def __init__(self): super().__init__(); self.links=[]; self.frames=[]; self.images=[]; self.tabs=set()
     def handle_starttag(self,tag,attrs):
-        for key,value in attrs:
-            if key in ("href","src") and value: self.links.append(value)
+        attrs=dict(attrs)
+        for key in ("href","src"):
+            if attrs.get(key): self.links.append(attrs[key])
+        if tag=="iframe": self.frames.append(attrs)
+        if tag=="img": self.images.append(attrs)
+        if "data-doc-tab" in attrs: self.tabs.add(attrs["data-doc-tab"])
 for page in root.rglob("*.html"):
     parser=Links();parser.feed(page.read_text())
     for url in parser.links:
@@ -19,5 +24,12 @@ for page in root.rglob("*.html"):
         if not u.scheme and not u.netloc and u.path:
             p=(page.parent/unquote(u.path)).resolve()
             assert p.is_relative_to(root) and p.exists(),(page,url)
-assert len(list((root/"evidence").glob("*.png")))==meta["captures"]
-print("PASS: 71 component pages, 342 variants, local links and evidence inventory")
+    if page in pages:
+        assert parser.tabs=={"overview","specs","guidelines","accessibility"},page
+        assert not parser.images,page
+        supported=page.stem in meta["live_components"]
+        assert len(parser.frames)==int(supported),page
+        if supported:
+            assert parse_qs(urlsplit(parser.frames[0]["src"]).query)["component"]==[page.stem]
+assert not list((root/"evidence").glob("*.png"))
+print("PASS: 71 pages, 342 variants, four documentation tabs, native preview routing, local links, no public PNG captures")

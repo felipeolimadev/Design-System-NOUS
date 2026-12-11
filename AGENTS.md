@@ -76,3 +76,6 @@ This command does not authorize new branches, merges, stable releases, consumer 
 
 ## NOUS Reference — web candidate (owner authorized 2026-12-11)
 - Follow docs/REFERENCE-WEB.md. Keep Android and consumers unchanged during isolated Wasm POC; reuse canonical Kotlin, no manually replicated HTML/CSS components. The source bridge is temporary until commonMain extraction and ABI verification. Do not claim availability or visual parity before real build/browser tests. Preserve Android screenshots/provenance, P0 priority and branch/release gates. Separate web candidate CI; manual Pages publication must not include unvalidated runtime.
+
+## Reference IA (owner 2026-12-11)
+Use M3 reference information architecture: overview/specs/guidelines/accessibility tabs, family navigation, contextual TOC. Show canonical Compose Wasm inline; never display Android PNGs in public component pages or copy capture PNGs into Pages. Keep real Android evidence in git/CI and show in chat as requested. Label unported components pending. Keep one lazy runtime per page and synchronize theme.
