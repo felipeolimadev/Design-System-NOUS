@@ -90,8 +90,8 @@ fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String
 @Composable
 private fun NousSegmentOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     Surface(modifier, shape = NousShapes.pill,
-        color = if (selected) NousColors.OliveSoft else NousColors.Surface,
-        contentColor = NousColors.Ink,
+        color = if (selected) NousColors.Olive else NousColors.Surface,
+        contentColor = if(selected) MaterialTheme.colorScheme.onPrimary else NousColors.Ink,
         border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) NousColors.Olive else NousColors.Border)) {
         Row(Modifier.heightIn(min = NousSpacing.touchTarget)
             .selectable(selected, onClick = onClick, role = Role.RadioButton)
@@ -111,39 +111,31 @@ fun NousAdaptiveNavigation(destinations: List<NousDestination>, selectedId: Stri
     modifier: Modifier = Modifier, vertical: Boolean = false) {
     BoxWithConstraints(modifier) {
         val largeText = LocalDensity.current.fontScale > 1.3f
-        if ((vertical || maxWidth >= 600.dp) && !largeText && destinations.size <= 6) {
-            NavigationRail(containerColor = NousColors.Surface) {
-                destinations.forEach { item ->
-                    key(item.id) {
-                        NavigationRailItem(selected = selectedId == item.id, onClick = { onSelect(item.id) },
-                            icon = { Icon(item.icon, null) }, label = { Text(item.label) })
-                    }
-                }
-            }
-        } else if (!largeText && destinations.size in 2..4 && maxWidth >= 76.dp * destinations.size) {
-            NavigationBar(containerColor = NousColors.Surface, tonalElevation = 0.dp) {
-                destinations.forEach { item ->
-                    key(item.id) {
-                        NavigationBarItem(selected = selectedId == item.id, onClick = { onSelect(item.id) },
-                            icon = { Icon(item.icon, null) }, label = { Text(item.label, maxLines = 2) })
-                    }
-                }
-            }
+        if (!vertical && maxWidth<600.dp && !largeText && destinations.size in 2..4 &&
+            maxWidth >= 76.dp * destinations.size) {
+            NousNavigationBar(destinations,selectedId,onSelect,Modifier.fillMaxWidth())
         } else {
-            Column(Modifier.selectableGroup()) {
-                destinations.forEach { item ->
-                    key(item.id) {
-                        Surface(color = if (selectedId == item.id) NousColors.OliveSoft else NousColors.Surface) {
-                            Row(Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
-                                .selectable(selectedId == item.id, onClick = { onSelect(item.id) }, role = Role.Tab)
-                                .padding(NousSpacing.sm), verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
-                                Icon(item.icon, null, tint = NousColors.Olive)
-                                Text(item.label, style = MaterialTheme.typography.labelLarge)
-                            }
+            val rail = (vertical || maxWidth>=600.dp) && !largeText && destinations.size<=6
+            Column((if(rail)Modifier.widthIn(max=104.dp) else Modifier.fillMaxWidth())
+                .selectableGroup(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                destinations.forEach { item -> key(item.id) {
+                    val selected=item.id==selectedId
+                    Surface(Modifier.fillMaxWidth(),shape=NousShapes.control,
+                        color=if(selected)NousColors.Olive else NousColors.Surface,
+                        contentColor=if(selected)MaterialTheme.colorScheme.onPrimary else NousColors.Ink,
+                        border=androidx.compose.foundation.BorderStroke(1.dp,if(selected)NousColors.Olive else NousColors.Border)){
+                        if(rail) Column(Modifier.fillMaxWidth().heightIn(min=56.dp)
+                            .selectable(selected,onClick={onSelect(item.id)},role=Role.Tab).padding(6.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                            Icon(item.icon,null,Modifier.size(22.dp))
+                            Text(item.label,style=MaterialTheme.typography.labelSmall,maxLines=1)
+                        } else Row(Modifier.fillMaxWidth().heightIn(min=48.dp)
+                            .selectable(selected,onClick={onSelect(item.id)},role=Role.Tab).padding(8.dp),
+                            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                            Icon(item.icon,null);Text(item.label,style=MaterialTheme.typography.labelLarge)
                         }
                     }
-                }
+                } }
             }
         }
     }

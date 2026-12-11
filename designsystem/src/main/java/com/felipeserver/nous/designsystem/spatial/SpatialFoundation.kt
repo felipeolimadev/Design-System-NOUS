@@ -1,5 +1,11 @@
 package com.felipeserver.nous.designsystem.spatial
 
+import android.graphics.Paint
+import android.os.Build
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
@@ -148,11 +154,21 @@ private fun SpatialSurfaceImpl(material: SpatialMaterial, layer: SpatialLayer, m
             }
         }
     } else {
+        val hardware=LocalView.current.isHardwareAccelerated
+        val procedural=hardware && Build.VERSION.SDK_INT>=33 && quality==NousOpticalQuality.Full && !optical
+        val dark=NousColors.Canvas.luminance()<.5f
+        val finishName=when(material){SpatialMaterial.Paper->if(layer==SpatialLayer.Canvas)"Smooth" else "FineGrain";SpatialMaterial.Porcelain->"Satin";else->"Default"}
         Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,
             border = finish.border?.let { BorderStroke(1.dp, it) },
             shadowElevation = finish.elevation.dp) {
-            Box(Modifier.background(Brush.verticalGradient(listOf(finish.top, finish.base, finish.bottom))),
-                content = content)
+            Box(Modifier.background(Brush.verticalGradient(listOf(finish.top, finish.base, finish.bottom)))
+                .then(if(procedural) Modifier.drawWithCache {
+                    // Large areas fall back to existing bounded solid finish; avoid unbounded GPU work.
+                    val shader=if(size.width*size.height<=1500000f) SpatialProceduralMaterials.create(material,finishName,
+                        dark,finish.base,foreground,foreground,density,size.width/density,size.height/density) else null
+                    val paint=shader?.let { s->Paint(Paint.ANTI_ALIAS_FLAG).apply { this.shader=s } }
+                    onDrawBehind { if(paint!=null)drawIntoCanvas { canvas->canvas.nativeCanvas.drawRect(0f,0f,size.width,size.height,paint) } }
+                } else Modifier), content = content)
         }
     }
 }

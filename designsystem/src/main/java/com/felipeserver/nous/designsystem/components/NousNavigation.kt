@@ -66,7 +66,7 @@ fun NousTabBar(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit
         horizontalArrangement=Arrangement.spacedBy(3.dp)) {
         labels.forEachIndexed { index,label ->
             val selected=index==selectedIndex
-            val fill by animateColorAsState(if(selected)NousColors.Olive else Color.Transparent,label="NOUS tab selection")
+            val fill = if(selected)NousColors.Olive else Color.Transparent
             Box(Modifier.weight(1f).heightIn(min=48.dp).background(fill,NousShapes.control)
                 .selectable(selected,role=Role.Tab,onClick={onSelect(index)}).padding(horizontal=8.dp),
                 contentAlignment=Alignment.Center){

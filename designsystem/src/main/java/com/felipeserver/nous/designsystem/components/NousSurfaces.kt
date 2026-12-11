@@ -2,6 +2,9 @@ package com.felipeserver.nous.designsystem.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,11 +20,14 @@ fun NousCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 @Composable
 fun NousOptionSurface(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
                       enabled: Boolean = true, content: @Composable () -> Unit) {
-    // FilterChip supplies selected semantics and an accessible click target.
-    FilterChip(selected = selected, onClick = onClick, modifier = modifier, enabled = enabled,
-        label = content, shape = NousShapes.control,
-        colors = FilterChipDefaults.filterChipColors(containerColor = NousColors.Canvas, selectedContainerColor = NousColors.OliveSoft,
-            labelColor = NousColors.Secondary, selectedLabelColor = NousColors.Ink))
+    Surface(modifier, shape=NousShapes.control,
+        color=if(!enabled)NousColors.Muted else if(selected)NousColors.Olive else NousColors.Surface,
+        contentColor=if(!enabled)NousColors.Secondary else if(selected)MaterialTheme.colorScheme.onPrimary else NousColors.Ink,
+        border=BorderStroke(1.dp,if(selected&&enabled)NousColors.Olive else NousColors.Border),
+        shadowElevation=if(selected&&enabled)1.dp else 0.dp) {
+        Box(Modifier.heightIn(min=48.dp).toggleable(selected,enabled=enabled,role=Role.Checkbox,onValueChange={onClick()})
+            .padding(horizontal=12.dp),contentAlignment=Alignment.Center){content()}
+    }
 }
 @Composable
 fun NousDropdownMenu(expanded: Boolean, onDismissRequest: () -> Unit, modifier: Modifier = Modifier,

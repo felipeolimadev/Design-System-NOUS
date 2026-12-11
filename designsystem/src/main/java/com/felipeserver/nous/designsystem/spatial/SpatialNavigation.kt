@@ -88,15 +88,15 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                     val offset by animateDpAsState((shown.indexOfFirst { it.id == selectedId } * 50).dp,
                         animationSpec = spatialMotionSpec(), label = "Spatial dock selection")
                     Box(Modifier.align(Alignment.CenterStart).offset(x = offset)
-                        .size(48.dp).background(NousColors.Olive, SpatialGeometry.capsule))
+                        .size(48.dp).background(NousColors.OliveSoft, SpatialGeometry.capsule))
                 }
                 Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 shown.forEach { item ->
                     key(item.id) {
                         val selected = item.id == selectedId
-                        val fill by animateColorAsState(if (selected && !slide) NousColors.Olive else Color.Transparent,
-                            animationSpec = spatialMotionSpec(), label = "Spatial dock item")
+                        // The semantic selection stays opaque while the softer underlay moves.
+                        val fill = if (selected) NousColors.Olive else Color.Transparent
                         Surface(shape = SpatialGeometry.capsule,
                             color = fill,
                             contentColor = NousColors.Ink) {
