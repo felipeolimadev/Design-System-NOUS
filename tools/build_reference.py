@@ -72,7 +72,7 @@ def build(out,sha,playground=None):
     for f in ("style.css","site.js"): shutil.copyfile(ROOT/"reference"/f,out/"assets"/f)
     # Android evidence remains in the repository; no public PNG gallery.
     for name,item in sorted(evid.items()):
-        if not re.fullmatch(r"(light|dark)-[a-z-]+\.png",name) or item["component"] not in data: raise ValueError(name)
+        if not re.fullmatch(r"(light|dark)-[a-z0-9-]+\.png",name) or item["component"] not in data: raise ValueError(name)
         p=evdir/name
         if hashlib.sha256(p.read_bytes()).hexdigest()!=item["sha256"]: raise ValueError("Evidence hash mismatch "+name)
         by[item["component"]].append((name,item))

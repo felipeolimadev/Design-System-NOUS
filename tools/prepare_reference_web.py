@@ -46,7 +46,10 @@ def prepare(out):
         "RangeSlider(value = start..end, onValueChange = onValueChange, valueRange = valueRange, modifier = modifier.nousInstrumentState(enabled),")
     write("components/NousMoreSlice.kt", more)
     inputs = (SRC / "components/NousInputs.kt").read_text()
-    imports = "\n".join(line for line in inputs.split("@Composable", 1)[0].splitlines()
+    field_start = "/** Enabled fields need a functional outline;"
+    if inputs.count(field_start) != 1:
+        raise ValueError("Field source boundary changed")
+    imports = "\n".join(line for line in inputs[:inputs.index(field_start)].splitlines()
                         if "designsystem.iconography." not in line)
     marker = "/** Figma's disabled Touch track group"
     if inputs.count(marker) != 1 or "fun NousSlider(" not in inputs[inputs.index(marker):]:
@@ -68,9 +71,6 @@ def prepare(out):
         raise ValueError("Selection source boundary changed")
     write("components/NousSelectionSlice.kt", imports + "\nimport com.felipeserver.nous.designsystem.iconography.NousSymbols\n\n" +
           inputs[inputs.index(selection_start):inputs.index(marker)])
-    field_start = "@Composable\ninternal fun nousFieldColors"
-    if inputs.count(field_start) != 1:
-        raise ValueError("Field source boundary changed")
     write("components/NousFieldSlice.kt", imports + "\nimport com.felipeserver.nous.designsystem.iconography.NousSymbols\n\n" +
           inputs[inputs.index(field_start):inputs.index(selection_start)].replace("NousIcons.", "NousSymbols."))
     write("iconography/NousSymbols.kt", (SRC / "iconography/NousSymbols.kt").read_text())

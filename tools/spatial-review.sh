@@ -104,7 +104,9 @@ for theme in light dark; do
   fi
   if grep -q 'FATAL EXCEPTION' "captures/$theme-crashes.txt"; then status=1; fi
   for name in $(adb shell run-as "$pkg" ls files/spatial-review 2>/dev/null | tr -d '\r' || true); do
-    case "$name" in "$theme"-*.png)
+    case "$name" in
+      "$theme"-type-role-*.png) ;; # already collected under typography-roles
+      "$theme"-*.png)
       adb exec-out run-as "$pkg" cat "files/spatial-review/$name" > "captures/$name"
       test -s "captures/$name" || status=1 ;;
     esac

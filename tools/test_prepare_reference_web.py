@@ -26,7 +26,15 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             end = "@OptIn(ExperimentalMaterial3Api::class)"
             self.assertEqual(original[original.index(start):original.index(end, original.index(start))],
                              slider[slider.index(start):slider.index(end, slider.index(start))])
+            field = (generated / "components/NousFieldSlice.kt").read_text()
             selection = (generated / "components/NousSelectionSlice.kt").read_text()
+            field_start = "/** Enabled fields need a functional outline;"
+            field_end = "@Composable\ninternal fun NousSwitchTrack("
+            self.assertEqual(original[original.index(field_start):original.index(field_end)].replace("NousIcons.", "NousSymbols."), field[field.index(field_start):])
+            self.assertEqual(field.count("fun nousUnfocusedFieldBorder("), 1)
+            for other in (slider, selection):
+                self.assertNotIn("fun nousUnfocusedFieldBorder(", other)
+            self.assertNotIn("\nimport ", field[field.index(field_start):])
             selection_start = "@Composable\ninternal fun NousSwitchTrack("
             self.assertEqual(original[original.index(selection_start):original.index(start)], selection[selection.index(selection_start):])
             self.assertEqual((SRC / "iconography/NousSymbols.kt").read_text(), (generated / "iconography/NousSymbols.kt").read_text())
