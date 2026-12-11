@@ -30,11 +30,20 @@ jobs:
           gradle-version: '9.6.0'
       - name: Test canonical source bridge
         run: python3 tools/test_prepare_reference_web.py
+      - name: Report runner capacity
+        run: |
+          free -h
+          nproc
+          cat reference-playground/gradle.properties
+      - name: Validate static reference independently
+        run: |
+          python3 -m pip install markdown==3.8.2
+          python3 tools/build_reference.py --sha "$GITHUB_SHA" --out _reference-static
+          python3 tools/test_reference_site.py _reference-static
       - name: Compile canonical Kotlin slice
         run: gradle -p reference-playground wasmJsBrowserDistribution --stacktrace
       - name: Build documentation and test links
         run: |
-          python3 -m pip install markdown==3.8.2
           python3 tools/build_reference.py --sha "$GITHUB_SHA" --playground reference-playground/build/dist/wasmJs/productionExecutable
           python3 tools/test_reference_site.py _reference
       - uses: actions/upload-artifact@v7
