@@ -94,6 +94,11 @@ jobs:
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/spatial-review.py
+      - name: Inventory neutral family evidence
+        if: always() && inputs.scope == 'full'
+        run: |
+          python3 -m unittest discover -s tools -p 'test_p0_neutral_review.py'
+          python3 tools/p0_neutral_review.py captures captures/neutral-family-review.json --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --api ${{ matrix.api }} --schema optical-four
       - name: Verify catalogue capture integrity
         if: always()
         run: |

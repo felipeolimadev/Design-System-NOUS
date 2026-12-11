@@ -94,3 +94,21 @@ Pranchas de quatro apps em claro/escuro dos artefatos [API29](https://github.com
 ### Primeira extensão neutra do laboratório
 
 O eixo Estados compara entrada, erro e indisponibilidade no mesmo plano de conteúdo, sem fluxo de produto. Content First: uma ação primária e um campo com rótulo; Calm Technology: mensagem local de erro; Intentional Depth: Porcelain/Content, sem óptica ornamental; Contextual Simplicity: confirmação habilitada só quando pertinente ao estado. Os mesmos componentes públicos são reutilizados. As três capturas por tema são candidatas à avaliação; não há novo aceite visual nem comparação de renderização executada. Continuar com outros espécimes de fundações, não com redesenho de apps.
+
+## Protocolo vigente — fixtures neutras (Design System First)
+
+As tabelas de produto anteriores são históricas, não requisitos de P0. A revisão agora usa o mesmo laboratório sem marcas, conteúdo sintético e estado controlado. Para cada princípio, registrar uma avaliação separada e anexar a evidência do SHA, API, tema, largura, escala e estado; ausência de uma evidência significa Não avaliado.
+
+| Princípio | Espécime neutro existente | Verificação humana e funcional |
+|---|---|---|
+| Calm Technology | Estados de entrada/ação | Uma ação dominante, erro explícito, disabled reconhecível; sem competição de feedback |
+| Content First | Escala editorial + densidade | Ordem de leitura, espaço útil e ação acessível sem cortar conteúdo |
+| Intentional Depth | Materiais A/B/C | Fundo conhecido, fallback opaco, contraste e transparência reduzida |
+| Physical Intuition | Seleção A/B/C | Toque 48dp, press/cancel, alternativa acessível |
+| Contextual Simplicity | Estados + seleção | Ação contextual compreensível e estado preservado |
+| Visual Continuity | Seleção A/B/C e clipes | Transições, interrupção, reduced motion; quadro estático não demonstra movimento |
+| Family Identity | Geometria, tipografia e densidade | Coerência sem logo, sem exigir a mesma shell para funções diferentes |
+
+Ferramenta: `python3 tools/p0_neutral_review.py captures review.json --sha <SHA-40> --run <RUN> --api 35 --schema optical-four`. Exige PNGs decodificáveis e relatório capture-quality vazio; registra SHA256, dimensões, pixel hashes, pares idênticos e ausências. Os esquemas baseline (36), geometry-four (38) e optical-four (40) são explícitos para não atribuir capturas antigas a uma variante nova. Igualdade em repouso das variantes de interação é esperada e não mede fluidez. O relatório não atribui notas de qualidade nem aceite. Integrado ao fluxo full após o gate de captura.
+
+Evidência histórica verificada nesta rodada: [48859003081, API35, artefato 16563242996](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48859003081/artifacts/16563242996), SHA fbc8d421191599b3e8f09b848e7f63331c729e8b. 36/36 PNGs neutros decodificados, capture-quality vazio, 6 pares idênticos (somente variantes de interação em repouso), 12 testes de jornada e 2 de escala nos logs. Resolução 1080×2400, densidade 420, escala inicial 1.0. Não usar como prova da geometria superelipse ou da tipografia óptica atuais. P0-05 REVIEW; parecer visual neutro e revisão do SHA atual ainda necessários.
