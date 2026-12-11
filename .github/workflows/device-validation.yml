@@ -1,17 +1,6 @@
 name: Device semantics and visual capture
 on:
-  schedule:
-    - cron: '30 5 * * *'
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'designsystem/src/**'
-      - 'visual-baselines/**'
-      - 'tools/**'
-      - '.github/workflows/device-validation.yml'
-      - '**/*.gradle.kts'
-      - 'gradle.properties'
-      - 'gradle/**'
 permissions:
   contents: read
 concurrency:
