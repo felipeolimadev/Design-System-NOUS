@@ -50,7 +50,7 @@ class CatalogueFontScaleTest {
     }
 
     private fun inRow(id: String, matcher: SemanticsMatcher) =
-        ui.onNode(matcher and hasAnyAncestor(hasTestTag("figma-master-" + id)), useUnmergedTree = true)
+        ui.onNode(matcher and hasAnyAncestor(hasTestTag("figma-master-" + id)))
 
     private fun assertVisibleAndTarget(id: String, node: SemanticsNodeInteraction) {
         node.assertIsDisplayed()

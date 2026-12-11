@@ -5,6 +5,8 @@ import android.os.SystemClock
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -51,50 +53,50 @@ class ContinuousCatalogueTest {
     )
 
     private fun exercisePassword(ids: ThemeIds) {
-        val password = SemanticsMatcher.keyIsDefined(SemanticsProperties.Password)
-        fun masked(id: String) = ui.onNode(password and hasAnyAncestor(hasTestTag("figma-master-" + id)),
+        val editable = SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
+        fun input(id: String) = ui.onNode(editable and hasAnyAncestor(hasTestTag("figma-master-" + id)),
             useUnmergedTree = true)
         fun action(id: String, label: String) = inRow(id, hasText(label) and hasClickAction())
 
-        // Password semantics intentionally remains present while revealed: this preserves
-        // the sensitive autofill/accessibility classification independently of visual masking.
+        // The platform Password flag may differ for initial/revealed fields.
+        // Inspect the actual laid-out text, not a flag, label or unrelated pixels.
+        fun assertRendered(id: String, revealed: Boolean) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            input(id).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { get ->
+                assertTrue("Text layout available", get(layouts))
+            }
+            assertTrue("Text layout returned", layouts.isNotEmpty())
+            val rendered = layouts.first().layoutInput.text.text
+            if (revealed) {
+                assertEquals("Revealed fixture", "exemplo", rendered)
+            } else {
+                assertEquals("Masked fixture length", "exemplo".length, rendered.length)
+                assertTrue("Masked fixture glyphs", rendered.all { it == '\u2022' })
+            }
+        }
+
         show(ids.passwordHidden)
-        masked(ids.passwordHidden).assertExists()
+        assertRendered(ids.passwordHidden, false)
         action(ids.passwordHidden, "Mostrar").assertIsEnabled()
         capture(ids.passwordHidden, ids.theme + "-password-hidden")
-        val hiddenPixels = masked(ids.passwordHidden).captureToImage().asAndroidBitmap()
         action(ids.passwordHidden, "Mostrar").performClick()
-        masked(ids.passwordHidden).assertExists()
-        action(ids.passwordHidden, "Ocultar").assertExists()
+        assertRendered(ids.passwordHidden, true)
         action(ids.passwordHidden, "Ocultar").performClick()
-        masked(ids.passwordHidden).assertExists()
-        action(ids.passwordHidden, "Mostrar").assertExists()
+        assertRendered(ids.passwordHidden, false)
 
         show(ids.passwordVisible)
-        masked(ids.passwordVisible).assertExists()
+        assertRendered(ids.passwordVisible, true)
         action(ids.passwordVisible, "Ocultar").assertIsEnabled()
         capture(ids.passwordVisible, ids.theme + "-password-visible")
-        val visiblePixels = masked(ids.passwordVisible).captureToImage().asAndroidBitmap()
-        assertEquals("Password input dimensions", hiddenPixels.width, visiblePixels.width)
-        assertEquals("Password input dimensions", hiddenPixels.height, visiblePixels.height)
-        var changedInputPixels = 0
-        // Exclude the trailing visibility action; compare the actual text-entry region.
-        for (y in 0 until hiddenPixels.height) for (x in 0 until (hiddenPixels.width * .65f).toInt()) {
-            if (hiddenPixels.getPixel(x, y) != visiblePixels.getPixel(x, y)) changedInputPixels++
-        }
-        hiddenPixels.recycle()
-        visiblePixels.recycle()
-        assertTrue("Hidden and revealed password text must render differently", changedInputPixels > 8)
         action(ids.passwordVisible, "Ocultar").performClick()
-        masked(ids.passwordVisible).assertExists()
-        action(ids.passwordVisible, "Mostrar").assertExists()
+        assertRendered(ids.passwordVisible, false)
         action(ids.passwordVisible, "Mostrar").performClick()
-        masked(ids.passwordVisible).assertExists()
-        action(ids.passwordVisible, "Ocultar").assertExists()
+        assertRendered(ids.passwordVisible, true)
 
         show(ids.passwordDisabled)
         action(ids.passwordDisabled, "Mostrar").assertIsNotEnabled()
-        masked(ids.passwordDisabled).assertExists()
+        input(ids.passwordDisabled).assertIsNotEnabled()
+        assertRendered(ids.passwordDisabled, false)
         capture(ids.passwordDisabled, ids.theme + "-password-disabled")
     }
 

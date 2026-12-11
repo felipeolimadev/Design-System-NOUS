@@ -25,7 +25,7 @@ class CatalogueFocusTest {
     }
 
     private fun inRow(id: String, matcher: SemanticsMatcher) =
-        ui.onNode(matcher and hasAnyAncestor(hasTestTag("figma-master-" + id)), useUnmergedTree = true)
+        ui.onNode(matcher and hasAnyAncestor(hasTestTag("figma-master-" + id)))
 
     private fun capture(id: String, name: String) {
         ui.waitForIdle()
@@ -43,13 +43,13 @@ class CatalogueFocusTest {
 
     private fun verifyTheme(theme: String, buttonId: String, fieldId: String) {
         show(buttonId)
-        val button = inRow(buttonId, hasText("Continuar") and hasClickAction())
+        val button = inRow(buttonId, hasText("Continuar") and hasClickAction() and SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus))
         button.performSemanticsAction(SemanticsActions.RequestFocus)
         button.assertIsFocused()
         capture(buttonId, "$theme-button-focused-actual")
 
         show(fieldId)
-        val field = inRow(fieldId, hasSetTextAction())
+        val field = inRow(fieldId, hasSetTextAction() and SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus))
         field.performSemanticsAction(SemanticsActions.RequestFocus)
         field.assertIsFocused()
         capture(fieldId, "$theme-field-focused-actual")
