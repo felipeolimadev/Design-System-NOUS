@@ -13,7 +13,29 @@ import com.felipeserver.nous.designsystem.foundation.*
 @Composable
 fun NousRangeSlider(value: ClosedFloatingPointRange<Float>, onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
     modifier: Modifier = Modifier, valueRange: ClosedFloatingPointRange<Float> = 0f..1f, enabled: Boolean = true) {
-    RangeSlider(value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled, valueRange = valueRange)
+    val start = value.start.coerceIn(valueRange.start, valueRange.endInclusive)
+    val end = value.endInclusive.coerceIn(valueRange.start, valueRange.endInclusive)
+    val state = remember(valueRange) {
+        RangeSliderState(startValue = start, endValue = end, trackRange = valueRange)
+    }
+    // Preserve the controlled public API. Move the far endpoint first when an
+    // external update shifts the entire interval past the previous interval.
+    SideEffect {
+        if (start > state.endValue) {
+            if (state.endValue != end) state.endValue = end
+            if (state.startValue != start) state.startValue = start
+        } else {
+            if (state.startValue != start) state.startValue = start
+            if (state.endValue != end) state.endValue = end
+        }
+    }
+    val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(.00001f)
+    val startFraction = ((start - valueRange.start) / span).coerceIn(0f,1f)
+    val endFraction = ((end - valueRange.start) / span).coerceIn(0f,1f)
+    RangeSlider(state = state, onValueChange = onValueChange, modifier = modifier.heightIn(min = 48.dp),
+        enabled = enabled, startThumb = { NousInstrumentThumb(enabled) },
+        endThumb = { NousInstrumentThumb(enabled) },
+        track = { NousInstrumentTrack(startFraction, endFraction, enabled) })
 }
 
 @Composable

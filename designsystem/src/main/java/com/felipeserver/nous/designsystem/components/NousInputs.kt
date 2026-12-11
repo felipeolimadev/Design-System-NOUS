@@ -97,33 +97,45 @@ fun NousCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier:
         }
     }
 }
+/** Shared instrument geometry. Material3 owns the surrounding slider semantics and gestures. */
+@Composable
+internal fun NousInstrumentThumb(enabled: Boolean) {
+    val p = NousColors.current
+    Surface(Modifier.size(20.dp), shape = CircleShape, color = p.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) p.olive else p.secondary),
+        shadowElevation = if (enabled) 2.dp else 0.dp) {}
+}
+
+/** Fractions are logical start-to-end, including in RTL. */
+@Composable
+internal fun NousInstrumentTrack(startFraction: Float, endFraction: Float, enabled: Boolean,
+    graduations: Boolean = false) {
+    val p = NousColors.current
+    val ink = if (enabled) p.olive else p.secondary
+    Canvas(Modifier.fillMaxWidth().height(48.dp)) {
+        val y = size.height / 2
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        fun x(f: Float) = size.width * (if (rtl) 1f - f else f)
+        drawLine(p.muted, Offset(0f,y), Offset(size.width,y), 6.dp.toPx(), StrokeCap.Round)
+        drawLine(ink, Offset(x(startFraction),y), Offset(x(endFraction),y), 6.dp.toPx(), StrokeCap.Round)
+        if (graduations) repeat(7) { i ->
+            val tick = size.width * i / 6f
+            drawLine(p.secondary, Offset(tick,y+11.dp.toPx()), Offset(tick,y+16.dp.toPx()), 1.dp.toPx())
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NousInstrumentSlider(value:Float,onValueChange:(Float)->Unit,modifier:Modifier=Modifier,
     range:ClosedFloatingPointRange<Float> = 0f..1f, enabled:Boolean=true, steps:Int=0,graduations:Boolean=false) {
-    val p=NousColors.current
-    val ink=if(enabled)p.olive else p.secondary
     val fraction=((value-range.start)/(range.endInclusive-range.start).coerceAtLeast(.00001f)).coerceIn(0f,1f)
     // Material3 1.5 exposes custom thumb and track only through SliderState.
     val state = remember(range, steps) { SliderState(value=value, steps=steps, trackRange=range) }
     SideEffect { if (state.value != value) state.value = value }
     Slider(state=state, onValueChange=onValueChange, modifier=modifier.heightIn(min=48.dp), enabled=enabled,
-        thumb={Surface(Modifier.size(20.dp),shape=CircleShape,color=p.surface,
-            border=androidx.compose.foundation.BorderStroke(1.dp,ink),shadowElevation=if(enabled)2.dp else 0.dp){}},
-        track={
-            Canvas(Modifier.fillMaxWidth().height(48.dp)) {
-                val y=size.height/2
-                val left=0f;val right=size.width
-                val start=if(layoutDirection==LayoutDirection.Rtl)right else left
-                val end=if(layoutDirection==LayoutDirection.Rtl)left else right
-                drawLine(p.muted,Offset(left,y),Offset(right,y),6.dp.toPx(),StrokeCap.Round)
-                drawLine(ink,Offset(start,y),Offset(start+(end-start)*fraction,y),6.dp.toPx(),StrokeCap.Round)
-                if(graduations)repeat(7){i->
-                    val x=left+(right-left)*i/6f
-                    drawLine(p.secondary,Offset(x,y+11.dp.toPx()),Offset(x,y+16.dp.toPx()),1.dp.toPx())
-                }
-            }
-        })
+        thumb={ NousInstrumentThumb(enabled) },
+        track={ NousInstrumentTrack(0f, fraction, enabled, graduations) })
 }
 @Composable
 fun NousSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier,

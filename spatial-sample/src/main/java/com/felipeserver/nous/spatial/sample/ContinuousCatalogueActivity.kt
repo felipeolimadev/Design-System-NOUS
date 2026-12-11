@@ -155,8 +155,8 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
     var checked by rememberSaveable(e.id) { mutableStateOf(state in listOf("On","Checked","Selected")) }
     var text by rememberSaveable(e.id) { mutableStateOf(when(state) { "Filled","Filtered" -> "NOUS"; "Error" -> "Texto inválido"; else -> "" }) }
     var number by rememberSaveable(e.id) { mutableIntStateOf(when(state) { "Minimum" -> 0; "Maximum" -> 5; else -> 2 }) }
-    var value by rememberSaveable(e.id) { mutableFloatStateOf(when(state) { "Minimum" -> 0f; "Maximum" -> 1f; else -> .45f }) }
-    var range by remember { mutableStateOf(.2f.. .8f) }
+    var value by rememberSaveable(e.id) { mutableFloatStateOf(when(state) { "Minimum" -> 0f; "Maximum" -> 1f; else -> if (e.component == "NousSlider") .62f else .45f }) }
+    var range by remember { mutableStateOf(.21f.. .67f) }
     var expanded by rememberSaveable(e.id) { mutableStateOf(state == "Expanded") }
     var popup by remember { mutableStateOf(false) }
     var message by rememberSaveable(e.id) { mutableStateOf("") }
