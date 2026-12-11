@@ -126,7 +126,7 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas API29/35 inspecionadas; filtro Folio movido para estado do caller e scroll separado | Retorno do filtro passou na #25; testar scroll exato, foco/RTL/fonte ampliada e obter parecer. |
 
-| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Medição sRGB dos pares opacos, testes adicionados e outline funcional candidato | Android #143 passou; pranchas mostram contorno mais legível; foco/fallback, demais roles e aprovação pendentes. |
+| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Contrato candidato executável de 47 roles, 128 pares opacos aprovados no modelo; Android #145 aprovado no SHA anterior | Aplicar roles ao tema experimental, medir foco/fallback, pixels renderizados e variações minerais; aprovação pendente. |
 
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 

@@ -89,3 +89,25 @@ Base `3f3caba1373a0b12717c0bfd377c980482df7a21`. [Android #144](https://github.c
 Correção candidata: eliminar limpeza destrutiva de logcat, usar cursor de hora do dispositivo por tema e leituras com três tentativas; falha no diagnóstico continua bloqueando a revisão, sem impedir captura do outro tema. O gravador A/B/C inicia cada variante em processo novo numa Activity exclusiva de debug, reutilizando P0StudyLab com o mesmo perfil Editorial e seleção inicial. A navegação da galeria continua testada pela instrumentação. Verificar o título, a variante e o estado após cada toque real, sem coordenadas fixas nem relógio Compose de teste. Os cinco clipes anteriores continuam obrigatórios. Testes Python de regressão executados na preparação da CI. Nenhum motor óptico, componente estável, assinatura ou consumidor alterado.
 
 Inspeção dos três MP4 da [#25 API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48700398922/artifacts/16480503718): frames amostrados mostram Todos → Salvos → Lidos → Todos nas três variantes, e os rótulos A/B/C corretos. Metadados: duração ~20,7–21,6s, frequência média ~8,5–9,8 fps. A amostragem confirma estados, não permite certificar deformação, cancelamento ou fluidez. P0-04 permanece aberta; nova CI e vídeos isolados pendentes.
+
+### Experimento de qualidade temporal — 2026-12-11
+
+[Android #145](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112998) passou no SHA `2b2ce94e7d28431cfedf48a41bc06e8033b6fd83`; [emulator #27](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48753112977) ainda em execução na preparação da rodada. Não substituir ou cancelar essa evidência. FFprobe aplicado aos três MP4 originais de [#25 API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48700398922/artifacts/16480503718), medindo PTS de todos os frames decodificados:
+
+| Variante | Frames | FPS por PTS | P95 entre frames (ms) | Maior intervalo (ms) |
+|---|---:|---:|---:|---:|
+| A | 176 | 8,47 | 266,8 | 461,9 |
+| B | 199 | 9,23 | 277,3 | 436,1 |
+| C | 202 | 9,78 | 217,2 | 415,0 |
+
+`tools/p0_motion_quality.py` oferece análise offline e experimento opt-in em emulador descartável com o mesmo laboratório debug e inputs reais. Ambos os perfis usam a mesma busca de alvos: reutilizar a hierarquia atual para verificar seleção e localizar próximo alvo, sem coordenadas fixas. Baseline: 720x1600 a 4 Mbps; candidato lighter: 540x1200 a 2,5 Mbps, 43,75% menos pixels a codificar, mesma proporção. Nenhuma interpolação, alteração de velocidade ou FPS forçado; screenrecord não garante taxa fixa. Comparar em cada API e variante, repetir ambos os perfis no mesmo dispositivo/configuração, verificar legibilidade e integridade dos inputs e preferir menor P95/maior FPS medido. Vídeo não substitui benchmark GPU ou capturas de alta resolução.
+
+Exemplo após instalar o APK debug em um emulador dedicado:
+
+```sh
+python tools/p0_motion_quality.py capture --profile baseline --variant 1 captures/quality/a-baseline.mp4
+python tools/p0_motion_quality.py capture --profile lighter --variant 1 captures/quality/a-lighter.mp4
+python tools/p0_motion_quality.py analyze captures/quality/a-baseline.mp4 captures/quality/a-lighter.mp4
+```
+
+Análise offline executada com MP4 reais; caminho de captura ADB novo ainda não executado por falta de emulador local. Não promover o perfil ao gravador obrigatório antes de concluir #27 e executar comparação. P0-04 segue aberta.

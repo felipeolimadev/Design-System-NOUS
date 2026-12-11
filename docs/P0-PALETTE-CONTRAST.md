@@ -57,3 +57,16 @@ Estado: DOING. Base auditada: `58df87c5490d22165a4aabcbd529a397f0f10cf2`. Cores 
 ### Revisão #25
 
 Android #143 passou; pranchas API29/35 mostram o contorno Orbit mais legível em claro/escuro. Não equivale a medição de pixels, foco ou aprovação da alteração. P0-06 permanece DOING.
+
+### Contrato candidato executável de cores — 2026-12-11
+
+`python tools/p0_palette_audit.py` lê aliases semânticos do gerador DTCG existente e produz JSON com 47 roles M3 por tema e 64 verificações de contraste por tema (128 no total; inclui papéis distintos que resolvem a mesma cor). O contrato é candidato, não altera OrganicSpatialTheme nem os temas legados. As 12 funções Fixed/FixedDim/onFixed/onFixedVariant permanecem iguais nos dois temas: os containers claros atuais e os acentos do tema escuro são fundos candidatos; Ink claro serve como foreground em ambos. Secondary sobre FixedDim falha para texto normal (2,64–3,32:1); não herdar default M3 nem enfraquecer foreground só para diferenciar FixedVariant. Scrim e surfaceTint precisam de política de composição; Border continua decorativo. Não criar cores novas.
+
+| Medição offline | Claro | Escuro |
+|---|---:|---:|
+| Pares aprovados | 64/64 | 64/64 |
+| Menor contraste entre pares verificados | 4,743 | 5,836 |
+| Texto desabilitado alpha .38 sobre superfícies base | 2,166–2,221 | 2,857–3,138 |
+| Texto desabilitado alpha .38 sobre container alpha .12 | 2,077–2,133 | 2,451–2,772 |
+
+Estados inativos são exceção de contraste, não um mecanismo para tornar informação essencial ilegível. Não reutilizar esse alpha para texto ativo. Testes locais de Python usaram uma fixture do resolver com os valores hex conferidos no Kotlin gerado; cinco testes (incluindo métricas de vídeo) passaram. A execução completa com o gerador real fica na CI existente de descoberta `test_*.py`; não se afirma build deste SHA. Próxima fatia: aplicar o mapeamento exclusivamente em OrganicSpatialTheme e testar contrato real de ColorScheme e estados em dispositivo. A revisão #27 estava em execução, então esta fatia não modifica arquivos que cancelariam sua coleta. P0-06 continua DOING.
