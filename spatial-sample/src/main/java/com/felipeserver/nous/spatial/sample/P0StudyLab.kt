@@ -24,6 +24,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import kotlin.math.pow
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
 import com.felipeserver.nous.designsystem.foundation.*
@@ -35,7 +39,7 @@ import com.felipeserver.nous.designsystem.spatial.*
 private enum class StudyAxis(val label: String, val variants: List<String>) {
     Material("Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
     Geometry("Geometria", listOf("A · Conteúdo", "B · Painel", "C · Assimétrica", "D · Superelipse contínua")),
-    Typography("Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold")),
+    Typography("Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold", "D · Source Serif óptica")),
     Density("Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
     Interaction("Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
     States("Estados", listOf("A · Padrão", "B · Erro", "C · Desabilitado"))
@@ -187,6 +191,22 @@ private data class TypographySpecimenRow(
     val style: TextStyle
 )
 
+/** Experiment only: reuse the bundled serif, with explicit optical sizing per role.
+ * Leave the library font family, text metrics and weight selection unchanged. */
+@OptIn(ExperimentalTextApi::class)
+@Composable
+private fun opticalEditorialRole(style: TextStyle): TextStyle {
+    val family = remember(style.fontSize) {
+        FontFamily(listOf(400, 500, 600, 700).map { weight ->
+            Font(com.felipeserver.nous.designsystem.R.font.nous_source_serif,
+                weight = FontWeight(weight),
+                variationSettings = FontVariation.Settings(
+                    FontVariation.weight(weight), FontVariation.opticalSizing(style.fontSize)))
+        })
+    }
+    return style.copy(fontFamily = family)
+}
+
 @Composable
 private fun EditorialTypographySpecimen(variant: Int) {
     val base = NousEditorialTypography
@@ -206,8 +226,16 @@ private fun EditorialTypographySpecimen(variant: Int) {
         headlineMedium = sans.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
         headlineSmall = sans.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
     )
-    val styles = when (variant) { 0 -> base; 1 -> sans; else -> strong }
-    val variantLabel = listOf("Editorial mista", "Manrope normal", "Manrope semibold")[variant]
+    val optical = if (variant == 3) base.copy(
+        displayLarge = opticalEditorialRole(base.displayLarge),
+        displayMedium = opticalEditorialRole(base.displayMedium),
+        displaySmall = opticalEditorialRole(base.displaySmall),
+        headlineLarge = opticalEditorialRole(base.headlineLarge),
+        headlineMedium = opticalEditorialRole(base.headlineMedium),
+        headlineSmall = opticalEditorialRole(base.headlineSmall)
+    ) else base
+    val styles = when (variant) { 0 -> base; 1 -> sans; 2 -> strong; else -> optical }
+    val variantLabel = listOf("Editorial mista", "Manrope normal", "Manrope semibold", "Source Serif óptica")[variant]
     val rows = listOf(
         TypographySpecimenRow("displayLarge", "DISPLAY LARGE · PT-BR", "Atenção.", styles.displayLarge),
         TypographySpecimenRow("displayMedium", "DISPLAY MEDIUM · PT-BR", "Ideias com espaço.", styles.displayMedium),

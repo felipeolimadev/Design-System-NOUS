@@ -70,25 +70,26 @@ for theme in ("light", "dark"):
         encoded = base64.b64encode(out.read_bytes()).decode()
         for i in range(0, len(encoded), 3000):
             print(f"SPATIAL_DETAIL {theme} {i//3000:04d} {encoded[i:i+3000]}")
-    # Compare the complete editorial scale at real system font scales.
-    type_candidates = [root / f"{theme}-typography-{scale}.png" for scale in (100, 130, 200)]
-    if all(p.exists() for p in type_candidates):
-        w, h = 360, 900
-        board = Image.new("RGB", (w * 3, h + 34), "#20231e")
-        draw = ImageDraw.Draw(board)
-        for i, (scale, p) in enumerate(zip((100, 130, 200), type_candidates)):
-            with Image.open(p) as im:
-                im = im.convert("RGB")
-                im.thumbnail((w - 8, h), Image.Resampling.LANCZOS)
-                board.paste(im, (i * w + (w - im.width) // 2, 0))
-            draw.text((i * w + 8, h + 8), f"system font {scale}%", fill="white")
-        out = root / f"{theme}-typography-review.jpg"
-        board.save(out, quality=88, optimize=True)
-        encoded = base64.b64encode(out.read_bytes()).decode()
-        for i in range(0, len(encoded), 3000):
-            print(f"SPATIAL_TYPE {theme} {i//3000:04d} {encoded[i:i+3000]}")
-    else:
-        issues.extend(f"missing editorial typography scale: {p.name}" for p in type_candidates if not p.exists())
+    # Compare baseline and optical candidate separately at real system scales.
+    for suffix in ("", "-optical"):
+        type_candidates = [root / f"{theme}-typography{suffix}-{scale}.png" for scale in (100, 130, 200)]
+        if all(p.exists() for p in type_candidates):
+            w, h = 360, 900
+            board = Image.new("RGB", (w * 3, h + 34), "#20231e")
+            draw = ImageDraw.Draw(board)
+            for i, (scale, p) in enumerate(zip((100, 130, 200), type_candidates)):
+                with Image.open(p) as im:
+                    im = im.convert("RGB")
+                    im.thumbnail((w - 8, h), Image.Resampling.LANCZOS)
+                    board.paste(im, (i * w + (w - im.width) // 2, 0))
+                draw.text((i * w + 8, h + 8), f"system font {scale}%", fill="white")
+            out = root / f"{theme}-typography{suffix}-review.jpg"
+            board.save(out, quality=88, optimize=True)
+            encoded = base64.b64encode(out.read_bytes()).decode()
+            for i in range(0, len(encoded), 3000):
+                print(f"SPATIAL_TYPE{suffix.upper()} {theme} {i//3000:04d} {encoded[i:i+3000]}")
+        else:
+            issues.extend(f"missing editorial typography scale: {p.name}" for p in type_candidates if not p.exists())
     # Compare identical fixture in the three directions, side by side.
     directions = ("editorial", "spatial", "tactile")
     fixtures = ("gallery", "hub", "orbit", "folio", "lens")
@@ -108,7 +109,7 @@ for theme in ("light", "dark"):
         board.save(root / f"{theme}-study-{fixture}.jpg", quality=88, optimize=True)
     # Isolated factor boards preserve relative specimen height, including density.
     for factor in ("material", "geometry", "typography", "density", "interaction", "states"):
-        candidates = [root / f"{theme}-factor-{factor}-{i}.png" for i in range(4 if factor == "geometry" else 3)]
+        candidates = [root / f"{theme}-factor-{factor}-{i}.png" for i in range(4 if factor in ("geometry", "typography") else 3)]
         if not all(p.exists() for p in candidates):
             continue
         with Image.open(candidates[0]) as first:
@@ -151,7 +152,7 @@ for theme in ("light", "dark"):
             issues.append(f"missing task candidate: {theme}/{fixture}")
 for theme in ("light", "dark"):
     for factor in ("material", "geometry", "typography", "density", "interaction", "states"):
-        for i in range(4 if factor == "geometry" else 3):
+        for i in range(4 if factor in ("geometry", "typography") else 3):
             if not (root / f"{theme}-factor-{factor}-{i}.png").exists():
                 issues.append(f"missing factor: {theme}/{factor}/{i}")
 for theme in ("light", "dark"):

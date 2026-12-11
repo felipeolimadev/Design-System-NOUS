@@ -72,7 +72,7 @@ class EditorialTypographyScaleTest {
         assertEquals(scale, ui.activity.resources.configuration.fontScale, 0.02f)
     }
 
-    private fun selectEditorialSpecimen() {
+    private fun selectEditorialSpecimen(index: Int = 0) {
         if (ui.onAllNodesWithText("Abrir laboratório P0").fetchSemanticsNodes().isNotEmpty()) {
             ui.onNodeWithText("Abrir laboratório P0").performScrollTo().performClick()
         }
@@ -82,22 +82,24 @@ class EditorialTypographyScaleTest {
             ui.onNodeWithText(currentAxis).performScrollTo().performClick()
             ui.onNodeWithText("Tipografia").performClick()
         }
-        val variants = listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold")
+        val variants = listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold", "D · Source Serif óptica")
         val currentVariant = variants.firstOrNull { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
-        if (currentVariant != variants.first()) {
-            currentVariant?.let { ui.onNodeWithText(it).performScrollTo().performClick() }
-            ui.onNodeWithText(variants.first()).performClick()
+        val desired = variants[index]
+        if (currentVariant != desired) {
+            checkNotNull(currentVariant) { "Typography variant selector not found" }
+            ui.onNodeWithText(currentVariant).performScrollTo().performClick()
+            ui.onNodeWithText(desired).performClick()
         }
     }
 
-    private fun capture(scale: Int) {
+    private fun capture(scale: Int, variant: Int) {
         ui.waitForIdle()
         instrumentation.waitForIdleSync()
         SystemClock.sleep(450)
-        val node = ui.onNodeWithTag("p0-factor-typography-0").performScrollTo().assertIsDisplayed()
+        val node = ui.onNodeWithTag("p0-factor-typography-$variant").performScrollTo().assertIsDisplayed()
         val bitmap = node.captureToImage().asAndroidBitmap()
         val directory = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }
-        File(directory, "$theme-typography-$scale.png").outputStream().use {
+        File(directory, if (variant == 0) "$theme-typography-$scale.png" else "$theme-typography-optical-$scale.png").outputStream().use {
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
         }
         bitmap.recycle()
@@ -107,21 +109,23 @@ class EditorialTypographyScaleTest {
         val roles = listOf("displayLarge", "displayMedium", "displaySmall", "headlineLarge",
             "headlineMedium", "headlineSmall", "titleLarge", "titleMedium", "titleSmall",
             "bodyLarge", "bodyMedium", "bodySmall", "labelLarge", "labelMedium", "labelSmall", "numerals")
-        listOf(100 to 1f, 130 to 1.3f, 200 to 2f).forEachIndexed { index, (label, scale) ->
+        listOf(100 to 1f, 130 to 1.3f, 200 to 2f).forEach { (label, scale) ->
             setSystemFontScale(scale)
-            if (index == 0) selectEditorialSpecimen()
             assertEquals(scale, ui.activity.resources.configuration.fontScale, 0.02f)
-            roles.forEach { role ->
-                val node = ui.onNodeWithTag("p0-type-role-$role")
-                node.performScrollTo().assertIsDisplayed()
-                val semantics = node.fetchSemanticsNode()
-                val bounds = semantics.boundsInRoot
-                assertTrue("Typography role clipped vertically: $role / $bounds",
-                    bounds.height + 1f >= semantics.size.height)
-                assertTrue("Typography role clipped horizontally: $role / $bounds",
-                    bounds.width + 1f >= semantics.size.width)
+            for (variant in listOf(0, 3)) {
+                selectEditorialSpecimen(variant)
+                roles.forEach { role ->
+                    val node = ui.onNodeWithTag("p0-type-role-$role")
+                    node.performScrollTo().assertIsDisplayed()
+                    val semantics = node.fetchSemanticsNode()
+                    val bounds = semantics.boundsInRoot
+                    assertTrue("Typography role clipped vertically: $variant / $role / $bounds",
+                        bounds.height + 1f >= semantics.size.height)
+                    assertTrue("Typography role clipped horizontally: $variant / $role / $bounds",
+                        bounds.width + 1f >= semantics.size.width)
+                }
+                capture(label, variant)
             }
-            capture(label)
         }
     }
 }

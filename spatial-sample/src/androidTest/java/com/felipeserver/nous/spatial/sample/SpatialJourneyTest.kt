@@ -196,7 +196,7 @@ class SpatialJourneyTest {
         val axes = listOf(
             Axis("material", "Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
             Axis("geometry", "Geometria", listOf("A · Conteúdo", "B · Painel", "C · Assimétrica", "D · Superelipse contínua")),
-            Axis("typography", "Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold")),
+            Axis("typography", "Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold", "D · Source Serif óptica")),
             Axis("density", "Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
             Axis("interaction", "Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
             Axis("states", "Estados", listOf("A · Padrão", "B · Erro", "C · Desabilitado"))

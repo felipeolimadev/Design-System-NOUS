@@ -68,14 +68,16 @@ for theme in light dark; do
   adb shell am instrument -w -r -e theme "$theme" -e class "$pkg.EditorialTypographyScaleTest" "$runner" 2>&1 |
     tee "captures/$theme-typography-instrumentation.txt" || status=1
   if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' "captures/$theme-typography-instrumentation.txt"; then status=1; fi
-  for scale in 100 130 200; do
-    name="$theme-typography-$scale.png"
-    if adb exec-out run-as "$pkg" cat "files/spatial-review/$name" > "captures/$name" && test -s "captures/$name"; then
-      :
-    else
-      echo "::error::Missing editorial typography capture: $name"
-      status=1
-    fi
+  for suffix in "" "-optical"; do
+    for scale in 100 130 200; do
+      name="$theme-typography$suffix-$scale.png"
+      if adb exec-out run-as "$pkg" cat "files/spatial-review/$name" > "captures/$name" && test -s "captures/$name"; then
+        :
+      else
+        echo "::error::Missing editorial typography capture: $name"
+        status=1
+      fi
+    done
   done
   # Record focused-window diagnostics without dismissing or suppressing errors.
   adb shell dumpsys window windows > "captures/$theme-windows.txt" || true
