@@ -10,6 +10,7 @@ on:
           - instruments
           - overlays
           - states
+          - focus
         default: full
 permissions:
   contents: read

@@ -3,7 +3,7 @@ set -euo pipefail
 runner="${1:?instrumentation runner required}"
 pkg=com.felipeserver.nous.spatial.sample
 scope="${2:-full}"
-case "$scope" in full|instruments|overlays|states) ;; *) echo "Invalid scope: $scope" >&2; exit 2 ;; esac
+case "$scope" in full|instruments|overlays|states|focus) ;; *) echo "Invalid scope: $scope" >&2; exit 2 ;; esac
 mkdir -p captures/catalogue
 status=0
 adb shell am force-stop "$pkg"
@@ -14,6 +14,14 @@ adb shell am instrument -w -r -e class "$pkg.ContinuousCatalogueTest" "$runner" 
 if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-instrumentation.txt; then
   status=1
 fi
+fi
+if [[ "$scope" == full || "$scope" == focus ]]; then
+  adb shell am force-stop "$pkg"
+  adb shell am instrument -w -r -e class "$pkg.CatalogueFocusTest" "$runner" 2>&1 |
+    tee captures/catalogue-focus-instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-focus-instrumentation.txt; then
+    status=1
+  fi
 fi
 if [[ "$scope" == full || "$scope" == overlays ]]; then
 # Exercise real windows separately, without clearing the first suite's captures.
@@ -42,6 +50,9 @@ if [[ "$scope" == full || "$scope" == overlays ]]; then
 fi
 if [[ "$scope" == full || "$scope" == states ]]; then
   specimens+=(button-default button-pressed-reference button-focused-reference button-disabled field-error switch-off switch-on switch-disabled card-collapsed card-expanded password-hidden password-visible password-disabled)
+fi
+if [[ "$scope" == full || "$scope" == focus ]]; then
+  specimens+=(button-focused-actual field-focused-actual)
 fi
 for theme in light dark; do
   for specimen in "${specimens[@]}"; do

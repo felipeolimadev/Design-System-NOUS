@@ -38,6 +38,11 @@ class ReviewDispatchTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(calls, ["spatial-instrument-review.sh"])
 
+    def test_focus_only(self):
+        result, calls = self.run_scope("focus")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(calls, ["spatial-instrument-review.sh"])
+
     def test_states_only(self):
         result, calls = self.run_scope("states")
         self.assertEqual(result.returncode, 0)

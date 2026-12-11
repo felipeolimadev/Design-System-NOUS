@@ -5,7 +5,9 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -30,6 +32,28 @@ import com.felipeserver.nous.designsystem.foundation.*
 val LocalNousSpecimenState = staticCompositionLocalOf<String?> { null }
 
 enum class NousButtonStyle { Primary, Secondary, Text }
+
+/** Two adjacent opaque edges keep keyboard focus visible over unknown/optical backdrops. */
+internal object NousFocusIndicator {
+    val outer = Color.White
+    val inner = Color.Black
+    const val strokeDp = 2f
+}
+
+private fun Modifier.nousFocusIndicator(shape: Shape): Modifier = drawWithCache {
+    val stroke = NousFocusIndicator.strokeDp.dp.toPx()
+    val inset = stroke
+    val innerSize = Size((size.width - inset * 2).coerceAtLeast(1f),
+        (size.height - inset * 2).coerceAtLeast(1f))
+    val outerOutline = shape.createOutline(size, layoutDirection, this)
+    val innerOutline = shape.createOutline(innerSize, layoutDirection, this)
+    onDrawBehind {
+        drawOutline(outerOutline, NousFocusIndicator.outer, style = Stroke(stroke))
+        drawContext.transform.translate(inset, inset)
+        drawOutline(innerOutline, NousFocusIndicator.inner, style = Stroke(stroke))
+        drawContext.transform.translate(-inset, -inset)
+    }
+}
 
 @Composable
 internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled: Boolean,
@@ -57,7 +81,7 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
     val ink = if(!enabled) p.secondary else foreground
     val depth by animateDpAsState(if(!enabled || !raised || transparent || press) 0.dp else 2.dp,
         animationSpec = if(reduced) snap() else tween(140), label="NOUS button depth")
-    Box(modifier.heightIn(min=height).then(if(focus) Modifier.border(2.dp,p.olive,shape) else Modifier)
+    Box(modifier.heightIn(min=height).then(if(focus) Modifier.nousFocusIndicator(shape) else Modifier)
         .clickable(interactionSource=source, indication=null, enabled=usable, role=Role.Button, onClick=onClick),
         contentAlignment=Alignment.Center, propagateMinConstraints=true) {
         Surface(Modifier.padding(inset), shape=shape, color=bg, contentColor=ink,

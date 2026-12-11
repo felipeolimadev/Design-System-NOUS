@@ -23,11 +23,15 @@ INSTRUMENTS = {
     "instruments": ("slider-default", "slider-disabled", "range-default", "range-disabled",
                     "precision-slider-default", "precision-slider-disabled"),
 }
+FOCUS = {
+    "focus": ("button-focused-actual", "field-focused-actual"),
+}
 GROUPS = {
     "states": STATES,
+    "focus": FOCUS,
     "instruments": INSTRUMENTS,
     "overlays": OVERLAYS,
-    "full": {**STATES, **OVERLAYS, **INSTRUMENTS},
+    "full": {**STATES, **FOCUS, **OVERLAYS, **INSTRUMENTS},
 }
 
 
