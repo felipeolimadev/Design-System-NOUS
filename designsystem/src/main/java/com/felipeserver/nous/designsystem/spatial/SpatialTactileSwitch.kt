@@ -31,9 +31,9 @@ fun SpatialTactileSwitch(label: String, subtitle: String?, checked: Boolean,
     val p = NousColors.current
     val haptic = rememberNousHaptics()
     val track by animateColorAsState(if (checked) p.olive else p.muted,
-        animationSpec = NousMotion.standard(), label = "Spatial switch track")
+        animationSpec = spatialMotionSpec(SpatialMotionPhase.Feedback), label = "Spatial switch track")
     val position by animateDpAsState(if (checked) 24.dp else 3.dp,
-        animationSpec = NousMotion.standard(), label = "Spatial switch detent")
+        animationSpec = spatialMotionSpec(SpatialMotionPhase.Feedback), label = "Spatial switch detent")
     val thumb = if (checked && SpatialFinishPolicy.contrast(p.canvas, p.olive) >= 3f) p.canvas else p.surface
     val glyph = if (SpatialFinishPolicy.contrast(p.ink, thumb) >= 3f) p.ink else p.canvas
     Row(modifier.fillMaxWidth().heightIn(min = 48.dp)

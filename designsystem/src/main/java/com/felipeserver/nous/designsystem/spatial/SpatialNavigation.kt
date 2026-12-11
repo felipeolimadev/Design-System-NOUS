@@ -32,7 +32,7 @@ import com.felipeserver.nous.designsystem.motion.*
 fun SpatialSplitBar(actions: List<NousAction>, onAction: (String) -> Unit, overflowLabel: String,
     modifier: Modifier = Modifier, leading: NousAction? = null, contextLabel: String? = null) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (leading != null) SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Navigation,
+        if (leading != null) SpatialRoleSurface(SpatialLayer.Navigation,
             estimatedBackdrop = NousColors.Canvas) {
             NousIconButton(leading.icon, leading.label, { onAction(leading.id) }, enabled = leading.enabled)
         }
@@ -78,11 +78,11 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
         val slide = !useLabels && shown.size > 1 && shown.any { it.id == selectedId }
         if (vertical) {
             NousAdaptiveNavigation(destinations, selectedId, onSelect, vertical = true)
-        } else SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Navigation, estimatedBackdrop = NousColors.Canvas) {
+        } else SpatialRoleSurface(SpatialLayer.Navigation, estimatedBackdrop = NousColors.Canvas) {
             Box(Modifier.padding(4.dp)) {
                 if (slide) key(visibleIds) {
                     val offset by animateDpAsState((shown.indexOfFirst { it.id == selectedId } * 50).dp,
-                        animationSpec = NousMotion.standard(), label = "Spatial dock selection")
+                        animationSpec = spatialMotionSpec(), label = "Spatial dock selection")
                     Box(Modifier.align(Alignment.CenterStart).offset(x = offset)
                         .size(48.dp).background(NousColors.OliveSoft, SpatialGeometry.capsule))
                 }
@@ -92,7 +92,7 @@ fun SpatialDock(destinations: List<NousDestination>, selectedId: String, onSelec
                     key(item.id) {
                         val selected = item.id == selectedId
                         val fill by animateColorAsState(if (selected && !slide) NousColors.OliveSoft else Color.Transparent,
-                            animationSpec = NousMotion.standard(), label = "Spatial dock item")
+                            animationSpec = spatialMotionSpec(), label = "Spatial dock item")
                         Surface(shape = SpatialGeometry.capsule,
                             color = fill,
                             contentColor = NousColors.Ink) {
@@ -137,8 +137,8 @@ fun SpatialMorphMenu(expanded: Boolean, onExpandedChange: (Boolean) -> Unit,
     val art = LocalSpatialArtProfile.current
     val radius by animateDpAsState(
         targetValue = if (expanded) art.panelRadius.dp else 32.dp,
-        animationSpec = NousMotion.standard(), label = "Spatial menu corner")
-    val anim = if (reduced) Modifier else Modifier.animateContentSize(nousMotionSpec(NousMotionRole.Expand), alignment = Alignment.TopStart)
+        animationSpec = spatialMotionSpec(), label = "Spatial menu corner")
+    val anim = if (reduced) Modifier else Modifier.animateContentSize(spatialMotionSpec(SpatialMotionPhase.Expansion), alignment = Alignment.TopStart)
     // The outer slot can fill the parent; the visible surface does not.
     // Collapsed and expanded content share the same leading anchor.
     Box(modifier, contentAlignment = Alignment.TopStart) {
@@ -182,7 +182,7 @@ fun SpatialMorphMenu(expanded: Boolean, onExpandedChange: (Boolean) -> Unit,
 @Composable
 fun SpatialContextCapsule(selectionLabel: String, clearLabel: String, onClear: () -> Unit,
     actions: List<NousAction>, onAction: (String) -> Unit, moreLabel: String, modifier: Modifier = Modifier) {
-    SpatialSurface(SpatialMaterial.Frost, SpatialLayer.Contextual, modifier, NousColors.Canvas) {
+    SpatialRoleSurface(SpatialLayer.Contextual, modifier, NousColors.Canvas) {
         Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
             NousIconButton(NousSymbols.Close, clearLabel, onClear)
             Text(selectionLabel, Modifier.weight(1f).padding(horizontal = 4.dp), maxLines = 1,

@@ -244,4 +244,58 @@ class SpatialJourneyTest {
         ui.onNodeWithText("Captura simulada · ISO 100").performScrollTo().assertExists()
     }
 
+    /** Change only visual policy while actual caller-owned state is in use. */
+    @Test fun directionPreservesTaskState() {
+        ui.onNodeWithText("Tema, direção e acessibilidade").performScrollTo().performClick()
+        ui.onNodeWithText("Composição por tarefa (P0)").performScrollTo().assertIsOff().performClick()
+        ui.onNodeWithText("Concluir").assertIsDisplayed().performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Preferências.").fetchSemanticsNodes().isEmpty() }
+        fun chooseTask(label: String, title: String) {
+            ui.onNodeWithContentDescription("Escolher demonstração").assertIsDisplayed().performClick()
+            ui.onNodeWithText(label).assertExists().performClick()
+            ui.waitUntil(5000) { ui.onAllNodesWithText("Explore.").fetchSemanticsNodes().isEmpty() }
+            ui.onNodeWithText(title).assertIsDisplayed()
+        }
+        fun changeDirection(from: String, to: String) {
+            ui.onNodeWithContentDescription("Preferências").assertIsDisplayed().performClick()
+            ui.onNodeWithText(from, substring = false).performScrollTo().performClick()
+            ui.onNodeWithText(to, substring = false).performClick()
+            ui.onNodeWithText("Concluir").assertIsDisplayed().performClick()
+            ui.waitUntil(5000) { ui.onAllNodesWithText("Preferências.").fetchSemanticsNodes().isEmpty() }
+            ui.onNodeWithTag("spatial-direction-$to").assertExists()
+        }
+        chooseTask("NOUS Hub", "Seus modelos.")
+        ui.onNode(hasSetTextAction()).performTextInput("modelo local")
+        changeDirection("Editorial", "Tactile")
+        ui.onNodeWithText("modelo local").assertExists()
+        ui.onNodeWithText("Seus modelos.").assertExists()
+        chooseTask("Orbit", "Abra um link.")
+        ui.onNode(hasSetTextAction()).performTextInput("https://example.org")
+        ui.onNodeWithTag("p0-primary").performScrollTo().performClick()
+        ui.onNodeWithTag("study-choice-browser").performScrollTo().performClick()
+        ui.onNodeWithTag("study-choice-full").performScrollTo().performClick()
+        ui.onNodeWithTag("p0-route-confirm").performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Encaminhar link").fetchSemanticsNodes().isEmpty() }
+        changeDirection("Spatial", "Editorial")
+        ui.onNodeWithText("Encaminhamento simulado · Navegador padrão · Tela cheia").assertExists()
+        ui.onNodeWithTag("p0-primary").performScrollTo().performClick()
+        ui.onNodeWithTag("study-choice-browser").assertIsSelected()
+        ui.onNodeWithTag("study-choice-full").assertIsSelected()
+        ui.onNodeWithTag("p0-route-confirm").performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Encaminhar link").fetchSemanticsNodes().isEmpty() }
+        chooseTask("Folio", "Ideias reunidas.")
+        ui.onNodeWithTag("p0-primary").performClick()
+        changeDirection("Editorial", "Spatial")
+        ui.onNodeWithText("A arte de prestar atenção.").assertIsDisplayed()
+        chooseTask("Lens", "Precisão.")
+        ui.onNodeWithText("ISO 100 · Ajustar").performClick()
+        ui.onNodeWithText("Mais").performScrollTo().performClick()
+        ui.onNodeWithText("Concluir ajuste").performClick()
+        ui.waitUntil(5000) { ui.onAllNodesWithText("Sensibilidade.").fetchSemanticsNodes().isEmpty() }
+        changeDirection("Tactile", "Spatial")
+        ui.onNodeWithText("ISO 110 · Ajustar").assertIsDisplayed()
+        ui.onNodeWithTag("p0-primary").performClick()
+        ui.onNodeWithText("Captura simulada · ISO 110").performScrollTo().assertExists()
+    }
+
 }

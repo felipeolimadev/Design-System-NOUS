@@ -30,7 +30,7 @@ for theme in light dark; do
   adb logcat -c
   adb logcat -b events -c
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
-  if ! grep -Eq 'OK \(5 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
+  if ! grep -Eq 'OK \(6 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
   # Record focused-window diagnostics without dismissing or suppressing errors.
   adb shell dumpsys window windows > "captures/$theme-windows.txt" || true
   adb logcat -d -s AndroidRuntime:E > "captures/$theme-crashes.txt" || true

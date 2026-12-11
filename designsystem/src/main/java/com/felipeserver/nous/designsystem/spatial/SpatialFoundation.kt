@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,7 +80,8 @@ fun OrganicSpatialTheme(profile: NousProductProfile, direction: SpatialDirection
     darkTheme: Boolean = isSystemInDarkTheme(), reduceTransparency: Boolean = false,
     reduceMotion: Boolean = false, content: @Composable () -> Unit) {
     NousProductTheme(profile, darkTheme, reduceTransparency, reduceMotion) {
-        val art = remember(direction, profile) { SpatialArtPolicy.resolve(direction, profile) }
+        val roles = remember(direction, profile) { SpatialRolePolicy.resolve(direction, profile) }
+        val art = roles.art
         val headingFont = if (art.technicalHeadlines) NousFonts.Interface else NousFonts.Editorial
         val type = NousEditorialTypography.copy(
             displaySmall = NousEditorialTypography.displaySmall.copy(fontFamily = headingFont,
@@ -91,7 +93,7 @@ fun OrganicSpatialTheme(profile: NousProductProfile, direction: SpatialDirection
         val panel = RoundedCornerShape(art.panelRadius.dp)
         val small = RoundedCornerShape(art.contentRadius.dp)
         CompositionLocalProvider(LocalSpatialDirection provides direction, LocalSpatialArtProfile provides art,
-            LocalContentColor provides NousColors.Ink) {
+            LocalContentColor provides NousColors.Ink, LocalSpatialRoleProfile provides roles) {
             MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = type,
                 shapes = Shapes(extraSmall = small, small = small,
                     medium = if (direction == SpatialDirection.Editorial) SpatialGeometry.editorial else small,
@@ -102,11 +104,34 @@ fun OrganicSpatialTheme(profile: NousProductProfile, direction: SpatialDirection
 @Composable
 fun SpatialSurface(material: SpatialMaterial, layer: SpatialLayer, modifier: Modifier = Modifier,
     estimatedBackdrop: Color? = null, content: @Composable BoxScope.() -> Unit) {
+    // Explicit material specimens retain their old geometry, independent of role recommendations.
+    val art = LocalSpatialArtProfile.current
+    val overlay = layer == SpatialLayer.Navigation || layer == SpatialLayer.Contextual
+    SpatialSurfaceImpl(material, layer, modifier, estimatedBackdrop,
+        if (overlay) SpatialGeometry.capsule else RoundedCornerShape(art.panelRadius.dp), content)
+}
+
+/** Shared role chrome; callers who explicitly request a material remain unaffected. */
+@Composable
+internal fun SpatialRoleSurface(layer: SpatialLayer, modifier: Modifier = Modifier,
+    estimatedBackdrop: Color? = null, content: @Composable BoxScope.() -> Unit) {
+    val roles = LocalSpatialRoleProfile.current
+    val radius = when (layer) {
+        SpatialLayer.Navigation -> roles.navigationRadius
+        SpatialLayer.Contextual -> roles.contextualRadius
+        else -> roles.art.panelRadius
+    }
+    SpatialSurfaceImpl(roles.material(layer), layer, modifier, estimatedBackdrop,
+        RoundedCornerShape(radius.dp), content)
+}
+
+@Composable
+private fun SpatialSurfaceImpl(material: SpatialMaterial, layer: SpatialLayer, modifier: Modifier,
+    estimatedBackdrop: Color?, shape: Shape, content: @Composable BoxScope.() -> Unit) {
     val quality = rememberNousOpticalQuality()
     val optical = material == SpatialMaterial.Frost || material == SpatialMaterial.Optical
     val allowedLayer = layer == SpatialLayer.Navigation || layer == SpatialLayer.Contextual
     val art = LocalSpatialArtProfile.current
-    val shape = if (allowedLayer) SpatialGeometry.capsule else RoundedCornerShape(art.panelRadius.dp)
     val finish = SpatialFinishPolicy.resolve(material, layer, NousColors.current, art)
     val foreground = finish.foreground
     val available = isNousOpticalHostAvailable()
@@ -117,7 +142,7 @@ fun SpatialSurface(material: SpatialMaterial, layer: SpatialLayer, modifier: Mod
     if (glass != null) {
         CompositionLocalProvider(LocalContentColor provides foreground,
             LocalNousGlassStyle provides glass.style, LocalNousOpticalQuality provides quality) {
-            NousGlassSurface(modifier, glass.material, SpatialGeometry.capsule) {
+            NousGlassSurface(modifier, glass.material, shape) {
                 Box(Modifier.background(glass.scrim), propagateMinConstraints = true, content = content)
             }
         }
