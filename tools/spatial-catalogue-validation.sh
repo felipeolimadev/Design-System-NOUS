@@ -32,11 +32,13 @@ if [[ "$scope" == full || "$scope" == accessibility ]]; then
     status=1
   fi
   restored_font_scale_entry="$(adb shell settings list system | tr -d '\r' | grep '^font_scale=' || true)"
-  if [[ "$restored_font_scale_entry" != "$original_font_scale_entry" ]]; then
+  if ! python3 tools/check-font-scale-restoration.py "$original_font_scale_entry" "$restored_font_scale_entry"; then
     echo "::error::Instrumentation did not restore the stored font_scale entry ($original_font_scale_entry -> $restored_font_scale_entry)"
     status=1
-    # Restore the exact stored state, including an absent key whose effective value is 1.0.
+    # Recover the original scale on failure. A materialized default is equivalent
+    # only when the original key was absent; instrumentation must also pass.
     if [[ -z "$original_font_scale_entry" ]]; then
+      adb shell settings put system font_scale 1.0
       adb shell settings delete system font_scale
     elif [[ "$original_font_scale_entry" =~ ^font_scale=([0-9]+([.][0-9]+)?)$ ]]; then
       adb shell settings put system font_scale "${BASH_REMATCH[1]}"
@@ -45,8 +47,8 @@ if [[ "$scope" == full || "$scope" == accessibility ]]; then
       exit 1
     fi
     restored_font_scale_entry="$(adb shell settings list system | tr -d '\r' | grep '^font_scale=' || true)"
-    if [[ "$restored_font_scale_entry" != "$original_font_scale_entry" ]]; then
-      echo "::error::Could not restore original stored font_scale entry"
+    if ! python3 tools/check-font-scale-restoration.py "$original_font_scale_entry" "$restored_font_scale_entry"; then
+      echo "::error::Could not restore original font_scale entry or equivalent default"
       exit 1
     fi
   fi
