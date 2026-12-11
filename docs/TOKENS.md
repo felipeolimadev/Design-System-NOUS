@@ -27,3 +27,7 @@ Twenty-one normalized numeric roles in `spatialCandidate.material` define the ex
 ### Typography metrics (value-preserving)
 
 35 existing text size, line-height and signed tracking roles in `spatialCandidate.typography` resolve through primitive/semantic/component aliases. Reference size/line dimensions use px, mapped to Android sp (not dp), and follow system font scaling; tracking is a signed numeric reference-unit role, mapped to sp. Preserve font families, weights, default/unset tracking and the inherited Material styles. Require positive integer sizes/lines, line-height at least font size and tracking within -4..4. This does not redesign the scale or certify 200% accessibility. No new fonts or assets. Android regression and density policies remain pending.
+
+### Direction and density dimension roles
+
+20 existing directional dimensions (six roles each for Editorial, Spatial and Tactile, plus two product gap limits) now use typed DTCG px dimensions at all three alias levels. Display size and line height map to sp; radii, spacing, elevation and product gap caps map to dp. The generated Kotlin Int values and API remain byte-for-byte unchanged by design. The generator rejects dimensionless values, fractional/nonpositive display sizes and line heights below size. Technical-headline selection remains a numeric 0/1 flag, and capsule percentage, tracking and material fractions retain their existing types. No change to Figma variables, component appearance or maturity credit. Full Python/Android/Web CI is still required on this revision.

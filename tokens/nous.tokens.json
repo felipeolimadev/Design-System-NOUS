@@ -550,28 +550,46 @@
     "spatialCandidate": {
       "editorial": {
         "displaySize": {
-          "$type": "number",
-          "$value": 38
+          "$type": "dimension",
+          "$value": {
+            "value": 38,
+            "unit": "px"
+          }
         },
         "displayLine": {
-          "$type": "number",
-          "$value": 46
+          "$type": "dimension",
+          "$value": {
+            "value": 46,
+            "unit": "px"
+          }
         },
         "panelRadius": {
-          "$type": "number",
-          "$value": 24
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
         },
         "sectionGap": {
-          "$type": "number",
-          "$value": 12
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
         },
         "contentRadius": {
-          "$type": "number",
-          "$value": 12
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
         },
         "navigationElevation": {
-          "$type": "number",
-          "$value": 2
+          "$type": "dimension",
+          "$value": {
+            "value": 2,
+            "unit": "px"
+          }
         },
         "technicalHeadlines": {
           "$type": "number",
@@ -615,28 +633,46 @@
       },
       "spatial": {
         "displaySize": {
-          "$type": "number",
-          "$value": 34
+          "$type": "dimension",
+          "$value": {
+            "value": 34,
+            "unit": "px"
+          }
         },
         "displayLine": {
-          "$type": "number",
-          "$value": 42
+          "$type": "dimension",
+          "$value": {
+            "value": 42,
+            "unit": "px"
+          }
         },
         "panelRadius": {
-          "$type": "number",
-          "$value": 32
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
         },
         "sectionGap": {
-          "$type": "number",
-          "$value": 10
+          "$type": "dimension",
+          "$value": {
+            "value": 10,
+            "unit": "px"
+          }
         },
         "contentRadius": {
-          "$type": "number",
-          "$value": 18
+          "$type": "dimension",
+          "$value": {
+            "value": 18,
+            "unit": "px"
+          }
         },
         "navigationElevation": {
-          "$type": "number",
-          "$value": 4
+          "$type": "dimension",
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          }
         },
         "technicalHeadlines": {
           "$type": "number",
@@ -680,28 +716,46 @@
       },
       "tactile": {
         "displaySize": {
-          "$type": "number",
-          "$value": 32
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
         },
         "displayLine": {
-          "$type": "number",
-          "$value": 40
+          "$type": "dimension",
+          "$value": {
+            "value": 40,
+            "unit": "px"
+          }
         },
         "panelRadius": {
-          "$type": "number",
-          "$value": 20
+          "$type": "dimension",
+          "$value": {
+            "value": 20,
+            "unit": "px"
+          }
         },
         "sectionGap": {
-          "$type": "number",
-          "$value": 8
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
         },
         "contentRadius": {
-          "$type": "number",
-          "$value": 10
+          "$type": "dimension",
+          "$value": {
+            "value": 10,
+            "unit": "px"
+          }
         },
         "navigationElevation": {
-          "$type": "number",
-          "$value": 3
+          "$type": "dimension",
+          "$value": {
+            "value": 3,
+            "unit": "px"
+          }
         },
         "technicalHeadlines": {
           "$type": "number",
@@ -745,12 +799,18 @@
       },
       "limits": {
         "immersiveGap": {
-          "$type": "number",
-          "$value": 8
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
         },
         "utilityGap": {
-          "$type": "number",
-          "$value": 10
+          "$type": "dimension",
+          "$value": {
+            "value": 10,
+            "unit": "px"
+          }
         },
         "immersiveNavigationRadius": {
           "$type": "dimension",
@@ -1523,27 +1583,27 @@
     "spatialCandidate": {
       "editorial": {
         "displaySize": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.editorial.displaySize}"
         },
         "displayLine": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.editorial.displayLine}"
         },
         "panelRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.editorial.panelRadius}"
         },
         "sectionGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.editorial.sectionGap}"
         },
         "contentRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.editorial.contentRadius}"
         },
         "navigationElevation": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.editorial.navigationElevation}"
         },
         "technicalHeadlines": {
@@ -1573,27 +1633,27 @@
       },
       "spatial": {
         "displaySize": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.spatial.displaySize}"
         },
         "displayLine": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.spatial.displayLine}"
         },
         "panelRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.spatial.panelRadius}"
         },
         "sectionGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.spatial.sectionGap}"
         },
         "contentRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.spatial.contentRadius}"
         },
         "navigationElevation": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.spatial.navigationElevation}"
         },
         "technicalHeadlines": {
@@ -1623,27 +1683,27 @@
       },
       "tactile": {
         "displaySize": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.tactile.displaySize}"
         },
         "displayLine": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.tactile.displayLine}"
         },
         "panelRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.tactile.panelRadius}"
         },
         "sectionGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.tactile.sectionGap}"
         },
         "contentRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.tactile.contentRadius}"
         },
         "navigationElevation": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.tactile.navigationElevation}"
         },
         "technicalHeadlines": {
@@ -1673,11 +1733,11 @@
       },
       "limits": {
         "immersiveGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.limits.immersiveGap}"
         },
         "utilityGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{primitive.spatialCandidate.limits.utilityGap}"
         },
         "immersiveNavigationRadius": {
@@ -2161,27 +2221,27 @@
     "spatialCandidate": {
       "editorial": {
         "displaySize": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.editorial.displaySize}"
         },
         "displayLine": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.editorial.displayLine}"
         },
         "panelRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.editorial.panelRadius}"
         },
         "sectionGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.editorial.sectionGap}"
         },
         "contentRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.editorial.contentRadius}"
         },
         "navigationElevation": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.editorial.navigationElevation}"
         },
         "technicalHeadlines": {
@@ -2211,27 +2271,27 @@
       },
       "spatial": {
         "displaySize": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.spatial.displaySize}"
         },
         "displayLine": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.spatial.displayLine}"
         },
         "panelRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.spatial.panelRadius}"
         },
         "sectionGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.spatial.sectionGap}"
         },
         "contentRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.spatial.contentRadius}"
         },
         "navigationElevation": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.spatial.navigationElevation}"
         },
         "technicalHeadlines": {
@@ -2261,27 +2321,27 @@
       },
       "tactile": {
         "displaySize": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.tactile.displaySize}"
         },
         "displayLine": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.tactile.displayLine}"
         },
         "panelRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.tactile.panelRadius}"
         },
         "sectionGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.tactile.sectionGap}"
         },
         "contentRadius": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.tactile.contentRadius}"
         },
         "navigationElevation": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.tactile.navigationElevation}"
         },
         "technicalHeadlines": {
@@ -2311,11 +2371,11 @@
       },
       "limits": {
         "immersiveGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.limits.immersiveGap}"
         },
         "utilityGap": {
-          "$type": "number",
+          "$type": "dimension",
           "$value": "{semantic.spatialCandidate.limits.utilityGap}"
         },
         "immersiveNavigationRadius": {

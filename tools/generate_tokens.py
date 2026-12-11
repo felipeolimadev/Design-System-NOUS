@@ -136,10 +136,17 @@ def generate():
                 value = value["value"]
             elif (profile == "geometry" and key != "capsulePercent") or key in (
                          "navigationRadius", "contextualRadius", "immersiveNavigationRadius",
-                         "immersiveContextualRadius", "workspaceNavigationRadius", "utilityNavigationRadius"):
+                         "immersiveContextualRadius", "workspaceNavigationRadius", "utilityNavigationRadius",
+                         "displaySize", "displayLine", "panelRadius", "sectionGap",
+                         "contentRadius", "navigationElevation", "immersiveGap", "utilityGap"):
                 if kind != "dimension":
                     raise ValueError("Expected dimension role: " + path)
                 value = value["value"]
+                if key in ("displaySize", "displayLine"):
+                    if type(value) is not int or value <= 0:
+                        raise ValueError("Expected positive integral display dimension: " + path)
+                    if key == "displayLine" and value < resolve(path[:-4] + "Size")["value"]:
+                        raise ValueError("Line height below font size: " + path)
             elif kind != "number":
                 raise ValueError("Expected legacy number role: " + path)
             if type(value) is not int or value < 0:

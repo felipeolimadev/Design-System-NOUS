@@ -13,7 +13,9 @@ class SpatialTokenTest(unittest.TestCase):
                  "contentRadius", "navigationElevation", "technicalHeadlines")
         for name, values in expected.items():
             for role, value in zip(roles, values):
-                self.assertEqual(value, gen.resolve(f"component.spatialCandidate.{name}.{role}"))
+                path = f"component.spatialCandidate.{name}.{role}"
+                expected_value = value if role == "technicalHeadlines" else {"value": value, "unit": "px"}
+                self.assertEqual(expected_value, gen.resolve(path))
         self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
 
     def test_role_geometry_and_motion_values(self):
@@ -28,12 +30,29 @@ class SpatialTokenTest(unittest.TestCase):
                 path = f"component.spatialCandidate.{profile}.{key}"
                 unit = "ms" if key.endswith("Millis") else "px"
                 self.assertEqual(gen.resolve(path), {"value": value, "unit": unit})
-        for key, value in {"immersiveNavigationRadius": 16, "immersiveContextualRadius": 18,
+        for key, value in {"immersiveGap": 8, "utilityGap": 10,
+                           "immersiveNavigationRadius": 16, "immersiveContextualRadius": 18,
                            "workspaceNavigationRadius": 18, "utilityNavigationRadius": 24,
                            "utilityExpansionMillis": 320}.items():
             self.assertEqual(gen.resolve(f"component.spatialCandidate.limits.{key}"),
                              {"value": value, "unit": "ms" if key.endswith("Millis") else "px"})
         self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
+
+    def test_direction_dimension_rejects_untyped_number(self):
+        data = copy.deepcopy(gen.DATA)
+        for group in ("primitive", "semantic", "component"):
+            data[group]["spatialCandidate"]["editorial"]["displaySize"]["$type"] = "number"
+        data["primitive"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = 38
+        with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Expected dimension role"):
+            gen.generate()
+
+    def test_direction_typography_rejects_invalid_dimensions(self):
+        for key, value in (("displaySize", 0), ("displaySize", 38.5), ("displayLine", 37)):
+            with self.subTest(key=key, value=value):
+                data = copy.deepcopy(gen.DATA)
+                data["primitive"]["spatialCandidate"]["editorial"][key]["$value"]["value"] = value
+                with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "display dimension|Line height below"):
+                    gen.generate()
 
     def test_duration_rejects_wrong_unit_or_value(self):
         for value in ({"value": 1, "unit": "s"}, {"value": -1, "unit": "ms"},
@@ -200,7 +219,7 @@ class SpatialTokenTest(unittest.TestCase):
 
     def test_invalid_number(self):
         data = copy.deepcopy(gen.DATA)
-        data["primitive"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = True
+        data["primitive"]["spatialCandidate"]["editorial"]["technicalHeadlines"]["$value"] = True
         with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "Invalid number"):
             gen.generate()
 
