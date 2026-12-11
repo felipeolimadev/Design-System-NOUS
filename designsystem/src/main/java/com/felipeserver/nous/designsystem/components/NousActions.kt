@@ -7,6 +7,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawOutline
 import androidx.compose.foundation.clickable
@@ -46,12 +48,17 @@ private fun Modifier.nousFocusIndicator(shape: Shape): Modifier = drawWithCache 
     val inset = stroke
     val innerSize = Size((size.width - inset * 2).coerceAtLeast(1f),
         (size.height - inset * 2).coerceAtLeast(1f))
-    val outerOutline = shape.createOutline(size, layoutDirection, this)
-    val innerOutline = shape.createOutline(innerSize, layoutDirection, this)
+    fun path(outline: Outline): Path = when (outline) {
+        is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
+        is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
+        is Outline.Generic -> outline.path
+    }
+    val outerPath = path(shape.createOutline(size, layoutDirection, this))
+    val innerPath = path(shape.createOutline(innerSize, layoutDirection, this))
     onDrawBehind {
-        drawOutline(outerOutline, NousFocusIndicator.outer, style = Stroke(stroke))
+        drawPath(outerPath, color = NousFocusIndicator.outer, style = Stroke(stroke))
         drawContext.transform.translate(inset, inset)
-        drawOutline(innerOutline, NousFocusIndicator.inner, style = Stroke(stroke))
+        drawPath(innerPath, color = NousFocusIndicator.inner, style = Stroke(stroke))
         drawContext.transform.translate(-inset, -inset)
     }
 }
