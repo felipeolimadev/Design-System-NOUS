@@ -1,0 +1,342 @@
+01 — Ações e botões	NousButton	10:127	Theme=Light, Style=Primary, State=Default
+01 — Ações e botões	NousButton	10:133	Theme=Light, Style=Primary, State=Pressed
+01 — Ações e botões	NousButton	10:139	Theme=Light, Style=Primary, State=Focused
+01 — Ações e botões	NousButton	10:145	Theme=Light, Style=Primary, State=Disabled
+01 — Ações e botões	NousButton	10:151	Theme=Light, Style=Secondary, State=Default
+01 — Ações e botões	NousButton	10:157	Theme=Light, Style=Secondary, State=Pressed
+01 — Ações e botões	NousButton	10:163	Theme=Light, Style=Secondary, State=Focused
+01 — Ações e botões	NousButton	10:169	Theme=Light, Style=Secondary, State=Disabled
+01 — Ações e botões	NousButton	10:175	Theme=Light, Style=Text, State=Default
+01 — Ações e botões	NousButton	10:181	Theme=Light, Style=Text, State=Pressed
+01 — Ações e botões	NousButton	10:187	Theme=Light, Style=Text, State=Focused
+01 — Ações e botões	NousButton	10:193	Theme=Light, Style=Text, State=Disabled
+01 — Ações e botões	NousIconButton	10:223	Theme=Light, State=Default
+01 — Ações e botões	NousIconButton	10:231	Theme=Light, State=Pressed
+01 — Ações e botões	NousIconButton	10:239	Theme=Light, State=Focused
+01 — Ações e botões	NousIconButton	10:247	Theme=Light, State=Disabled
+01 — Ações e botões	NousFloatingButton	10:283	Theme=Light, State=Default
+01 — Ações e botões	NousFloatingButton	10:291	Theme=Light, State=Pressed
+02 — Controles adicionais	NousFloatingActionGroup	10:330	Theme=Light
+02 — Controles adicionais	NousSettingsRow	10:384	Theme=Light, State=Default
+02 — Controles adicionais	NousSettingsRow	10:398	Theme=Light, State=Disabled
+02 — Controles adicionais	NousRadioGroup	10:452	Theme=Light, Selection=None
+02 — Controles adicionais	NousRadioGroup	10:480	Theme=Light, Selection=First
+02 — Controles adicionais	NousRadioGroup	10:510	Theme=Light, Selection=Second
+03 — Navegação avançada	NousActionToolbar	10:613	Theme=Light, State=Default
+03 — Navegação avançada	NousActionToolbar	10:635	Theme=Light, State=Disabled
+03 — Navegação avançada	NousFloatingTopBar	10:713	Theme=Light
+03 — Navegação avançada	NousSplitToolbar	10:759	Theme=Light
+03 — Navegação avançada	NousSegmentedControl	10:837	Theme=Light, Selection=First
+03 — Navegação avançada	NousSegmentedControl	10:857	Theme=Light, Selection=Second
+03 — Navegação avançada	NousSegmentedControl	10:877	Theme=Light, Selection=Third
+03 — Navegação avançada	NousAdaptiveNavigation	10:949	Theme=Light, Layout=Horizontal
+03 — Navegação avançada	NousAdaptiveNavigation	10:977	Theme=Light, Layout=Vertical
+03 — Navegação avançada	NousCommandPalette	10:1073	Theme=Light, State=Empty
+03 — Navegação avançada	NousCommandPalette	10:1127	Theme=Light, State=Filtered
+03 — Navegação avançada	NousContextualToolbar	10:1273	Theme=Light
+04 — Entradas adicionais	NousChip	10:1334	Theme=Light, State=Unselected
+04 — Entradas adicionais	NousChip	10:1340	Theme=Light, State=Selected
+04 — Entradas adicionais	NousChip	10:1350	Theme=Light, State=Disabled
+04 — Entradas adicionais	NousSelectField	10:1380	Theme=Light, State=Default
+04 — Entradas adicionais	NousSelectField	10:1396	Theme=Light, State=Open
+04 — Entradas adicionais	NousSelectField	10:1430	Theme=Light, State=Disabled
+04 — Entradas adicionais	NousStepper	10:1494	Theme=Light, State=Default
+04 — Entradas adicionais	NousStepper	10:1510	Theme=Light, State=Minimum
+04 — Entradas adicionais	NousStepper	10:1526	Theme=Light, State=Maximum
+04 — Entradas adicionais	NousPasswordField	10:1586	Theme=Light, State=Hidden
+04 — Entradas adicionais	NousPasswordField	10:1602	Theme=Light, State=Visible
+04 — Entradas adicionais	NousPasswordField	10:1618	Theme=Light, State=Disabled
+05 — Feedback	NousDialog	10:1685	Theme=Light
+05 — Feedback	NousSnackbar	10:1731	Theme=Light
+05 — Feedback	NousProgress	10:1757	Theme=Light
+06 — Entradas básicas	NousTextField	10:1786	Theme=Light, State=Default
+06 — Entradas básicas	NousTextField	10:1800	Theme=Light, State=Focused
+06 — Entradas básicas	NousTextField	10:1812	Theme=Light, State=Error
+06 — Entradas básicas	NousTextField	10:1826	Theme=Light, State=Disabled
+06 — Entradas básicas	NousSearchBar	10:1880	Theme=Light, State=Empty
+06 — Entradas básicas	NousSearchBar	10:1896	Theme=Light, State=Filled
+06 — Entradas básicas	NousSwitch	10:1964	Theme=Light, State=Off
+06 — Entradas básicas	NousSwitch	10:1972	Theme=Light, State=On
+06 — Entradas básicas	NousSwitch	10:1980	Theme=Light, State=Disabled
+06 — Entradas básicas	NousCheckbox	10:2016	Theme=Light, State=Unchecked
+06 — Entradas básicas	NousCheckbox	10:2022	Theme=Light, State=Checked
+06 — Entradas básicas	NousCheckbox	10:2032	Theme=Light, State=Disabled
+06 — Entradas básicas	NousSlider	10:2062	Theme=Light, State=Default
+06 — Entradas básicas	NousSlider	10:2072	Theme=Light, State=Disabled
+07 — Conteúdo e controles especializados	NousRangeSlider	10:2117	Theme=Light, State=Default
+07 — Conteúdo e controles especializados	NousRangeSlider	10:2129	Theme=Light, State=Disabled
+07 — Conteúdo e controles especializados	NousSearchField	10:2177	Theme=Light, State=Empty
+07 — Conteúdo e controles especializados	NousSearchField	10:2195	Theme=Light, State=Filled
+07 — Conteúdo e controles especializados	NousSearchField	10:2215	Theme=Light, State=Loading
+07 — Conteúdo e controles especializados	NousListItem	10:2289	Theme=Light, State=Default
+07 — Conteúdo e controles especializados	NousListItem	10:2309	Theme=Light, State=Disabled
+07 — Conteúdo e controles especializados	NousMediaCard	10:2381	Theme=Light
+07 — Conteúdo e controles especializados	NousTooltip	10:2419	Theme=Light, State=Visible
+07 — Conteúdo e controles especializados	NousPermissionRationale	10:2457	Theme=Light
+07 — Conteúdo e controles especializados	NousCollapsingHeader	10:2507	Theme=Light, State=Expanded
+07 — Conteúdo e controles especializados	NousCollapsingHeader	10:2517	Theme=Light, State=Collapsed
+07 — Conteúdo e controles especializados	NousActionButton	10:2555	Theme=Light, Style=Primary, State=Default
+07 — Conteúdo e controles especializados	NousActionButton	10:2561	Theme=Light, Style=Primary, State=Loading
+07 — Conteúdo e controles especializados	NousActionButton	10:2569	Theme=Light, Style=Primary, State=Disabled
+07 — Conteúdo e controles especializados	NousActionButton	10:2575	Theme=Light, Style=Tonal, State=Default
+07 — Conteúdo e controles especializados	NousActionButton	10:2581	Theme=Light, Style=Tonal, State=Loading
+07 — Conteúdo e controles especializados	NousActionButton	10:2589	Theme=Light, Style=Tonal, State=Disabled
+07 — Conteúdo e controles especializados	NousActionButton	10:2595	Theme=Light, Style=Destructive, State=Default
+07 — Conteúdo e controles especializados	NousActionButton	10:2601	Theme=Light, Style=Destructive, State=Loading
+07 — Conteúdo e controles especializados	NousActionButton	10:2609	Theme=Light, Style=Destructive, State=Disabled
+08 — Navegação básica	NousNavigationBar	10:2642	Theme=Light, Selection=First
+08 — Navegação básica	NousNavigationBar	10:2670	Theme=Light, Selection=Second
+08 — Navegação básica	NousNavigationBar	10:2698	Theme=Light, Selection=Third
+08 — Navegação básica	NousToolbar	10:2794	Theme=Light
+08 — Navegação básica	NousTabBar	10:2848	Theme=Light, Selection=First
+08 — Navegação básica	NousTabBar	10:2870	Theme=Light, Selection=Second
+08 — Navegação básica	NousTabBar	10:2892	Theme=Light, Selection=Third
+09 — Estados e feedback semântico	NousStatusBadge	10:2973	Theme=Light, Status=Success
+09 — Estados e feedback semântico	NousStatusBadge	10:2981	Theme=Light, Status=Warning
+09 — Estados e feedback semântico	NousStatusBadge	10:2989	Theme=Light, Status=Error
+09 — Estados e feedback semântico	NousStatusBadge	10:2997	Theme=Light, Status=Info
+09 — Estados e feedback semântico	NousBanner	10:3033	Theme=Light, Status=Info
+09 — Estados e feedback semântico	NousBanner	10:3047	Theme=Light, Status=Success
+09 — Estados e feedback semântico	NousBanner	10:3061	Theme=Light, Status=Warning
+09 — Estados e feedback semântico	NousBanner	10:3075	Theme=Light, Status=Error
+09 — Estados e feedback semântico	NousErrorState	10:3129	Theme=Light
+09 — Estados e feedback semântico	NousSkeleton	10:3171	Theme=Light
+09 — Estados e feedback semântico	NousExpandableCard	10:3205	Theme=Light, State=Collapsed
+09 — Estados e feedback semântico	NousExpandableCard	10:3217	Theme=Light, State=Expanded
+09 — Estados e feedback semântico	NousBottomActionBar	10:3273	Theme=Light
+10 — Superfícies e overlays	NousCard	10:3310	Theme=Light
+10 — Superfícies e overlays	NousOptionSurface	10:3336	Theme=Light, State=Unselected
+10 — Superfícies e overlays	NousOptionSurface	10:3346	Theme=Light, State=Selected
+10 — Superfícies e overlays	NousOptionSurface	10:3358	Theme=Light, State=Disabled
+10 — Superfícies e overlays	NousDropdownMenu	10:3400	Theme=Light
+10 — Superfícies e overlays	NousSheet	10:3466	Theme=Light
+11 — Controles Spatial	SpatialPrecisionDial	10:3531	Theme=Light, State=Default
+11 — Controles Spatial	SpatialPrecisionDial	10:3559	Theme=Light, State=Minimum
+11 — Controles Spatial	SpatialPrecisionDial	10:3587	Theme=Light, State=Maximum
+11 — Controles Spatial	SpatialComposer	10:3683	Theme=Light, State=Empty
+11 — Controles Spatial	SpatialComposer	10:3709	Theme=Light, State=Filled
+11 — Controles Spatial	SpatialCompactComposer	10:3799	Theme=Light, State=Empty
+11 — Controles Spatial	SpatialCompactComposer	10:3817	Theme=Light, State=Filled
+11 — Controles Spatial	SpatialPrecisionSlider	10:3883	Theme=Light, State=Default
+11 — Controles Spatial	SpatialPrecisionSlider	10:3913	Theme=Light, State=Disabled
+12 — Fundações Spatial	SpatialSurface	10:4018	Theme=Light, Material=Paper, Finish=Smooth
+12 — Fundações Spatial	SpatialSurface	10:4036	Theme=Light, Material=Porcelain, Finish=Satin
+12 — Fundações Spatial	SpatialSurface	10:4054	Theme=Light, Material=Frost, Finish=Default
+12 — Fundações Spatial	SpatialSurface	10:4072	Theme=Light, Material=Optical, Finish=Default
+12 — Fundações Spatial	SpatialSurface	10:4090	Theme=Light, Material=Graphite, Finish=Default
+12 — Fundações Spatial	SpatialSurface	10:4108	Theme=Light, Material=Mineral, Finish=Default
+12 — Fundações Spatial	SpatialSurface	38:2166	Theme=Light, Material=Paper, Finish=FineGrain
+12 — Fundações Spatial	SpatialSurface	38:2175	Theme=Light, Material=Paper, Finish=Fiber
+12 — Fundações Spatial	SpatialSurface	38:2184	Theme=Light, Material=Porcelain, Finish=Matte
+12 — Fundações Spatial	SpatialSurface	38:2193	Theme=Light, Material=Porcelain, Finish=Glazed
+12 — Fundações Spatial	SpatialSurface	46:2296	Theme=Light, Material=Paper, Finish=Laid
+12 — Fundações Spatial	SpatialSurface	46:2306	Theme=Light, Material=Paper, Finish=Pressed
+12 — Fundações Spatial	SpatialEditorialHeader	10:4174	Theme=Light
+12 — Fundações Spatial	SpatialMetadata	10:4204	Theme=Light
+13 — Navegação Spatial	SpatialSplitBar	10:4233	Theme=Light
+13 — Navegação Spatial	SpatialDock	10:4311	Theme=Light, Layout=Expanded
+13 — Navegação Spatial	SpatialDock	10:4339	Theme=Light, Layout=Compact
+13 — Navegação Spatial	SpatialDock	10:4355	Theme=Light, Layout=Vertical
+13 — Navegação Spatial	SpatialMorphMenu	10:4451	Theme=Light, State=Collapsed
+13 — Navegação Spatial	SpatialMorphMenu	10:4465	Theme=Light, State=Expanded
+13 — Navegação Spatial	SpatialContextCapsule	10:4571	Theme=Light
+14 — Padrões Spatial	SpatialScaffold	10:4632	Theme=Light
+14 — Padrões Spatial	SpatialDetentSheet	10:4754	Theme=Light, Detent=Partial
+14 — Padrões Spatial	SpatialDetentSheet	10:4784	Theme=Light, Detent=Expanded
+14 — Padrões Spatial	SpatialActionSheet	10:4922	Theme=Light
+14 — Padrões Spatial	SpatialEditorialGrid	10:4992	Theme=Light, Layout=SideBySide
+14 — Padrões Spatial	SpatialEditorialGrid	10:5014	Theme=Light, Layout=Stacked
+15 — Controle tátil	SpatialTactileSwitch	10:5095	Theme=Light, State=Off
+15 — Controle tátil	SpatialTactileSwitch	10:5111	Theme=Light, State=On
+15 — Controle tátil	SpatialTactileSwitch	10:5129	Theme=Light, State=Disabled
+16 — Materiais	NousGlassHost	10:5192	Theme=Light, Quality=Optical
+16 — Materiais	NousGlassHost	10:5210	Theme=Light, Quality=Opaque
+16 — Materiais	NousGlassSurface	10:5276	Theme=Light, Material=Solid
+16 — Materiais	NousGlassSurface	10:5294	Theme=Light, Material=Regular
+16 — Materiais	NousGlassSurface	10:5312	Theme=Light, Material=Thin
+16 — Materiais	NousGlassSurface	10:5330	Theme=Light, Material=Dense
+17 — Óptica	NousOpticalSurface	10:5399	Theme=Light, Profile=Paper
+17 — Óptica	NousOpticalSurface	10:5417	Theme=Light, Profile=Frost
+17 — Óptica	NousOpticalSurface	10:5435	Theme=Light, Profile=Clear
+17 — Óptica	NousOpticalSurface	10:5453	Theme=Light, Profile=Dense
+17 — Óptica	NousOpticalSurface	10:5471	Theme=Light, Profile=Ink
+18 — Padrões básicos	NousScreenHeader	10:5540	Theme=Light
+18 — Padrões básicos	NousSettingsGroup	10:5566	Theme=Light
+18 — Padrões básicos	NousSettingsSwitch	10:5640	Theme=Light, State=Off
+18 — Padrões básicos	NousSettingsSwitch	10:5654	Theme=Light, State=On
+18 — Padrões básicos	NousSettingsSwitch	10:5668	Theme=Light, State=Disabled
+18 — Padrões básicos	NousEmptyState	10:5722	Theme=Light
+18 — Padrões básicos	NousScaffold	10:5768	Theme=Light
+19 — Layout adaptativo	NousAdaptiveScaffold	10:5893	Theme=Light, Layout=Compact
+19 — Layout adaptativo	NousAdaptiveScaffold	10:5949	Theme=Light, Layout=Expanded
+01 — Ações e botões	NousButton	10:130	Theme=Dark, Style=Primary, State=Default
+01 — Ações e botões	NousButton	10:136	Theme=Dark, Style=Primary, State=Pressed
+01 — Ações e botões	NousButton	10:142	Theme=Dark, Style=Primary, State=Focused
+01 — Ações e botões	NousButton	10:148	Theme=Dark, Style=Primary, State=Disabled
+01 — Ações e botões	NousButton	10:154	Theme=Dark, Style=Secondary, State=Default
+01 — Ações e botões	NousButton	10:160	Theme=Dark, Style=Secondary, State=Pressed
+01 — Ações e botões	NousButton	10:166	Theme=Dark, Style=Secondary, State=Focused
+01 — Ações e botões	NousButton	10:172	Theme=Dark, Style=Secondary, State=Disabled
+01 — Ações e botões	NousButton	10:178	Theme=Dark, Style=Text, State=Default
+01 — Ações e botões	NousButton	10:184	Theme=Dark, Style=Text, State=Pressed
+01 — Ações e botões	NousButton	10:190	Theme=Dark, Style=Text, State=Focused
+01 — Ações e botões	NousButton	10:196	Theme=Dark, Style=Text, State=Disabled
+01 — Ações e botões	NousIconButton	10:227	Theme=Dark, State=Default
+01 — Ações e botões	NousIconButton	10:235	Theme=Dark, State=Pressed
+01 — Ações e botões	NousIconButton	10:243	Theme=Dark, State=Focused
+01 — Ações e botões	NousIconButton	10:251	Theme=Dark, State=Disabled
+01 — Ações e botões	NousFloatingButton	10:287	Theme=Dark, State=Default
+01 — Ações e botões	NousFloatingButton	10:295	Theme=Dark, State=Pressed
+02 — Controles adicionais	NousFloatingActionGroup	10:341	Theme=Dark
+02 — Controles adicionais	NousSettingsRow	10:391	Theme=Dark, State=Default
+02 — Controles adicionais	NousSettingsRow	10:405	Theme=Dark, State=Disabled
+02 — Controles adicionais	NousRadioGroup	10:466	Theme=Dark, Selection=None
+02 — Controles adicionais	NousRadioGroup	10:495	Theme=Dark, Selection=First
+02 — Controles adicionais	NousRadioGroup	10:525	Theme=Dark, Selection=Second
+03 — Navegação avançada	NousActionToolbar	10:624	Theme=Dark, State=Default
+03 — Navegação avançada	NousActionToolbar	10:646	Theme=Dark, State=Disabled
+03 — Navegação avançada	NousFloatingTopBar	10:722	Theme=Dark
+03 — Navegação avançada	NousSplitToolbar	10:776	Theme=Dark
+03 — Navegação avançada	NousSegmentedControl	10:847	Theme=Dark, Selection=First
+03 — Navegação avançada	NousSegmentedControl	10:867	Theme=Dark, Selection=Second
+03 — Navegação avançada	NousSegmentedControl	10:887	Theme=Dark, Selection=Third
+03 — Navegação avançada	NousAdaptiveNavigation	10:963	Theme=Dark, Layout=Horizontal
+03 — Navegação avançada	NousAdaptiveNavigation	10:991	Theme=Dark, Layout=Vertical
+03 — Navegação avançada	NousCommandPalette	10:1100	Theme=Dark, State=Empty
+03 — Navegação avançada	NousCommandPalette	10:1147	Theme=Dark, State=Filtered
+03 — Navegação avançada	NousContextualToolbar	10:1285	Theme=Dark
+04 — Entradas adicionais	NousChip	10:1337	Theme=Dark, State=Unselected
+04 — Entradas adicionais	NousChip	10:1345	Theme=Dark, State=Selected
+04 — Entradas adicionais	NousChip	10:1353	Theme=Dark, State=Disabled
+04 — Entradas adicionais	NousSelectField	10:1388	Theme=Dark, State=Default
+04 — Entradas adicionais	NousSelectField	10:1413	Theme=Dark, State=Open
+04 — Entradas adicionais	NousSelectField	10:1439	Theme=Dark, State=Disabled
+04 — Entradas adicionais	NousStepper	10:1502	Theme=Dark, State=Default
+04 — Entradas adicionais	NousStepper	10:1518	Theme=Dark, State=Minimum
+04 — Entradas adicionais	NousStepper	10:1534	Theme=Dark, State=Maximum
+04 — Entradas adicionais	NousPasswordField	10:1594	Theme=Dark, State=Hidden
+04 — Entradas adicionais	NousPasswordField	10:1610	Theme=Dark, State=Visible
+04 — Entradas adicionais	NousPasswordField	10:1627	Theme=Dark, State=Disabled
+05 — Feedback	NousDialog	10:1694	Theme=Dark
+05 — Feedback	NousSnackbar	10:1735	Theme=Dark
+05 — Feedback	NousProgress	10:1761	Theme=Dark
+06 — Entradas básicas	NousTextField	10:1793	Theme=Dark, State=Default
+06 — Entradas básicas	NousTextField	10:1806	Theme=Dark, State=Focused
+06 — Entradas básicas	NousTextField	10:1819	Theme=Dark, State=Error
+06 — Entradas básicas	NousTextField	10:1833	Theme=Dark, State=Disabled
+06 — Entradas básicas	NousSearchBar	10:1888	Theme=Dark, State=Empty
+06 — Entradas básicas	NousSearchBar	10:1906	Theme=Dark, State=Filled
+06 — Entradas básicas	NousSwitch	10:1968	Theme=Dark, State=Off
+06 — Entradas básicas	NousSwitch	10:1976	Theme=Dark, State=On
+06 — Entradas básicas	NousSwitch	10:1984	Theme=Dark, State=Disabled
+06 — Entradas básicas	NousCheckbox	10:2019	Theme=Dark, State=Unchecked
+06 — Entradas básicas	NousCheckbox	10:2027	Theme=Dark, State=Checked
+06 — Entradas básicas	NousCheckbox	10:2035	Theme=Dark, State=Disabled
+06 — Entradas básicas	NousSlider	10:2067	Theme=Dark, State=Default
+06 — Entradas básicas	NousSlider	10:2077	Theme=Dark, State=Disabled
+07 — Conteúdo e controles especializados	NousRangeSlider	10:2123	Theme=Dark, State=Default
+07 — Conteúdo e controles especializados	NousRangeSlider	10:2135	Theme=Dark, State=Disabled
+07 — Conteúdo e controles especializados	NousSearchField	10:2186	Theme=Dark, State=Empty
+07 — Conteúdo e controles especializados	NousSearchField	10:2205	Theme=Dark, State=Filled
+07 — Conteúdo e controles especializados	NousSearchField	10:2226	Theme=Dark, State=Loading
+07 — Conteúdo e controles especializados	NousListItem	10:2299	Theme=Dark, State=Default
+07 — Conteúdo e controles especializados	NousListItem	10:2319	Theme=Dark, State=Disabled
+07 — Conteúdo e controles especializados	NousMediaCard	10:2388	Theme=Dark
+07 — Conteúdo e controles especializados	NousTooltip	10:2426	Theme=Dark, State=Visible
+07 — Conteúdo e controles especializados	NousPermissionRationale	10:2467	Theme=Dark
+07 — Conteúdo e controles especializados	NousCollapsingHeader	10:2512	Theme=Dark, State=Expanded
+07 — Conteúdo e controles especializados	NousCollapsingHeader	10:2521	Theme=Dark, State=Collapsed
+07 — Conteúdo e controles especializados	NousActionButton	10:2558	Theme=Dark, Style=Primary, State=Default
+07 — Conteúdo e controles especializados	NousActionButton	10:2565	Theme=Dark, Style=Primary, State=Loading
+07 — Conteúdo e controles especializados	NousActionButton	10:2572	Theme=Dark, Style=Primary, State=Disabled
+07 — Conteúdo e controles especializados	NousActionButton	10:2578	Theme=Dark, Style=Tonal, State=Default
+07 — Conteúdo e controles especializados	NousActionButton	10:2585	Theme=Dark, Style=Tonal, State=Loading
+07 — Conteúdo e controles especializados	NousActionButton	10:2592	Theme=Dark, Style=Tonal, State=Disabled
+07 — Conteúdo e controles especializados	NousActionButton	10:2598	Theme=Dark, Style=Destructive, State=Default
+07 — Conteúdo e controles especializados	NousActionButton	10:2605	Theme=Dark, Style=Destructive, State=Loading
+07 — Conteúdo e controles especializados	NousActionButton	10:2612	Theme=Dark, Style=Destructive, State=Disabled
+08 — Navegação básica	NousNavigationBar	10:2656	Theme=Dark, Selection=First
+08 — Navegação básica	NousNavigationBar	10:2684	Theme=Dark, Selection=Second
+08 — Navegação básica	NousNavigationBar	10:2712	Theme=Dark, Selection=Third
+08 — Navegação básica	NousToolbar	10:2805	Theme=Dark
+08 — Navegação básica	NousTabBar	10:2859	Theme=Dark, Selection=First
+08 — Navegação básica	NousTabBar	10:2881	Theme=Dark, Selection=Second
+08 — Navegação básica	NousTabBar	10:2903	Theme=Dark, Selection=Third
+09 — Estados e feedback semântico	NousStatusBadge	10:2977	Theme=Dark, Status=Success
+09 — Estados e feedback semântico	NousStatusBadge	10:2985	Theme=Dark, Status=Warning
+09 — Estados e feedback semântico	NousStatusBadge	10:2993	Theme=Dark, Status=Error
+09 — Estados e feedback semântico	NousStatusBadge	10:3001	Theme=Dark, Status=Info
+09 — Estados e feedback semântico	NousBanner	10:3040	Theme=Dark, Status=Info
+09 — Estados e feedback semântico	NousBanner	10:3054	Theme=Dark, Status=Success
+09 — Estados e feedback semântico	NousBanner	10:3068	Theme=Dark, Status=Warning
+09 — Estados e feedback semântico	NousBanner	10:3082	Theme=Dark, Status=Error
+09 — Estados e feedback semântico	NousErrorState	10:3137	Theme=Dark
+09 — Estados e feedback semântico	NousSkeleton	10:3177	Theme=Dark
+09 — Estados e feedback semântico	NousExpandableCard	10:3211	Theme=Dark, State=Collapsed
+09 — Estados e feedback semântico	NousExpandableCard	10:3225	Theme=Dark, State=Expanded
+09 — Estados e feedback semântico	NousBottomActionBar	10:3279	Theme=Dark
+10 — Superfícies e overlays	NousCard	10:3314	Theme=Dark
+10 — Superfícies e overlays	NousOptionSurface	10:3341	Theme=Dark, State=Unselected
+10 — Superfícies e overlays	NousOptionSurface	10:3352	Theme=Dark, State=Selected
+10 — Superfícies e overlays	NousOptionSurface	10:3363	Theme=Dark, State=Disabled
+10 — Superfícies e overlays	NousDropdownMenu	10:3414	Theme=Dark
+10 — Superfícies e overlays	NousSheet	10:3479	Theme=Dark
+11 — Controles Spatial	SpatialPrecisionDial	10:3545	Theme=Dark, State=Default
+11 — Controles Spatial	SpatialPrecisionDial	10:3573	Theme=Dark, State=Minimum
+11 — Controles Spatial	SpatialPrecisionDial	10:3601	Theme=Dark, State=Maximum
+11 — Controles Spatial	SpatialComposer	10:3696	Theme=Dark, State=Empty
+11 — Controles Spatial	SpatialComposer	10:3722	Theme=Dark, State=Filled
+11 — Controles Spatial	SpatialCompactComposer	10:3808	Theme=Dark, State=Empty
+11 — Controles Spatial	SpatialCompactComposer	10:3826	Theme=Dark, State=Filled
+11 — Controles Spatial	SpatialPrecisionSlider	10:3898	Theme=Dark, State=Default
+11 — Controles Spatial	SpatialPrecisionSlider	10:3928	Theme=Dark, State=Disabled
+12 — Fundações Spatial	SpatialSurface	10:4027	Theme=Dark, Material=Paper, Finish=Smooth
+12 — Fundações Spatial	SpatialSurface	10:4045	Theme=Dark, Material=Porcelain, Finish=Satin
+12 — Fundações Spatial	SpatialSurface	10:4063	Theme=Dark, Material=Frost, Finish=Default
+12 — Fundações Spatial	SpatialSurface	10:4081	Theme=Dark, Material=Optical, Finish=Default
+12 — Fundações Spatial	SpatialSurface	10:4099	Theme=Dark, Material=Graphite, Finish=Default
+12 — Fundações Spatial	SpatialSurface	10:4117	Theme=Dark, Material=Mineral, Finish=Default
+12 — Fundações Spatial	SpatialSurface	38:2202	Theme=Dark, Material=Paper, Finish=FineGrain
+12 — Fundações Spatial	SpatialSurface	38:2211	Theme=Dark, Material=Paper, Finish=Fiber
+12 — Fundações Spatial	SpatialSurface	38:2220	Theme=Dark, Material=Porcelain, Finish=Matte
+12 — Fundações Spatial	SpatialSurface	38:2229	Theme=Dark, Material=Porcelain, Finish=Glazed
+12 — Fundações Spatial	SpatialSurface	46:2316	Theme=Dark, Material=Paper, Finish=Laid
+12 — Fundações Spatial	SpatialSurface	46:2326	Theme=Dark, Material=Paper, Finish=Pressed
+12 — Fundações Spatial	SpatialEditorialHeader	10:4179	Theme=Dark
+12 — Fundações Spatial	SpatialMetadata	10:4208	Theme=Dark
+13 — Navegação Spatial	SpatialSplitBar	10:4250	Theme=Dark
+13 — Navegação Spatial	SpatialDock	10:4325	Theme=Dark, Layout=Expanded
+13 — Navegação Spatial	SpatialDock	10:4347	Theme=Dark, Layout=Compact
+13 — Navegação Spatial	SpatialDock	10:4369	Theme=Dark, Layout=Vertical
+13 — Navegação Spatial	SpatialMorphMenu	10:4458	Theme=Dark, State=Collapsed
+13 — Navegação Spatial	SpatialMorphMenu	10:4485	Theme=Dark, State=Expanded
+13 — Navegação Spatial	SpatialContextCapsule	10:4583	Theme=Dark
+14 — Padrões Spatial	SpatialScaffold	10:4660	Theme=Dark
+14 — Padrões Spatial	SpatialDetentSheet	10:4769	Theme=Dark, Detent=Partial
+14 — Padrões Spatial	SpatialDetentSheet	10:4808	Theme=Dark, Detent=Expanded
+14 — Padrões Spatial	SpatialActionSheet	10:4937	Theme=Dark
+14 — Padrões Spatial	SpatialEditorialGrid	10:5003	Theme=Dark, Layout=SideBySide
+14 — Padrões Spatial	SpatialEditorialGrid	10:5025	Theme=Dark, Layout=Stacked
+15 — Controle tátil	SpatialTactileSwitch	10:5103	Theme=Dark, State=Off
+15 — Controle tátil	SpatialTactileSwitch	10:5120	Theme=Dark, State=On
+15 — Controle tátil	SpatialTactileSwitch	10:5137	Theme=Dark, State=Disabled
+16 — Materiais	NousGlassHost	10:5201	Theme=Dark, Quality=Optical
+16 — Materiais	NousGlassHost	10:5219	Theme=Dark, Quality=Opaque
+16 — Materiais	NousGlassSurface	10:5285	Theme=Dark, Material=Solid
+16 — Materiais	NousGlassSurface	10:5303	Theme=Dark, Material=Regular
+16 — Materiais	NousGlassSurface	10:5321	Theme=Dark, Material=Thin
+16 — Materiais	NousGlassSurface	10:5339	Theme=Dark, Material=Dense
+17 — Óptica	NousOpticalSurface	10:5408	Theme=Dark, Profile=Paper
+17 — Óptica	NousOpticalSurface	10:5426	Theme=Dark, Profile=Frost
+17 — Óptica	NousOpticalSurface	10:5444	Theme=Dark, Profile=Clear
+17 — Óptica	NousOpticalSurface	10:5462	Theme=Dark, Profile=Dense
+17 — Óptica	NousOpticalSurface	10:5480	Theme=Dark, Profile=Ink
+18 — Padrões básicos	NousScreenHeader	10:5544	Theme=Dark
+18 — Padrões básicos	NousSettingsGroup	10:5582	Theme=Dark
+18 — Padrões básicos	NousSettingsSwitch	10:5647	Theme=Dark, State=Off
+18 — Padrões básicos	NousSettingsSwitch	10:5661	Theme=Dark, State=On
+18 — Padrões básicos	NousSettingsSwitch	10:5675	Theme=Dark, State=Disabled
+18 — Padrões básicos	NousEmptyState	10:5731	Theme=Dark
+18 — Padrões básicos	NousScaffold	10:5796	Theme=Dark
+19 — Layout adaptativo	NousAdaptiveScaffold	10:5921	Theme=Dark, Layout=Compact
+19 — Layout adaptativo	NousAdaptiveScaffold	10:5973	Theme=Dark, Layout=Expanded
