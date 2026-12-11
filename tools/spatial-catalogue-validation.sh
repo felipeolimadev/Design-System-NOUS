@@ -11,8 +11,22 @@ adb shell am instrument -w -r -e class "$pkg.ContinuousCatalogueTest" "$runner" 
 if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-instrumentation.txt; then
   status=1
 fi
+# Exercise real windows separately, without clearing the first suite's captures.
+adb shell am force-stop "$pkg"
+adb shell am instrument -w -r -e class "$pkg.CatalogueOverlayTest" "$runner" 2>&1 |
+  tee captures/catalogue-overlay-instrumentation.txt || status=1
+if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-overlay-instrumentation.txt; then
+  status=1
+fi
+# Capture the R3.5 instrument changes from the actual launcher.
+adb shell am force-stop "$pkg"
+adb shell am instrument -w -r -e class "$pkg.CatalogueInstrumentCaptureTest" "$runner" 2>&1 |
+  tee captures/catalogue-instrument-capture.txt || status=1
+if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-instrument-capture.txt; then
+  status=1
+fi
 for theme in light dark; do
-  for specimen in button-default button-pressed-reference button-focused-reference button-disabled field-error switch-off switch-on switch-disabled card-collapsed card-expanded; do
+  for specimen in button-default button-pressed-reference button-focused-reference button-disabled field-error switch-off switch-on switch-disabled card-collapsed card-expanded overlay-select overlay-dialog overlay-permission-rationale overlay-menu overlay-sheet overlay-action-sheet slider-default slider-disabled range-default range-disabled; do
     name="$theme-$specimen"
     file="captures/catalogue/$name.png"
     if adb exec-out run-as "$pkg" cat "files/catalogue-review/$name.png" > "$file.partial" 2> "$file.stderr" &&
