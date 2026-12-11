@@ -69,6 +69,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_spatial_tokens.py'
           python3 -m unittest discover -s tools -p 'test_iconography_geometry.py'
           python3 -m unittest discover -s tools -p 'test_content_kit.py'
+          python3 tools/generate_content_vectors.py --check
           python3 -m unittest discover -s tools -p 'test_token_boundary.py'
           python3 -m unittest discover -s tools -p 'test_font_scale_restoration.py'
           python3 -m unittest discover -s tools -p 'test_figma_token_handoff.py'
@@ -99,6 +100,7 @@ jobs:
           python3 tools/spatial-review.py
           python3 -m unittest discover -s tools -p 'test_p0_clock_motion.py'
           python3 tools/p0_clock_motion.py captures/clock-motion captures/clock-motion-review.json
+          python3 tools/visual_diff.py /nonexistent/content-kit-baseline captures/content-kit content-kit-diffs
       - name: Inventory neutral family evidence
         if: always() && inputs.scope == 'full'
         run: |

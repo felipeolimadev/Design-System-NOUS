@@ -2,5 +2,6 @@
     <application>
         <!-- Synthetic review fixture; excluded from release variants. -->
         <activity android:name=".LivingSelectionReviewActivity" android:exported="true" />
+        <activity android:name=".ContentKitReviewActivity" android:exported="false" />
     </application>
 </manifest>

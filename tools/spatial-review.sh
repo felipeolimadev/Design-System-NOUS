@@ -133,6 +133,21 @@ for variant in 0 1 2; do
     done
   done
 done
+# Debug-only neutral content kit, separate from the existing capture contracts.
+adb shell am force-stop "$pkg"
+adb shell am instrument -w -r -e class "$pkg.ContentKitReviewTest" "$runner" 2>&1 |
+  tee captures/content-kit-instrumentation.txt || status=1
+if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/content-kit-instrumentation.txt; then status=1; fi
+mkdir -p captures/content-kit
+for theme in light dark; do
+  for fixture in illustration crop-square crop-standard crop-wide crop-portrait contain loading empty unavailable; do
+    name="$theme-$fixture.png"
+    if ! adb exec-out run-as "$pkg" cat "files/content-kit-review/$name" > "captures/content-kit/$name" || ! test -s "captures/content-kit/$name"; then
+      echo "::error::Missing content kit capture: $name"
+      status=1
+    fi
+  done
+done
 # Exercise the actual catalogue launcher after the historical fixtures.
 # Keep its captures separate from the 63 sample fixtures per theme.
 bash tools/spatial-catalogue-validation.sh "$runner" || status=1

@@ -1,0 +1,14 @@
+<!-- Generated from crop-stress.svg; SHA256 feef75be04756398c9f4cbd17f30d91e0a582f6ad7be498f8a4d0cae79cfc162. Synthetic asset, not a screenshot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="480dp" android:height="320dp" android:viewportWidth="960" android:viewportHeight="640">
+    <path android:pathData="M0.0,0.0 H960.0 V640.0 H0.0 Z" android:fillColor="#20231E" />
+    <path android:pathData="M36.0,24.0 H924.0 A12.0,12.0 0 0,1 936.0,36.0 V604.0 A12.0,12.0 0 0,1 924.0,616.0 H36.0 A12.0,12.0 0 0,1 24.0,604.0 V36.0 A12.0,12.0 0 0,1 36.0,24.0 Z" android:fillColor="#00000000" android:strokeColor="#B8C99F" android:strokeWidth="4" />
+    <path android:pathData="M0 160H960 M0 480H960 M240 0V640 M720 0V640" android:fillColor="#000000" android:strokeColor="#737B6C" android:strokeWidth="2" />
+    <path android:pathData="M362.0,192.0 H598.0 A16.0,16.0 0 0,1 614.0,208.0 V432.0 A16.0,16.0 0 0,1 598.0,448.0 H362.0 A16.0,16.0 0 0,1 346.0,432.0 V208.0 A16.0,16.0 0 0,1 362.0,192.0 Z" android:fillColor="#F4F1E9" />
+    <path android:pathData="M398.0,320.0 A82.0,82.0 0 1,0 562.0,320.0 A82.0,82.0 0 1,0 398.0,320.0 Z" android:fillColor="#944E37" />
+    <path android:pathData="M446.0,320.0 A34.0,34.0 0 1,0 514.0,320.0 A34.0,34.0 0 1,0 446.0,320.0 Z" android:fillColor="#F4F1E9" />
+    <path android:pathData="M440 320H520 M480 280V360" android:fillColor="#000000" android:strokeColor="#252922" android:strokeWidth="4" />
+    <path android:pathData="M58.0,72.0 A14.0,14.0 0 1,0 86.0,72.0 A14.0,14.0 0 1,0 58.0,72.0 Z" android:fillColor="#B8C99F" />
+    <path android:pathData="M874.0,72.0 A14.0,14.0 0 1,0 902.0,72.0 A14.0,14.0 0 1,0 874.0,72.0 Z" android:fillColor="#B8C99F" />
+    <path android:pathData="M58.0,568.0 A14.0,14.0 0 1,0 86.0,568.0 A14.0,14.0 0 1,0 58.0,568.0 Z" android:fillColor="#B8C99F" />
+    <path android:pathData="M874.0,568.0 A14.0,14.0 0 1,0 902.0,568.0 A14.0,14.0 0 1,0 874.0,568.0 Z" android:fillColor="#B8C99F" />
+</vector>
