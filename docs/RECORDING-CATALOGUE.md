@@ -121,3 +121,7 @@ Cumulative device regression 48856160257 remains active on API29/31/35. Extend t
 ## P0-08 — editorial typography scale specimen (pending)
 
 Sample-only comparison now renders the 15 existing roles, bilingual content, long copy and technical numerals using current generated metrics. Three variants isolate mixed Source Serif/Manrope, Manrope regular headings and Manrope semibold headings. New instrumentation checks the real Android system font scale at 100/130/200, all roles, clipping and exact restoration, with paired light/dark captures. No shared component implementation or token values changed. Capture/run and visual review pending; no maturity credit or owner approval.
+
+## P0-08 — font provenance and optical sizing audit
+
+Binary inspection at source revision 904f185 confirmed direct glyph coverage for the 33 characters used by the PT-BR/EN specimen, SIL OFL license files in the library assets, Manrope wght 200–800 and Source Serif 4 wght 200–900 / opsz 8–60. The current loader only sets weight; explicit optical sizing is a candidate for the next isolated comparison, not yet approved for shared defaults. This is not a full Unicode coverage audit or an AAR packaging verification.

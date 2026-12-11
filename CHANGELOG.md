@@ -101,3 +101,4 @@
 - [reference-inline-maturity-indicator] [experiment/organic-spatial] **Melhorias:** Adicionado indicador compacto de completude no canto direito das abas de cada componente, vinculado ao mesmo cálculo da aba Maturidade, com atalho para os critérios. Validação estática das 71 páginas e navegação Chromium em 1440, 1024 e 390 px aprovada.
 
 - [reference-auto-pages-contract] [experiment/organic-spatial] **Melhorias:** Registrada publicação automática do portal após candidata WebAssembly aprovada e ampliados gatilhos para recursos, tokens, catálogo, documentação e maturidade. Preservados os gates de navegador, SHA e origem.
+- [p008-font-provenance-audit] [experiment/organic-spatial] **Auditoria:** Verificados hashes, eixos variáveis, cobertura dos 33 glifos do espécime PT-BR/EN e licenças OFL das fontes; identificado eixo `opsz` no Source Serif 4 para comparação isolada antes de qualquer mudança compartilhada.
