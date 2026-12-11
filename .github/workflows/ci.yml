@@ -39,6 +39,7 @@ jobs:
       - name: Validate generated tokens and guard
         run: |
           python3 tools/generate_tokens.py --check
+          python3 -m pip install Pillow==11.3.0
           python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Retrieve NOUS signing secrets from Bitwarden
         if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/experiment/organic-spatial') && github.event_name != 'pull_request'

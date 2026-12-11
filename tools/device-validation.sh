@@ -7,13 +7,26 @@ gradle :designsystem:assembleDebugAndroidTest
 apk="$(find designsystem/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)"
 test -n "$apk"
 adb install -r -t "$apk"
-runner="$(adb shell pm list instrumentation | tr -d '\r' | sed -n 's/^instrumentation:\(com\.felipeserver\.nous\.designsystem[^ ]*\) (target=.*$/\1/p' | head -n1)"
+# The screenshot belongs to targetContext, not necessarily the runner package.
+entry="$(adb shell pm list instrumentation | tr -d '\r' | sed -n '/^instrumentation:com\.felipeserver\.nous\.designsystem.* (target=/p' | head -n1)"
+runner="$(printf '%s\n' "$entry" | sed -n 's/^instrumentation:\([^ ]*\) (target=.*$/\1/p')"
+target="$(printf '%s\n' "$entry" | sed -n 's/^instrumentation:[^ ]* (target=\([^)]*\)).*$/\1/p')"
 test -n "$runner"
-pkg="${runner%%/*}"
+test -n "$target"
 mkdir -p captures
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.VisualFixtureTest "$runner" | tee captures/instrumentation.txt
-grep -Eq 'OK \(2 tests\)' captures/instrumentation.txt
+grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/instrumentation.txt
+status=0
 for name in editorial-light editorial-dark; do
-  adb exec-out run-as "$pkg" cat "/sdcard/Android/data/$pkg/files/nous-screenshots/$name.png" > "captures/$name.png"
-  test -s "captures/$name.png"
+  tmp="captures/$name.png.partial"
+  # Internal app-private storage works with run-as on debuggable targets.
+  # ADB can return error text with a successful transport exit status.
+  if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/$name-export.stderr" &&
+      python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+    mv "$tmp" "captures/$name.png"
+  else
+    echo "::error::Invalid or missing screenshot: $name"
+    status=1
+  fi
 done
+exit "$status"

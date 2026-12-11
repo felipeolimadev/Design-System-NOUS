@@ -78,6 +78,7 @@ jobs:
       - name: Compare approved golden files
         run: |
           python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tools -p 'test_visual_diff.py'
           python3 tools/visual_diff.py "visual-baselines/api-${{ matrix.api }}" captures diffs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,8 +1,19 @@
 #!/usr/bin/env python3
-"""Compare approved device-specific PNG baselines; never auto-approve captures."""
+"""Validate PNG captures and compare approved device-specific baselines."""
 import argparse
 from pathlib import Path
 from PIL import Image, ImageChops
+
+
+def load_png(path):
+    with Image.open(path) as image:
+        if image.format != "PNG":
+            raise ValueError("expected PNG format")
+        image.verify()
+    with Image.open(path) as image:
+        image.load()
+        return image.convert("RGB")
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -18,6 +29,15 @@ def main():
     expected = {f.name: f for f in args.baseline.glob("*.png")}
     if not actual:
         raise SystemExit("No candidate screenshots produced")
+    # Decode every candidate even when no approved golden exists.
+    for name, path in sorted(actual.items()):
+        try:
+            image = load_png(path)
+            print(f"{name}: valid PNG {image.width}x{image.height}")
+        except (OSError, ValueError, SyntaxError) as exc:
+            failures.append(f"{name}: invalid candidate PNG: {exc}")
+    if failures:
+        raise SystemExit("\n".join(failures))
     if not expected:
         print("No approved golden screenshots. Captures require visual review.")
         if args.require_baseline:
@@ -27,7 +47,11 @@ def main():
         if name not in expected or name not in actual:
             failures.append(name + ": missing expected/candidate screenshot")
             continue
-        a, b = Image.open(expected[name]).convert("RGB"), Image.open(actual[name]).convert("RGB")
+        try:
+            a, b = load_png(expected[name]), load_png(actual[name])
+        except (OSError, ValueError, SyntaxError) as exc:
+            failures.append(f"{name}: invalid comparison PNG: {exc}")
+            continue
         if a.size != b.size:
             failures.append(name + ": different dimensions")
             continue
@@ -40,6 +64,7 @@ def main():
             failures.append(name + ": visual difference above threshold")
     if failures:
         raise SystemExit("\n".join(failures))
+
 
 if __name__ == "__main__":
     main()

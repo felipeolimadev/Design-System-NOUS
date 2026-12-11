@@ -36,7 +36,8 @@ class VisualFixtureTest {
         compose.waitForIdle()
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val directory = requireNotNull(context.getExternalFilesDir("nous-screenshots"))
+        val directory = File(context.filesDir, "nous-screenshots")
+        check(directory.isDirectory || directory.mkdirs())
         File(directory, name + ".png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
     @Test fun light() = capture(false, "editorial-light")
