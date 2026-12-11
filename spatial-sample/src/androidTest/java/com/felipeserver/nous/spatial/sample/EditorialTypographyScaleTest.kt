@@ -103,6 +103,7 @@ class EditorialTypographyScaleTest {
     }
 
     @Test fun editorialScaleRemainsVisibleAt100130And200Percent() {
+        TechnicalNumeralChecks.verify(ui.activity.resources)
         val roles = listOf("displayLarge", "displayMedium", "displaySmall", "headlineLarge",
             "headlineMedium", "headlineSmall", "titleLarge", "titleMedium", "titleSmall",
             "bodyLarge", "bodyMedium", "bodySmall", "labelLarge", "labelMedium", "labelSmall", "numerals")

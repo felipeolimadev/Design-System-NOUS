@@ -908,3 +908,7 @@ Run [48877768501](https://github.com/felipeolimadev/Design-System-NOUS/actions/r
 ## P0-11 — preparação de contrato de composição
 
 [Gramática candidata](P0-COMPOSITION-GRAMMAR.md): três estudos A/B neutros e política aritmética com tokens existentes, cinco larguras, três escalas e LTR/RTL; 90 combinações verificadas e 5/5 testes passaram. P0-10 ainda REVIEW, sem promoção de API/tokens e sem implementar telas de apps. Capturas e comparação A/B reais dependem do gate geométrico. Matriz Android 48881340128 estava em testes JVM na consulta.
+
+## P0-09 — preparação de numerais técnicos
+
+[Auditoria de fontes incorporadas](P0-TECHNICAL-TYPOGRAPHY.md): Manrope/Source Serif 4 possuem GSUB tnum e todos os sinais técnicos amostrados; hashes e OFL existentes confirmados. Manrope padrão tem avanços proporcionais. Adicionado diagnóstico nativo de nove configurações à jornada tipográfica existente; execução Android pendente. Sem fonte nova ou alteração de produção, visual e maturidade. P0-08 ainda REVIEW; não promover política técnica. Matriz 48881340128 em instrumentação na consulta.
