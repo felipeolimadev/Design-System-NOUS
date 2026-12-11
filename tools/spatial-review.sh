@@ -38,6 +38,23 @@ capture_retry() {
   return 1
 }
 status=0
+# Explicitly run the shader compiler smoke test: the journey class selector
+# below would otherwise exclude it. API <33 has no RuntimeShader.
+sdk="$(adb shell getprop ro.build.version.sdk | tr -d '\r\n')"
+if [[ "$sdk" =~ ^[0-9]+$ ]]; then
+  if (( sdk >= 33 )); then
+    adb shell am instrument -w -r -e class com.felipeserver.nous.spatial.sample.ProceduralMaterialShaderTest "$runner" | tee captures/procedural-shader-instrumentation.txt || status=1
+    if ! grep -Eq 'OK \(1 test\)' captures/procedural-shader-instrumentation.txt; then
+      echo "::error::Procedural material shader compiler smoke test did not pass"
+      status=1
+    fi
+  else
+    printf 'NOT_APPLICABLE: RuntimeShader requires API 33+, device API %s\n' "$sdk" > captures/procedural-shader-instrumentation.txt
+  fi
+else
+  printf 'ERROR: invalid device SDK: %s\n' "$sdk" > captures/procedural-shader-instrumentation.txt
+  status=1
+fi
 for theme in light dark; do
   # The instrumentation selects and verifies the actual app palette using its preferences.
   # API29 devices may ignore cmd uimode night yes while charging.

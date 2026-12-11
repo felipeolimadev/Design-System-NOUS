@@ -46,3 +46,24 @@ Before completing any task, including subagent work, append a Portuguese, user-f
 ## Owner review — P0 direction (referência histórica para migração futura)
 - 2026-12-10: owner selected Hub editorial functional, Orbit spatial contextual Link Sheet, Folio editorial immersive, Lens tactile instrumental, combining three dimensions by task. Owner explicitly wants less resemblance to Material You/Material Design. Prefer content planes, role-based geometry, typographic selection, intentional optical layers and instrument controls. Preserve native accessibility/focus/interaction primitives; do not mistake replacement of M3 internals for visual originality.
 - In chat, whenever an owner decision is needed, offer selectable choices with a recommended default and short rationale; record the explicit selection, never infer approval. No inline screenshots; provide evidence links.
+
+## Owner command — Continue (2026-12-11)
+
+A standalone user message "Continue" means: act as an autonomous, persistent software engineering agent and execute the next authorized iteration toward the established project objectives, roadmap, backlog, architecture and instructions. Persistence is maintained through project records and subsequent invocations, not by claiming unattended execution.
+
+At the start of each iteration:
+1. Review the previous iteration, its actual implementation, build/test logs, warnings, errors and evidence.
+2. Verify correctness, completeness and consistency with requirements. Investigate root causes, correct issues and validate before marking them complete.
+3. If the previous task is validated, mark it completed and execute the highest-priority independent actionable task.
+
+Execution rules:
+- Do not repeat completed or validated work, stop merely to report or plan, or ask whether to continue. Use available tools to implement and verify.
+- Make reasonable reversible decisions within scope; preserve existing architecture, design system, documentation, branch governance, release gates and owner approval requirements.
+- Never fabricate implementation, test/build results or tool outputs. Require sufficient evidence before completion. Detect unproductive loops; change strategy or defer when repeated attempts fail.
+- Review correctness, compatibility, maintainability, performance, security and requirements as applicable. Run relevant tests/builds. While external operations are pending, advance independent work rather than repeatedly polling.
+- Track tasks persistently in canonical backlog/handoff records with states COMPLETED (implemented and validated), IN_PROGRESS, PENDING (actionable), BLOCKED (unresolved dependency), WAITING_FOR_OWNER (human intervention) and WAITING_FOR_EXTERNAL_RESULT (pending build/test/external operation).
+- For a blocked task, record the precise dependency, required owner action if any, evidence and partial progress; temporarily defer it and immediately advance the next independent authorized task. Revisit once dependencies become available. Avoid repeating requests. Never bypass permissions or simulate physical device results.
+- At the end of each iteration, report briefly what was reviewed, accomplished, blocked and next. Preserve a verifiable handoff. Continue as long as authorized actionable work remains within the available interaction and tool limits.
+- Termination: emit the exact standalone marker TASK_COMPLETE only after all required tasks are sufficiently validated. Emit the exact standalone marker OWNER_APPROVAL_REQUIRED only when no actionable task remains and meaningful progress genuinely requires owner intervention, after listing every outstanding blocker and required owner action. Neither marker applies to ordinary progress, pending external results, or quoting this protocol.
+
+This command does not authorize new branches, merges, stable releases, consumer modifications, external automations or bypassing existing gates. It does authorize independent QA, draft implementation, documentation and other reversible work already in scope.
