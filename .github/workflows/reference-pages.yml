@@ -1,5 +1,9 @@
 name: NOUS Reference Pages
 on:
+  workflow_run:
+    workflows: ["NOUS Reference Web candidate"]
+    types: [completed]
+    branches: [experiment/organic-spatial]
   workflow_dispatch:
     inputs:
       evidence_runs:
@@ -12,12 +16,22 @@ on:
         default: ''
 permissions:
   contents: read
+env:
+  WEB_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.web_candidate_run || '' }}
 concurrency:
   group: nous-reference-pages
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    outputs:
+      skip_deploy: ${{ steps.deployment_guard.outputs.skip }}
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.path == '.github/workflows/reference-web.yml'))
     # Playwright 1.56 supports Noble; ubuntu-latest moved to 26.04.
     runs-on: ubuntu-24.04
     permissions:
@@ -34,7 +48,7 @@ jobs:
       - run: python -m pip install Markdown==3.8.2 Pillow==11.3.0
       - name: Validate publication inputs
         env:
-          WEB_RUN: ${{ inputs.web_candidate_run }}
+          WEB_RUN: ${{ env.WEB_RUN_ID }}
           EVIDENCE_RUNS: ${{ inputs.evidence_runs }}
         run: |
           if [[ -n "$WEB_RUN" ]]; then
@@ -62,10 +76,10 @@ jobs:
             git push origin HEAD:experiment/organic-spatial
           fi
       - name: Download exact verified web candidate
-        if: inputs.web_candidate_run != ''
+        if: env.WEB_RUN_ID != '' && env.SKIP_DEPLOY != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          WEB_RUN: ${{ inputs.web_candidate_run }}
+          WEB_RUN: ${{ env.WEB_RUN_ID }}
         shell: bash
         run: |
           set -euo pipefail
@@ -81,6 +95,15 @@ jobs:
           jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .head_branch == "experiment/organic-spatial" and .path == ".github/workflows/reference-web.yml" and .head_repository.full_name == $repo and .repository.full_name == $repo' "$RUNNER_TEMP/web-run.json"
           expected="$(jq -er '.head_sha | select(test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/web-run.json")"
           current="$(git rev-parse HEAD)"
+          # Automated deployments are forward-only; never roll back a newer public snapshot.
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_run" ]]; then
+            published="$(curl -fsSL --retry 2 'https://felipeolimadev.github.io/Design-System-NOUS/catalogue.json' | jq -er '.sha | select(test("^[0-9a-f]{40}$"))')"
+            if [[ "$published" != "$expected" ]] && git merge-base --is-ancestor "$expected" "$published"; then
+              echo "A newer candidate is already public; skip deployment."
+              echo "SKIP_DEPLOY=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          fi
           git merge-base --is-ancestor "$expected" "$current" || { echo "::error::Candidate SHA is not in experimental branch history"; exit 1; }
           # Publish a coherent, immutable snapshot; concurrent agents can advance HEAD.
           echo "Publishing candidate $expected (current experimental HEAD $current)"
@@ -91,17 +114,17 @@ jobs:
           python tools/build_reference.py --sha "$expected" --out _reference --playground "$RUNNER_TEMP/web-candidate/runtime"
           python tools/test_reference_site.py _reference
       - name: Build and verify static reference
-        if: inputs.web_candidate_run == ''
+        if: env.WEB_RUN_ID == ''
         run: |
           python tools/build_reference.py --sha "$(git rev-parse HEAD)" --out _reference
           python tools/test_reference_site.py _reference
       - name: Install browser for runtime validation
-        if: inputs.web_candidate_run != ''
+        if: env.WEB_RUN_ID != '' && env.SKIP_DEPLOY != 'true'
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --with-deps chromium
       - name: Validate deployed-path runtime in Chromium
-        if: inputs.web_candidate_run != ''
+        if: env.WEB_RUN_ID != '' && env.SKIP_DEPLOY != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -196,16 +219,21 @@ jobs:
                   browser.close()
           PY
       - uses: actions/upload-artifact@v7
-        if: always() && inputs.web_candidate_run != ''
+        if: always() && env.WEB_RUN_ID != ''
         with:
           name: reference-web-browser-evidence
           path: ${{ runner.temp }}/web-evidence/
           if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v4
+        if: env.SKIP_DEPLOY != 'true'
         with:
           path: _reference
+      - name: Record deployment guard
+        id: deployment_guard
+        run: echo "skip=${SKIP_DEPLOY:-false}" >> "$GITHUB_OUTPUT"
   deploy:
     needs: build
+    if: needs.build.outputs.skip_deploy != 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
