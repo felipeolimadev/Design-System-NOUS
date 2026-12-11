@@ -27,7 +27,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asAndroidCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -232,7 +232,7 @@ private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: R
                         drawRect(base)
                         if (shader != null) drawIntoCanvas { canvas ->
                             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader }
-                            canvas.asAndroidCanvas().drawRect(0f, 0f, size.width, size.height, paint)
+                            canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
                         }
                         if (high > 0f || low > 0f) {
                             val glaze = if (raised) arrayOf(0f to Color.White.copy(alpha = high),
