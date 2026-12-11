@@ -1,0 +1,253 @@
+diff --git a/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt b/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt
+index 9afc593ea286..970f5314b7fb 100644
+--- a/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt
++++ b/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt
+@@ -27,6 +27,9 @@
+ import com.felipeserver.nous.designsystem.foundation.*
+ import com.felipeserver.nous.designsystem.iconography.NousIcons
+ import com.felipeserver.nous.designsystem.iconography.NousSymbols
++import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
++import com.felipeserver.nous.designsystem.spatial.SpatialMotionPhase
++import com.felipeserver.nous.designsystem.spatial.spatialMotionSpec
+ 
+ /** Enabled fields need a functional outline; disabled and decorative roles remain separate. */
+ internal fun nousUnfocusedFieldBorder(palette: NousPalette, forced: Boolean): Color =
+@@ -64,22 +67,55 @@
+         trailingIcon = clear,singleLine = true, shape = NousShapes.control,colors=nousFieldColors())
+ }
+ @Composable
+-internal fun NousSwitchTrack(checked:Boolean, enabled:Boolean) {
+-    val p=NousColors.current
+-    val reduced=LocalReduceMotion.current
+-    val track by animateColorAsState(if(!enabled)p.muted else if(checked)p.olive else p.muted,
+-        animationSpec=if(reduced)snap() else tween(180),label="NOUS switch pigment")
+-    val position by animateDpAsState(if(checked)25.dp else 3.dp,
+-        animationSpec=if(reduced)snap() else tween(180),label="NOUS switch thumb")
+-    Box(Modifier.size(54.dp,32.dp).background(Brush.verticalGradient(listOf(
+-        Color.Black.copy(alpha=.065f).compositeOver(track),track)),CircleShape)
+-        .border(1.dp,if(enabled)p.secondary else p.border,CircleShape)) {
+-        Surface(Modifier.align(Alignment.CenterStart).offset(x=position).size(26.dp),
+-            shape=CircleShape,color=if(checked)p.canvas else p.surface,
+-            contentColor=p.ink,shadowElevation=if(enabled)2.dp else 0.dp) {
+-            Box(contentAlignment=Alignment.Center) {
+-                if(checked) Icon(NousSymbols.Check,null,Modifier.size(16.dp))
+-                else Box(Modifier.size(8.dp).border(1.dp,p.secondary,CircleShape))
++internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, tactile: Boolean = false) {
++    val p = NousColors.current
++    val reduced = LocalReduceMotion.current
++    val defaultDuration = 180
++    val width = 54.dp
++    val height = 32.dp
++    val thumbSize = 26.dp
++    val inset = (height - thumbSize) / 2
++    val targetTrack = if (enabled && checked) p.olive else p.muted
++    val track by animateColorAsState(
++        targetTrack,
++        animationSpec = if (tactile) spatialMotionSpec(SpatialMotionPhase.Feedback)
++            else if (reduced) snap() else tween(defaultDuration),
++        label = "NOUS switch pigment"
++    )
++    val position by animateDpAsState(
++        if (checked) width - thumbSize - inset else inset,
++        animationSpec = if (tactile) spatialMotionSpec(SpatialMotionPhase.Feedback)
++            else if (reduced) snap() else tween(defaultDuration),
++        label = "NOUS switch detent"
++    )
++    // Preserve the spatial palette fallback; only use black/white when neither
++    // semantic palette option provides the non-text contrast of the checked cue.
++    val thumbColor = when {
++        !checked -> p.surface
++        SpatialFinishPolicy.contrast(p.canvas, targetTrack) >= 3f -> p.canvas
++        SpatialFinishPolicy.contrast(p.surface, targetTrack) >= 3f -> p.surface
++        else -> listOf(p.ink, Color.Black, Color.White)
++            .maxBy { SpatialFinishPolicy.contrast(it, targetTrack) }
++    }
++    val glyph = when {
++        SpatialFinishPolicy.contrast(p.ink, thumbColor) >= 3f -> p.ink
++        SpatialFinishPolicy.contrast(p.canvas, thumbColor) >= 3f -> p.canvas
++        else -> listOf(Color.Black, Color.White)
++            .maxBy { SpatialFinishPolicy.contrast(it, thumbColor) }
++    }
++    val ring = if (!tactile && SpatialFinishPolicy.contrast(p.secondary, thumbColor) >= 3f)
++        p.secondary else glyph
++    val top = Color.Black.copy(alpha = if (tactile) .10f else .065f).compositeOver(track)
++    Box(Modifier.size(width, height)
++        .background(Brush.verticalGradient(listOf(top, track)), CircleShape)
++        .border(1.dp, if (enabled) p.secondary else p.border, CircleShape)) {
++        // CenterStart and offset(x) are both logical: do not negate x in RTL.
++        Surface(Modifier.align(Alignment.CenterStart).offset(x = position).size(thumbSize),
++            shape = CircleShape, color = thumbColor, contentColor = glyph,
++            shadowElevation = if (enabled) 2.dp else 0.dp) {
++            Box(contentAlignment = Alignment.Center) {
++                if (checked) Icon(NousSymbols.Check, null, Modifier.size(16.dp))
++                else Box(Modifier.size(if (tactile) 9.dp else 8.dp).border(1.dp, ring, CircleShape))
+             }
+         }
+     }
+diff --git a/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousAdditionalControls.kt b/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousAdditionalControls.kt
+index e03910dc6c4a..5d063a845292 100644
+--- a/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousAdditionalControls.kt
++++ b/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousAdditionalControls.kt
+@@ -11,6 +11,9 @@
+ import androidx.compose.runtime.Composable
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.text.TextStyle
++import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.semantics.Role
+ import com.felipeserver.nous.designsystem.foundation.*
+ import com.felipeserver.nous.designsystem.materials.*
+@@ -25,11 +28,29 @@
+ @Composable
+ fun NousSettingsRow(title: String, modifier: Modifier = Modifier, description: String? = null,
+                     trailing: @Composable () -> Unit = {}) {
+-    Row(modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget),
++    SettingsLine(title, description, modifier,
++        titleColor = if (LocalNousSpecimenState.current == "Disabled") NousColors.Secondary else NousColors.Ink,
++        trailing = trailing)
++}
++
++/** Shared row layout. Interaction belongs to the caller; the trailing drawing is decorative
++ * when used by SettingsToggle. Preserve the standalone row's non-interactive contract. */
++@Composable
++internal fun SettingsLine(title: String, description: String?, modifier: Modifier,
++    interaction: Modifier = Modifier,
++    titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
++    titleColor: Color = NousColors.Ink,
++    minHeight: Dp = NousSpacing.touchTarget,
++    verticalPadding: Dp = 0.dp,
++    horizontalSpacing: Dp = NousSpacing.md,
++    descriptionSpacing: Dp = 0.dp,
++    trailing: @Composable () -> Unit) {
++    Row(modifier.fillMaxWidth().heightIn(min = minHeight)
++        .then(interaction).padding(vertical = verticalPadding),
+         verticalAlignment = Alignment.CenterVertically,
+-        horizontalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
+-        Column(Modifier.weight(1f)) {
+-            Text(title, style = MaterialTheme.typography.titleMedium, color=if(LocalNousSpecimenState.current=="Disabled")NousColors.Secondary else NousColors.Ink)
++        horizontalArrangement = Arrangement.spacedBy(horizontalSpacing)) {
++        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(descriptionSpacing)) {
++            Text(title, style = titleStyle, color = titleColor)
+             description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = NousColors.Secondary) }
+         }
+         trailing()
+diff --git a/designsystem/src/main/java/com/felipeserver/nous/designsystem/patterns/NousPatterns.kt b/designsystem/src/main/java/com/felipeserver/nous/designsystem/patterns/NousPatterns.kt
+index fe6f4da675e4..7a1a364f82e6 100644
+--- a/designsystem/src/main/java/com/felipeserver/nous/designsystem/patterns/NousPatterns.kt
++++ b/designsystem/src/main/java/com/felipeserver/nous/designsystem/patterns/NousPatterns.kt
+@@ -8,6 +8,7 @@
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.vector.ImageVector
+ import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.unit.dp
+ import com.felipeserver.nous.designsystem.foundation.*
+ import com.felipeserver.nous.designsystem.components.*
+ import com.felipeserver.nous.designsystem.materials.NousGlassHost
+@@ -32,14 +33,21 @@
+ @Composable
+ fun NousSettingsSwitch(title: String, description: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit,
+                        modifier: Modifier = Modifier, enabled: Boolean = true) {
+-    Row(modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
+-        .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
+-        Column(Modifier.weight(1f)) {
+-            Text(title, style = MaterialTheme.typography.titleMedium)
+-            description?.let { Text(it, color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall) }
+-        }
+-        NousSwitchTrack(checked, enabled)
++    SettingsToggle(title, description, checked, onCheckedChange, modifier, enabled)
++}
++
++@Composable
++internal fun SettingsToggle(title: String, description: String?, checked: Boolean,
++    onCheckedChange: (Boolean) -> Unit, modifier: Modifier, enabled: Boolean, tactile: Boolean = false) {
++    SettingsLine(title, description, modifier,
++        interaction = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
++        titleStyle = if (tactile) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
++        titleColor = if (!tactile) LocalContentColor.current else if (enabled) NousColors.Ink else NousColors.Secondary,
++        minHeight = if (tactile) 48.dp else NousSpacing.touchTarget,
++        verticalPadding = if (tactile) 6.dp else 0.dp,
++        horizontalSpacing = if (tactile) 12.dp else NousSpacing.md,
++        descriptionSpacing = if (tactile) 3.dp else 0.dp) {
++        NousSwitchTrack(checked, enabled, tactile)
+     }
+ }
+ @Composable
+diff --git a/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt b/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt
+index f6c47961da16..44e1c3af5237 100644
+--- a/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt
++++ b/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt
+@@ -1,63 +1,20 @@
+ package com.felipeserver.nous.designsystem.spatial
+ 
+-import androidx.compose.animation.animateColorAsState
+-import androidx.compose.animation.core.animateDpAsState
+-import androidx.compose.foundation.background
+-import androidx.compose.foundation.border
+-import androidx.compose.foundation.layout.*
+-import androidx.compose.foundation.selection.toggleable
+-import androidx.compose.material3.Icon
+-import androidx.compose.material3.MaterialTheme
+-import androidx.compose.material3.Surface
+-import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
+-import androidx.compose.runtime.getValue
+-import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.graphics.Brush
+-import androidx.compose.ui.graphics.Color
+-import androidx.compose.ui.graphics.compositeOver
+-import androidx.compose.ui.semantics.Role
+-import androidx.compose.ui.unit.dp
+-import com.felipeserver.nous.designsystem.foundation.NousColors
+-import com.felipeserver.nous.designsystem.iconography.NousSymbols
+-import com.felipeserver.nous.designsystem.motion.*
++import com.felipeserver.nous.designsystem.motion.NousHaptic
++import com.felipeserver.nous.designsystem.motion.rememberNousHaptics
++import com.felipeserver.nous.designsystem.patterns.SettingsToggle
+ 
+-/** Single toggleable row with a physical track/thumb and a non-color state cue.
+- * Caller owns checked state. Existing NousSettingsSwitch remains unchanged. */
++/** Shared physical switch with spatial motion and a single selection haptic. Caller owns state. */
+ @Composable
+ fun SpatialTactileSwitch(label: String, subtitle: String?, checked: Boolean,
+     onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+-    val p = NousColors.current
+     val haptic = rememberNousHaptics()
+-    val track by animateColorAsState(if (checked) p.olive else p.muted,
+-        animationSpec = spatialMotionSpec(SpatialMotionPhase.Feedback), label = "Spatial switch track")
+-    val position by animateDpAsState(if (checked) 24.dp else 3.dp,
+-        animationSpec = spatialMotionSpec(SpatialMotionPhase.Feedback), label = "Spatial switch detent")
+-    val thumb = if (checked && SpatialFinishPolicy.contrast(p.canvas, p.olive) >= 3f) p.canvas else p.surface
+-    val glyph = if (SpatialFinishPolicy.contrast(p.ink, thumb) >= 3f) p.ink else p.canvas
+-    Row(modifier.fillMaxWidth().heightIn(min = 48.dp)
+-        .toggleable(value = checked, enabled = enabled, role = Role.Switch,
+-            onValueChange = { haptic(NousHaptic.Selection); onCheckedChange(it) })
+-        .padding(vertical = 6.dp),
+-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+-            Text(label, style = MaterialTheme.typography.bodyMedium,
+-                color = if (enabled) p.ink else p.secondary)
+-            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = p.secondary) }
+-        }
+-        Box(Modifier.size(54.dp, 32.dp)
+-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .10f).compositeOver(track), track)),
+-                SpatialGeometry.capsule)
+-            .border(1.dp, if (enabled) p.secondary else p.border, SpatialGeometry.capsule)) {
+-            Surface(Modifier.align(Alignment.CenterStart).offset(x = position).size(26.dp),
+-                shape = SpatialGeometry.capsule, color = thumb,
+-                contentColor = glyph, shadowElevation = if (enabled) 2.dp else 0.dp) {
+-                Box(contentAlignment = Alignment.Center) {
+-                    if (checked) Icon(NousSymbols.Check, null, Modifier.size(16.dp))
+-                    else Box(Modifier.size(9.dp).border(1.dp, glyph, SpatialGeometry.capsule))
+-                }
+-            }
++    SettingsToggle(label, subtitle, checked, { next ->
++        if (enabled && next != checked) {
++            haptic(NousHaptic.Selection)
++            onCheckedChange(next)
+         }
+-    }
++    }, modifier, enabled, tactile = true)
+ }

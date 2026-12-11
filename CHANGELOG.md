@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-m02-staged-consolidation-r5] [experiment/organic-spatial] **Correções:** Preserva o candidato revisado de consolidação dos switches como patch ainda não aplicado e registra os resultados nativos do baseline, sem alterar os componentes ativos.
 - [organic-m02-switch-contract-r4] [experiment/organic-spatial] **Correções:** Adiciona testes de contrato das três apresentações de interruptores e diagnóstico de falhas da seleção do Hub, mantendo as APIs e os critérios de revisão existentes.
 - [organic-m01-clock-isolation-r3] [experiment/organic-spatial] **Correções:** Isola a captura da opção não selecionada no teste de movimento, registra diferenças exatas e mantém a auditoria original independente de falhas do manifesto; preserva evidência da revisão Android API 35.
 - [organic-m01-recorder-telemetry-r2b] [experiment/organic-spatial] **Correções:** Preserva o diagnóstico de encerramento do gravador de revisão Android (PID, sinal, saída, timeout e retorno), registra testes unitários e a falha visual da API 29 sem afrouxar os critérios.
