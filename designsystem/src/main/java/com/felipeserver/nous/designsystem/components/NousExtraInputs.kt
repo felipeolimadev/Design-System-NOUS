@@ -43,9 +43,10 @@ fun NousStepper(value: Int, range: IntRange, onValueChange: (Int) -> Unit,
 @Composable
 fun NousPasswordField(value: String, onValueChange: (String) -> Unit, label: String,
     showLabel: String, hideLabel: String, modifier: Modifier = Modifier) {
-    var visible by remember { mutableStateOf(false) }
     val preview = LocalNousSpecimenState.current
-    val shown = visible || preview == "Visible"
+    // Preview is an initial state, never a permanent override of user input.
+    var visible by remember(preview) { mutableStateOf(preview == "Visible") }
+    val shown = visible
     val enabled = preview != "Disabled"
     OutlinedTextField(value, onValueChange, modifier, enabled=enabled, colors=nousFieldColors(), label = { Text(label) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -43,8 +44,39 @@ class ContinuousCatalogueTest {
     private data class ThemeIds(
         val theme: String, val button: String, val pressed: String, val focused: String,
         val disabledButton: String, val off: String, val on: String, val disabledSwitch: String,
-        val error: String, val collapsed: String, val expanded: String
+        val error: String, val collapsed: String, val expanded: String,
+        val passwordHidden: String, val passwordVisible: String, val passwordDisabled: String
     )
+
+    private fun exercisePassword(ids: ThemeIds) {
+        val password = SemanticsMatcher.keyIsDefined(SemanticsProperties.Password)
+        fun masked(id: String) = ui.onNode(password and hasAnyAncestor(hasTestTag("figma-master-" + id)),
+            useUnmergedTree = true)
+        fun action(id: String, label: String) = inRow(id, hasText(label) and hasClickAction())
+
+        show(ids.passwordHidden)
+        masked(ids.passwordHidden).assertExists()
+        action(ids.passwordHidden, "Mostrar").assertIsEnabled()
+        capture(ids.passwordHidden, ids.theme + "-password-hidden")
+        action(ids.passwordHidden, "Mostrar").performClick()
+        masked(ids.passwordHidden).assertDoesNotExist()
+        action(ids.passwordHidden, "Ocultar").performClick()
+        masked(ids.passwordHidden).assertExists()
+
+        show(ids.passwordVisible)
+        masked(ids.passwordVisible).assertDoesNotExist()
+        action(ids.passwordVisible, "Ocultar").assertIsEnabled()
+        capture(ids.passwordVisible, ids.theme + "-password-visible")
+        action(ids.passwordVisible, "Ocultar").performClick()
+        masked(ids.passwordVisible).assertExists()
+        action(ids.passwordVisible, "Mostrar").performClick()
+        masked(ids.passwordVisible).assertDoesNotExist()
+
+        show(ids.passwordDisabled)
+        action(ids.passwordDisabled, "Mostrar").assertIsNotEnabled()
+        masked(ids.passwordDisabled).assertExists()
+        capture(ids.passwordDisabled, ids.theme + "-password-disabled")
+    }
 
     private fun exercise(ids: ThemeIds) {
         val theme = ids.theme
@@ -91,11 +123,12 @@ class ContinuousCatalogueTest {
         show(ids.expanded)
         inRow(ids.expanded, hasText("Conteúdo expandido")).assertExists()
         capture(ids.expanded, "$theme-card-expanded")
+        exercisePassword(ids)
     }
 
     @Test fun lightStates() = exercise(ThemeIds("light", "10:127", "10:133", "10:139",
-        "10:145", "10:1964", "10:1972", "10:1980", "10:1812", "10:3205", "10:3217"))
+        "10:145", "10:1964", "10:1972", "10:1980", "10:1812", "10:3205", "10:3217", "10:1586", "10:1602", "10:1618"))
 
     @Test fun darkStates() = exercise(ThemeIds("dark", "10:130", "10:136", "10:142",
-        "10:148", "10:1968", "10:1976", "10:1984", "10:1819", "10:3211", "10:3225"))
+        "10:148", "10:1968", "10:1976", "10:1984", "10:1819", "10:3211", "10:3225", "10:1594", "10:1610", "10:1627"))
 }

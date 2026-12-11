@@ -45,6 +45,19 @@ class CatalogueEvidenceTest(unittest.TestCase):
         self.assertEqual(len(result["boards"]), 4)
         self.assertTrue(all(b["pairs"] == 2 for b in result["boards"]))
 
+    def test_states_scope(self):
+        for path in self.source.glob("*.png"):
+            path.unlink()
+        for names in GROUPS["states"].values():
+            for name in names:
+                for theme in ("light", "dark"):
+                    Image.new("RGB", (80, 24), "white" if theme == "light" else "black").save(
+                        self.source / f"{theme}-{name}.png")
+        result = render(self.source, self.output, "states", "1234567890abcdef", "35")
+        self.assertEqual(len(result["captures"]), 26)
+        self.assertEqual(len(result["boards"]), 3)
+        self.assertIn({"file": "password.png", "pairs": 3}, result["boards"])
+
     def test_missing_pair(self):
         (self.source / "light-slider-default.png").unlink()
         with self.assertRaisesRegex(ValueError, "missing light-slider-default"):

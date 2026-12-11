@@ -3,12 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "Review full sample, instruments, or native overlays"
+        description: "Review full sample, instruments, native overlays, or component states"
         type: choice
         options:
           - full
           - instruments
           - overlays
+          - states
         default: full
 permissions:
   contents: read
