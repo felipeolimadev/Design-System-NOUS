@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -127,7 +126,7 @@ internal fun SpatialRoleSurface(layer: SpatialLayer, modifier: Modifier = Modifi
 
 @Composable
 private fun SpatialSurfaceImpl(material: SpatialMaterial, layer: SpatialLayer, modifier: Modifier,
-    estimatedBackdrop: Color?, shape: Shape, content: @Composable BoxScope.() -> Unit) {
+    estimatedBackdrop: Color?, shape: RoundedCornerShape, content: @Composable BoxScope.() -> Unit) {
     val quality = rememberNousOpticalQuality()
     val optical = material == SpatialMaterial.Frost || material == SpatialMaterial.Optical
     val allowedLayer = layer == SpatialLayer.Navigation || layer == SpatialLayer.Contextual

@@ -180,6 +180,8 @@ def main():
         enter_demo("Orbit")
         tap("Endereço HTTP(S)")
         adb("shell", "input", "text", "https://example.org")
+        # A real IME can cover the action; dismiss it only after editing.
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
         find("Escolher destino")
 
         def orbit(t):
