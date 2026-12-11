@@ -93,6 +93,7 @@ jobs:
         if: always() && inputs.scope == 'full'
         run: |
           python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tools -p 'test_spatial_review_boards.py'
           python3 tools/spatial-review.py
       - name: Inventory neutral family evidence
         if: always() && inputs.scope == 'full'

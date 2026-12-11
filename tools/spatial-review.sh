@@ -95,12 +95,12 @@ for theme in light dark; do
     esac
   done
   count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
-  # 52 prior fixtures + 3 neutral input/action states per theme.
-  expected=59
+  # Previous geometry-four contract (59) + optical factor D + 3 optical scales.
+  expected=63
   if [ "$count" -ne "$expected" ]; then echo "::error::Expected $expected $theme screenshots, got $count"; status=1; fi
 done
 # Exercise the actual catalogue launcher after the historical fixtures.
-# Keep its captures separate from the 55 legacy fixtures per theme.
+# Keep its captures separate from the 63 sample fixtures per theme.
 bash tools/spatial-catalogue-validation.sh "$runner" || status=1
 # Preserve partial screenshots even when a journey failed.
 exit "$status"
