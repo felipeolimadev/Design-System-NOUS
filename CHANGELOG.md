@@ -139,3 +139,4 @@
 - [p015-vector-contract-tests] [experiment/organic-spatial] **Melhorias:** Testes de fidelidade dos vetores debug e rejeição de atributos/valores incompatíveis; 8 testes de conteúdo aprovados e recursos originais inalterados.
 - [p010-geometry-pixel-evidence] [experiment/organic-spatial] **Melhorias:** Auditoria reproduzível de 16 capturas reais confirmou distinção de contornos e invariância interna em 12 comparações; quatro testes aprovados.
 - [p010-native-outline-matrix] [experiment/organic-spatial] **Melhorias:** Ampliada instrumentação de geometria para dimensões, densidades, RTL e aninhamento usando paths e regiões Android; execução pendente.
+- [p008-optical-clock-evidence] [experiment/organic-spatial] **Melhorias:** Registrada evidência real API29: 12 comparações ópticas distinguíveis e três variantes de seleção avaliadas no relógio Compose; sem promoção de defaults.
