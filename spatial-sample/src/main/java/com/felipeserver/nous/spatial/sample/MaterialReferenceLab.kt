@@ -343,3 +343,14 @@ private object ReferenceTexture {
         return (if(dark) .075 else .058)*(.42*d+1.40*s.grain*g-.77*s.fiber*fiber+.95*s.relief*relief+.24*s.laid*rows)
     }
 }
+
+/** Full-quality, always-visible material specimen for the recording catalogue. */
+@Composable
+internal fun ContinuousMaterialSpecimen(material: String, finish: String) {
+    val spec = specimens.firstOrNull { it.material.name == material && it.finish == finish }
+    if (spec != null) {
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            ReferenceSpecimen(spec, ReferenceQuality.Full, ReferenceBackdrop.Figma)
+        }
+    } else Text("Material sem correspondência: " + material + " / " + finish)
+}
