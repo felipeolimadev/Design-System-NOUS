@@ -142,6 +142,55 @@ for theme in ("light", "dark"):
                 board.paste(im, (i*w+(w-im.width)//2, 0))
             draw.text((i*w+8,h+8), f"{fixture} / {label}", fill="white")
         board.save(root / f"{theme}-task-compare-{fixture}.jpg", quality=88, optimize=True)
+# Compare dedicated role crops rather than two clipped full-scale viewports.
+# Keep equality diagnostic: a visual difference alone is not proof of correct opsz.
+from PIL import ImageChops
+role_root = root / "typography-roles"
+optical_report = []
+for theme in ("light", "dark"):
+    for role in ("displayLarge", "headlineLarge"):
+        pairs = []
+        for scale in (100, 130, 200):
+            paths = [role_root / f"{theme}-type-role-{variant}-{scale}-{role}.png" for variant in (0, 3)]
+            missing = [p for p in paths if not p.is_file()]
+            if missing:
+                issues.extend(f"missing optical role: {p.name}" for p in missing)
+                continue
+            try:
+                images = []
+                for path in paths:
+                    with Image.open(path) as im:
+                        if im.format != "PNG":
+                            raise ValueError("Expected PNG")
+                        im.load()
+                        images.append(im.convert("RGB"))
+                a, d = images
+                same = a.size == d.size and ImageChops.difference(a, d).getbbox() is None
+                optical_report.append({"theme": theme, "role": role, "scale": scale,
+                    "files": [p.name for p in paths], "sizes": [list(im.size) for im in images],
+                    "identical_pixels": same})
+                pairs.append((scale, images))
+            except (OSError, ValueError) as exc:
+                issues.append(f"invalid optical role: {theme}/{role}/{scale}: {exc}")
+        if pairs:
+            width = 450
+            rows = []
+            for scale, images in pairs:
+                factor = min(1, (width-16) / max(im.width for im in images))
+                rows.append((scale, [im.resize((max(1,round(im.width*factor)), max(1,round(im.height*factor))), Image.Resampling.LANCZOS) for im in images]))
+            board = Image.new("RGB", (width*2, 32+sum(36+max(im.height for im in pair) for _,pair in rows)), "#20231e")
+            draw = ImageDraw.Draw(board)
+            draw.text((8,8),"A / baseline",fill="white")
+            draw.text((width+8,8),"D / optical",fill="white")
+            y = 32
+            for scale, pair in rows:
+                draw.text((8,y),f"{role} / {scale}%",fill="white")
+                y += 20
+                for index, im in enumerate(pair):
+                    board.paste(im, (index*width+(width-im.width)//2,y))
+                y += max(im.height for im in pair)+16
+            board.save(root / f"{theme}-optical-{role}.jpg", quality=88)
+(root / "optical-role-review.json").write_text(json.dumps(optical_report, indent=2))
 (root / "manifest.json").write_text(json.dumps(result, indent=2))
 # Detect identical light/dark screenshots or stale frames. This is a sanity
 # check, not a semantic screenshot test or a golden comparison.

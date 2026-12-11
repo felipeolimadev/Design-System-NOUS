@@ -79,6 +79,21 @@ for theme in light dark; do
       fi
     done
   done
+  # Dedicated role crops, separate from the fixed 63 screen specimens.
+  mkdir -p captures/typography-roles
+  for variant in 0 3; do
+    for scale in 100 130 200; do
+      for role in displayLarge headlineLarge; do
+        name="$theme-type-role-$variant-$scale-$role.png"
+        if adb exec-out run-as "$pkg" cat "files/spatial-review/$name" > "captures/typography-roles/$name" && test -s "captures/typography-roles/$name"; then
+          :
+        else
+          echo "::error::Missing optical role capture: $name"
+          status=1
+        fi
+      done
+    done
+  done
   # Record focused-window diagnostics without dismissing or suppressing errors.
   adb shell dumpsys window windows > "captures/$theme-windows.txt" || true
   capture_retry "captures/$theme-crashes.txt" adb shell "logcat -d -b main -b crash $cursor -s AndroidRuntime:E" || status=1

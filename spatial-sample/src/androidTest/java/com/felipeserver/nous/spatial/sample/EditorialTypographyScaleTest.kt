@@ -90,6 +90,18 @@ class EditorialTypographyScaleTest {
         bitmap.recycle()
     }
 
+    private fun captureOpticalRole(node: SemanticsNodeInteraction, scale: Int, variant: Int, role: String) {
+        // The long specimen is clipped to the current scroll viewport.
+        // Capture the actual visible text node while it is fully displayed.
+        ui.waitForIdle()
+        val bitmap = node.captureToImage().asAndroidBitmap()
+        val directory = File(instrumentation.targetContext.filesDir, "spatial-review").apply { mkdirs() }
+        File(directory, "$theme-type-role-$variant-$scale-$role.png").outputStream().use {
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+        bitmap.recycle()
+    }
+
     @Test fun editorialScaleRemainsVisibleAt100130And200Percent() {
         val roles = listOf("displayLarge", "displayMedium", "displaySmall", "headlineLarge",
             "headlineMedium", "headlineSmall", "titleLarge", "titleMedium", "titleSmall",
@@ -108,6 +120,9 @@ class EditorialTypographyScaleTest {
                         bounds.height + 1f >= semantics.size.height)
                     assertTrue("Typography role clipped horizontally: $variant / $role / $bounds",
                         bounds.width + 1f >= semantics.size.width)
+                    if (role == "displayLarge" || role == "headlineLarge") {
+                        captureOpticalRole(node, label, variant, role)
+                    }
                 }
                 capture(label, variant)
             }

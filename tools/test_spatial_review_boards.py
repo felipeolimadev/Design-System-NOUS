@@ -26,6 +26,15 @@ class SpatialReviewBoardTest(unittest.TestCase):
                 for name in names:
                     if f"{theme}-{name}.png" != missing:
                         Image.new("RGB",(80,90),color).save(root / f"{theme}-{name}.png")
+            role_root = root / "typography-roles"
+            role_root.mkdir()
+            for theme in ("light", "dark"):
+                for variant in (0, 3):
+                    for scale in (100, 130, 200):
+                        for role in ("displayLarge", "headlineLarge"):
+                            name = f"{theme}-type-role-{variant}-{scale}-{role}.png"
+                            if name != missing:
+                                Image.new("RGB", (80, 24), "white" if theme == "light" else "black").save(role_root / name)
             before = Path.cwd()
             try:
                 os.chdir(d)
@@ -44,6 +53,10 @@ class SpatialReviewBoardTest(unittest.TestCase):
                             self.assertEqual(im.width, 4 * 340)
                     if missing != f"{theme}-typography-optical-200.png":
                         self.assertTrue((root / f"{theme}-typography-optical-review.jpg").is_file())
+                report = json.loads((root/"optical-role-review.json").read_text())
+                self.assertEqual(len(report), 11 if missing and "-type-role-" in missing else 12)
+                self.assertTrue(all(item["identical_pixels"] for item in report))
+                self.assertTrue((root/"light-optical-displayLarge.jpg").is_file())
                 issues=json.loads((root/"capture-quality.json").read_text())
                 self.assertEqual(issues,[expected_issue] if missing else [])
             finally:
@@ -60,3 +73,6 @@ class SpatialReviewBoardTest(unittest.TestCase):
 
     def test_missing_fourth_typography_factor_is_reported(self):
         self.run_review("light-factor-typography-3.png", "missing factor: light/typography/3")
+
+    def test_missing_role_crop_is_reported(self):
+        self.run_review("light-type-role-3-200-displayLarge.png", "missing optical role: light-type-role-3-200-displayLarge.png")
