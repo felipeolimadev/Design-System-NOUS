@@ -97,6 +97,8 @@ jobs:
           python3 -m pip install Pillow==11.3.0
           python3 -m unittest discover -s tools -p 'test_spatial_review_boards.py'
           python3 tools/spatial-review.py
+          python3 -m unittest discover -s tools -p 'test_p0_clock_motion.py'
+          python3 tools/p0_clock_motion.py captures/clock-motion captures/clock-motion-review.json
       - name: Inventory neutral family evidence
         if: always() && inputs.scope == 'full'
         run: |

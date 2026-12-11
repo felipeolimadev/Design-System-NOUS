@@ -114,6 +114,23 @@ for theme in light dark; do
   expected=63
   if [ "$count" -ne "$expected" ]; then echo "::error::Expected $expected $theme screenshots, got $count"; status=1; fi
 done
+# Deterministic logical-clock evidence, separate from real-time clips and screen count.
+adb shell am force-stop "$pkg"
+adb shell am instrument -w -r -e class "$pkg.LivingSelectionClockTest" "$runner" 2>&1 |
+  tee captures/clock-motion-instrumentation.txt || status=1
+if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/clock-motion-instrumentation.txt; then status=1; fi
+mkdir -p captures/clock-motion
+for variant in 0 1 2; do
+  for phase in before early middle settled; do
+    for ext in png txt; do
+      name="variant-$variant-$phase.$ext"
+      if ! adb exec-out run-as "$pkg" cat "files/clock-motion/$name" > "captures/clock-motion/$name" || ! test -s "captures/clock-motion/$name"; then
+        echo "::error::Missing clock-motion evidence: $name"
+        status=1
+      fi
+    done
+  done
+done
 # Exercise the actual catalogue launcher after the historical fixtures.
 # Keep its captures separate from the 63 sample fixtures per theme.
 bash tools/spatial-catalogue-validation.sh "$runner" || status=1
