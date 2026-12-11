@@ -1,0 +1,101 @@
+package com.felipeserver.nous.spatial.sample
+
+import android.graphics.Bitmap
+import android.os.SystemClock
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Tests the real launcher, not the historical MainActivity gallery.
+ * Forced Pressed/Focused fixtures are visual references, not actual focus/input evidence. */
+@RunWith(AndroidJUnit4::class)
+class ContinuousCatalogueTest {
+    @get:Rule val ui = createAndroidComposeRule<ContinuousCatalogueActivity>()
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+
+    private fun show(id: String): SemanticsNodeInteraction {
+        ui.onNodeWithTag("recording-catalogue").performScrollToKey(id)
+        return ui.onNodeWithTag("figma-master-" + id).assertIsDisplayed()
+    }
+
+    private fun inRow(id: String, matcher: SemanticsMatcher): SemanticsNodeInteraction =
+        ui.onNode(matcher and hasAnyAncestor(hasTestTag("figma-master-" + id)))
+
+    private fun capture(id: String, name: String) {
+        ui.waitForIdle()
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(450)
+        val bitmap = ui.onNodeWithTag("figma-master-" + id).assertIsDisplayed()
+            .captureToImage().asAndroidBitmap()
+        val directory = File(instrumentation.targetContext.filesDir, "catalogue-review")
+        check(directory.isDirectory || directory.mkdirs())
+        File(directory, "$name.png").outputStream().use {
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+    }
+
+    private data class ThemeIds(
+        val theme: String, val button: String, val pressed: String, val focused: String,
+        val disabledButton: String, val off: String, val on: String, val disabledSwitch: String,
+        val error: String, val collapsed: String, val expanded: String
+    )
+
+    private fun exercise(ids: ThemeIds) {
+        val theme = ids.theme
+        show(ids.button)
+        val button = inRow(ids.button, hasText("Continuar") and hasClickAction())
+        button.assertIsEnabled()
+        capture(ids.button, "$theme-button-default")
+        button.performClick()
+        inRow(ids.button, hasText("Continuar")).assertExists()
+        // The callback feedback lives outside the specimen tag in the same list item.
+        ui.onNodeWithText("Ação executada").assertExists()
+
+        show(ids.pressed)
+        capture(ids.pressed, "$theme-button-pressed-reference")
+        show(ids.focused)
+        capture(ids.focused, "$theme-button-focused-reference")
+        show(ids.disabledButton)
+        inRow(ids.disabledButton, hasText("Continuar") and hasClickAction()).assertIsNotEnabled()
+        capture(ids.disabledButton, "$theme-button-disabled")
+
+        show(ids.error)
+        inRow(ids.error, hasText("Texto inválido")).assertExists()
+        inRow(ids.error, hasText("Confira o valor")).assertExists()
+        capture(ids.error, "$theme-field-error")
+
+        show(ids.off)
+        val toggle = inRow(ids.off, hasClickAction())
+        toggle.assertIsEnabled().assertIsOff()
+        capture(ids.off, "$theme-switch-off")
+        toggle.performClick().assertIsOn()
+        toggle.performClick().assertIsOff()
+        show(ids.on)
+        inRow(ids.on, hasClickAction()).assertIsOn()
+        capture(ids.on, "$theme-switch-on")
+        show(ids.disabledSwitch)
+        inRow(ids.disabledSwitch, hasClickAction()).assertIsNotEnabled()
+        capture(ids.disabledSwitch, "$theme-switch-disabled")
+
+        show(ids.collapsed)
+        inRow(ids.collapsed, hasText("Conteúdo expandido")).assertDoesNotExist()
+        capture(ids.collapsed, "$theme-card-collapsed")
+        inRow(ids.collapsed, hasText("Detalhes") and hasClickAction()).performClick()
+        inRow(ids.collapsed, hasText("Conteúdo expandido")).assertExists()
+        show(ids.expanded)
+        inRow(ids.expanded, hasText("Conteúdo expandido")).assertExists()
+        capture(ids.expanded, "$theme-card-expanded")
+    }
+
+    @Test fun lightStates() = exercise(ThemeIds("light", "10:127", "10:133", "10:139",
+        "10:145", "10:1964", "10:1972", "10:1980", "10:1812", "10:3205", "10:3217"))
+
+    @Test fun darkStates() = exercise(ThemeIds("dark", "10:130", "10:136", "10:142",
+        "10:148", "10:1968", "10:1976", "10:1984", "10:1819", "10:3211", "10:3225"))
+}

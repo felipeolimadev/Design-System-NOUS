@@ -83,5 +83,8 @@ for theme in light dark; do
   expected=55
   if [ "$count" -ne "$expected" ]; then echo "::error::Expected $expected $theme screenshots, got $count"; status=1; fi
 done
+# Exercise the actual catalogue launcher after the historical fixtures.
+# Keep its captures separate from the 55 legacy fixtures per theme.
+bash tools/spatial-catalogue-validation.sh "$runner" || status=1
 # Preserve partial screenshots even when a journey failed.
 exit "$status"

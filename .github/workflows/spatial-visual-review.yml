@@ -45,6 +45,7 @@ jobs:
           ffprobe -version | head -n 1
           bash -n tools/spatial-review.sh
           bash -n tools/spatial-shader-validation.sh
+          bash -n tools/spatial-catalogue-validation.sh
           python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
           python3 -m unittest discover -s tools -p 'test_figma_catalogue.py'
       - name: Build actual sample and instrumentation APKs
@@ -70,6 +71,11 @@ jobs:
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/spatial-review.py
+      - name: Verify catalogue capture integrity
+        if: always()
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 tools/visual_diff.py "visual-baselines/catalogue-api-${{ matrix.api }}" captures/catalogue catalogue-diffs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
