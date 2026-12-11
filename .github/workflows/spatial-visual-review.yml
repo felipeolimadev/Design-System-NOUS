@@ -51,6 +51,8 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_spatial_review_video.py'
           python3 -m unittest discover -s tools -p 'test_p0_quality.py'
           python3 -m unittest discover -s tools -p 'test_p0_material_contrast.py'
+          python3 -m unittest discover -s tools -p 'test_p0_mineral_candidates.py'
+          python3 tools/generate_mineral_specimens.py --check
           python3 -m unittest discover -s tools -p 'test_p0_decoded_motion.py'
           if ! command -v ffprobe >/dev/null; then
             sudo apt-get update -qq

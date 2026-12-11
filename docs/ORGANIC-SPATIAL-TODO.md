@@ -916,3 +916,7 @@ Run [48877768501](https://github.com/felipeolimadev/Design-System-NOUS/actions/r
 ## P0-06 — variações minerais candidatas
 
 [Exploração mineral](P0-PALETTE-CONTRAST.md): 8 combinações de quatro acabamentos e dois temas; cálculo com tokens e guard existentes, 4/4 testes passaram. Sem alteração de defaults, cores semânticas ou produção. Renderização/aceite pendentes.
+
+### P0-06 — espécimes Android de gradiente mineral
+
+Gerador debug deriva as oito amostras do auditor anterior, quantiza também extremos RGB8, revalida contraste mínimo 4,5:1 e exige sincronização byte a byte no preflight. MineralReviewActivity usa tipografia e geometria semântica existentes, conteúdo idêntico, três stops sólidos e pares de foreground do relatório; mostra cores semânticas canônicas separadamente. Não é o renderer procedural de SpatialSurface, não muda produção, não compara shader nem aprova variação. Teste instrumentado prepara oito PNGs/API, verifica bounds visíveis; coletor exige arquivo e sucesso da instrumentação. Quatro testes Python e check do gerador passaram, bash -n passou. Kotlin/capturas ainda pendentes. Matriz 48881340128 em instrumentação no SHA anterior; não cancelar. Sem alteração de maturidade.

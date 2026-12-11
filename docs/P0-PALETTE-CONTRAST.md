@@ -167,3 +167,7 @@ Quatro acabamentos por tema: controle Olive; Slate (25% Secondary), Warm (20% Cl
 | dark | moss | #B7CAA3 | #20231E | 9.080 | 8.265 | 8.265 | True |
 
 Não escolher acabamento por contraste apenas: Moss pode confundir com status Offline, Warm pode aproximar Clay; inspeção visual e semântica necessárias. Próximo estudo neutro: mesmos conteúdos, iluminação e dimensões, comparação dos candidatos elegíveis nos dois temas, sem mudar default. Nenhuma mudança de Kotlin, tokens, shader, maturidade ou imagens. Matriz 48881340128 continuava em instrumentação.
+
+### P0-06 — espécimes Android de gradiente mineral
+
+Gerador debug deriva as oito amostras do auditor anterior, quantiza também extremos RGB8, revalida contraste mínimo 4,5:1 e exige sincronização byte a byte no preflight. MineralReviewActivity usa tipografia e geometria semântica existentes, conteúdo idêntico, três stops sólidos e pares de foreground do relatório; mostra cores semânticas canônicas separadamente. Não é o renderer procedural de SpatialSurface, não muda produção, não compara shader nem aprova variação. Teste instrumentado prepara oito PNGs/API, verifica bounds visíveis; coletor exige arquivo e sucesso da instrumentação. Quatro testes Python e check do gerador passaram, bash -n passou. Kotlin/capturas ainda pendentes. Matriz 48881340128 em instrumentação no SHA anterior; não cancelar. Sem alteração de maturidade.

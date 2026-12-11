@@ -163,6 +163,21 @@ for theme in light dark; do
     fi
   done
 done
+# Mineral solid-gradient study; no production material override.
+adb shell am force-stop "$pkg"
+adb shell am instrument -w -r -e class "$pkg.MineralReviewTest" "$runner" 2>&1 |
+  tee captures/mineral-instrumentation.txt || status=1
+if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/mineral-instrumentation.txt; then status=1; fi
+mkdir -p captures/mineral
+for theme in light dark; do
+  for variant in control slate warm moss; do
+    name="$theme-$variant.png"
+    if ! adb exec-out run-as "$pkg" cat "files/mineral-review/$name" > "captures/mineral/$name" || ! test -s "captures/mineral/$name"; then
+      echo "::error::Missing mineral capture: $name"
+      status=1
+    fi
+  done
+done
 # Exercise the actual catalogue launcher after the historical fixtures.
 # Keep its captures separate from the 63 sample fixtures per theme.
 bash tools/spatial-catalogue-validation.sh "$runner" || status=1
