@@ -16,6 +16,7 @@ OVERLAYS = {
     "overlay-fields": ("overlay-select", "overlay-menu"),
     "overlay-dialogs": ("overlay-dialog", "overlay-permission-rationale"),
     "overlay-sheets": ("overlay-sheet", "overlay-action-sheet"),
+    "overlay-detents": ("overlay-detent-partial", "overlay-detent-expanded"),
 }
 INSTRUMENTS = {
     "instruments": ("slider-default", "slider-disabled", "range-default", "range-disabled",

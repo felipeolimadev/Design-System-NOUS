@@ -41,8 +41,8 @@ class CatalogueEvidenceTest(unittest.TestCase):
                     Image.new("RGB", (80, 24), "white" if theme == "light" else "black").save(
                         self.source / f"{theme}-{name}.png")
         result = render(self.source, self.output, "overlays", "1234567890abcdef", "35")
-        self.assertEqual(len(result["captures"]), 12)
-        self.assertEqual(len(result["boards"]), 3)
+        self.assertEqual(len(result["captures"]), 16)
+        self.assertEqual(len(result["boards"]), 4)
         self.assertTrue(all(b["pairs"] == 2 for b in result["boards"]))
 
     def test_missing_pair(self):

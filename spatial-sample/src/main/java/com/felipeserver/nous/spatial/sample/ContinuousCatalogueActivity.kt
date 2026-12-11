@@ -283,12 +283,29 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
                 SpatialScaffold(top={SpatialSplitBar(actions.take(1),act,"Mais",contextLabel="NOUS")},bottom={SpatialDock(destinations,active,{selected=it},"Mais")},content={p->Box(Modifier.fillMaxSize().padding(p),contentAlignment=Alignment.Center){Text("Conteúdo")}})
             }
             "SpatialDetentSheet" -> {
-                InlinePanel("Prévia inline · "+e.axes.getValue("Detent")){
-                    Text("Painel contextual")
-                    if(e.axes["Detent"]=="Expanded") repeat(3){Text("Item "+(it+1),Modifier.padding(vertical=4.dp))}
-                    NousButton({popup=true}){Text("Abrir painel")}
+                val startsExpanded = e.axes["Detent"] == "Expanded"
+                val labels = listOf("Primeira opção", "Segunda opção", "Terceira opção",
+                    "Quarta opção", "Quinta opção", "Sexta opção", "Sétima opção", "Oitava opção")
+                val heading: @Composable ColumnScope.() -> Unit = {
+                    Text("Explorar opções",style=MaterialTheme.typography.headlineMedium)
+                    Text("Escolha o que deseja fazer.",color=NousColors.Secondary)
                 }
-                if(popup) SpatialDetentSheet({popup=false}){Text("Painel contextual");NousButton({popup=false}){Text("Fechar")}}
+                InlinePanel("Prévia inline · "+e.axes.getValue("Detent")){
+                    heading()
+                    labels.take(if(startsExpanded) 2 else 1).forEach { label ->
+                        NousListItem(label,subtitle="Detalhe",leading={Icon(NousSymbols.Bookmark,null)},
+                            onClick={act(label)})
+                    }
+                }
+                NousButton({popup=true},Modifier.fillMaxWidth(),style=NousButtonStyle.Secondary){Text("Abrir painel")}
+                if(popup) SpatialDetentSheet({popup=false},initiallyExpanded=startsExpanded) {
+                    heading()
+                    // Long content intentionally exercises both native anchors.
+                    labels.forEach { label ->
+                        NousListItem(label,modifier=Modifier.heightIn(min=68.dp),subtitle="Detalhe",
+                            leading={Icon(NousSymbols.Bookmark,null)},onClick={act(label);popup=false})
+                    }
+                }
             }
             "SpatialActionSheet" -> {
                 val choices = listOf("default" to "Padrão", "alternate" to "Alternativo")

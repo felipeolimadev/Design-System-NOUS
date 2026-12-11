@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -40,12 +41,34 @@ fun SpatialScaffold(modifier: Modifier = Modifier, top: @Composable BoxScope.() 
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SpatialDetentSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun SpatialDetentSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
+    SpatialDetentSheet(onDismiss, initiallyExpanded = false, content = content)
+
+/**
+ * Opens the native exploratory sheet. [initiallyExpanded] is an opening
+ * preference, not a controlled state: subsequent native gestures remain free.
+ * Short content has no partial anchor and naturally opens expanded.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SpatialDetentSheet(onDismiss: () -> Unit, initiallyExpanded: Boolean,
+    content: @Composable ColumnScope.() -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    LaunchedEffect(state) {
+        if (initiallyExpanded) {
+            // Let the modal's own show() establish its native anchor first.
+            snapshotFlow { state.currentValue }.first { it != SheetValue.Hidden }
+            if (state.currentValue == SheetValue.PartiallyExpanded) state.expand()
+        }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, shape = SpatialGeometry.panel,
         containerColor = NousColors.Surface, contentColor = NousColors.Ink,
         contentWindowInsets = { WindowInsets.safeDrawing.union(WindowInsets.ime) },
-        content = { Column(Modifier.fillMaxWidth().padding(20.dp), content = content) })
+        content = {
+            Column(Modifier.fillMaxWidth().testTag("spatial-detent-sheet-body")
+                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+        })
 }
 /**
  * An expanded, solid modal panel for tasks with a confirmation action.

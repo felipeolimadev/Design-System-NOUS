@@ -38,7 +38,7 @@ if [[ "$scope" == full || "$scope" == instruments ]]; then
   specimens+=(slider-default slider-disabled range-default range-disabled precision-slider-default precision-slider-disabled)
 fi
 if [[ "$scope" == full || "$scope" == overlays ]]; then
-  specimens+=(overlay-select overlay-dialog overlay-permission-rationale overlay-menu overlay-sheet overlay-action-sheet)
+  specimens+=(overlay-select overlay-dialog overlay-permission-rationale overlay-menu overlay-sheet overlay-action-sheet overlay-detent-partial overlay-detent-expanded)
 fi
 if [[ "$scope" == full ]]; then
   specimens+=(button-default button-pressed-reference button-focused-reference button-disabled field-error switch-off switch-on switch-disabled card-collapsed card-expanded)
