@@ -30,3 +30,7 @@ Before completing any task, including subagent work, append a Portuguese, user-f
 
 ## Consumer build policy
 Do not dispatch builds or automatically change dependency pins in Lens, Orbit or Folio when Design System publishes. Each consumer decides when to sync its exact verified dependency using its own workflow_dispatch sync input. Keep library publication and catalog CI automatic. Do not reintroduce cross-repository build triggers without explicit owner authorization.
+
+## NOUS public reference — owner decision
+
+Canonical public reference: https://felipeolimadev.github.io/Design-System-NOUS/. The manual NOUS Reference Pages workflow is registered on main solely to satisfy GitHub Pages default-branch deployment protection; it builds from experiment/organic-spatial, not main. Follow the detailed reference maintenance policy in the experimental AGENTS.md and docs/REFERENCE-SITE.md. Update documentation and actual emulator PNGs for each changed component, archive verified originals with SHA/run/state/theme and publish the reference after successful validation. Never substitute a conceptual rendering or imply owner approval. This workflow does not authorize merging experimental code, publishing a stable library or changing Android CI triggers.

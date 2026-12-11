@@ -21,3 +21,4 @@
 <!-- NOUS-CHANGELOG-ENTRIES -->
 - [hybrid-changelog-v1] [main] **Melhorias:** O histórico de mudanças combina notas registradas pelos agentes e commits não documentados, organizado por categoria na release e no Updates.
 - [manual-consumer-sync-v1] [main] **Melhorias:** A publicação do Design System deixa de disparar builds e alterações automáticas de dependência no Lens, Orbit e Folio; a atualização da biblioteca é escolhida em cada aplicativo.
+- [reference-pages-bootstrap] [main] **Melhorias:** Registro manual do workflow de publicação do portal NOUS, com checkout exclusivo da branch experimental e sem alterações na biblioteca, consumidores ou disparos de builds Android.
