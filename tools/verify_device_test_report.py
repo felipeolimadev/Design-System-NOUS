@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Require named device test cases in fresh AGP JUnit reports, not just a green job."""
+import argparse
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+PREFIX = "com.felipeserver.nous.designsystem."
+REQUIRED = {
+    PREFIX + "AdvancedComponentTest.segmentedSelectionAndExpand",
+    PREFIX + "AdvancedComponentTest.stableActionsAndDisabledLoading",
+    PREFIX + "ComponentTest.buttonAndSwitchSemantics",
+    PREFIX + "InstrumentRangeSliderTest.controlledIntervalCanMoveBeyondPreviousEndpoints",
+    PREFIX + "InstrumentRangeSliderTest.disabledEndpointsExposeDisabledSemantics",
+    PREFIX + "VisualFixtureTest.dark",
+    PREFIX + "VisualFixtureTest.light",
+}
+
+def verify(directory):
+    files = sorted(directory.rglob("TEST-*.xml"))
+    if not files:
+        raise ValueError("No AGP JUnit XML reports")
+    results = {}
+    for path in files:
+        for case in ET.parse(path).getroot().iter("testcase"):
+            name = case.attrib.get("classname", "") + "." + case.attrib.get("name", "")
+            status = next((tag for tag in ("failure", "error", "skipped") if case.find(tag) is not None), "passed")
+            results.setdefault(name, []).append(status)
+    absent = sorted(REQUIRED - results.keys())
+    if absent:
+        raise ValueError("Missing required tests: " + ", ".join(absent))
+    bad = sorted(name for name, statuses in results.items() if any(s != "passed" for s in statuses))
+    if bad:
+        raise ValueError("Non-passing device tests: " + ", ".join(bad))
+    return {"required": sorted(REQUIRED), "passed": sorted(results), "reports": len(files)}
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("directory", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    a = p.parse_args()
+    try:
+        summary = verify(a.directory)
+    except (ValueError, ET.ParseError, OSError) as exc:
+        raise SystemExit(str(exc)) from exc
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(summary, indent=2) + "\n")
+    print(f"Device report: {len(summary['required'])} required cases, {len(summary['passed'])} distinct passing cases")
+
+if __name__ == "__main__":
+    main()
