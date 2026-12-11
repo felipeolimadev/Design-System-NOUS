@@ -44,6 +44,15 @@ class ReferenceWebBridgeTest(unittest.TestCase):
                 self.assertEqual((SRC/name).read_text(), (generated/name).read_text())
             self.assertNotIn("LocalView", (generated/"spatial/SpatialFoundation.kt").read_text())
             self.assertIn("SpatialFinishPolicy.resolve", (generated/"spatial/SpatialFoundation.kt").read_text())
+            original_shader = (SRC/"spatial/SpatialProceduralMaterials.kt").read_text()
+            web_shader = (generated/"spatial/SpatialProceduralMaterials.kt").read_text()
+            self.assertEqual(original_shader.split("private val PROGRAM",1)[1], web_shader.split("private val PROGRAM",1)[1])
+            self.assertEqual(original_shader[original_shader.index("        val kind="):original_shader.index("        return runCatching")],
+                             web_shader[web_shader.index("        val kind="):web_shader.index("        return runCatching")])
+            self.assertEqual(original_shader[original_shader.index("    internal fun safeAlpha"):original_shader.index("    @TargetApi(33)")],
+                             web_shader[web_shader.index("    internal fun safeAlpha"):web_shader.index("    private val PROGRAM")])
+            self.assertIn("WebShaderBackend.make(PROGRAM",web_shader)
+            self.assertIn("Modifier.webProceduralMaterial", (generated/"spatial/SpatialFoundation.kt").read_text())
             registry = json.loads((ROOT/"reference/web-components.json").read_text())
             generated_names = set(re.findall(r'"((?:Nous|Spatial)\w+)"', (out/"WebRegistry.kt").read_text()))
             self.assertEqual(generated_names,set(registry))

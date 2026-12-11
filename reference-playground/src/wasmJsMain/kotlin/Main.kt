@@ -28,17 +28,18 @@ fun main() {
     val query = window.location.search.removePrefix("?").split("&").associate { it.substringBefore("=") to it.substringAfter("=", "") }
     val component = query["component"]
     ComposeViewport(document.getElementById("app")!!) {
-        if (component != null && component in supported) Preview(component, query["theme"] == "dark")
+        if (component != null && component in supported) Preview(component, query["theme"] == "dark", procedural = query["procedural"] != "off")
         else Catalogue(query["theme"] == "dark")
         SideEffect { document.getElementById("fallback")?.remove() }
     }
 }
 @Composable
-private fun Preview(component: String, dark: Boolean, modifier: Modifier = Modifier.fillMaxSize()) {
+private fun Preview(component: String, dark: Boolean, modifier: Modifier = Modifier.fillMaxSize(), procedural: Boolean = true) {
     var optical by remember { mutableStateOf(false) }
     val body: @Composable () -> Unit = {
         CompositionLocalProvider(
             LocalWebOpticalExperiment provides optical,
+            LocalWebProceduralEnabled provides procedural,
             LocalContentColor provides NousColors.Ink
         ) {
             Column(modifier.background(NousColors.Surface).verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=24.dp),

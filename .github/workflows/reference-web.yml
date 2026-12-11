@@ -7,6 +7,7 @@ on:
       - 'reference/**'
       - 'tools/prepare_reference_web.py'
       - 'tools/test_prepare_reference_web.py'
+      - 'tools/test_reference_shaders.py'
       - 'designsystem/src/main/java/**'
       - 'designsystem/src/main/res/**'
       - 'designsystem/build.gradle.kts'
@@ -28,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   candidate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -56,6 +57,18 @@ jobs:
         run: |
           python3 tools/build_reference.py --sha "$GITHUB_SHA" --playground reference-playground/build/dist/wasmJs/productionExecutable
           python3 tools/test_reference_site.py _reference
+      - name: Install shader browser QA
+        run: |
+          python3 -m pip install playwright==1.56.0 Pillow==11.3.0
+          python3 -m playwright install --with-deps chromium
+      - name: Verify actual SkSL materials and fallback
+        run: python3 tools/test_reference_shaders.py _reference _shader-evidence
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reference-web-shader-evidence
+          path: _shader-evidence/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
           name: nous-reference-web-candidate

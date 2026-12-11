@@ -110,3 +110,5 @@
 - [p008-font-scale-restoration] [experiment/organic-spatial] **Correção de testes:** Restauração da fonte agora verifica a existência e o valor armazenado de `font_scale`, distinguindo chave ausente do padrão efetivo 1.0 no Android 10/API 29.
 
 - [reference-web-spatial-17] [experiment/organic-spatial] **Novidades:** Adicionados 17 candidatos Organic Spatial e Optical ao registro WebAssembly (71/71), com fontes Kotlin canônicas, políticas e movimento compartilhados, fallback sólido, fontes substitutas e haptics indisponíveis na web. Testes estáticos aprovados; compilação, navegador e paridade pendentes.
+
+- [reference-web-procedural-sksl] [experiment/organic-spatial] **Novidades:** Backend SkSL via Skiko para os dez acabamentos procedurais, reutilizando programa e uniforms Android, cache, limite de área e fallback canônico. Catálogo de materiais interativo e gate Chromium com comparação de pixels nos dois temas. Testes estáticos aprovados; compilação e evidência real pendentes.

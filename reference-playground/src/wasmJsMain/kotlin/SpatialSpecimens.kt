@@ -54,17 +54,39 @@ internal fun SpatialSpecimen(component: String, optical: Boolean=false, setOptic
                 SpatialCompactComposer(input,{input=it},"Escreva uma nota","Enviar",submit,actions=actions,onAction=onAction,moreLabel="Mais")
             }
             "SpatialSurface" -> {
-                SpatialMaterial.entries.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        pair.forEach { material ->
-                            SpatialSurface(material,if(material==SpatialMaterial.Frost||material==SpatialMaterial.Optical)SpatialLayer.Navigation else SpatialLayer.Content,
-                                Modifier.weight(1f).height(90.dp)) {
-                                Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { Text(material.name) }
+                val initial = LocalWebProceduralEnabled.current
+                var procedural by remember(initial) { mutableStateOf(initial) }
+                val finishes = listOf(
+                    SpatialMaterial.Paper to "Smooth", SpatialMaterial.Paper to "FineGrain",
+                    SpatialMaterial.Paper to "Fiber", SpatialMaterial.Paper to "Laid",
+                    SpatialMaterial.Paper to "Pressed", SpatialMaterial.Porcelain to "Matte",
+                    SpatialMaterial.Porcelain to "Satin", SpatialMaterial.Porcelain to "Glazed",
+                    SpatialMaterial.Graphite to "Default", SpatialMaterial.Mineral to "Default",
+                    SpatialMaterial.Frost to "Default", SpatialMaterial.Optical to "Default")
+                CompositionLocalProvider(LocalWebProceduralEnabled provides procedural) {
+                    finishes.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                            pair.forEach { (material,finish) ->
+                                val layer = if(material==SpatialMaterial.Frost||material==SpatialMaterial.Optical)
+                                    SpatialLayer.Navigation else SpatialLayer.Content
+                                CompositionLocalProvider(LocalWebMaterialFinish provides finish) {
+                                    SpatialSurface(material,layer,Modifier.weight(1f).height(78.dp)) {
+                                        Box(Modifier.fillMaxSize().padding(8.dp),contentAlignment=Alignment.Center) {
+                                            Text(material.name+if(finish=="Default")"" else " · "+finish,
+                                                textAlign=TextAlign.Center,style=MaterialTheme.typography.labelMedium)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-                Text("Acabamentos sólidos canônicos; shaders AGSL não executados nesta versão.",color=NousColors.Secondary,style=MaterialTheme.typography.bodySmall)
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Text("Texturas procedurais")
+                    NousSwitch(procedural,{procedural=it})
+                }
+                Text("Paper, Porcelain, Graphite e Mineral: SkSL experimental; Frost e Optical: política de vidro e fallback.",
+                    color=NousColors.Secondary,style=MaterialTheme.typography.bodySmall,textAlign=TextAlign.Center)
             }
             "SpatialEditorialHeader" -> SpatialExample("Hierarquia editorial") {
                 SpatialEditorialHeader("01 / COLEÇÃO","Uma nova perspectiva","Conteúdo em primeiro plano",Modifier.fillMaxWidth())

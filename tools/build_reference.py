@@ -178,8 +178,8 @@ def build(out,sha,playground=None):
                 height=460 if name in ("NousCommandPalette","NousSearchField","NousAdaptiveScaffold","NousDialog","NousPermissionRationale","NousSheet","NousDropdownMenu","NousActionToolbar","NousSelectField","NousContextualToolbar","NousAdaptiveNavigation","NousTextField") else 390 if name in ("NousScaffold","NousMediaCard","NousErrorState","NousEmptyState","NousBanner","NousActionButton","NousSettingsGroup") else 310
                 captions[name]=PURPOSE[name]+" Exemplos interativos e estados representativos."
             if name.startswith("Spatial") or name=="NousOpticalSurface":
-                height=580 if name=="SpatialSurface" else 460 if name in ("SpatialScaffold","SpatialEditorialGrid","SpatialDetentSheet","SpatialActionSheet","SpatialMorphMenu","NousOpticalSurface","SpatialDock") else 360
-                captions[name]=PURPOSE[name]+" Prévia web experimental; fonte editorial substituta e acabamento sólido quando necessário. AGSL e feedback háptico Android ainda não equivalentes."
+                height=780 if name=="SpatialSurface" else 460 if name in ("SpatialScaffold","SpatialEditorialGrid","SpatialDetentSheet","SpatialActionSheet","SpatialMorphMenu","NousOpticalSurface","SpatialDock") else 360
+                captions[name]=PURPOSE[name]+" Prévia web experimental; materiais procedurais SkSL com fallback sólido, fonte editorial substituta e feedback háptico indisponível. Paridade Android pendente."
             content+=f'<figure class="native-figure"><div class="native-stage {kind}"><iframe class="component-preview" title="Demonstração de {ESC(name)}" data-preview="{ESC(name)}" src="../runtime/index.html?component={ESC(name)}" height="{height}" loading="lazy"></iframe></div><figcaption><span>{ESC(captions[name])}</span><span class="native-mark">Compose · interativo</span></figcaption></figure>'
         else:
             content+='<div class="pending-preview"><strong>Demonstração em preparação</strong><p>Portabilidade WebAssembly pendente. Não usamos PNG nem réplicas HTML.</p></div>'

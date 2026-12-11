@@ -123,6 +123,21 @@ fun rememberNousHaptics(enabled: Boolean = true): (NousHaptic) -> Unit = { _ -> 
 }
 """ + typography[typography.index(end):]
     write("foundation/NousEditorialTypography.kt", typography)
+    procedural = (SRC/"spatial/SpatialProceduralMaterials.kt").read_text()
+    for line in ("import android.annotation.TargetApi\n", "import android.graphics.RuntimeShader\n",
+                 "import android.graphics.Shader\n", "import android.os.Build\n",
+                 "import androidx.compose.ui.graphics.toArgb\n"):
+        procedural = replace_once(procedural, line, "")
+    procedural = replace_once(procedural, "import androidx.compose.ui.graphics.Color\n",
+                              "import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.Shader\n")
+    procedural = replace_once(procedural, "Build.VERSION.SDK_INT < 33 || ", "")
+    procedural = replace_once(procedural, "Api33.make(pigment, widthDp,heightDp,density,kind,parameters,",
+                              "WebShaderBackend.make(PROGRAM, pigment, widthDp,heightDp,density,kind,parameters,")
+    start, end = "    @TargetApi(33)", "    private val PROGRAM"
+    if procedural.count(start)!=1 or procedural.count(end)!=1:
+        raise ValueError("Procedural backend boundary changed")
+    procedural = procedural[:procedural.index(start)] + procedural[procedural.index(end):]
+    write("spatial/SpatialProceduralMaterials.kt", procedural)
     spatial = (SRC/"spatial/SpatialFoundation.kt").read_text()
     for line in ("import android.graphics.Paint\n", "import android.os.Build\n",
                  "import androidx.compose.ui.draw.drawWithCache\n",
@@ -133,9 +148,19 @@ fun rememberNousHaptics(enabled: Boolean = true): (NousHaptic) -> Unit = { _ -> 
     start, end = "        val hardware=LocalView.current", "        Surface(modifier, shape = shape"
     if spatial.count(start)!=1 or spatial.count(end)!=1: raise ValueError("Procedural capability boundary changed")
     spatial = spatial[:spatial.index(start)] + spatial[spatial.index(end):]
+    spatial = replace_once(spatial, "        Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,",
+        """        val procedural = LocalWebProceduralEnabled.current && !optical
+        val dark = NousColors.Canvas.luminance() < .5f
+        val finishName = LocalWebMaterialFinish.current ?: when(material) {
+            SpatialMaterial.Paper -> if(layer==SpatialLayer.Canvas) "Smooth" else "FineGrain"
+            SpatialMaterial.Porcelain -> "Satin"
+            else -> "Default"
+        }
+        Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,""")
     start, end = "                .then(if(procedural) Modifier.drawWithCache {", "                } else Modifier), content = content)"
     if spatial.count(start)!=1 or spatial.count(end)!=1: raise ValueError("Procedural renderer boundary changed")
-    spatial = spatial[:spatial.index(start)] + ", content = content)" + spatial[spatial.index(end)+len(end):]
+    spatial = spatial[:spatial.index(start)] + """                .then(if(procedural) Modifier.webProceduralMaterial(material, finishName,
+                    dark, finish.base, foreground, foreground) else Modifier), content = content)""" + spatial[spatial.index(end)+len(end):]
     write("spatial/SpatialFoundation.kt", spatial)
     registry = json.loads((ROOT / "reference/web-components.json").read_text())
     if len(registry) != len(set(registry)) or not all(n.isidentifier() for n in registry):
