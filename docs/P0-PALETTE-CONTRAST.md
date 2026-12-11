@@ -150,3 +150,20 @@ Auditoria dos callers de nousFieldColors no SHA 307ac270fc145a0dfd43b4eb0b36613d
 ## P0-06 — evidência renderizada dos campos corrigidos
 
 A revisão completa [48872427368](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48872427368) passou nas APIs 29/35 no SHA 87ad501; a revisão isolada [48875134858](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858) passou na API35 no SHA 19a2d25003b196698bdec72c385a17d9bb60de43. 66 capturas originais do catálogo full e 34 states com manifestos sem issues; importadas nessa ordem, 74 nomes únicos arquivados, hashes SHA256 conferidos. Importador ampliado para foco real, fonte 130/200 e detentes, sem aceitar nomes desconhecidos. Pranchas reais de texto, busca e senha inspecionadas em ambos os temas. Nas regiões de borda x=0..34/y=40..129 dos PNGs originais da revisão states, a cor Secondary exata está presente em todos os cinco espécimes habilitados (normal, busca vazia/preenchida, senha oculta/visível) por tema, com contraste mínimo contra Surface e Canvas de 5,101:1 claro e 7,791:1 escuro; erro 7,093:1 / 8,249:1. Disabled preserva Border, sem aplicar seu contraste ao estado ativo. Cálculo usa cores sRGB opacas amostradas, não bordas antialias ou todas as condições. Evidência parcial: foco real e fonte ampliada do full são anteriores à correção, não atestam o novo SHA. Atualizada maturidade dos três campos com critérios parciais sem crédito integral; aprovação visual, hardware e matriz pós-correção pendentes. Nenhuma UI alterada nesta rodada. Publicação Web somente pelo candidato validado existente.
+
+### P0-06 — exploração mineral isolada
+
+Quatro acabamentos por tema: controle Olive; Slate (25% Secondary), Warm (20% Clay) e Moss (25% Offline), interpolados em sRGB e quantizados a RGB8. São hipóteses apenas para base Mineral, não substituições de tokens semânticos; não reutilizar para status ou seleção. Canvas/Surface de foreground e forças top/bottom permanecem as canônicas de SpatialMaterialPolicy. Verificação de contraste plano e limite conservador de gradiente antes e depois do guard 4,5:1; candidato exige passar sem fallback. Quatro testes aprovados, controle reproduz modelo original.
+
+| Tema | Variante | Base | Texto | Contraste plano | Gradiente sem fallback | Guard | Elegível |
+|---|---|---|---|---:|---:|---:|---|
+| light | control | #58664C | #FBF9F4 | 5.836 | 4.896 | 4.896 | True |
+| light | slate | #5B6651 | #FBF9F4 | 5.761 | 4.838 | 4.838 | True |
+| light | warm | #646148 | #FBF9F4 | 5.966 | 4.991 | 4.991 | True |
+| light | moss | #57674E | #FBF9F4 | 5.776 | 4.851 | 4.851 | True |
+| dark | control | #B8C99F | #20231E | 9.006 | 8.199 | 8.199 | True |
+| dark | slate | #BAC7A5 | #20231E | 8.936 | 8.136 | 8.136 | True |
+| dark | warm | #C0C19A | #20231E | 8.584 | 7.820 | 7.820 | True |
+| dark | moss | #B7CAA3 | #20231E | 9.080 | 8.265 | 8.265 | True |
+
+Não escolher acabamento por contraste apenas: Moss pode confundir com status Offline, Warm pode aproximar Clay; inspeção visual e semântica necessárias. Próximo estudo neutro: mesmos conteúdos, iluminação e dimensões, comparação dos candidatos elegíveis nos dois temas, sem mudar default. Nenhuma mudança de Kotlin, tokens, shader, maturidade ou imagens. Matriz 48881340128 continuava em instrumentação.

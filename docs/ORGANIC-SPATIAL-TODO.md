@@ -912,3 +912,7 @@ Run [48877768501](https://github.com/felipeolimadev/Design-System-NOUS/actions/r
 ## P0-09 — preparação de numerais técnicos
 
 [Auditoria de fontes incorporadas](P0-TECHNICAL-TYPOGRAPHY.md): Manrope/Source Serif 4 possuem GSUB tnum e todos os sinais técnicos amostrados; hashes e OFL existentes confirmados. Manrope padrão tem avanços proporcionais. Adicionado diagnóstico nativo de nove configurações à jornada tipográfica existente; execução Android pendente. Sem fonte nova ou alteração de produção, visual e maturidade. P0-08 ainda REVIEW; não promover política técnica. Matriz 48881340128 em instrumentação na consulta.
+
+## P0-06 — variações minerais candidatas
+
+[Exploração mineral](P0-PALETTE-CONTRAST.md): 8 combinações de quatro acabamentos e dois temas; cálculo com tokens e guard existentes, 4/4 testes passaram. Sem alteração de defaults, cores semânticas ou produção. Renderização/aceite pendentes.
