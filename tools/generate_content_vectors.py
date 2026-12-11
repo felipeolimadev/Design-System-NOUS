@@ -5,6 +5,8 @@ Fail on unknown elements/attributes rather than silently dropping them.
 """
 import argparse
 import hashlib
+import math
+import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -21,15 +23,30 @@ def attr(key):
     return "{" + NS + "}" + key
 
 
+def finite(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("Non-finite geometry")
+    return number
+
+
+def nonnegative(value):
+    number = finite(value)
+    if number < 0:
+        raise ValueError("Negative geometry or stroke width")
+    return number
+
+
 def shape_path(tag, a):
     if tag == "path":
         return a["d"]
     if tag == "circle":
-        x, y, r = (float(a[k]) for k in ("cx", "cy", "r"))
+        x, y = (finite(a[k]) for k in ("cx", "cy"))
+        r = nonnegative(a["r"])
         return f"M{x-r},{y} A{r},{r} 0 1,0 {x+r},{y} A{r},{r} 0 1,0 {x-r},{y} Z"
-    x, y = float(a.get("x", 0)), float(a.get("y", 0))
-    w, h = float(a["width"]), float(a["height"])
-    r = min(float(a.get("rx", 0)), w/2, h/2)
+    x, y = finite(a.get("x", 0)), finite(a.get("y", 0))
+    w, h = nonnegative(a["width"]), nonnegative(a["height"])
+    r = min(nonnegative(a.get("rx", 0)), w/2, h/2)
     if r == 0:
         return f"M{x},{y} H{x+w} V{y+h} H{x} Z"
     return (f"M{x+r},{y} H{x+w-r} A{r},{r} 0 0,1 {x+w},{y+r} "
@@ -40,9 +57,9 @@ def shape_path(tag, a):
 def render(source):
     svg = ET.parse(source).getroot()
     w, h = (int(svg.attrib[k]) for k in ("width", "height"))
-    if svg.attrib["viewBox"] != f"0 0 {w} {h}":
+    if min(w,h) <= 0 or svg.attrib["viewBox"] != f"0 0 {w} {h}":
         raise ValueError("Unexpected viewBox")
-    root = ET.Element("vector", {attr("width"): f"{w//2}dp", attr("height"): f"{h//2}dp",
+    root = ET.Element("vector", {attr("width"): f"{w/2:g}dp", attr("height"): f"{h/2:g}dp",
                                   attr("viewportWidth"): str(w), attr("viewportHeight"): str(h)})
     styles = {"fill", "stroke", "stroke-width", "stroke-linecap"}
     geometry = {"rect": {"x","y","width","height","rx"}, "circle": {"cx","cy","r"}, "path":{"d"}}
@@ -58,6 +75,14 @@ def render(source):
             raise ValueError("Unsupported attributes: " + str(set(a)-allowed))
         style = dict(inherited)
         style.update({k:v for k,v in a.items() if k in styles})
+        for role in ("fill", "stroke"):
+            value = style.get(role, "none")
+            if value != "none" and not re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
+                raise ValueError("Unsupported paint: " + value)
+        if "stroke-width" in style:
+            nonnegative(style["stroke-width"])
+        if style.get("stroke-linecap", "butt") not in ("butt", "round", "square"):
+            raise ValueError("Unsupported stroke cap")
         if tag in ("svg","g"):
             for child in node:
                 walk(child, style)

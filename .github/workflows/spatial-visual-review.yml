@@ -70,6 +70,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_iconography_geometry.py'
           python3 -m unittest discover -s tools -p 'test_content_kit.py'
           python3 tools/generate_content_vectors.py --check
+          python3 -m unittest discover -s tools -p 'test_content_vectors.py'
           python3 -m unittest discover -s tools -p 'test_token_boundary.py'
           python3 -m unittest discover -s tools -p 'test_font_scale_restoration.py'
           python3 -m unittest discover -s tools -p 'test_figma_token_handoff.py'
