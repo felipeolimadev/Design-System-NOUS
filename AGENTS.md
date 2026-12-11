@@ -1,5 +1,12 @@
 # Agent contract
 
+## Contrato supremo de direção e execução (decisão do proprietário, 2026-12-11)
+
+- [NOUS-Guia-GPT-Sol.md](NOUS-Guia-GPT-Sol.md) é a fonte de verdade normativa do NOUS para filosofia “Extensions of the mind”, direção Organic Spatial, critérios de design, qualidade, missões e processo. Todos os agentes devem ler 00–03 e 08 no primeiro acesso e consultar somente a missão e fichas pertinentes nas próximas rodadas. As instruções explícitas posteriores do proprietário continuam soberanas. Os registros históricos do guia não são evidência atual; conferir o SHA, decisões datadas e TODO vigente antes de agir.
+- Toda alteração, inclusive refatoração, documentação e ponte web, deve passar pelos critérios aplicáveis do guia. Evidência ausente permanece pendente; não aprovar por compilação, nem alterar a maturidade sem evidência. Preservar as políticas de segurança, publicação, compatibilidade e aprovação explícita existentes; não usar o guia como autorização implícita para alterar main, consumidores, defaults aprovados ou release estável.
+- Executar exclusivamente em `experiment/organic-spatial` no escopo experimental autorizado, um commit por rodada coerente, sem sobrescrever trabalho concorrente. Consultar o [registro de continuidade](docs/ORGANIC-SPATIAL-HANDOFF.md) e atualizar o TODO, changelog e maturidade afetada conforme a seção 08. “Continue” executa o ciclo autônomo do guia, não um resumo. Não promover alterações de código sem verificações prévias compatíveis; não apresentar mockups como evidência nativa.
+
+
 - Treat this repository as the single source of truth for visual identity, not as a host for app business logic.
 - Read docs/DESIGN.md and docs/COMPONENTS.md before changing UI. Read docs/VALIDATION.md before publishing.
 - Consumers use public tokens and components; no Haze types in public signatures. Do not duplicate tokens or use arbitrary colors in consumers.

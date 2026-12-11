@@ -14,6 +14,8 @@
 | Alvo | Android API 29+, Compose, Maven privado existente |
 | Política | Opt-in, preservar defaults, APIs e funcionalidades; review humano antes de release/migração |
 
+> **Direção e continuidade:** [Guia mestre NOUS](../NOUS-Guia-GPT-Sol.md) · [Registro de continuidade M01/M02](ORGANIC-SPATIAL-HANDOFF.md). Consulte os critérios e dependências do guia antes de alterar tarefas; este TODO preserva os estados históricos e atuais por ID.
+
 ## 0.0 — Design System First (decisão vigente, 2026-12-11)
 
 [Política de execução independente da biblioteca](DESIGN-SYSTEM-FIRST.md). Concluir e obter aprovação do Design System antes de redesenhar Hub, Orbit, Folio, Lens ou outros apps. As referências de produto abaixo são históricas; demos existentes ficam congeladas como fixtures de regressão. Trabalhar com exemplos neutros e reutilizáveis. Não refinar telas ou mockups de produto durante P0–P7.
