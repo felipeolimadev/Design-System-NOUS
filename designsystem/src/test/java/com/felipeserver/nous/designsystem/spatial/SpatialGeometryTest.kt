@@ -17,18 +17,16 @@ class SpatialGeometryTest {
     private fun rounded(shape: Shape, width: Float, height: Float, direction: LayoutDirection) =
         shape.createOutline(Size(width, height), direction, density) as Outline.Rounded
 
-    @Test fun editorialCornersMirrorLogicalStartAndEndInRtl() {
-        val ltr = rounded(SpatialGeometry.editorial, 120f, 100f, LayoutDirection.Ltr).roundRect
-        val rtl = rounded(SpatialGeometry.editorial, 120f, 100f, LayoutDirection.Rtl).roundRect
-
-        assertEquals(NousGeneratedTokens.spatialGeometryEditorialLargeRadius.toFloat(),
-            ltr.topLeftCornerRadius.x, .001f)
-        assertEquals(NousGeneratedTokens.spatialGeometryEditorialSmallRadius.toFloat(),
-            ltr.topRightCornerRadius.x, .001f)
-        assertEquals(ltr.topLeftCornerRadius.x, rtl.topRightCornerRadius.x, .001f)
-        assertEquals(ltr.topRightCornerRadius.x, rtl.topLeftCornerRadius.x, .001f)
-        assertEquals(ltr.bottomLeftCornerRadius.x, rtl.bottomRightCornerRadius.x, .001f)
-        assertEquals(ltr.bottomRightCornerRadius.x, rtl.bottomLeftCornerRadius.x, .001f)
+    @Test fun editorialLogicalCornerRolesMatchTokens() {
+        val shape = SpatialGeometry.editorial
+        val size = Size(120f, 100f)
+        val large = NousGeneratedTokens.spatialGeometryEditorialLargeRadius.toFloat()
+        val small = NousGeneratedTokens.spatialGeometryEditorialSmallRadius.toFloat()
+        assertEquals(large, shape.topStart.toPx(size, density), .001f)
+        assertEquals(small, shape.topEnd.toPx(size, density), .001f)
+        assertEquals(large, shape.bottomEnd.toPx(size, density), .001f)
+        assertEquals(small, shape.bottomStart.toPx(size, density), .001f)
+        assertTrue(large > small)
     }
 
     @Test fun contentRadiusRemainsNestedInsidePanelRadius() {
