@@ -63,6 +63,20 @@ for theme in light dark; do
   fi
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
   if ! grep -Eq 'OK \(6 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
+  # Check the complete editorial scale using the Android system font setting.
+  adb shell am force-stop "$pkg"
+  adb shell am instrument -w -r -e theme "$theme" -e class "$pkg.EditorialTypographyScaleTest" "$runner" 2>&1 |
+    tee "captures/$theme-typography-instrumentation.txt" || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' "captures/$theme-typography-instrumentation.txt"; then status=1; fi
+  for scale in 100 130 200; do
+    name="$theme-typography-$scale.png"
+    if adb exec-out run-as "$pkg" cat "files/spatial-review/$name" > "captures/$name" && test -s "captures/$name"; then
+      :
+    else
+      echo "::error::Missing editorial typography capture: $name"
+      status=1
+    fi
+  done
   # Record focused-window diagnostics without dismissing or suppressing errors.
   adb shell dumpsys window windows > "captures/$theme-windows.txt" || true
   capture_retry "captures/$theme-crashes.txt" adb shell "logcat -d -b main -b crash $cursor -s AndroidRuntime:E" || status=1
@@ -80,7 +94,7 @@ for theme in light dark; do
   done
   count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
   # 52 prior fixtures + 3 neutral input/action states per theme.
-  expected=55
+  expected=58
   if [ "$count" -ne "$expected" ]; then echo "::error::Expected $expected $theme screenshots, got $count"; status=1; fi
 done
 # Exercise the actual catalogue launcher after the historical fixtures.

@@ -174,7 +174,7 @@ class SpatialJourneyTest {
         val axes = listOf(
             Axis("material", "Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
             Axis("geometry", "Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
-            Axis("typography", "Tipografia", listOf("A · Serif normal", "B · Sans normal", "C · Sans semibold")),
+            Axis("typography", "Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold")),
             Axis("density", "Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
             Axis("interaction", "Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
             Axis("states", "Estados", listOf("A · Padrão", "B · Erro", "C · Desabilitado"))
@@ -229,6 +229,20 @@ class SpatialJourneyTest {
                             action.assertIsEnabled()
                         }
                     }
+                }
+                if (axis.key == "typography") {
+                    val roles = listOf("displayLarge", "displayMedium", "displaySmall", "headlineLarge",
+                        "headlineMedium", "headlineSmall", "titleLarge", "titleMedium", "titleSmall",
+                        "bodyLarge", "bodyMedium", "bodySmall", "labelLarge", "labelMedium", "labelSmall", "numerals")
+                    roles.forEach { role ->
+                        val node = ui.onNodeWithTag("p0-type-role-$role")
+                        node.performScrollTo().assertIsDisplayed()
+                        val semantics = node.fetchSemanticsNode()
+                        val bounds = semantics.boundsInRoot
+                        check(bounds.height + 1f >= semantics.size.height) { "Typography role clipped vertically: $role / $bounds" }
+                        check(bounds.width + 1f >= semantics.size.width) { "Typography role clipped horizontally: $role / $bounds" }
+                    }
+                    ui.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
                 }
                 capture("factor-${axis.key}-$i", tag)
             }

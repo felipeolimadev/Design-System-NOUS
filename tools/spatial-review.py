@@ -69,6 +69,25 @@ for theme in ("light", "dark"):
         encoded = base64.b64encode(out.read_bytes()).decode()
         for i in range(0, len(encoded), 3000):
             print(f"SPATIAL_DETAIL {theme} {i//3000:04d} {encoded[i:i+3000]}")
+    # Compare the complete editorial scale at real system font scales.
+    type_candidates = [root / f"{theme}-typography-{scale}.png" for scale in (100, 130, 200)]
+    if all(p.exists() for p in type_candidates):
+        w, h = 360, 900
+        board = Image.new("RGB", (w * 3, h + 34), "#20231e")
+        draw = ImageDraw.Draw(board)
+        for i, (scale, p) in enumerate(zip((100, 130, 200), type_candidates)):
+            with Image.open(p) as im:
+                im = im.convert("RGB")
+                im.thumbnail((w - 8, h), Image.Resampling.LANCZOS)
+                board.paste(im, (i * w + (w - im.width) // 2, 0))
+            draw.text((i * w + 8, h + 8), f"system font {scale}%", fill="white")
+        out = root / f"{theme}-typography-review.jpg"
+        board.save(out, quality=88, optimize=True)
+        encoded = base64.b64encode(out.read_bytes()).decode()
+        for i in range(0, len(encoded), 3000):
+            print(f"SPATIAL_TYPE {theme} {i//3000:04d} {encoded[i:i+3000]}")
+    else:
+        issues.extend(f"missing editorial typography scale: {p.name}" for p in type_candidates if not p.exists())
     # Compare identical fixture in the three directions, side by side.
     directions = ("editorial", "spatial", "tactile")
     fixtures = ("gallery", "hub", "orbit", "folio", "lens")

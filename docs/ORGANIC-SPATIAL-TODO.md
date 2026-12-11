@@ -767,3 +767,7 @@ Links de consulta, não especificações copiadas nem autorização para importa
 ---
 
 **Próxima ação recomendada (Design System First):** concluir P0-04/05/06 em exemplos neutros e avançar demais fundações conforme dependências e gate P0. Depois motores, componentes, padrões genéricos, catálogo e QA. Somente após P8-01 e autorização explícita retomar design de produtos.
+
+## P0-08 evidence preparation — editorial typography (2026-12-11)
+
+The P0 sample-only typography factor now presents all 15 existing Material typography roles, PT-BR and English copy, long-form reading text and tabular technical numerals. Its three controlled comparisons are mixed Source Serif 4/Manrope, Manrope normal headings and Manrope semibold headings. No shared typography values, defaults or component APIs are changed. A dedicated instrumentation test uses the actual Android system font setting at 100%, 130% and 200%, checks all 15 roles plus numeric sample for clipping/visibility, restores the original setting, and captures each scale in light/dark. P0-08 remains REVIEW/PENDING until the real API29/35 captures are inspected; passing layout assertions do not replace editorial owner approval. Do not mark P0-08 complete or migrate defaults based on this specimen alone.

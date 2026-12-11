@@ -21,9 +21,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.felipeserver.nous.designsystem.components.*
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.materials.*
@@ -34,7 +34,7 @@ import com.felipeserver.nous.designsystem.spatial.*
 private enum class StudyAxis(val label: String, val variants: List<String>) {
     Material("Materiais", listOf("A · Porcelain", "B · Frost", "C · Optical")),
     Geometry("Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
-    Typography("Tipografia", listOf("A · Serif normal", "B · Sans normal", "C · Sans semibold")),
+    Typography("Tipografia", listOf("A · Editorial mista", "B · Manrope normal", "C · Manrope semibold")),
     Density("Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
     Interaction("Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
     States("Estados", listOf("A · Padrão", "B · Erro", "C · Desabilitado"))
@@ -95,16 +95,83 @@ internal fun P0StudyLab(initialInteractionVariant: Int? = null) {
 
 @Composable
 private fun SpecimenContents(axis: StudyAxis, variant: Int) {
-    val gap = if (axis == StudyAxis.Density) listOf(8, 12, 20)[variant].dp else 12.dp
-    val font = if (axis == StudyAxis.Typography && variant != 0) NousFonts.Interface else NousFonts.Editorial
-    val weight = if (axis == StudyAxis.Typography && variant == 2) FontWeight.SemiBold else FontWeight.Normal
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap),
-        horizontalAlignment = if (axis == StudyAxis.Material) Alignment.CenterHorizontally else Alignment.Start) {
-        Text("ESTUDO / 01", style = MaterialTheme.typography.labelSmall)
-        Text("A arte de observar", style = MaterialTheme.typography.headlineMedium.copy(
-            fontFamily = font, fontWeight = weight, fontSize = 24.sp, lineHeight = 30.sp))
-        Text("Uma pausa em meio ao ruído.", style = MaterialTheme.typography.bodyMedium)
-        NousButton({}, Modifier.heightIn(min = 48.dp)) { Text("Continuar") }
+    if (axis == StudyAxis.Typography) {
+        EditorialTypographySpecimen(variant)
+    } else {
+        val gap = if (axis == StudyAxis.Density) listOf(8, 12, 20)[variant].dp else 12.dp
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(gap),
+            horizontalAlignment = if (axis == StudyAxis.Material) Alignment.CenterHorizontally else Alignment.Start) {
+            Text("ESTUDO / 01", style = MaterialTheme.typography.labelSmall)
+            Text("A arte de observar", style = MaterialTheme.typography.headlineMedium)
+            Text("Uma pausa em meio ao ruído.", style = MaterialTheme.typography.bodyMedium)
+            NousButton({}, Modifier.heightIn(min = 48.dp)) { Text("Continuar") }
+        }
+    }
+}
+
+/** P0-08 evidence fixture. It displays the complete existing role scale without
+ * changing shared typography defaults. Only heading family/weight varies. */
+private data class TypographySpecimenRow(
+    val id: String,
+    val label: String,
+    val sample: String,
+    val style: TextStyle
+)
+
+@Composable
+private fun EditorialTypographySpecimen(variant: Int) {
+    val base = NousEditorialTypography
+    val sans = base.copy(
+        displayLarge = base.displayLarge.copy(fontFamily = NousFonts.Interface),
+        displayMedium = base.displayMedium.copy(fontFamily = NousFonts.Interface),
+        displaySmall = base.displaySmall.copy(fontFamily = NousFonts.Interface),
+        headlineLarge = base.headlineLarge.copy(fontFamily = NousFonts.Interface),
+        headlineMedium = base.headlineMedium.copy(fontFamily = NousFonts.Interface),
+        headlineSmall = base.headlineSmall.copy(fontFamily = NousFonts.Interface)
+    )
+    val strong = sans.copy(
+        displayLarge = sans.displayLarge.copy(fontWeight = FontWeight.SemiBold),
+        displayMedium = sans.displayMedium.copy(fontWeight = FontWeight.SemiBold),
+        displaySmall = sans.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+        headlineLarge = sans.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
+        headlineMedium = sans.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+        headlineSmall = sans.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
+    )
+    val styles = when (variant) { 0 -> base; 1 -> sans; else -> strong }
+    val variantLabel = listOf("Editorial mista", "Manrope normal", "Manrope semibold")[variant]
+    val rows = listOf(
+        TypographySpecimenRow("displayLarge", "DISPLAY LARGE · PT-BR", "Atenção.", styles.displayLarge),
+        TypographySpecimenRow("displayMedium", "DISPLAY MEDIUM · PT-BR", "Ideias com espaço.", styles.displayMedium),
+        TypographySpecimenRow("displaySmall", "DISPLAY SMALL · PT-BR", "Uma pausa necessária.", styles.displaySmall),
+        TypographySpecimenRow("headlineLarge", "HEADLINE LARGE · PT-BR", "Interfaces que respiram.", styles.headlineLarge),
+        TypographySpecimenRow("headlineMedium", "HEADLINE MEDIUM · PT-BR", "A arte de observar.", styles.headlineMedium),
+        TypographySpecimenRow("headlineSmall", "HEADLINE SMALL · PT-BR", "O detalhe também importa.", styles.headlineSmall),
+        TypographySpecimenRow("titleLarge", "TITLE LARGE", "Biblioteca pessoal", styles.titleLarge),
+        TypographySpecimenRow("titleMedium", "TITLE MEDIUM", "Leitura em andamento", styles.titleMedium),
+        TypographySpecimenRow("titleSmall", "TITLE SMALL", "Última atualização", styles.titleSmall),
+        TypographySpecimenRow("bodyLarge", "BODY LARGE · PT-BR", "Uma boa interface organiza a informação sem disputar atenção. A hierarquia tipográfica orienta a leitura e permite que o conteúdo respire.", styles.bodyLarge),
+        TypographySpecimenRow("bodyMedium", "BODY MEDIUM · EN", "Good interfaces make complex information easier to scan without turning every element into a headline.", styles.bodyMedium),
+        TypographySpecimenRow("bodySmall", "BODY SMALL", "Atualizado há 2 minutos · 12/12/2026", styles.bodySmall),
+        TypographySpecimenRow("labelLarge", "LABEL LARGE", "CONTINUAR LENDO", styles.labelLarge),
+        TypographySpecimenRow("labelMedium", "LABEL MEDIUM", "PORTUGUÊS · BRASIL", styles.labelMedium),
+        TypographySpecimenRow("labelSmall", "LABEL SMALL", "12 DE DEZEMBRO · 2026", styles.labelSmall)
+    )
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text("P0 / ESCALA EDITORIAL", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+        Text(variantLabel, style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+        rows.forEachIndexed { index, row ->
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(row.label, style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+                Text(row.sample, style = row.style, color = NousColors.Ink,
+                    modifier = Modifier.testTag("p0-type-role-${row.id}"))
+            }
+            if (index == 5 || index == 8 || index == 11) HorizontalDivider(color = NousColors.Border)
+        }
+        HorizontalDivider(color = NousColors.Border)
+        Text("DADOS / MONO", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+        Text("R$ 1.234,56 · ISO 100 · 1/250 s · EV −0,3 · 4,2 GB · 62%",
+            style = styles.bodySmall.copy(fontFamily = NousFonts.Technical),
+            color = NousColors.Ink, modifier = Modifier.testTag("p0-type-role-numerals"))
     }
 }
 
