@@ -156,6 +156,18 @@ for variant in 0 1 2; do
     status=1
   fi
 done
+# B/C interruption evidence is separate from the original clock audit.
+for variant in 1 2; do
+  for phase in pressed-selected cancelled-selected pressed-unselected cancelled-unselected forward reversing reversed-settled; do
+    for suffix in .png -option.png .txt; do
+      name="variant-$variant-$phase$suffix"
+      if ! adb exec-out run-as "$pkg" cat "files/clock-motion/$name" > "captures/clock-motion/$name" || ! test -s "captures/clock-motion/$name"; then
+        echo "::error::Missing interruption evidence: $name"
+        status=1
+      fi
+    done
+  done
+done
 # Debug-only neutral content kit, separate from the existing capture contracts.
 adb shell am force-stop "$pkg"
 adb shell am instrument -w -r -e class "$pkg.ContentKitReviewTest" "$runner" 2>&1 |

@@ -50,6 +50,44 @@ class LivingSelectionClockTest {
             (ui.mainClock.currentTime - start).toString())
     }
 
+    private fun verifyInterruptedSelection(variant: Int, directory: File) {
+        // Real touch down/cancel, then reverse an in-flight semantic selection.
+        // Keep the original clock captures intact; interruption has its own phases.
+        val start = ui.mainClock.currentTime
+        choice("all").assertIsSelected()
+        choice("all").performTouchInput { down(center) }
+        ui.mainClock.advanceTimeBy(160)
+        choice("all").assertIsSelected()
+        capture(variant, "pressed-selected", start, directory)
+        choice("all").performTouchInput { cancel() }
+        ui.mainClock.advanceTimeBy(512)
+        choice("all").assertIsSelected()
+        capture(variant, "cancelled-selected", start, directory)
+        choice("saved").performTouchInput { down(center) }
+        ui.mainClock.advanceTimeBy(160)
+        choice("all").assertIsSelected()
+        choice("saved").assertIsNotSelected()
+        capture(variant, "pressed-unselected", start, directory)
+        choice("saved").performTouchInput { cancel() }
+        ui.mainClock.advanceTimeBy(512)
+        choice("all").assertIsSelected()
+        choice("saved").assertIsNotSelected()
+        capture(variant, "cancelled-unselected", start, directory)
+        choice("saved").performClick()
+        ui.mainClock.advanceTimeBy(32)
+        choice("saved").assertIsSelected()
+        capture(variant, "forward", start, directory)
+        choice("all").performClick()
+        ui.mainClock.advanceTimeBy(32)
+        choice("all").assertIsSelected()
+        choice("saved").assertIsNotSelected()
+        capture(variant, "reversing", start, directory)
+        ui.mainClock.advanceTimeBy(512)
+        choice("all").assertIsSelected()
+        choice("saved").assertIsNotSelected()
+        capture(variant, "reversed-settled", start, directory)
+    }
+
     @Test fun compareSelectionAtControlledClockOffsets() {
         val directory = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
             "clock-motion").apply { mkdirs() }
@@ -80,6 +118,11 @@ class LivingSelectionClockTest {
                 ui.mainClock.advanceTimeBy(400)
                 choice("saved").assertIsSelected()
                 capture(variant, "settled", start, directory)
+                if (variant != 0) {
+                    choice("all").performClick()
+                    ui.mainClock.advanceTimeBy(512)
+                    verifyInterruptedSelection(variant, directory)
+                }
                 ui.mainClock.autoAdvance = true
                 ui.waitForIdle()
             }

@@ -162,10 +162,34 @@ def selection_is_active(node, label):
     return False
 
 
+CHOICE_TAGS = {"Todos": "all", "Lidos": "read", "Salvos": "saved"}
+
+
+def selection_states(root):
+    """Read actual tagged radio nodes, never an arbitrary matching text ancestor."""
+    states = {}
+    for label, key in CHOICE_TAGS.items():
+        tag = "p0-living-choice-" + key
+        nodes = [n for n in root.iter("node") if n.get("package") == PKG
+                 and n.get("resource-id") in (tag, PKG + ":id/" + tag)]
+        if len(nodes) != 1:
+            raise RuntimeError(f"Expected one accessibility node for {label!r}; found {len(nodes)}")
+        node = nodes[0]
+        if node.get("clickable") != "true" or node.get("enabled") != "true":
+            raise RuntimeError(f"Selection node {label!r} is not actionable")
+        states[label] = selection_is_active(node, label)
+    return states
+
+
 def assert_selected(label):
-    node, _ = find(label, attempts=3)
-    if not selection_is_active(node, label):
-        raise RuntimeError(f"Input did not select {label!r}")
+    root = hierarchy()
+    check_foreground_anr(root)
+    # Retain the exact observation even when semantic export or selection fails.
+    (OUT / f"selection-{CHOICE_TAGS[label]}-hierarchy.xml").write_text(
+        ET.tostring(root, encoding="unicode"), encoding="utf-8")
+    states = selection_states(root)
+    if states != {choice: choice == label for choice in CHOICE_TAGS}:
+        raise RuntimeError(f"Input did not uniquely select {label!r}: {states}")
 
 
 def prepare_living_variant(index, variant):

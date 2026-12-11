@@ -11,6 +11,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.felipeserver.nous.designsystem.foundation.NousColors
@@ -24,6 +27,7 @@ import com.felipeserver.nous.designsystem.spatial.SpatialDirection
  * All three variants use the same light Editorial profile and viewport.
  * The normal MainActivity and its instrumented journeys remain unchanged.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 class LivingSelectionReviewActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +40,8 @@ class LivingSelectionReviewActivity : ComponentActivity() {
         setContent {
             OrganicSpatialTheme(NousProductProfile.Editorial, SpatialDirection.Editorial,
                 darkTheme = false, reduceTransparency = false, reduceMotion = false) {
-                Column(Modifier.fillMaxSize().background(NousColors.Canvas)
+                Column(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }
+                    .background(NousColors.Canvas)
                     .safeDrawingPadding().verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {

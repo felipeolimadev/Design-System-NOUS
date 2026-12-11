@@ -28,6 +28,34 @@ class SelectionReviewTest(unittest.TestCase):
         self.assertTrue(video.selection_is_active(n, "Salvos"))
         self.assertFalse(video.selection_is_active(n, "Todos"))
 
+    def selection_tree(self, active=("Todos",)):
+        root = ET.Element("hierarchy")
+        for label, key in video.CHOICE_TAGS.items():
+            ET.SubElement(root, "node", {
+                "package": video.PKG, "resource-id": "p0-living-choice-" + key,
+                "text": label, "clickable": "true", "enabled": "true",
+                "selected": str(label in active).lower()
+            })
+        return root
+
+    def test_exact_tagged_selection_requires_exclusive_state(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(video, "OUT", Path(tmp)), \
+             patch.object(video, "hierarchy", return_value=self.selection_tree(("Todos", "Lidos"))):
+            with self.assertRaisesRegex(RuntimeError, "uniquely select"):
+                video.assert_selected("Todos")
+            self.assertTrue((Path(tmp) / "selection-all-hierarchy.xml").is_file())
+
+    def test_tagged_selection_ignores_unrelated_selected_ancestor(self):
+        root = self.selection_tree(("Salvos",))
+        ET.SubElement(root, "node", {"package": video.PKG, "text": "Todos", "selected": "true"})
+        self.assertEqual(video.selection_states(root), {"Todos": False, "Lidos": False, "Salvos": True})
+
+    def test_missing_tag_is_not_inferred_from_label(self):
+        root = self.selection_tree()
+        root[0].attrib.pop("resource-id")
+        with self.assertRaisesRegex(RuntimeError, "Expected one accessibility node"):
+            video.selection_states(root)
+
     def test_isolated_launch_validates_variant_and_initial_selection(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(video, "OUT", Path(tmp)), \
              patch.object(video, "adb", side_effect=["", "Status: ok"]) as adb, \
