@@ -1,0 +1,35 @@
+"""Regression tests for the canonical web source bridge (no compilation claims)."""
+import tempfile
+import unittest
+from pathlib import Path
+from prepare_reference_web import prepare, replace_once, SRC
+
+class ReferenceWebBridgeTest(unittest.TestCase):
+    def test_canonical_sources_and_slider_adapter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            prepare(out)
+            generated = out / "com/felipeserver/nous/designsystem"
+            for name in ("foundation/NousGeneratedTokens.kt", "foundation/NousColors.kt",
+                         "foundation/NousTheme.kt", "components/NousActions.kt"):
+                self.assertEqual((SRC / name).read_text(), (generated / name).read_text())
+            slider = (generated / "components/NousInstrumentSlice.kt").read_text()
+            self.assertIn("Slider(value=value, onValueChange=onValueChange, valueRange=range, steps=steps,", slider)
+            self.assertNotIn("trackRange=range", slider)
+            self.assertNotIn("Slider(state=state", slider)
+            self.assertIn("thumb={ NousInstrumentThumb(enabled) }", slider)
+            self.assertIn("track={ NousInstrumentTrack(0f, fraction, graduations) }", slider)
+            original = (SRC / "components/NousInputs.kt").read_text()
+            start = "/** Figma's disabled Touch track group"
+            end = "@OptIn(ExperimentalMaterial3Api::class)"
+            self.assertEqual(original[original.index(start):original.index(end, original.index(start))],
+                             slider[slider.index(start):slider.index(end, slider.index(start))])
+            self.assertNotIn("import android.", (generated / "materials/NousGlass.kt").read_text())
+
+    def test_exact_anchor_fails_closed(self):
+        for source in ("missing", "anchor anchor"):
+            with self.assertRaises(ValueError):
+                replace_once(source, "anchor", "replacement")
+
+if __name__ == "__main__":
+    unittest.main()

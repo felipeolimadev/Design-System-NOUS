@@ -22,7 +22,17 @@ def prepare(out):
     marker = "/** Figma's disabled Touch track group"
     if inputs.count(marker) != 1 or "fun NousSlider(" not in inputs[inputs.index(marker):]:
         raise ValueError("Slider source boundary changed")
-    write("components/NousInstrumentSlice.kt", imports + "\n\n" + inputs[inputs.index(marker):])
+    slider = inputs[inputs.index(marker):]
+    # CMP Material3 still exposes the controlled overload with custom slots.
+    # Android Material3 1.5 instead uses state + callback and trackRange.
+    slider = replace_once(slider, """    // Material3 1.5 exposes custom thumb and track only through SliderState.
+    val state = remember(range, steps) { SliderState(value=value, steps=steps, trackRange=range) }
+    SideEffect { if (state.value != value) state.value = value }
+    Slider(state=state, onValueChange=onValueChange, modifier=modifier.nousInstrumentState(enabled), enabled=enabled,""",
+        """    // Web Material3 controlled overload; retain the original custom slots.
+    Slider(value=value, onValueChange=onValueChange, valueRange=range, steps=steps,
+        modifier=modifier.nousInstrumentState(enabled), enabled=enabled,""")
+    write("components/NousInstrumentSlice.kt", imports + "\n\n" + slider)
     glass = (SRC / "materials/NousGlass.kt").read_text()
     glass = replace_once(glass, "import android.os.Build\n", "")
     glass = replace_once(glass, "import androidx.compose.ui.platform.LocalView\n", "")

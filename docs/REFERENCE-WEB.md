@@ -3,7 +3,7 @@
 W0/W1 IN_PROGRESS. Prova de conceito isolada, sem alterações nas APIs Android ou consumidores. Alvo: NousButton, NousSlider e NousGlassHost/NousGlassSurface. Não declarar preview disponível antes de build e execução reais.
 
 ## Fonte única
-tools/prepare_reference_web.py gera a fatia a partir dos arquivos Kotlin canônicos no mesmo checkout. Não há cópia mantida manualmente dos componentes. A fronteira de NousInputs preserva o corpo do slider. O adaptador temporário de NousGlass substitui a checagem Android por opt-in de capacidade; fallback sólido default e fallback interno Haze. Se as âncoras mudarem, a geração falha. Extrair commonMain e expect/actual após verificar API/ABI Android.
+tools/prepare_reference_web.py gera a fatia a partir dos arquivos Kotlin canônicos no mesmo checkout. Não há cópia mantida manualmente dos componentes. A fronteira de NousInputs preserva geometria, estados, assinatura pública e slots do slider; somente a chamada Material3 é adaptada para o overload controlado Web. O adaptador temporário de NousGlass substitui a checagem Android por opt-in de capacidade; fallback sólido default e fallback interno Haze. Se as âncoras mudarem, a geração falha. Extrair commonMain e expect/actual após verificar API/ABI Android.
 
 Kotlin 2.4.21; CMP 1.12.2; Material3 1.12.0-alpha03 (base Jetpack 1.5.0-alpha22, diferente do 1.5.0 Android); Haze 2.2.0. Compatibilidade SliderState e óptica real pendentes. WasmGC e WebGL2 necessários; Canvas não é HTML DOM nativo.
 
@@ -26,3 +26,6 @@ A CI web gera candidata estática com runtime, sem publicar Pages. Sem --playgro
 
 ## Organização
 Navegação agrupada, laboratório e evidências Android separados, filtro de capturas e atalhos de seção por componente. P0 permanece prioritária, esta fatia é documentação/infraestrutura de validação. Não migrar consumidores nem substituir evidências Android por renderização web.
+
+## W1 — correção da primeira compilação
+[Run 48841482848](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48841482848), SHA 1386a09: dependências e geração concluíram, compileKotlinWasmJs falhou. O Material3 web oferece Slider(value, onValueChange, valueRange, steps, thumb, track), enquanto Android 1.5 usa Slider(state, onValueChange) e SliderState(trackRange). Adaptar somente a chamada no bridge, preservando slots e estado controlado; teste de regressão compara a geometria e fontes canônicas. Nenhuma mudança no Android. Nova build e validação em navegador pendentes. Não há screenshot nova.
