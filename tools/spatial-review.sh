@@ -38,18 +38,20 @@ capture_retry() {
   return 1
 }
 status=0
-# Explicitly run the shader compiler smoke test: the journey class selector
-# below would otherwise exclude it. API <33 has no RuntimeShader.
+# Exercise the actual shader compiler on API 33+ and the explicit null
+# fallback on older APIs. Keep the transcript and fail on missing evidence.
 sdk="$(adb shell getprop ro.build.version.sdk | tr -d '\r\n')"
 if [[ "$sdk" =~ ^[0-9]+$ ]]; then
   if (( sdk >= 33 )); then
-    adb shell am instrument -w -r -e class com.felipeserver.nous.spatial.sample.ProceduralMaterialShaderTest "$runner" | tee captures/procedural-shader-instrumentation.txt || status=1
-    if ! grep -Eq 'OK \(1 test\)' captures/procedural-shader-instrumentation.txt; then
-      echo "::error::Procedural material shader compiler smoke test did not pass"
-      status=1
-    fi
+    mode=compiler
   else
-    printf 'NOT_APPLICABLE: RuntimeShader requires API 33+, device API %s\n' "$sdk" > captures/procedural-shader-instrumentation.txt
+    mode=unsupported-api-fallback
+  fi
+  printf 'API %s: %s\n' "$sdk" "$mode" > captures/procedural-shader-instrumentation.txt
+  adb shell am instrument -w -r -e class com.felipeserver.nous.spatial.sample.ProceduralMaterialShaderTest "$runner" | tee -a captures/procedural-shader-instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/procedural-shader-instrumentation.txt; then
+    echo "::error::Procedural material shader/fallback tests did not pass"
+    status=1
   fi
 else
   printf 'ERROR: invalid device SDK: %s\n' "$sdk" > captures/procedural-shader-instrumentation.txt
