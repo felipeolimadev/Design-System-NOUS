@@ -63,6 +63,14 @@ for theme in light dark; do
   fi
   adb shell am instrument -w -r -e theme "$theme" -e class com.felipeserver.nous.spatial.sample.SpatialJourneyTest "$runner" | tee "captures/$theme-instrumentation.txt" || status=1
   if ! grep -Eq 'OK \(6 tests\)' "captures/$theme-instrumentation.txt"; then status=1; fi
+  # Preserve failure-only diagnostics outside the canonical screenshot inventory.
+  mkdir -p captures/diagnostics
+  for ext in txt png; do
+    name="$theme-hub-selection.$ext"
+    if adb shell run-as "$pkg" test -f "files/spatial-diagnostics/$name"; then
+      adb exec-out run-as "$pkg" cat "files/spatial-diagnostics/$name" > "captures/diagnostics/$name" || status=1
+    fi
+  done
   # Check the complete editorial scale using the Android system font setting.
   adb shell am force-stop "$pkg"
   adb shell am instrument -w -r -e theme "$theme" -e class "$pkg.EditorialTypographyScaleTest" "$runner" 2>&1 |

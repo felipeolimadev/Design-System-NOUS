@@ -79,8 +79,29 @@ class SpatialJourneyTest {
         ui.onNode(hasSetTextAction()).performTextInput("teste local")
         ui.onNodeWithText("Ir").performClick()
         ui.onNodeWithText("Comando demonstrado: teste local").assertExists()
-        ui.onNodeWithText("Gemma").performScrollTo().performClick()
-        ui.onNodeWithText("Selecionado").assertExists()
+        try {
+            ui.onNodeWithText("Gemma").performScrollTo().assertIsDisplayed().performClick()
+            // Distinguish the selection callback from the contextual surface.
+            ui.onNodeWithText("Selecionado: Gemma", substring = false).assertExists()
+            ui.onNodeWithText("Selecionado", substring = false).assertIsDisplayed()
+            ui.onNodeWithContentDescription("Limpar seleção").assertIsDisplayed()
+        } catch (failure: AssertionError) {
+            val dir = File(instrumentation.targetContext.filesDir, "spatial-diagnostics").apply { mkdirs() }
+            val semantics = runCatching {
+                ui.onRoot(useUnmergedTree = true).printToString(maxDepth = 16)
+            }.getOrElse { "Semantics unavailable: ${it.message}" }
+            File(dir, "$theme-hub-selection.txt").writeText(
+                "${failure.message}\n\n$semantics")
+            val captureResult = runCatching {
+                val bitmap = ui.onNodeWithTag("spatial-theme-$theme").captureToImage().asAndroidBitmap()
+                try {
+                    File(dir, "$theme-hub-selection.png").outputStream().use {
+                        check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+                    }
+                } finally { bitmap.recycle() }
+            }
+            throw AssertionError("Hub selection failed. Diagnostic capture: ${captureResult.exceptionOrNull()?.message ?: "saved"}\n$semantics", failure)
+        }
         capture("03-hub-context")
         ui.onNodeWithContentDescription("Limpar seleção").performClick()
         ui.onNodeWithText("Selecionado").assertDoesNotExist()
