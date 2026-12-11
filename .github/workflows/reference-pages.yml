@@ -165,13 +165,21 @@ jobs:
                                       page.set_viewport_size({"width":390,"height":844})
                                       assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Mobile horizontal overflow"
                                       page.screenshot(path=str(out / ("mobile-" + tag + ".png")),full_page=True)
-                                      old = page.locator("html").get_attribute("data-theme")
-                                      page.locator("#theme").click()
-                                      new = "dark" if old == "light" else "light"
-                                      # Wait for the new iframe document, not the previous runtime.
-                                      expect(frame.locator("html")).to_have_attribute("data-theme", new, timeout=30000)
-                                      expect(frame.locator("#fallback")).to_have_count(0, timeout=45000)
-                                      expect(frame.locator("canvas").first).to_be_visible(timeout=30000)
+                                      page.set_viewport_size({"width":1440,"height":960})
+                                  # Capture both actual palette modes for every specimen.
+                                  old = page.locator("html").get_attribute("data-theme")
+                                  page.locator("#theme").click()
+                                  new = "dark" if old == "light" else "light"
+                                  expect(frame.locator("html")).to_have_attribute("data-theme", new, timeout=30000)
+                                  expect(frame.locator("#fallback")).to_have_count(0, timeout=45000)
+                                  canvas = frame.locator("canvas").first
+                                  expect(canvas).to_be_visible(timeout=30000)
+                                  page.wait_for_timeout(700)
+                                  themed_shot = out / ("specimen-" + tag + "-" + new + ".png")
+                                  canvas.screenshot(path=str(themed_shot))
+                                  with Image.open(themed_shot).convert("RGB") as img:
+                                      assert len(img.getcolors(maxcolors=1000000) or []) > 8, "Blank themed specimen"
+                                  page.screenshot(path=str(out / ("page-" + tag + "-" + new + ".png")))
                               else:
                                   page.get_by_role("link", name="Abrir demonstração Compose").click()
                                   page.wait_for_url("**/runtime/index.html")
