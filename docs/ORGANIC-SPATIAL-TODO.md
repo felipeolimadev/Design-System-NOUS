@@ -888,3 +888,7 @@ Evidência anterior P0-10: matriz full 48872427368 aprovada em ambas APIs no SHA
 ## P0-15 — fidelidade da conversão de vetores
 
 Auditoria independente do gerador debug: adicionados testes de sincronização exata dos dois VectorDrawables com os SVGs por hash, quantidade/ordem de elementos, viewport, herança de cor, traço, transparência, arcos e dimensões ímpares. Conversor agora rejeita paint não suportado, caps inválidos, geometrias negativas/não finitas e viewport degenerado; mantém subset explícito, não é sanitizador geral de SVG. Os dois recursos existentes permanecem byte a byte iguais (generator --check passou). 4/4 testes novos e 4/4 do kit original passaram na VM temporária; adicionada suíte ao preflight. A matriz 48877768501 continuava em instrumentação; não cancelar. Sem alteração visual, novos PNGs ou maturidade; Android, crops renderizados, fonte ampliada e aprovação pendentes. Candidata web 48877769060 passou, publicação 48878588780 ainda não confirmada.
+
+## P0-10 — geometria renderizada: invariância interna
+
+[Auditoria de pixels](P0-GEOMETRY-PIXELS.md) em 16 PNGs reais do SHA 87ad501, APIs 29/35 e ambos temas: 12/12 comparações internas idênticas, contornos distinguíveis. 4/4 testes do auditor aprovados. Evidência histórica de layout específico; P0-10 segue REVIEW, não prova clipping geral nem aceite. Nenhuma UI, maturidade ou CI alterada. Pages 48878588780 concluído com sucesso; matriz Android 48877768501 em instrumentação na consulta.
