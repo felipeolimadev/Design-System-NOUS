@@ -36,6 +36,13 @@ Every push to main triggers validation and a uniquely versioned development Mave
 Before completing any task, including subagent work, append a Portuguese, user-facing, factual entry to root CHANGELOG.md, after <!-- NOUS-CHANGELOG-ENTRIES -->. Format: `- [unique-id] [exact-branch] **Correções:** Description`. Categories: Novidades, Melhorias, Correções, Design, Desempenho, Problemas conhecidos. Keep entries append-only; never invent changes or test outcomes, disclose secrets or personal data, or silently rewrite published notes. Add a separate `Changelog: unique-id` commit-message trailer for each entry actually covered by that commit. The CI generator compares published and built SHAs, groups new entries by category, and lists unlinked commits as fallback. No AI API in CI. Never create a branch without explicit owner authorization.
 
 
-## Owner review — P0 direction
+## Owner decision — Design System First (2026-12-11)
+
+- Concluir a biblioteca independente antes de redesenhar quaisquer apps. A regra vigente está em [docs/DESIGN-SYSTEM-FIRST.md](docs/DESIGN-SYSTEM-FIRST.md) e prevalece sobre recomendações históricas de evolução de telas de produto.
+- P0–P7: fundamentos, materiais, movimento, componentes, padrões genéricos, Figma library e catálogo neutro. Demos Hub/Orbit/Folio/Lens existentes são fixtures de regressão congeladas; preservar código e evidência, corrigir apenas incompatibilidades/regressões necessárias à biblioteca. Não refinar telas, fluxo ou layout desses produtos nesta etapa.
+- P8-01 exige prontidão e aceite explícito da biblioteca sem depender de redesign de consumidores. Retomar design específico somente após esse gate e autorização separada do proprietário. Nenhuma autorização de migração, merge, mudança de paleta ou publicação estável é implícita.
+- Antes de finalizar uma rodada, concluir a fatia, revisar diff, registrar testes reais e changelog; publicar o commit seguro como última ação, sem aguardar nova build. Não cancelar revisão necessária apenas para publicar outra alteração.
+
+## Owner review — P0 direction (referência histórica para migração futura)
 - 2026-12-10: owner selected Hub editorial functional, Orbit spatial contextual Link Sheet, Folio editorial immersive, Lens tactile instrumental, combining three dimensions by task. Owner explicitly wants less resemblance to Material You/Material Design. Prefer content planes, role-based geometry, typographic selection, intentional optical layers and instrument controls. Preserve native accessibility/focus/interaction primitives; do not mistake replacement of M3 internals for visual originality.
 - In chat, whenever an owner decision is needed, offer selectable choices with a recommended default and short rationale; record the explicit selection, never infer approval. No inline screenshots; provide evidence links.

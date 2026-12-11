@@ -1,5 +1,7 @@
 # NOUS Spatial Sample
 
+> **Escopo vigente (2026-12-11):** [Design System First](DESIGN-SYSTEM-FIRST.md). Desenvolver biblioteca e fixtures neutras antes do redesign de aplicativos. Referências a telas e refinamentos de Hub/Orbit/Folio/Lens abaixo são histórico de estudos e regressões; não executar trabalho específico de produto até P8-01 e nova autorização do proprietário.
+
 Independent debug APK, application ID com.felipeserver.nous.spatial.sample, minimum API29.
 The experimental branch builds :spatial-sample:assembleDebug and :spatial-sample:lintDebug alongside library CI; raw APK artifact is NOUS-Spatial-Sample-<run>-<attempt>.apk. No Maven or stable publication from this branch. Successful Android validation automatically publishes the original raw APK as a separate experimental prerelease (visibility policy permitting).
 

@@ -1,4 +1,6 @@
 # NOUS Organic Spatial — P0-05: gramática de família (candidata)
+
+> **Escopo vigente (2026-12-11):** [Design System First](DESIGN-SYSTEM-FIRST.md). Desenvolver biblioteca e fixtures neutras antes do redesign de aplicativos. Referências a telas e refinamentos de Hub/Orbit/Folio/Lens abaixo são histórico de estudos e regressões; não executar trabalho específico de produto até P8-01 e nova autorização do proprietário.
     
 Estado: REVIEW de especificação, não aprovação visual. Base: 0f194a077ff55291756b722cc3bdbc886a2b8760. Decisões do proprietário: [P0-03](P0-ART-DIRECTION-RESEARCH.md). A validação P0-04 continua separada. Este guia não altera tokens, APIs, apps ou defaults.
 

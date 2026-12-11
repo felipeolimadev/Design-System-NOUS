@@ -1,5 +1,7 @@
 # P0-06 — Paleta e contraste: auditoria candidata
 
+> **Escopo vigente (2026-12-11):** [Design System First](DESIGN-SYSTEM-FIRST.md). Desenvolver biblioteca e fixtures neutras antes do redesign de aplicativos. Referências a telas e refinamentos de Hub/Orbit/Folio/Lens abaixo são histórico de estudos e regressões; não executar trabalho específico de produto até P8-01 e nova autorização do proprietário.
+
 Estado: DOING. Base auditada: `58df87c5490d22165a4aabcbd529a397f0f10cf2`. Cores existentes em NousGeneratedTokens, sem alterar tokens ou defaults legados. Método: luminância relativa sRGB linearizada e razão (Lmais clara + 0,05)/(Lmais escura + 0,05); números arredondados a 2 casas apenas para apresentação. Limites: 4,5:1 para texto normal, 3:1 para informação gráfica funcional e texto grande quando aplicável. Não tratar cálculo de tokens como medição de pixels ópticos.
 
 | Par | Claro | Escuro |

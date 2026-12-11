@@ -14,6 +14,12 @@
 | Alvo | Android API 29+, Compose, Maven privado existente |
 | Política | Opt-in, preservar defaults, APIs e funcionalidades; review humano antes de release/migração |
 
+## 0.0 — Design System First (decisão vigente, 2026-12-11)
+
+[Política de execução independente da biblioteca](DESIGN-SYSTEM-FIRST.md). Concluir e obter aprovação do Design System antes de redesenhar Hub, Orbit, Folio, Lens ou outros apps. As referências de produto abaixo são históricas; demos existentes ficam congeladas como fixtures de regressão. Trabalhar com exemplos neutros e reutilizáveis. Não refinar telas ou mockups de produto durante P0–P7.
+
+**Tarefas adiadas, sem marcar DONE:** P4-13–17, P5-02, P5-09–12, P6-05 (11 tarefas). Retomar somente depois de P8-01 e autorização expressa para design de produto. IDs, implementações propostas e evidências anteriores são preservados. Gates e dependências da biblioteca foram desacoplados desses itens; padrões genéricos e cobertura de testes não foram removidos. O total de IDs do backlog permanece inalterado. A política P0-first permanece.
+
 ## 0.1 — Visão, escopo e referências visuais
 
 **Organic Spatial** une Editorial Design (hierarquia editorial e tipografia), Neo-skeuomorphism (materialidade e manipulação física), Spatial UI (profundidade com significado), Floating UI, Deconstructed Toolbars, Content-first UI, Contextual UI e Morphing UI. Não é um clone do iOS, Material You, ChatGPT, Gemini ou Muse. A identidade surge da consistência, não de efeitos acumulados. O conteúdo é o protagonista; os controles se agrupam conforme a tarefa; o movimento informa continuidade. A biblioteca oferece ferramentas, não impõe a mesma shell a todos os apps.
@@ -124,7 +130,7 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#28](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820) aprovada; quatro vídeos C inspecionados e analisados por conteúdo; Android #148 passou | Revisão #29 em execução; comparar host por PTS e conteúdo decodificado, corrigir possível regressão PID do gravador experimental; captura determinística, acessibilidade e hardware pendentes. |
 
-| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Pranchas #28 dos quatro apps claro/escuro API29/35 inspecionadas; sem regressão evidente | Refinar composer Hub e navegação Folio, testar scroll exato, foco/RTL/fonte ampliada e obter parecer. |
+| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Estudos #28 preservados como referência histórica | Universalizar invariantes em fixtures neutras, revisar acessibilidade e obter parecer. Refinamentos Hub/Folio adiados. |
 
 | P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Android #147 e revisão #28 aprovadas; pranchas após contrato dos 48 roles inspecionadas | Foco/fallback, pixels compostos, variações minerais e aprovação pendentes. |
 
@@ -156,8 +162,8 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
   - **Implementar:** Hoje Editorial/Spatial/Tactile entram em LocalSpatialDirection, mas não mudam substancialmente a interface. Criar perfil imutável resolvido por direção + perfil do produto; variar espaçamento, tratamento de títulos, elevação, material recomendado e parâmetros de movimento, sem sacrificar legibilidade.
   - **Aceite e evidência:** Snapshots demonstram diferenças reais em cada direção; teste unitário de resolução de todos os pares; mudar direção mantém dados e navegação.
 - [ ] **P0-05 · Definir identidade de família** — Prioridade A · Base: a desenvolver · Depende de: P0-03
-  - **Implementar:** Especificar sete princípios: Calm Technology, Content First, Intentional Depth, Physical Intuition, Contextual Simplicity, Visual Continuity, Family Identity. Definir assinaturas que permanecem nos quatro apps e liberdade de composição de cada um.
-  - **Aceite e evidência:** Guia com exemplos do que fazer e evitar, incluindo tela sem logo reconhecível; critérios avaliados em revisão de 4 apps.
+  - **Implementar:** Especificar os sete princípios Calm Technology, Content First, Intentional Depth, Physical Intuition, Contextual Simplicity, Visual Continuity, Family Identity como invariantes universais da biblioteca, com liberdade de composição por função. Preservar estudos de família anteriores como referência histórica.
+  - **Aceite e evidência:** Guia com exemplos neutros do que fazer e evitar, comparações sem logo em fixtures reutilizáveis; critérios verificáveis e parecer humano. Não exige redesenhar os quatro apps.
 - [ ] **P0-06 · Paleta e contraste** — Prioridade A · Base: protótipo/refinamento · Depende de: P0-03
   - **Implementar:** Manter paper/ink/olive/clay atuais como controle. Explorar variações minerais sem alterar defaults; especificar roles de canvas/surface/muted/ink/secondary/border/selection, on-colors, semantic statuses, scrims e inversos; mapear M3 sem herdar cores não definidas.
   - **Aceite e evidência:** Todos os pares relevantes claros/escuros medidos; texto normal >=4.5:1, grande >=3:1 quando aplicável, limites e ícones funcionais >=3:1; exceções documentadas.
@@ -187,9 +193,9 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
   - **Aceite e evidência:** SVG ou ImageVector versionado e testes de dimensões; labels fornecidos por caller; aliases antigos permanecem funcionando.
 - [ ] **P0-15 · Direção de arte para conteúdo** — Prioridade B · Base: a desenvolver · Depende de: P0-03
   - **Implementar:** Definir tratamento de ilustrações, thumbnails, placeholders, empty states, mídia real e crops; preferir imagens com propósito, não stock genérico; definir licenças e política de armazenamento.
-  - **Aceite e evidência:** Kit de exemplos por app com fonte e licença; placeholder não parece dado real; leitura não depende de imagem.
-- [ ] **P0-16 · Gate de aprovação visual** — Prioridade A · Base: a desenvolver · Depende de: P0-03,P0-06,P0-08,P0-10,P0-13
-  - **Implementar:** Apresentar comparação das três direções e decisões reversíveis; registrar paleta e tipografia escolhidas, combinações por app, justificativa e itens rejeitados. Não aprovar em nome do usuário.
+  - **Aceite e evidência:** Kit de exemplos genéricos por tipo de conteúdo, com fonte e licença; placeholder não parece dado real; leitura não depende de imagem. Não criar kit por app nesta etapa.
+- [ ] **P0-16 · Gate de aprovação visual** — Prioridade A · Base: a desenvolver · Depende de: P0-03,P0-04,P0-05,P0-06,P0-07,P0-08,P0-09,P0-10,P0-11,P0-12,P0-13,P0-14,P0-15
+  - **Implementar:** Apresentar comparação das três dimensões em espécimes neutros; registrar paleta, tipografia, geometria, iconografia e regras de composição escolhidas, justificativas e itens rejeitados. Não aprovar em nome do usuário. As direções por app anteriores permanecem referência de migração futura.
   - **Aceite e evidência:** Arquivo de decisão com data, links, SHA e confirmação explícita; sem merge de defaults antes do aceite.
 
 <a id="p1"></a>
@@ -435,7 +441,7 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 
 **Objetivo:** Definir padrões completos de telas, adaptação e fluxos sem substituir a lógica dos aplicativos.
 
-**Gate de aceite:** Fluxos conceituais completos nos quatro perfis e padrões genéricos, preservação de navegação, IME/insets, estado, foco e acessibilidade em todas as larguras.
+**Gate de aceite:** Padrões genéricos de arquitetura e navegação, preservação de IME/insets, estado, foco e acessibilidade em todas as larguras. Fluxos completos de produtos são adiados.
 
 - [ ] **P4-01 · Scaffold de cinco camadas** — Prioridade A · Base: protótipo/refinamento · Depende de: P1-10
   - **Implementar:** Evoluir SpatialScaffold/NousAdaptiveScaffold com slots Canvas, Content, Navigation, Contextual e Transient; medir top/bottom/side e fornecer padding uma única vez. Evitar tocar conteúdo coberto por overlays e medir loop.
@@ -473,24 +479,29 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 - [ ] **P4-12 · Padrão Workspace** — Prioridade A · Base: a desenvolver · Depende de: P4-03,P2-31
   - **Implementar:** Dashboard editorial/bento com prioridade, listas e estados de loading/erro, composição por slots, adaptação list-detail. Evitar card repetido para todos os dados.
   - **Aceite e evidência:** Hub com estados empty/loading/content/error e 4 tamanhos de janela; módulos sem largura fixa.
-- [ ] **P4-13 · Hub — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-12
+- [ ] **P4-13 · Hub — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-12,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Usar funções reais auditadas: dashboard de modelos/recursos, detalhe, ação de execução, configurações e estados download/erro conforme o app. Mockups não prometem novo runtime ou chat.
   - **Aceite e evidência:** Mapa rota→componente→estado→evidência de fonte; tela inicial, detalhe e estado degradado aprovados.
-- [ ] **P4-14 · Orbit — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-06,P2-08
+- [ ] **P4-14 · Orbit — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-06,P2-08,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Revisar browser/custom tabs/ações que existem; barra de endereço/composer, abas, voltar/avançar, ações contextuais, configurações e erros; preservar navegação e segurança de URLs.
   - **Aceite e evidência:** Mockups de start, página, tabs, menu e erro; lógica de navegação real permanece no Orbit.
-- [ ] **P4-15 · Folio — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-10
+- [ ] **P4-15 · Folio — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-10,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Revisar biblioteca, importação, leitura, busca e seleção/anotação conforme features reais; hierarquia editorial, continue reading, lista sem card excessivo e conteúdo offline.
   - **Aceite e evidência:** Mockups de biblioteca, leitor, seleção e empty/offline; dados e posição do leitor preservados.
-- [ ] **P4-16 · Lens — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-11
+- [ ] **P4-16 · Lens — mapa de fluxo** — Prioridade A · Base: a desenvolver · Depende de: P0-02,P4-11,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Auditar visor, captura, ajustes, modos e processamento existentes; controles primários acessíveis, dial/slider técnico, avançado recolhível, feedback de captura e falha.
   - **Aceite e evidência:** Mockups de visor normal, controles Pro, revisão e processamento; nenhum novo acesso à câmera no sample.
-- [ ] **P4-17 · Padrões de navegação por produto** — Prioridade B · Base: a desenvolver · Depende de: P4-13,P4-14,P4-15,P4-16
+- [ ] **P4-17 · Padrões de navegação por produto** — Prioridade B · Base: a desenvolver · Depende de: P4-13,P4-14,P4-15,P4-16,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Mapear quais telas usam dock, toolbar decomposta, sidebar, sheet, composer e modo imersivo; diferenciar app shell de conteúdo; proibir imposição de mesma barra a todos.
   - **Aceite e evidência:** Matriz de padrões e rationale por tela; funções frequentes acessíveis em 1–2 ações sem regra rígida universal.
-- [ ] **P4-18 · Gate arquitetura** — Prioridade A · Base: a desenvolver · Depende de: P4-07,P4-08,P4-09,P4-10,P4-11,P4-12,P4-17
-  - **Implementar:** Executar tarefas do usuário nos protótipos: trocar modelo, abrir link, ler/salvar artigo, ajustar ISO; registrar confusões e passos, corrigir antes de migrar.
-  - **Aceite e evidência:** Roteiro, vídeo/captura ou observação, issues de usabilidade classificadas e aprovação do proprietário.
+- [ ] **P4-18 · Gate arquitetura** — Prioridade A · Base: a desenvolver · Depende de: P4-01,P4-02,P4-03,P4-04,P4-05,P4-06,P4-07,P4-08,P4-09,P4-10,P4-11,P4-12
+  - **Implementar:** Executar tarefas genéricas nos protótipos de arquitetura: navegar entre destinos fictícios, editar um campo, selecionar item em lista/detalhe, abrir/fechar overlay, buscar, ajustar parâmetro sintético e restaurar estado. Verificar IME, insets, foco e adaptação.
+  - **Aceite e evidência:** Roteiro e evidência de padrões genéricos, issues de usabilidade classificadas e aprovação do proprietário. Fluxos de produtos adiados.
 
 <a id="p5"></a>
 
@@ -498,12 +509,13 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 
 **Objetivo:** Construir fonte visual editável, consistente com tokens e APIs, e corrigir os mockups existentes sem confundir representação estática com resultado real.
 
-**Gate de aceite:** Arquivo Figma organizado e revisado, todos os componentes críticos com estados/variantes, mockups editáveis sem overflow e decisão de direção registrada.
+**Gate de aceite:** Figma library organizada e revisada, componentes críticos com estados/variantes, padrões genéricos editáveis sem overflow e decisão de direção registrada. Mockups de produtos são adiados.
 
 - [ ] **P5-01 · Inventário do Figma** — Prioridade A · Base: protótipo/refinamento · Depende de: P0-01
   - **Implementar:** Verificar arquivo UVlibwJxWnsyEQydpeU5RX e IDs dos oito frames; conferir coleções, variáveis, instâncias, fontes e layers; não criar duplicatas; registrar limite Starter se persistir.
   - **Aceite e evidência:** Relatório de IDs e contagem, screenshot atual de cada app; sem inventar sucesso de mutação.
-- [ ] **P5-02 · Corrigir mockups existentes** — Prioridade A · Base: bloqueio conhecido · Depende de: P5-01
+- [ ] **P5-02 · Corrigir mockups existentes** — Prioridade A · Base: bloqueio conhecido · Depende de: P5-01,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Ajustar auto-layout/hug em Content row/Dock/Action, quebra de títulos, bottom controls acima da área de gesto e espaçamento entre blocos; revisar Hub, Orbit e Folio, onde alturas anteriores transbordavam. Reutilizar instâncias e tokens.
   - **Aceite e evidência:** Screenshots dos 8 frames 390×844 sem clipping/overlap; bounds conferidos; screenshot do Folio pós-fix. Bloqueio anterior: limite de chamadas Figma Starter.
 - [ ] **P5-03 · Sincronizar tokens** — Prioridade A · Base: protótipo/refinamento · Depende de: P0-07,P5-01
@@ -521,30 +533,34 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 - [ ] **P5-07 · Protótipos de movimento** — Prioridade B · Base: a desenvolver · Depende de: P3-12,P5-06
   - **Implementar:** Conectar fluxos de Morph/Merge/Separate/Dock/Reveal/Shared Element via prototyping/Smart Animate quando possível; nome/identidade consistente, alternativa estática anotada.
   - **Aceite e evidência:** Links start/end, duração e easing aproximados, interações testadas no protótipo; ressalva de diferença com Compose.
-- [ ] **P5-08 · Comparação de direção** — Prioridade A · Base: a desenvolver · Depende de: P0-03,P5-02
-  - **Implementar:** Montar painéis Editorial/Spatial/Tactile sobre mesmas telas e conteúdo, claro/escuro; manter comparação por hipótese, sem trocar texto/dados para favorecer uma opção.
-  - **Aceite e evidência:** 24 conceitos mínimos se 4 apps×3 direções×2 temas, ou escopo reduzido aprovado; tabela de decisão.
-- [ ] **P5-09 · Mockups Hub** — Prioridade A · Base: a desenvolver · Depende de: P4-13,P5-06
+- [ ] **P5-08 · Comparação de direção** — Prioridade A · Base: a desenvolver · Depende de: P0-03,P5-04
+  - **Implementar:** Montar painéis Editorial/Spatial/Tactile sobre as mesmas fixtures neutras e conteúdo, claro/escuro; comparar propriedades e estados, não telas de produtos.
+  - **Aceite e evidência:** Matriz de direções e temas com conteúdo equivalente e tabela de decisão; não exige mockups de apps.
+- [ ] **P5-09 · Mockups Hub** — Prioridade A · Base: a desenvolver · Depende de: P4-13,P5-06,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Criar dashboard, lista/detalhe, ações, estados de espera/erro e configurações com dados mock identificados; reusar tokens/instâncias.
   - **Aceite e evidência:** Claro/escuro e expanded relevante; componentes editáveis, sem raster da UI inteira.
-- [ ] **P5-10 · Mockups Orbit** — Prioridade A · Base: a desenvolver · Depende de: P4-14,P5-06
+- [ ] **P5-10 · Mockups Orbit** — Prioridade A · Base: a desenvolver · Depende de: P4-14,P5-06,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Criar start, conteúdo, barra flutuante, seleção/ações, abas/painel e página de erro; mock URL segura e conteúdo não enganoso.
   - **Aceite e evidência:** Claro/escuro, compact/expanded, sem ações sobrepostas; barra adaptada ao teclado e leitura.
-- [ ] **P5-11 · Mockups Folio** — Prioridade A · Base: a desenvolver · Depende de: P4-15,P5-06
+- [ ] **P5-11 · Mockups Folio** — Prioridade A · Base: a desenvolver · Depende de: P4-15,P5-06,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Criar biblioteca, leitor, seleção contextual, importar, busca, offline/vazio e settings; validar comprimento real de títulos.
   - **Aceite e evidência:** Claro/escuro e leitura 200% como estudo; sem corte; texto editável.
-- [ ] **P5-12 · Mockups Lens** — Prioridade A · Base: a desenvolver · Depende de: P4-16,P5-06
+- [ ] **P5-12 · Mockups Lens** — Prioridade A · Base: a desenvolver · Depende de: P4-16,P5-06,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Criar visor, Pro controls, dial, zoom, painel avançado, captura/processamento e revisão; viewport com mídia própria/sintética; escuro operacional e claro onde adequado.
   - **Aceite e evidência:** Visor com overlay legível, botões acessíveis, landscape estudado, sem screenshot achatada.
-- [ ] **P5-13 · Padrões secundários** — Prioridade B · Base: a desenvolver · Depende de: P5-09,P5-10,P5-11,P5-12
-  - **Implementar:** Telas de Settings/Search/Onboarding/Immersive/Reading/Workspace, variantes de erro, empty, permission e loading; mostrar comportamento com teclado.
+- [ ] **P5-13 · Padrões secundários** — Prioridade B · Base: a desenvolver · Depende de: P4-07,P4-08,P4-09,P4-10,P4-11,P4-12,P5-06
+  - **Implementar:** Criar exemplos genéricos Settings/Search/Onboarding/Immersive/Reading/Workspace, variantes de erro, empty, permission e loading; mostrar teclado sem depender de fluxos de produto.
   - **Aceite e evidência:** Links e frames nomeados; comparação clara, layout adaptativo e conteúdo realista mas fictício.
 - [ ] **P5-14 · Mapeamento código ↔ design** — Prioridade A · Base: a desenvolver · Depende de: P5-06
   - **Implementar:** Criar tabela Figma component ID/variant ↔ Kotlin API ↔ tokens ↔ fixture ↔ testes. Avaliar Code Connect somente se ambiente/plano permitir; não inventar mappings publicados.
   - **Aceite e evidência:** Mapa versionado sem links quebrados; divergências e fallback visuais identificados.
-- [ ] **P5-15 · Gate de design** — Prioridade A · Base: a desenvolver · Depende de: P5-02,P5-08,P5-13,P5-14
+- [ ] **P5-15 · Gate de design** — Prioridade A · Base: a desenvolver · Depende de: P5-03,P5-04,P5-05,P5-06,P5-07,P5-08,P5-13,P5-14
   - **Implementar:** Revisar em escala 1x, fonte grande, temas, overflow e layer editável; solicitar aprovação explícita. Exportar PNG de referência própria com SHA/IDs se acesso permitir, manter original editável.
-  - **Aceite e evidência:** Checklist visual assinado, correções de clipping completas; sem aprovação automática por compilação.
+  - **Aceite e evidência:** Checklist visual da biblioteca e padrões genéricos assinado; correções de clipping em componentes e exemplos neutros; sem aprovação automática por compilação. Mockups de produtos não são condição.
 
 <a id="p6"></a>
 
@@ -552,7 +568,7 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 
 **Objetivo:** Fazer do sample um laboratório utilizável, realista, reproduzível e fácil de instalar, sem acesso a dados/serviços reais.
 
-**Gate de aceite:** APK independente, todos os fluxos e componentes demonstráveis, artefato raw assinado, validação CI e dispositivo; pré-release experimental privada com origem verificável.
+**Gate de aceite:** APK de laboratório independente, componentes e padrões genéricos demonstráveis, regressões históricas preservadas, artefato raw assinado, validação CI e dispositivo; pré-release experimental conforme política de visibilidade.
 
 - [ ] **P6-01 · Organização do sample** — Prioridade A · Base: protótipo/refinamento · Depende de: P0-01
   - **Implementar:** Refatorar MainActivity grande em arquivos por demo/lab, state holders simples e rotas estáveis; manter applicationId, minSdk29, label e isolamento do catálogo original.
@@ -566,13 +582,14 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 - [ ] **P6-04 · Motion playground** — Prioridade A · Base: protótipo/refinamento · Depende de: P3-12
   - **Implementar:** Mostrar todas as transições, reverse, interrupt, reduz movimento, haptic e tempos, com interação acessível; evitar render contínuo em segundo plano.
   - **Aceite e evidência:** Teste cada transição, fecha ao sair da tela e não gera loop; evidencia estado.
-- [ ] **P6-05 · Product demos completas** — Prioridade A · Base: protótipo/refinamento · Depende de: P4-13,P4-14,P4-15,P4-16
+- [ ] **P6-05 · Product demos completas** — Prioridade A · Base: protótipo/refinamento · Depende de: P4-13,P4-14,P4-15,P4-16,P8-01
+  - **Status de escopo:** ADIADA — design específico de produto somente após prontidão da biblioteca (P8-01) e nova autorização do proprietário.
   - **Implementar:** Construir Hub/Orbit/Folio/Lens com múltiplas telas e estados; dados locais fictícios, nenhum acesso câmera, URL ou IA de verdade, callbacks simulados claramente marcados.
   - **Aceite e evidência:** Fluxos navegáveis e testáveis, botões úteis, back consistente, estados loading/erro simulados.
 - [ ] **P6-06 · Painel de preferências** — Prioridade A · Base: protótipo/refinamento · Depende de: P0-04,P3-02
   - **Implementar:** Garantir que Editorial/Spatial/Tactile realmente mudem tratamento; tema system/light/dark, escala, RTL, densidade, qualidade, reduzir motion/transparência e reset; persistir preferências de teste sem alterar sistema.
   - **Aceite e evidência:** Comparação imediata e restore após restart; labels localizados e sem opção falsa.
-- [ ] **P6-07 · Modo revisão comparativa** — Prioridade B · Base: a desenvolver · Depende de: P6-02,P6-05
+- [ ] **P6-07 · Modo revisão comparativa** — Prioridade B · Base: a desenvolver · Depende de: P6-02,P6-03,P6-04
   - **Implementar:** Exibir antes/depois e três direções no mesmo conteúdo, screenshots acionáveis, fixture ID e SHA na tela de diagnóstico, export consentido sem PII.
   - **Aceite e evidência:** Comparação sem trocar dados; informações de versão conferidas; não exportar automaticamente.
 - [ ] **P6-08 · Acessibilidade lab** — Prioridade B · Base: a desenvolver · Depende de: P6-02
@@ -581,8 +598,8 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 - [ ] **P6-09 · Performance lab** — Prioridade B · Base: a desenvolver · Depende de: P6-03,P6-04
   - **Implementar:** Incluir scroll longo, múltiplas superfícies, animações rápidas e CPU/GPU trace guiado; medir frame-clock como observação, Macrobenchmark separado; botão parar e reset.
   - **Aceite e evidência:** Nenhum loop fora da tela; export de métricas com contexto, sem confundir frame clock e GPU.
-- [ ] **P6-10 · Testes do sample** — Prioridade A · Base: a desenvolver · Depende de: P6-05,P6-06
-  - **Implementar:** Instrumentação de navegação, back, clique de cada ação principal, restore, seleção, IME, mudança de tema e fonte; evitar testes que só checam existência de composable.
+- [ ] **P6-10 · Testes do sample** — Prioridade A · Base: a desenvolver · Depende de: P6-02,P6-03,P6-04,P6-06
+  - **Implementar:** Instrumentação de estados e ações de componentes/fixtures neutras, navegação, back, restore, seleção, IME, tema e fonte; preservar regressões existentes das demos históricas sem exigir novas demos de produtos.
   - **Aceite e evidência:** Testes automatizados em API29/35 e relatórios com screenshot; sem crash ou estado órfão.
 - [ ] **P6-11 · Workflow e artefato** — Prioridade A · Base: protótipo/refinamento · Depende de: P6-10
   - **Implementar:** Preservar Android validation na branch, build+lint :spatial-sample, assinatura debug e raw APK sem ZIP. Separar publicação de artefato e release, não disparar stable/Maven, evitar ref main.
@@ -668,9 +685,9 @@ Adicionar registros conforme execução. O registro é evidência, não substitu
 
 **Gate de aceite:** Todos os apps usam versão remota verificada, fluxos originais intactos, desempenho e visual aprovados, release estável somente sob autorização explícita.
 
-- [ ] **P8-01 · Decisão go/no-go** — Prioridade A · Base: a desenvolver · Depende de: P0-16,P5-15,P6-14,P7-18
-  - **Implementar:** Comparar sample aprovado com design atual e revisar pendências. Aprovação da exploração não equivale a permissão de merge/migração; obter confirmação explícita para próximo passo.
-  - **Aceite e evidência:** ADR com versão, SHA, evidências, escopo de aprovação, riscos/pendências e rollback; sem auto-merge.
+- [ ] **P8-01 · Decisão go/no-go** — Prioridade A · Base: a desenvolver · Depende de: P0-16,P1-17,P2-40,P3-13,P4-18,P5-15,P6-14,P7-18
+  - **Implementar:** Avaliar prontidão da biblioteca independente, revisar gates e evidências dos componentes/padrões genéricos e solicitar aceite explícito. Não depende de redesign de consumidores; só após aprovação e nova autorização retomar tarefas adiadas de design de produto.
+  - **Aceite e evidência:** Decisão explícita do proprietário com SHA, evidências, versão/escopo e pendências; não implica autorização de merge, publicação ou migração.
 - [ ] **P8-02 · Estratégia de API e versão** — Prioridade A · Base: a desenvolver · Depende de: P8-01,P7-13
   - **Implementar:** Decidir opt-in experimental → API estável, marcar deprecations sem remoção, manter coordenada Maven e pin exato, definir release notes e política de compatibilidade.
   - **Aceite e evidência:** Migration guide por componente, ABI report, sem alteração default não aprovada; nenhum v* tag automático.
@@ -749,4 +766,4 @@ Links de consulta, não especificações copiadas nem autorização para importa
 
 ---
 
-**Próxima ação recomendada:** executar P0-01/P0-02/P0-03 e P5-01/P5-02 em paralelo, revisar P0-04 e P1-01, montar fixtures de materiais/motion cedo, avançar P2/P4 por fatias, manter P6/P7 contínuos. Não iniciar P8 sem gates. Acompanhar o TODO, não a sensação de que o código está pronto.
+**Próxima ação recomendada (Design System First):** concluir P0-04/05/06 em exemplos neutros e avançar demais fundações conforme dependências e gate P0. Depois motores, componentes, padrões genéricos, catálogo e QA. Somente após P8-01 e autorização explícita retomar design de produtos.

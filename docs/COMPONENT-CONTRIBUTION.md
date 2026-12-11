@@ -1,5 +1,7 @@
 # Component contribution guide
 
+> **Escopo vigente (2026-12-11):** [Design System First](DESIGN-SYSTEM-FIRST.md). Desenvolver biblioteca e fixtures neutras antes do redesign de aplicativos. Referências a telas e refinamentos de Hub/Orbit/Folio/Lens abaixo são histórico de estudos e regressões; não executar trabalho específico de produto até P8-01 e nova autorização do proprietário.
+
 This is the normative workflow for creating or extending NOUS UI, for developers and coding agents. Read [DESIGN.md](DESIGN.md), [COMPONENTS.md](COMPONENTS.md), the actual Kotlin API and [VALIDATION.md](VALIDATION.md) first. The design system is the source of truth; Folio is the historical reference, not an alternative source of tokens. Where proposed tokens or API behavior are still unapproved, identify the proposal and ask for visual approval before release.
 
 ## 1. Decide where the component belongs
