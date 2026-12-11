@@ -35,3 +35,6 @@ Navegação agrupada, laboratório e evidências Android separados, filtro de ca
 
 ## W5 — referência editorial integrada
 Análise direta em Chromium de m3.material.io: catálogo por famílias, cabeçalho de recursos, quatro abas e índice contextual. Adotar arquitetura de informação, não identidade visual Material. Páginas individuais usam uma instância Wasm integrada, tema sincronizado e nenhuma galeria PNG. Evidências Android permanecem em git/CI. Primeira expansão prevista: oito componentes. Portabilidade restante e paridade visual pendentes.
+
+## W5 — composição editorial dos espécimes
+Owner feedback: substituir lista de controles com grande espaço vazio por figuras comparativas centradas. Revisão em Chromium de M3 Buttons overview/specs, Icon buttons, Sliders e Switch: superfície ilustrativa dedicada, variantes agrupadas e legenda abaixo. M3 usa principalmente mídia estática; NOUS mantém Compose interativo. Grade adaptativa (2–4 colunas), espécimes em tamanho real, legendas próximas, cores explícitas do palette e LocalContentColor, estados de foco/pressão rotulados como referências, comparação de materiais ópticos. Sem PNG público, sem réplicas CSS e sem alterar Android. Validação em browser e screenshots de QA pendentes.

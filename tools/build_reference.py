@@ -129,8 +129,19 @@ def build(out,sha,playground=None):
         content=intro+'<nav class="component-tabs" aria-label="Documentação do componente">'+''.join(f'<a data-doc-tab="{key}" href="#{key}">{label}</a>' for key,label in tabs)+'</nav><div class="article-layout"><div class="article-body">'
         content+='<section data-doc-panel="overview" id="overview"><h2 id="demo">Demonstração</h2>'
         if available:
-            height=440 if name in ("NousGlassHost","NousGlassSurface") else 360
-            content+=f'<div class="live-demo"><div class="demo-head"><span>Compose · WebAssembly</span><span class="meta">Interaja com o componente</span></div><iframe class="component-preview" title="Demonstração de {ESC(name)}" data-preview="{ESC(name)}" src="../runtime/index.html?component={ESC(name)}" height="{height}" loading="lazy"></iframe></div><p class="meta">Código Kotlin canônico com adaptadores web quando necessários; paridade visual ainda em validação.</p>'
+            height=360 if name in ("NousGlassHost","NousGlassSurface","NousButton") else 272 if name=="NousSlider" else 216
+            kind="glass" if name in ("NousGlassHost","NousGlassSurface") else "buttons" if name=="NousButton" else "slider" if name=="NousSlider" else "pair" if name=="NousFloatingButton" else "selection"
+            captions={
+                "NousButton":"Três estilos de ação, com exemplos desabilitado, focado e pressionado.",
+                "NousIconButton":"Ações por ícone, incluindo o estado desabilitado.",
+                "NousFloatingButton":"Ações flutuantes com ícones distintos.",
+                "NousSwitch":"Estados ligado e desligado, disponíveis e desabilitados.",
+                "NousCheckbox":"Seleção marcada e desmarcada, disponível e desabilitada.",
+                "NousSlider":"Ajuste contínuo e estado desabilitado.",
+                "NousGlassHost":"Camadas de conteúdo e superfícies ópticas sobre um fundo compartilhado.",
+                "NousGlassSurface":"Materiais Regular, Thin e Dense; teste a óptica no controle abaixo."
+            }
+            content+=f'<figure class="native-figure"><div class="native-stage {kind}"><iframe class="component-preview" title="Demonstração de {ESC(name)}" data-preview="{ESC(name)}" src="../runtime/index.html?component={ESC(name)}" height="{height}" loading="lazy"></iframe></div><figcaption><span>{ESC(captions[name])}</span><span class="native-mark">Compose · interativo</span></figcaption></figure>'
         else:
             content+='<div class="pending-preview"><strong>Demonstração em preparação</strong><p>Portabilidade WebAssembly pendente. Não usamos PNG nem réplicas HTML.</p></div>'
         content+=f'<h2 id="purpose">Quando usar</h2><p>{ESC(guidance)}</p><h2 id="resources">Disponibilidade e recursos</h2><div class="table-wrap"><table><thead><tr><th>Plataforma</th><th>Estado</th></tr></thead><tbody><tr><td>Android / Compose</td><td>API experimental</td></tr><tr><td>WebAssembly</td><td>{"Demonstração disponível" if available else "Portabilidade pendente"}</td></tr><tr><td>Figma</td><td>{len(rows)} variantes registradas</td></tr></tbody></table></div></section>'

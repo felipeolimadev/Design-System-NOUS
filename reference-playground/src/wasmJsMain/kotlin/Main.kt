@@ -1,4 +1,9 @@
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,14 +37,18 @@ fun main() {
 private fun Preview(component: String, dark: Boolean, modifier: Modifier = Modifier.fillMaxSize()) {
     var optical by remember { mutableStateOf(false) }
     NousTheme(darkTheme = dark, reduceTransparency = !optical) {
-        CompositionLocalProvider(LocalWebOpticalExperiment provides optical) {
-            Column(modifier.background(NousColors.Canvas).verticalScroll(rememberScrollState()).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        CompositionLocalProvider(
+            LocalWebOpticalExperiment provides optical,
+            LocalContentColor provides NousColors.Ink
+        ) {
+            Column(modifier.background(NousColors.Surface).verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=24.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Specimen(component, optical, { optical = it })
             }
         }
     }
 }
+
 @Composable
 private fun Catalogue(initialDark: Boolean) {
     var dark by remember { mutableStateOf(initialDark) }
@@ -53,65 +62,129 @@ private fun Catalogue(initialDark: Boolean) {
         }
     }
 }
+/**
+ * Editorial specimens are a reference-only layout. No changes to the Android
+ * composables or their density, geometry, interactions or accessibility APIs.
+ */
+@Composable
+private fun Caption(label: String) {
+    Text(label, color=NousColors.Ink, style=MaterialTheme.typography.labelMedium,
+        textAlign=TextAlign.Center)
+}
+@Composable
+private fun Feedback(label: String) {
+    Spacer(Modifier.height(18.dp))
+    Text(label,color=NousColors.Secondary,style=MaterialTheme.typography.bodySmall,textAlign=TextAlign.Center)
+}
+@Composable
+private fun SpecimenGrid(labels: List<String>, maxColumns: Int=4, content: @Composable (Int)->Unit) {
+    BoxWithConstraints(Modifier.widthIn(max=680.dp).fillMaxWidth()) {
+        val columns = minOf(maxColumns, if(maxWidth < 420.dp) 2 else if(maxWidth < 560.dp) 3 else 4, labels.size)
+        Column(Modifier.fillMaxWidth(), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            labels.indices.chunked(columns).forEach { indices ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(10.dp),
+                    verticalAlignment=Alignment.Top) {
+                    indices.forEach { index ->
+                        Column(Modifier.weight(1f), horizontalAlignment=Alignment.CenterHorizontally,
+                            verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.fillMaxWidth().height(84.dp)
+                                .background(NousColors.Muted,NousShapes.card),
+                                contentAlignment=Alignment.Center) { content(index) }
+                            Caption(labels[index])
+                        }
+                    }
+                    repeat(columns-indices.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
 @Composable
 private fun Specimen(component: String, optical: Boolean, setOptical: (Boolean)->Unit) {
     var count by remember { mutableStateOf(0) }
-    var checked by remember { mutableStateOf(false) }
+    var first by remember { mutableStateOf(false) }
+    var second by remember { mutableStateOf(true) }
     var value by remember { mutableStateOf(.62f) }
     when(component) {
         "NousButton" -> {
-            NousButtonStyle.entries.forEach { style ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
-                    Text(style.name, style=MaterialTheme.typography.labelMedium)
-                    NousButton({count++},style=style) { Text("Continuar") }
+            SpecimenGrid(listOf("Principal","Secundário","Textual","Desabilitado","Foco · referência","Pressão · referência"),maxColumns=3) { i ->
+                val style=when(i){1->NousButtonStyle.Secondary;2->NousButtonStyle.Text;else->NousButtonStyle.Primary}
+                CompositionLocalProvider(LocalNousSpecimenState provides when(i){4->"Focused";5->"Pressed";else->null}) {
+                    NousButton({count++},enabled=i!=3,style=style) { Text("Continuar") }
                 }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
-                Text("Desabilitado",style=MaterialTheme.typography.labelMedium)
-                NousButton({},enabled=false) { Text("Continuar") }
-            }
-            Text("Ações realizadas: $count",style=MaterialTheme.typography.bodySmall)
+            Feedback(if(count==0) "Experimente as ações. Os dois últimos exemplos demonstram estados visuais." else "Ações realizadas: $count")
         }
         "NousIconButton" -> {
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-                NousIconButton(NousSymbols.Search,"Buscar",{count++})
-                NousIconButton(NousSymbols.Add,"Adicionar",{count++})
-                NousIconButton(NousSymbols.Close,"Fechar",{},enabled=false)
+            SpecimenGrid(listOf("Buscar","Adicionar","Fechar","Desabilitado")) { i ->
+                val icon=when(i){0->NousSymbols.Search;1->NousSymbols.Add;else->NousSymbols.Close}
+                val label=listOf("Buscar","Adicionar","Fechar","Fechar")[i]
+                NousIconButton(icon,label,{count++},enabled=i!=3)
             }
-            Text("Ações realizadas: $count")
+            Feedback(if(count==0) "Selecione um ícone para experimentar a interação." else "Ações realizadas: $count")
         }
         "NousFloatingButton" -> {
-            NousFloatingButton(NousSymbols.Add,"Adicionar",{count++})
-            Text("Ações realizadas: $count")
+            SpecimenGrid(listOf("Adicionar","Buscar"),maxColumns=2) { i ->
+                NousFloatingButton(if(i==0)NousSymbols.Add else NousSymbols.Search,
+                    if(i==0)"Adicionar" else "Buscar",{count++})
+            }
+            Feedback(if(count==0) "Ações principais em uma superfície flutuante." else "Ações realizadas: $count")
         }
         "NousSwitch" -> {
-            Text("Interativo")
-            NousSwitch(checked,{checked=it})
-            Text(if(checked) "Ligado" else "Desligado")
-            Text("Desabilitado")
-            Row { NousSwitch(false,{},enabled=false); NousSwitch(true,{},enabled=false) }
+            SpecimenGrid(listOf(if(first)"Ligado" else "Desligado",if(second)"Ligado" else "Desligado",
+                "Inativo · desligado","Inativo · ligado")) { i ->
+                when(i){0->NousSwitch(first,{first=it});1->NousSwitch(second,{second=it});
+                    2->NousSwitch(false,{},enabled=false);else->NousSwitch(true,{},enabled=false)}
+            }
+            Feedback("Alterne os dois primeiros controles para comparar os estados.")
         }
         "NousCheckbox" -> {
-            Text("Interativo")
-            NousCheckbox(checked,{checked=it})
-            Text(if(checked) "Marcado" else "Desmarcado")
-            Text("Desabilitado")
-            Row { NousCheckbox(false,{},enabled=false); NousCheckbox(true,{},enabled=false) }
+            SpecimenGrid(listOf(if(first)"Marcado" else "Desmarcado",if(second)"Marcado" else "Desmarcado",
+                "Inativo · vazio","Inativo · marcado")) { i ->
+                when(i){0->NousCheckbox(first,{first=it});1->NousCheckbox(second,{second=it});
+                    2->NousCheckbox(false,{},enabled=false);else->NousCheckbox(true,{},enabled=false)}
+            }
+            Feedback("Seleção independente; os dois últimos exemplos estão desabilitados.")
         }
         "NousSlider" -> {
-            Text("Valor: ${(value*100).toInt()}%")
-            NousSlider(value,{value=it},Modifier.widthIn(max=360.dp).fillMaxWidth())
-            Text("Desabilitado")
-            NousSlider(.62f,{},Modifier.widthIn(max=360.dp).fillMaxWidth(),enabled=false)
+            Column(Modifier.widthIn(max=440.dp).fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,
+                verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Caption("Valor · ${(value*100).toInt()}%")
+                Box(Modifier.fillMaxWidth().background(NousColors.Muted,NousShapes.card).padding(horizontal=24.dp,vertical=8.dp)) {
+                    NousSlider(value,{value=it},Modifier.fillMaxWidth())
+                }
+                Caption("Desabilitado")
+                Box(Modifier.fillMaxWidth().background(NousColors.Muted,NousShapes.card).padding(horizontal=24.dp,vertical=8.dp)) {
+                    NousSlider(.62f,{},Modifier.fillMaxWidth(),enabled=false)
+                }
+            }
+            Feedback("Arraste o polegar para ajustar o valor.")
         }
         "NousGlassHost", "NousGlassSurface" -> {
-            NousButton({setOptical(!optical)},style=NousButtonStyle.Secondary) { Text(if(optical) "Usar fallback opaco" else "Testar efeito óptico") }
-            NousGlassHost(Modifier.widthIn(max=360.dp).fillMaxWidth().height(220.dp),
-                background={Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(NousColors.OliveSoft,NousColors.Clay,NousColors.Olive))))},
-                content={NousGlassSurface(Modifier.align(Alignment.Center).size(170.dp,64.dp)) {
-                    Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text("NOUS Glass",color=NousColors.Ink)}
-                }})
-            Text(if(optical) "Óptica experimental; pode usar fallback do renderer." else "Fallback sólido",style=MaterialTheme.typography.bodySmall)
+            val palette=NousColors.current
+            NousGlassHost(Modifier.widthIn(max=600.dp).fillMaxWidth().height(214.dp).clip(NousShapes.card),
+                background={
+                    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(palette.oliveSoft,palette.clay,palette.olive))))
+                    Box(Modifier.align(Alignment.TopStart).offset(x=24.dp,y=12.dp).size(124.dp).background(palette.surface.copy(alpha=.72f),CircleShape))
+                    Box(Modifier.align(Alignment.BottomEnd).offset(x=(-20).dp,y=(-10).dp).size(146.dp,98.dp).background(palette.ink.copy(alpha=.28f),RoundedCornerShape(22.dp)))
+                },
+                content={
+                    Column(Modifier.align(Alignment.Center),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        listOf(NousMaterial.Regular,NousMaterial.Thin,NousMaterial.Dense).forEach { material ->
+                            NousGlassSurface(Modifier.size(154.dp,48.dp),material=material) {
+                                Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
+                                    Text(material.name,color=NousColors.Ink,style=MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                    }
+                })
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Caption("Efeito óptico")
+                NousSwitch(optical,setOptical)
+            }
+            Feedback(if(optical) "Óptica experimental; Dense permanece opaco." else "Fallback sólido · ative para testar a refração.")
         }
     }
 }

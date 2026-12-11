@@ -79,3 +79,6 @@ This command does not authorize new branches, merges, stable releases, consumer 
 
 ## Reference IA (owner 2026-12-11)
 Use M3 reference information architecture: overview/specs/guidelines/accessibility tabs, family navigation, contextual TOC. Show canonical Compose Wasm inline; never display Android PNGs in public component pages or copy capture PNGs into Pages. Keep real Android evidence in git/CI and show in chat as requested. Label unported components pending. Keep one lazy runtime per page and synchronize theme.
+
+## Editorial specimens (owner feedback 2026-12-11)
+Present real Compose specimens as intentional centered comparative illustrations, not stretched form rows. Use nearby captions, adaptive grid and content-driven stage heights, canonical dp dimensions and NOUS palette content colors. Separate reference-only forced visual states from actual input states; preserve real interaction. Review light/dark screenshots before publishing; no PNGs in public pages.
