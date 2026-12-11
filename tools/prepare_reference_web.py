@@ -33,6 +33,13 @@ def prepare(out):
     Slider(value=value, onValueChange=onValueChange, valueRange=range, steps=steps,
         modifier=modifier.nousInstrumentState(enabled), enabled=enabled,""")
     write("components/NousInstrumentSlice.kt", imports + "\n\n" + slider)
+    # Selection controls and original icons share their exact Android implementations.
+    selection_start = "@Composable\ninternal fun NousSwitchTrack("
+    if inputs.count(selection_start) != 1:
+        raise ValueError("Selection source boundary changed")
+    write("components/NousSelectionSlice.kt", imports + "\nimport com.felipeserver.nous.designsystem.iconography.NousSymbols\n\n" +
+          inputs[inputs.index(selection_start):inputs.index(marker)])
+    write("iconography/NousSymbols.kt", (SRC / "iconography/NousSymbols.kt").read_text())
     glass = (SRC / "materials/NousGlass.kt").read_text()
     glass = replace_once(glass, "import android.os.Build\n", "")
     glass = replace_once(glass, "import androidx.compose.ui.platform.LocalView\n", "")

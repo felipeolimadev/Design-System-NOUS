@@ -24,6 +24,10 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             end = "@OptIn(ExperimentalMaterial3Api::class)"
             self.assertEqual(original[original.index(start):original.index(end, original.index(start))],
                              slider[slider.index(start):slider.index(end, slider.index(start))])
+            selection = (generated / "components/NousSelectionSlice.kt").read_text()
+            selection_start = "@Composable\ninternal fun NousSwitchTrack("
+            self.assertEqual(original[original.index(selection_start):original.index(start)], selection[selection.index(selection_start):])
+            self.assertEqual((SRC / "iconography/NousSymbols.kt").read_text(), (generated / "iconography/NousSymbols.kt").read_text())
             self.assertNotIn("import android.", (generated / "materials/NousGlass.kt").read_text())
 
     def test_exact_anchor_fails_closed(self):
