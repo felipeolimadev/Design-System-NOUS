@@ -176,7 +176,8 @@ class SpatialJourneyTest {
             Axis("geometry", "Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
             Axis("typography", "Tipografia", listOf("A · Serif normal", "B · Sans normal", "C · Sans semibold")),
             Axis("density", "Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
-            Axis("interaction", "Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil"))
+            Axis("interaction", "Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
+            Axis("states", "Estados", listOf("A · Padrão", "B · Erro", "C · Desabilitado"))
         )
         ui.onNodeWithText("Abrir laboratório P0").performScrollTo().performClick()
         var currentAxis = axes.first().label
@@ -211,9 +212,38 @@ class SpatialJourneyTest {
                     ui.onNodeWithTag("p0-living-choice-saved").assertIsSelected()
                     ui.onNodeWithTag("p0-living-choice-all").assertIsNotSelected()
                 }
+                if (axis.key == "states") {
+                    val field = ui.onNodeWithTag("p0-state-field")
+                    val action = ui.onNodeWithTag("p0-state-action")
+                    action.assertHeightIsAtLeast(48.dp)
+                    field.assertTextContains("Amostra", substring = true)
+                    if (i == 2) {
+                        field.assertIsNotEnabled()
+                        action.assertIsNotEnabled()
+                    } else {
+                        field.assertIsEnabled()
+                        if (i == 1) {
+                            action.assertIsNotEnabled()
+                            ui.onNodeWithText("Revise o valor informado.").assertExists()
+                        } else {
+                            action.assertIsEnabled()
+                        }
+                    }
+                }
                 capture("factor-${axis.key}-$i", tag)
             }
         }
+        // Focus and IME are exercised only after all screenshots. This avoids
+        // the keyboard occluding or changing the dimensions of later specimens.
+        ui.onNodeWithText("C · Desabilitado").performScrollTo().performClick()
+        ui.onNodeWithText("A · Padrão").performClick()
+        val action = ui.onNodeWithTag("p0-state-action")
+        action.performScrollTo().assertIsEnabled().performClick()
+        ui.onNodeWithTag("p0-state-count").assertTextEquals("Confirmações: 1")
+        val field = ui.onNodeWithTag("p0-state-field")
+        field.performScrollTo().performClick().assertIsFocused()
+        field.performTextReplacement("Amostra editada")
+        field.assertTextContains("Amostra editada", substring = true)
     }
 
     @Test fun taskCompositions() {

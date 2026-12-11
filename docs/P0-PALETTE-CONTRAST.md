@@ -86,3 +86,7 @@ Android #147 e revisão #28 passaram para o SHA `4d18ce74f327ff9fb20fd537fe782d0
 ### Inspeção visual #28
 
 Oito composições (quatro apps, claro/escuro) de cada API foram inspecionadas após aplicar o contrato. Não há regressão evidente na hierarquia ou paleta nas pranchas reduzidas. Os contornos de Orbit estão presentes; estado desabilitado é visualmente atenuado. Não inferir contraste de pixels a partir da miniatura, nem aprovar foco/estados não inspecionados. P0-06 permanece DOING.
+
+### Espécime neutro de estados — P0, 2026-12-11
+
+O laboratório de fatores agora inclui Estados A (padrão), B (erro), C (desabilitado). Mesmo plano Porcelain/Content, mesmo campo NousTextField e ação NousButton, conteúdo sintético e estado de texto controlado pelo caller. O erro usa supportingText e isError do componente; a indisponibilidade usa enabled=false. Nenhuma cor, geometria ou API pública nova. A jornada verifica semântica de habilitação, alvo de ação de 48dp, texto de erro e foco/edição reais no estado normal; gera três capturas por tema e conserva as 52 anteriores. O script de revisão exige 55 PNGs por tema (110 por API) e pranchas A/B/C. O teste de foco verifica semântica, não contraste visual do foco; ainda falta medir pixels, fundos compostos e estados em hardware. A CI Android #150 e a revisão #29 passaram no baseline anterior; esta implementação ainda não foi compilada/executada nesta rodada. Não fechar P0-06.

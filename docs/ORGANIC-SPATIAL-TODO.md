@@ -128,11 +128,11 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-03 | DONE (estudo e seleção experimental) | Proprietário + agente | 18c7652 (evidência) | [192 capturas e matriz](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48661368950), [rubrica e decisão](P0-ART-DIRECTION-RESEARCH.md) | 2026-12-10: Hub editorial funcional; Orbit Spatial contextual Link Sheet; Folio editorial imersivo; Lens tátil instrumental; combinar por função. Reduzir semelhança com Material You. |
 
-| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#28](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820) aprovada; quatro vídeos C inspecionados e analisados por conteúdo; Android #148 passou | Revisão #29 em execução; comparar host por PTS e conteúdo decodificado, corrigir possível regressão PID do gravador experimental; captura determinística, acessibilidade e hardware pendentes. |
+| P0-04 | DOING (validação) | Agente | Política por camada/perfil + Living Materials | [#29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48763472454) concluída com sucesso no SHA fbccbf954c0b; Android [#150](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48765183778) aprovado no baseline de governança | Comparar host e conteúdo dos clipes quando necessário; validação determinística, acessibilidade e hardware pendentes. Priorizar espécimes neutros. |
 
-| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Estudos #28 preservados como referência histórica | Universalizar invariantes em fixtures neutras, revisar acessibilidade e obter parecer. Refinamentos Hub/Folio adiados. |
+| P0-05 | REVIEW | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Estudos históricos preservados; primeiro espécime neutro de estados de entrada/ação integrado ao laboratório P0 | Revisar pranchas novas e invariantes, ampliar exemplos e obter parecer. Refinamentos de produtos adiados. |
 
-| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Android #147 e revisão #28 aprovadas; pranchas após contrato dos 48 roles inspecionadas | Foco/fallback, pixels compostos, variações minerais e aprovação pendentes. |
+| P0-06 | DOING | Agente | [Auditoria de contraste](P0-PALETTE-CONTRAST.md) | Contrato de 48 roles existente; acrescentadas três variantes neutras de entrada/ação e teste instrumentado de foco, edição e habilitação | Nova CI e inspeção de pixels, foco visual, fallback, variações minerais e aprovação pendentes. |
 
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 

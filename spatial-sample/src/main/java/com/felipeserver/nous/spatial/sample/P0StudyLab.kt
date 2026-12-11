@@ -36,7 +36,8 @@ private enum class StudyAxis(val label: String, val variants: List<String>) {
     Geometry("Geometria", listOf("A · Raio 12", "B · Raio 28", "C · Assimétrica")),
     Typography("Tipografia", listOf("A · Serif normal", "B · Sans normal", "C · Sans semibold")),
     Density("Densidade", listOf("A · Espaço 8", "B · Espaço 12", "C · Espaço 20")),
-    Interaction("Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil"))
+    Interaction("Interação", listOf("A · Imediata", "B · Contínua", "C · Tátil")),
+    States("Estados", listOf("A · Padrão", "B · Erro", "C · Desabilitado"))
 }
 
 @Composable
@@ -76,6 +77,8 @@ internal fun P0StudyLab(initialInteractionVariant: Int? = null) {
             })
         } else if (axis == StudyAxis.Interaction) {
             LivingSelectionStudy(variant)
+        } else if (axis == StudyAxis.States) {
+            FoundationStateSpecimen(variant)
         } else {
             val shape = when {
                 axis != StudyAxis.Geometry || variant == 0 -> RoundedCornerShape(12.dp)
@@ -102,6 +105,34 @@ private fun SpecimenContents(axis: StudyAxis, variant: Int) {
             fontFamily = font, fontWeight = weight, fontSize = 24.sp, lineHeight = 30.sp))
         Text("Uma pausa em meio ao ruído.", style = MaterialTheme.typography.bodyMedium)
         NousButton({}, Modifier.heightIn(min = 48.dp)) { Text("Continuar") }
+    }
+}
+
+/** Neutral P0 fixture: one field and one action on the same opaque content plane.
+ * The caller owns text; changing the specimen state must not reset it.
+ * No colors, shapes, interaction behavior or API are reimplemented here. */
+@Composable
+private fun FoundationStateSpecimen(variant: Int) {
+    var value by rememberSaveable { mutableStateOf("Amostra") }
+    var actions by rememberSaveable { mutableIntStateOf(0) }
+    val enabled = variant != 2
+    val error = variant == 1
+    SpatialSurface(SpatialMaterial.Porcelain, SpatialLayer.Content, Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Entrada e ação", style = MaterialTheme.typography.titleMedium)
+            NousTextField(value, { value = it }, "Nome",
+                Modifier.fillMaxWidth().testTag("p0-state-field"),
+                enabled = enabled, isError = error,
+                supportingText = when {
+                    error -> "Revise o valor informado."
+                    !enabled -> "Edição indisponível."
+                    else -> "Informe um valor."
+                })
+            NousButton({ actions++ }, Modifier.testTag("p0-state-action"),
+                enabled = enabled && !error) { Text("Confirmar") }
+            Text("Confirmações: $actions", style = MaterialTheme.typography.bodySmall,
+                color = NousColors.Secondary, modifier = Modifier.testTag("p0-state-count"))
+        }
     }
 }
 

@@ -87,7 +87,7 @@ for theme in ("light", "dark"):
             draw.text((i * w + 8, h + 8), f"{fixture} / {d}", fill="white")
         board.save(root / f"{theme}-study-{fixture}.jpg", quality=88, optimize=True)
     # Isolated factor boards preserve relative specimen height, including density.
-    for factor in ("material", "geometry", "typography", "density", "interaction"):
+    for factor in ("material", "geometry", "typography", "density", "interaction", "states"):
         candidates = [root / f"{theme}-factor-{factor}-{i}.png" for i in range(3)]
         if not all(p.exists() for p in candidates):
             continue
@@ -131,7 +131,7 @@ for theme in ("light", "dark"):
         if not (root / f"{theme}-task-{fixture}.png").exists():
             issues.append(f"missing task candidate: {theme}/{fixture}")
 for theme in ("light", "dark"):
-    for factor in ("material", "geometry", "typography", "density", "interaction"):
+    for factor in ("material", "geometry", "typography", "density", "interaction", "states"):
         for i in range(3):
             if not (root / f"{theme}-factor-{factor}-{i}.png").exists():
                 issues.append(f"missing factor: {theme}/{factor}/{i}")

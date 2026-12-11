@@ -77,8 +77,8 @@ for theme in light dark; do
     esac
   done
   count="$(find captures -maxdepth 1 -name "$theme-*.png" | wc -l)"
-  # 49 prior fixtures + 3 Living Materials interaction variants per theme.
-  expected=52
+  # 52 prior fixtures + 3 neutral input/action states per theme.
+  expected=55
   if [ "$count" -ne "$expected" ]; then echo "::error::Expected $expected $theme screenshots, got $count"; status=1; fi
 done
 # Preserve partial screenshots even when a journey failed.

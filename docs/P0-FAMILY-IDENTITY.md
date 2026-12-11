@@ -90,3 +90,7 @@ Pranchas claro/escuro de [API29](https://github.com/felipeolimadev/Design-System
 ### Revisão visual #28 — contrato de cor aplicado
 
 Pranchas de quatro apps em claro/escuro dos artefatos [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820/artifacts/16510046731) e [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820/artifacts/16511241795) montadas e inspecionadas localmente. Hub preserva plano de dados/editorial, composer permanece genérico; Orbit mantém campo funcional e ausência de dock; Folio mantém leitura/editorial, dock ainda convencional; Lens mantém visor/controle instrumental. Nenhuma regressão evidente nas pranchas reduzidas, sem certificação pixel a pixel. P0-05 permanece REVIEW. Não há novo aceite humano.
+
+### Primeira extensão neutra do laboratório
+
+O eixo Estados compara entrada, erro e indisponibilidade no mesmo plano de conteúdo, sem fluxo de produto. Content First: uma ação primária e um campo com rótulo; Calm Technology: mensagem local de erro; Intentional Depth: Porcelain/Content, sem óptica ornamental; Contextual Simplicity: confirmação habilitada só quando pertinente ao estado. Os mesmos componentes públicos são reutilizados. As três capturas por tema são candidatas à avaliação; não há novo aceite visual nem comparação de renderização executada. Continuar com outros espécimes de fundações, não com redesenho de apps.
