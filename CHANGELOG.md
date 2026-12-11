@@ -59,3 +59,4 @@
 
 - [reference-evidence-48839592968-1] [experiment/organic-spatial] **Melhorias:** Arquivadas capturas reais de emulador verificadas para o portal NOUS Reference.
 - [r38-native-detent-behavior] [experiment/organic-spatial] **Melhorias:** SpatialDetentSheet com preferência de abertura expandida, corpo rolável, demonstração real dos dois detents, testes das ações nativas e quatro capturas previstas da tela inteira; API original preservada. Build e evidências ainda pendentes.
+- [reference-web-w0-w1] [experiment/organic-spatial] **Novidades:** Iniciada prova de conceito Compose WebAssembly com fontes canônicas de botão, slider, tema e vidro, CI web isolada e reorganização do portal por grupos, filtro de capturas e laboratório. Compilação e validação em navegador pendentes; Android e publicação estável preservados.

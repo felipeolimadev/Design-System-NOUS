@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Generate a web slice from canonical Android Kotlin; no copied implementations in git."""
+from pathlib import Path
+import sys
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "designsystem/src/main/java/com/felipeserver/nous/designsystem"
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError("Platform adapter no longer matches source: " + old[:100])
+    return text.replace(old, new)
+def prepare(out):
+    def write(name, text):
+        p = out / "com/felipeserver/nous/designsystem" / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    for name in ("foundation/NousGeneratedTokens.kt", "foundation/NousColors.kt",
+                 "foundation/NousTheme.kt", "components/NousActions.kt"):
+        write(name, (SRC / name).read_text())
+    inputs = (SRC / "components/NousInputs.kt").read_text()
+    imports = "\n".join(line for line in inputs.split("@Composable", 1)[0].splitlines()
+                        if "designsystem.iconography." not in line)
+    marker = "/** Figma's disabled Touch track group"
+    if inputs.count(marker) != 1 or "fun NousSlider(" not in inputs[inputs.index(marker):]:
+        raise ValueError("Slider source boundary changed")
+    write("components/NousInstrumentSlice.kt", imports + "\n\n" + inputs[inputs.index(marker):])
+    glass = (SRC / "materials/NousGlass.kt").read_text()
+    glass = replace_once(glass, "import android.os.Build\n", "")
+    glass = replace_once(glass, "import androidx.compose.ui.platform.LocalView\n", "")
+    glass = replace_once(glass, "Build.VERSION.SDK_INT >= 33 && !LocalReduceTransparency.current &&\n    !LocalInspectionMode.current && LocalView.current.isHardwareAccelerated",
+                         "LocalWebOpticalExperiment.current && !LocalReduceTransparency.current && !LocalInspectionMode.current")
+    write("materials/NousGlass.kt", glass)
+    policy = (SRC / "materials/NousOpticalPolicy.kt").read_text()
+    start, end = "enum class NousOpticalQuality", "@Immutable\ndata class NousOpticalDecision"
+    if policy.count(start) != 1 or policy.count(end) != 1:
+        raise ValueError("Optical quality declaration changed")
+    write("materials/WebOpticalCapability.kt",
+          "package com.felipeserver.nous.designsystem.materials\nimport androidx.compose.runtime.staticCompositionLocalOf\n" +
+          policy[policy.index(start):policy.index(end)] +
+          "val LocalWebOpticalExperiment = staticCompositionLocalOf { false }\n")
+    for p in out.rglob("*.kt"):
+        if any(line.startswith(("import android.", "import androidx.compose.ui.platform.LocalView")) for line in p.read_text().splitlines()):
+            raise ValueError("Android import in web source " + str(p))
+if __name__ == "__main__":
+    prepare(Path(sys.argv[1]).resolve())

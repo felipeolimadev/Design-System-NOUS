@@ -1,0 +1,40 @@
+name: NOUS Reference Web candidate
+on:
+  push:
+    branches: [experiment/organic-spatial]
+    paths:
+      - 'reference-playground/**'
+      - 'reference/**'
+      - 'tools/prepare_reference_web.py'
+      - 'tools/build_reference.py'
+      - '.github/workflows/reference-web.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reference-web-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+      - name: Compile canonical Kotlin slice
+        run: gradle -p reference-playground wasmJsBrowserDistribution --stacktrace
+      - name: Build documentation and test links
+        run: |
+          python3 -m pip install markdown==3.8.2
+          python3 tools/build_reference.py --sha "$GITHUB_SHA" --playground reference-playground/build/dist/wasmJs/productionExecutable
+          python3 tools/test_reference_site.py _reference
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nous-reference-web-candidate
+          path: _reference/
+          if-no-files-found: error
