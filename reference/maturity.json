@@ -1559,7 +1559,7 @@
     },
     "NousPasswordField": {
       "family": "04 — Entradas adicionais",
-      "review_sha": "6475fedcffc1ea8c86d0dd97accfc4a6a196dd7a",
+      "review_sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
       "review_date": "2026-12-11",
       "criteria": {
         "tokens": {
@@ -1595,8 +1595,12 @@
           ]
         },
         "states": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar estados normal, foco e indisponível aplicáveis. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Escopo states passou na API35; capturas dos estados aplicáveis e callbacks parciais. Completar foco, entrada/limpeza e cobertura de interação conforme o componente.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "material_roles": {
           "status": "pending",
@@ -1615,24 +1619,36 @@
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas reais claro/escuro. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Capturas reais claro/escuro do candidato 19a2d25 inspecionadas. Revalidar todos os estados, escalas e versão atual.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "layouts": {
           "status": "pending",
           "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
         },
         "contrast": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar contorno 3:1, texto e alvo 48dp. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "API35: contorno habilitado medido em pixels de origem, mínimo 5,10:1 claro e 7,79:1 escuro; erro preservado. Revalidar foco real, alvos, texto e SHA atual; sem crédito integral.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "semantics": {
           "status": "pending",
           "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
         },
         "stability": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar build e testes no SHA novo. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Build e revisão states API35 aprovados no candidato 19a2d25. Revalidar matriz completa e regressões no SHA atual.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "pacing": {
           "status": "pending",
@@ -1647,7 +1663,50 @@
           "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas e aceite explícito. Evidência anterior, se presente, permanece histórica."
         }
       },
-      "historical_captures": []
+      "historical_captures": [
+        {
+          "file": "dark-password-disabled.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "password-disabled"
+        },
+        {
+          "file": "dark-password-hidden.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "password-hidden"
+        },
+        {
+          "file": "dark-password-visible.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "password-visible"
+        },
+        {
+          "file": "light-password-disabled.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "password-disabled"
+        },
+        {
+          "file": "light-password-hidden.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "password-hidden"
+        },
+        {
+          "file": "light-password-visible.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "password-visible"
+        }
+      ]
     },
     "NousDialog": {
       "family": "05 — Feedback",
@@ -1942,7 +2001,7 @@
     },
     "NousTextField": {
       "family": "06 — Entradas básicas",
-      "review_sha": "54d6afcc772e496b6d28f690526135d9b0d4a090",
+      "review_sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
       "review_date": "2026-12-11",
       "criteria": {
         "tokens": {
@@ -1978,8 +2037,12 @@
           ]
         },
         "states": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar estados normal, foco e indisponível aplicáveis. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Escopo states passou na API35; capturas dos estados aplicáveis e callbacks parciais. Completar foco, entrada/limpeza e cobertura de interação conforme o componente.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "material_roles": {
           "status": "pending",
@@ -1998,8 +2061,12 @@
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas reais claro/escuro. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Capturas reais claro/escuro do candidato 19a2d25 inspecionadas. Revalidar todos os estados, escalas e versão atual.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "layouts": {
           "status": "partial",
@@ -2011,12 +2078,11 @@
           ]
         },
         "contrast": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar contorno 3:1, texto e alvo 48dp. Evidência anterior, se presente, permanece histórica.",
-          "sha": "54d6afcc772e496b6d28f690526135d9b0d4a090",
+          "status": "partial",
+          "next": "API35: contorno habilitado medido em pixels de origem, mínimo 5,10:1 claro e 7,79:1 escuro; erro preservado. Revalidar foco real, alvos, texto e SHA atual; sem crédito integral.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
           "evidence": [
-            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48856686205",
-            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48856686205/artifacts/16562266311"
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
           ]
         },
         "semantics": {
@@ -2024,8 +2090,12 @@
           "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
         },
         "stability": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar build e testes no SHA novo. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Build e revisão states API35 aprovados no candidato 19a2d25. Revalidar matriz completa e regressões no SHA atual.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "pacing": {
           "status": "pending",
@@ -2054,12 +2124,96 @@
           "run": "48831809803",
           "theme": "light",
           "state": "field-error"
+        },
+        {
+          "file": "dark-field-default.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "field-default"
+        },
+        {
+          "file": "dark-field-disabled.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "field-disabled"
+        },
+        {
+          "file": "dark-field-error.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "field-error"
+        },
+        {
+          "file": "dark-field-focused-actual.png",
+          "sha": "87ad5010b050ebec0e430401703f1dc4d726309e",
+          "run": "48872427368",
+          "theme": "dark",
+          "state": "field-focused-actual"
+        },
+        {
+          "file": "dark-field-font130.png",
+          "sha": "87ad5010b050ebec0e430401703f1dc4d726309e",
+          "run": "48872427368",
+          "theme": "dark",
+          "state": "field-font130"
+        },
+        {
+          "file": "dark-field-font200.png",
+          "sha": "87ad5010b050ebec0e430401703f1dc4d726309e",
+          "run": "48872427368",
+          "theme": "dark",
+          "state": "field-font200"
+        },
+        {
+          "file": "light-field-default.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "field-default"
+        },
+        {
+          "file": "light-field-disabled.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "field-disabled"
+        },
+        {
+          "file": "light-field-error.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "field-error"
+        },
+        {
+          "file": "light-field-focused-actual.png",
+          "sha": "87ad5010b050ebec0e430401703f1dc4d726309e",
+          "run": "48872427368",
+          "theme": "light",
+          "state": "field-focused-actual"
+        },
+        {
+          "file": "light-field-font130.png",
+          "sha": "87ad5010b050ebec0e430401703f1dc4d726309e",
+          "run": "48872427368",
+          "theme": "light",
+          "state": "field-font130"
+        },
+        {
+          "file": "light-field-font200.png",
+          "sha": "87ad5010b050ebec0e430401703f1dc4d726309e",
+          "run": "48872427368",
+          "theme": "light",
+          "state": "field-font200"
         }
       ]
     },
     "NousSearchBar": {
       "family": "06 — Entradas básicas",
-      "review_sha": "6475fedcffc1ea8c86d0dd97accfc4a6a196dd7a",
+      "review_sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
       "review_date": "2026-12-11",
       "criteria": {
         "tokens": {
@@ -2095,8 +2249,12 @@
           ]
         },
         "states": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar estados normal, foco e indisponível aplicáveis. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Escopo states passou na API35; capturas dos estados aplicáveis e callbacks parciais. Completar foco, entrada/limpeza e cobertura de interação conforme o componente.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "material_roles": {
           "status": "pending",
@@ -2115,24 +2273,36 @@
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas reais claro/escuro. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Capturas reais claro/escuro do candidato 19a2d25 inspecionadas. Revalidar todos os estados, escalas e versão atual.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "layouts": {
           "status": "pending",
           "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
         },
         "contrast": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar contorno 3:1, texto e alvo 48dp. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "API35: contorno habilitado medido em pixels de origem, mínimo 5,10:1 claro e 7,79:1 escuro; erro preservado. Revalidar foco real, alvos, texto e SHA atual; sem crédito integral.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "semantics": {
           "status": "pending",
           "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
         },
         "stability": {
-          "status": "pending",
-          "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar build e testes no SHA novo. Evidência anterior, se presente, permanece histórica."
+          "status": "partial",
+          "next": "Build e revisão states API35 aprovados no candidato 19a2d25. Revalidar matriz completa e regressões no SHA atual.",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "evidence": [
+            "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
+          ]
         },
         "pacing": {
           "status": "pending",
@@ -2147,7 +2317,36 @@
           "next": "Contorno funcional habilitado alterado de Border para Secondary; revalidar capturas e aceite explícito. Evidência anterior, se presente, permanece histórica."
         }
       },
-      "historical_captures": []
+      "historical_captures": [
+        {
+          "file": "dark-search-empty.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "search-empty"
+        },
+        {
+          "file": "dark-search-filled.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "dark",
+          "state": "search-filled"
+        },
+        {
+          "file": "light-search-empty.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "search-empty"
+        },
+        {
+          "file": "light-search-filled.png",
+          "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
+          "run": "48875134858",
+          "theme": "light",
+          "state": "search-filled"
+        }
+      ]
     },
     "NousSwitch": {
       "family": "06 — Entradas básicas",

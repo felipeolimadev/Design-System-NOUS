@@ -9,6 +9,8 @@ REPO = "felipeolimadev/Design-System-NOUS"
 DEST = ROOT / "reference/evidence"
 MAP = {
  "button-default":"NousButton","button-pressed-reference":"NousButton","button-focused-reference":"NousButton","button-disabled":"NousButton",
+ "button-focused-actual":"NousButton","button-font130":"NousButton","button-font200":"NousButton",
+ "field-focused-actual":"NousTextField","field-font130":"NousTextField","field-font200":"NousTextField",
  "field-default":"NousTextField","field-disabled":"NousTextField","field-error":"NousTextField",
  "search-empty":"NousSearchBar","search-filled":"NousSearchBar",
  "password-hidden":"NousPasswordField","password-visible":"NousPasswordField","password-disabled":"NousPasswordField",
@@ -16,6 +18,7 @@ MAP = {
  "card-collapsed":"NousExpandableCard","card-expanded":"NousExpandableCard",
  "overlay-select":"NousSelectField","overlay-dialog":"NousDialog","overlay-permission-rationale":"NousPermissionRationale",
  "overlay-menu":"NousDropdownMenu","overlay-sheet":"NousSheet","overlay-action-sheet":"SpatialActionSheet",
+ "overlay-detent-partial":"SpatialDetentSheet","overlay-detent-expanded":"SpatialDetentSheet",
  "slider-default":"NousSlider","slider-disabled":"NousSlider","range-default":"NousRangeSlider","range-disabled":"NousRangeSlider",
  "precision-slider-default":"SpatialPrecisionSlider","precision-slider-disabled":"SpatialPrecisionSlider",
 }
@@ -51,7 +54,7 @@ def import_runs(runs):
             if m["sha"]!=sha or str(m["api"])!="35" or m["issues"] or m["status"]!="candidate-not-approved": raise ValueError("Invalid provenance")
             for entry in m["captures"]:
                 name=entry["file"]
-                match=re.fullmatch(r"(light|dark)-([a-z-]+)\.png",name)
+                match=re.fullmatch(r"(light|dark)-([a-z0-9-]+)\.png",name)
                 if not match or match[2] not in MAP: raise ValueError("Unrecognized capture "+name)
                 src=p.parent.parent/"catalogue"/name
                 size=check_png(src,entry["sha256"])
