@@ -1,0 +1,43 @@
+package com.felipeserver.nous.designsystem.spatial
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.felipeserver.nous.designsystem.foundation.NousColors
+import com.felipeserver.nous.designsystem.materials.LocalNousGlassStyle
+import com.felipeserver.nous.designsystem.materials.LocalNousOpticalQuality
+import com.felipeserver.nous.designsystem.materials.NousGlassSurface
+import com.felipeserver.nous.designsystem.materials.NousOpticalQuality
+import com.felipeserver.nous.designsystem.materials.isNousOpticalHostAvailable
+
+/** Experimental specimen only. Production role defaults and public component geometry stay unchanged. */
+@Composable
+fun SpatialReferenceOpticalSurface(
+    material: SpatialMaterial,
+    quality: NousOpticalQuality,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    require(material == SpatialMaterial.Frost || material == SpatialMaterial.Optical)
+    val shape = RoundedCornerShape(18.dp)
+    val available = isNousOpticalHostAvailable()
+    val finish = if (available) SpatialOpticalPolicy.resolve(material, quality, NousColors.current) else null
+    if (finish == null) {
+        Box(modifier.clip(shape).background(NousColors.Surface).border(1.dp, NousColors.Border, shape),
+            propagateMinConstraints = true, content = content)
+    } else {
+        CompositionLocalProvider(LocalNousGlassStyle provides finish.style, LocalNousOpticalQuality provides quality) {
+            NousGlassSurface(modifier, finish.material, shape) {
+                Box(Modifier.matchParentSize().background(finish.scrim))
+                content()
+            }
+        }
+    }
+}
