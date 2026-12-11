@@ -22,8 +22,7 @@ import java.io.File
 class CatalogueFontScaleTest {
     @get:Rule val ui = createAndroidComposeRule<ContinuousCatalogueActivity>()
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
-    private var originalFontScale: String? = null
-    private var originalFontScaleStored = false
+    private var fontScaleSnapshot: SystemFontScaleSnapshot? = null
 
     private fun shell(command: String): String {
         val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
@@ -31,12 +30,7 @@ class CatalogueFontScaleTest {
     }
 
     @Before fun recordOriginalFontScale() {
-        val original = shell("settings get system font_scale").trim()
-        check(original == "null" || original.toFloatOrNull()?.let { it.isFinite() && it > 0f } == true) {
-            "Unexpected original font scale: $original"
-        }
-        originalFontScale = original
-        originalFontScaleStored = fontScaleIsStored()
+        fontScaleSnapshot = SystemFontScaleSnapshot.record(::shell, ui.activity.resources.configuration.fontScale)
     }
 
     private fun applyFontScale(scale: Float) {
@@ -47,20 +41,11 @@ class CatalogueFontScaleTest {
         assertEquals(scale, ui.activity.resources.configuration.fontScale, 0.02f)
     }
 
-    private fun fontScaleIsStored(): Boolean =
-        shell("settings list system").lineSequence().any { it.startsWith("font_scale=") }
-
     @After fun restoreSystemFontScale() {
-        val original = originalFontScale ?: return
-        if (!originalFontScaleStored) shell("settings delete system font_scale")
-        else {
-            check(original != "null") { "Stored font_scale had no readable value" }
-            shell("settings put system font_scale $original")
-        }
-        ui.activityRule.scenario.recreate()
-        ui.waitForIdle()
-        if (originalFontScaleStored) assertEquals(original, shell("settings get system font_scale").trim())
-        else assertTrue("font_scale key should remain absent", !fontScaleIsStored())
+        fontScaleSnapshot?.restore(::shell, {
+            ui.activityRule.scenario.recreate()
+            ui.waitForIdle()
+        }, { ui.activity.resources.configuration.fontScale })
     }
 
     private fun show(id: String) {
