@@ -44,6 +44,8 @@ jobs:
           fi
           ffprobe -version | head -n 1
           bash -n tools/spatial-review.sh
+          bash -n tools/spatial-shader-validation.sh
+          python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
       - name: Build actual sample and instrumentation APKs
         run: gradle :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Enable KVM

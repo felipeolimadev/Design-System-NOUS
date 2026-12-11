@@ -38,25 +38,8 @@ capture_retry() {
   return 1
 }
 status=0
-# Exercise the actual shader compiler on API 33+ and the explicit null
-# fallback on older APIs. Keep the transcript and fail on missing evidence.
-sdk="$(adb shell getprop ro.build.version.sdk | tr -d '\r\n')"
-if [[ "$sdk" =~ ^[0-9]+$ ]]; then
-  if (( sdk >= 33 )); then
-    mode=compiler
-  else
-    mode=unsupported-api-fallback
-  fi
-  printf 'API %s: %s\n' "$sdk" "$mode" > captures/procedural-shader-instrumentation.txt
-  adb shell am instrument -w -r -e class com.felipeserver.nous.spatial.sample.ProceduralMaterialShaderTest "$runner" | tee -a captures/procedural-shader-instrumentation.txt || status=1
-  if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/procedural-shader-instrumentation.txt; then
-    echo "::error::Procedural material shader/fallback tests did not pass"
-    status=1
-  fi
-else
-  printf 'ERROR: invalid device SDK: %s\n' "$sdk" > captures/procedural-shader-instrumentation.txt
-  status=1
-fi
+# Validate compiler or fallback separately; preserve evidence and continue captures.
+bash tools/spatial-shader-validation.sh "$runner" captures/procedural-shader-instrumentation.txt || status=1
 for theme in light dark; do
   # The instrumentation selects and verifies the actual app palette using its preferences.
   # API29 devices may ignore cmd uimode night yes while charging.

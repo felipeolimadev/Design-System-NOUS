@@ -61,7 +61,7 @@ jobs:
           echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
           echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
       - name: Build, lint and test
-        run: gradle :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :spatial-sample:assembleDebug :spatial-sample:lintDebug :designsystem:assembleDebugAndroidTest --stacktrace
+        run: gradle :nous-lint:test :nous-lint:jar :designsystem:assembleRelease :designsystem:testDebugUnitTest :designsystem:lintDebug :catalog:assembleDebug :spatial-sample:assembleDebug :spatial-sample:lintDebug :designsystem:assembleDebugAndroidTest :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Verify unified Catalog and Spatial Sample signers
         if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/experiment/organic-spatial') && github.event_name != 'pull_request'
         shell: bash
