@@ -19,7 +19,20 @@ class LivingSelectionClockTest {
     @get:Rule val ui = createAndroidComposeRule<LivingSelectionReviewActivity>()
     private fun choice(id: String) = ui.onNodeWithTag("p0-living-choice-$id")
 
+    private fun assertCenteredLabels() {
+        for ((id, text) in listOf("all" to "Todos", "read" to "Lidos", "saved" to "Salvos")) {
+            val cell = choice(id).fetchSemanticsNode().boundsInRoot
+            val label = ui.onNode(hasText(text, substring = false) and
+                hasAnyAncestor(hasTestTag("p0-living-choice-$id")), useUnmergedTree = true)
+                .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            check(kotlin.math.abs(cell.center.x - label.center.x) <= 1.5f) {
+                "Label $id is not centered: cell=$cell label=$label"
+            }
+        }
+    }
+
     private fun capture(variant: Int, label: String, start: Long, directory: File) {
+        assertCenteredLabels()
         val node = ui.onNodeWithTag("p0-factor-interaction-$variant").assertIsDisplayed()
         val bitmap = node.captureToImage().asAndroidBitmap()
         File(directory, "variant-$variant-$label.png").outputStream().use {

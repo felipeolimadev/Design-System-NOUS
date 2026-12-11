@@ -212,7 +212,10 @@ def record(name, actions):
         error = error or stop_error
         try:
             adb("pull", remote, str(local), timeout=45)
-            adb("shell", "rm", "-f", remote)
+            # A failed shutdown may leave the remote recorder writing. Keep
+            # its original file on the disposable AVD; never unlink it mid-write.
+            if stop_error is None:
+                adb("shell", "rm", "-f", remote)
         except subprocess.SubprocessError as exc:
             error = error or str(exc)
     metadata = {"clip": name, "events": events, "error": error,

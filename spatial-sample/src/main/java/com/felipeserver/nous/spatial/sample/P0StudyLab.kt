@@ -369,7 +369,12 @@ private fun LivingSelectionStudy(variant: Int) {
                                             null, Modifier.fillMaxSize(), tint = NousColors.Olive)
                                     }
                                     Spacer(Modifier.width(4.dp))
-                                    Text(label, color = NousColors.Ink, style = MaterialTheme.typography.labelLarge)
+                                    Text(label, color = NousColors.Ink, style = MaterialTheme.typography.labelLarge,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                    // Reserve the same optical space after the text as before it.
+                                    // The check belongs to the selected cell, not to the label's center.
+                                    Spacer(Modifier.width(4.dp))
+                                    Box(Modifier.size(16.dp))
                                 }
                             }
                         }
