@@ -174,7 +174,7 @@ internal fun StandardSpecimen(component: String) {
                 }
             }
             "NousStepper" -> Example("Ajuste discreto · 0–5") { NousStepper(number,0..5,{number=it},"−","+") }
-            else -> error("Missing web specimen: "+component)
+            else -> AdvancedSpecimen(component)
         }
         if(message.isNotEmpty()) Text(message,color=NousColors.Secondary,style=MaterialTheme.typography.bodySmall)
     }

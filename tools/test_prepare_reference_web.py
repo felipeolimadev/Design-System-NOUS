@@ -35,11 +35,16 @@ class ReferenceWebBridgeTest(unittest.TestCase):
                          "components/NousAdditionalControls.kt", "components/NousStatusComponents.kt",
                          "components/NousNavigation.kt", "patterns/NousPatterns.kt"):
                 self.assertEqual((SRC/name).read_text(), (generated/name).read_text())
+            for name,target in (("NousSurfaces","NousSurfaceSlice"),("NousFeedback","NousFeedbackSlice"),("NousExtraInputs","NousExtraSlice")):
+                self.assertEqual((SRC/"components"/(name+".kt")).read_text(), (generated/"components"/(target+".kt")).read_text())
+            self.assertIn("RangeSlider(value = start..end", (generated/"components/NousMoreSlice.kt").read_text())
+            self.assertIn("track = { NousInstrumentTrack(startFraction, endFraction) }", (generated/"components/NousMoreSlice.kt").read_text())
+            self.assertEqual((SRC/"patterns/NousAdaptiveScaffold.kt").read_text(), (generated/"patterns/NousAdaptiveScaffold.kt").read_text())
             registry = json.loads((ROOT/"reference/web-components.json").read_text())
             generated_names = set(re.findall(r'"(Nous\w+)"', (out/"WebRegistry.kt").read_text()))
             self.assertEqual(generated_names,set(registry))
             specimens = "".join((ROOT/"reference-playground/src/wasmJsMain/kotlin"/name).read_text()
-                                for name in ("Main.kt","StandardSpecimens.kt"))
+                                for name in ("Main.kt","StandardSpecimens.kt","AdvancedSpecimens.kt"))
             self.assertTrue(all('"'+name+'"' in specimens for name in registry))
             canonical = "\n".join(p.read_text() for p in generated.rglob("*.kt"))
             self.assertTrue(all(re.search(r"fun\s+"+name+r"\s*\(", canonical) for name in registry))

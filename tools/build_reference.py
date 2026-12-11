@@ -175,7 +175,7 @@ def build(out,sha,playground=None):
             }
             if name not in captions:
                 kind="standard"
-                height=390 if name in ("NousScaffold","NousMediaCard","NousErrorState","NousEmptyState","NousBanner","NousActionButton","NousSettingsGroup") else 310
+                height=460 if name in ("NousCommandPalette","NousSearchField","NousAdaptiveScaffold","NousDialog","NousPermissionRationale","NousSheet","NousDropdownMenu","NousActionToolbar","NousSelectField","NousContextualToolbar","NousAdaptiveNavigation","NousTextField") else 390 if name in ("NousScaffold","NousMediaCard","NousErrorState","NousEmptyState","NousBanner","NousActionButton","NousSettingsGroup") else 310
                 captions[name]=PURPOSE[name]+" Exemplos interativos e estados representativos."
             content+=f'<figure class="native-figure"><div class="native-stage {kind}"><iframe class="component-preview" title="Demonstração de {ESC(name)}" data-preview="{ESC(name)}" src="../runtime/index.html?component={ESC(name)}" height="{height}" loading="lazy"></iframe></div><figcaption><span>{ESC(captions[name])}</span><span class="native-mark">Compose · interativo</span></figcaption></figure>'
         else:

@@ -47,3 +47,6 @@ O workflow Pages da main recebe workflow_run completed do candidato WebAssembly 
 
 ## W5 — navegação contextual acoplada (decisão do proprietário)
 Em desktop (a partir de 1000 px), o menu contextual ocupa uma coluna própria entre o rail e o conteúdo; sem scrim, sem sobrepor o artigo. Cabeçalho medido por ResizeObserver, altura limitada à viewport dinâmica, rolagem independente e título fixo. Abrir por padrão nas seções contextuais em desktop, lembrar escolha durante navegação e manter a família do componente atual expandida. Em larguras menores, painel sobreposto com altura limitada e scrim. Testes reais Chromium: 1366×610, 1440×960, 1600×900, 1024×600, 800×600, 390×640; última entrada alcançável, navegação, Escape e ausência de overflow horizontal. Nenhuma alteração nas APIs Android ou Wasm.
+
+## W3 — segunda expansão de APIs convencionais
+19 candidatos adicionais (54/71): navegação avançada, campos, busca, range slider, tooltip, menus, diálogo, justificativa, sheet e scaffold adaptativo. Reutilização do Kotlin canônico, adaptador restrito de RangeSlider e substituição dos ícones Material provisórios pelos símbolos NOUS existentes. Modais abrem por ação explícita e estados são controlados pelo exemplo. Sem alterar Android, maturidade ou consumidores. Compilação, interação, capturas e paridade pendentes.

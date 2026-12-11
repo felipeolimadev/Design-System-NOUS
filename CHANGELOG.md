@@ -105,3 +105,4 @@
 
 - [reference-docked-contextual-navigation] [experiment/organic-spatial] **Correções:** Menu contextual acoplado ao layout desktop, com altura limitada à viewport, rolagem independente, título fixo e persistência de abertura; painel adaptativo em telas estreitas. Validação Chromium em seis viewports, incluindo acesso ao último componente.
 - [p010-spatial-geometry-tests] [experiment/organic-spatial] **Validação:** Acrescentados testes de outline Compose para espelhamento RTL, relação de raios aninhados, cápsula responsiva e limites de geometria por perfil/produto. Nenhuma forma ou default foi alterado; execução pendente.
+- [reference-web-advanced-19] [experiment/organic-spatial] **Novidades:** Preparados 19 candidatos adicionais para WebAssembly, com controles de entrada, navegação, menus e diálogos canônicos (54/71 no registro). Adaptadores restritos para ícones e RangeSlider. Validação de compilação e navegador pendentes.
