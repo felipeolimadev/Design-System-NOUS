@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,17 +93,22 @@ enum class NousActionVariant { Primary, Tonal, Destructive }
 fun NousActionButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     variant: NousActionVariant = NousActionVariant.Primary, enabled: Boolean = true, loading: Boolean = false) {
     val status = NousSemantic.status(NousStatus.Error)
-    val colors = when (variant) {
-        NousActionVariant.Primary -> ButtonDefaults.buttonColors()
-        NousActionVariant.Tonal -> ButtonDefaults.buttonColors(containerColor = NousColors.OliveSoft, contentColor = NousColors.Ink)
-        NousActionVariant.Destructive -> ButtonDefaults.buttonColors(containerColor = status.foreground, contentColor = status.container)
+    val p = NousColors.current
+    val base = when(variant) {
+        NousActionVariant.Primary -> p.olive
+        NousActionVariant.Tonal -> p.oliveSoft
+        NousActionVariant.Destructive -> status.foreground
     }
-    Button(onClick, modifier.heightIn(min = NousSpacing.touchTarget), enabled = enabled && !loading,
-        shape = NousShapes.pill, colors = colors) {
+    val ink = when(variant) {
+        NousActionVariant.Primary -> MaterialTheme.colorScheme.onPrimary
+        NousActionVariant.Tonal -> p.ink
+        NousActionVariant.Destructive -> status.container
+    }
+    NousTactileAction(onClick, modifier, enabled, base, ink, NousShapes.control, loading=loading) {
         if (loading) {
-            CircularProgressIndicator(Modifier.size(NousSpacing.lg), strokeWidth = androidx.compose.ui.unit.Dp(2f))
+            CircularProgressIndicator(Modifier.size(18.dp), color=if(enabled) ink else p.secondary, strokeWidth=2.dp)
             Spacer(Modifier.width(NousSpacing.sm))
         }
-        Text(label)
+        Text(if(loading) "Aguarde" else label)
     }
 }

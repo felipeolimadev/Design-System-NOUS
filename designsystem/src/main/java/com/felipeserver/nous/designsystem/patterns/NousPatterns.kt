@@ -39,7 +39,7 @@ fun NousSettingsSwitch(title: String, description: String?, checked: Boolean, on
             Text(title, style = MaterialTheme.typography.titleMedium)
             description?.let { Text(it, color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall) }
         }
-        Switch(checked, onCheckedChange = null, enabled = enabled)
+        NousSwitchTrack(checked, enabled)
     }
 }
 @Composable

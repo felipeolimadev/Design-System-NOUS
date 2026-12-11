@@ -1,6 +1,11 @@
 package com.felipeserver.nous.designsystem.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.*
@@ -29,9 +34,10 @@ fun NousNavigationBar(destinations: List<NousDestination>, selectedId: String, o
             horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             destinations.forEach { item ->
                 val selected = item.id == selectedId
-                val tint = if (selected) NousColors.Olive else NousColors.Secondary
+                val tint = if (selected) MaterialTheme.colorScheme.onPrimary else NousColors.Ink
                 Column(Modifier.weight(1f).heightIn(min = NousSpacing.touchTarget)
                     .selectable(selected = selected, onClick = { onSelect(item.id) }, role = Role.Tab)
+                    .background(if(selected) NousColors.Olive else Color.Transparent,NousShapes.control)
                     .padding(NousSpacing.xs), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
                     Icon(item.icon, contentDescription = if (compact) item.label else null, tint = tint, modifier = Modifier.size(22.dp))
@@ -56,9 +62,17 @@ fun NousToolbar(actions: List<NousToolbarAction>, onAction: (Int) -> Unit, modif
 @Composable
 fun NousTabBar(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     require(labels.isNotEmpty() && selectedIndex in labels.indices)
-    PrimaryTabRow(selectedTabIndex = selectedIndex, modifier = modifier) {
-        labels.forEachIndexed { index, label ->
-            Tab(selected = index == selectedIndex, onClick = { onSelect(index) }, text = { Text(label) })
+    Row(modifier.fillMaxWidth().selectableGroup().background(NousColors.Muted,NousShapes.control).padding(3.dp),
+        horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+        labels.forEachIndexed { index,label ->
+            val selected=index==selectedIndex
+            val fill by animateColorAsState(if(selected)NousColors.Olive else Color.Transparent,label="NOUS tab selection")
+            Box(Modifier.weight(1f).heightIn(min=48.dp).background(fill,NousShapes.control)
+                .selectable(selected,role=Role.Tab,onClick={onSelect(index)}).padding(horizontal=8.dp),
+                contentAlignment=Alignment.Center){
+                Text(label,color=if(selected)MaterialTheme.colorScheme.onPrimary else NousColors.Ink,
+                    style=MaterialTheme.typography.labelLarge,maxLines=1,overflow=TextOverflow.Ellipsis)
+            }
         }
     }
 }

@@ -236,12 +236,14 @@ private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: R
                             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader }
                             canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
                         }
-                        if (gpuShader == null && bitmap == null && (high > 0f || low > 0f)) {
-                            val glaze = if (raised) arrayOf(0f to Color.White.copy(alpha = high),
-                                .16f to Color.White.copy(alpha = high * .7f), .4f to Color.White.copy(alpha = high * .15f),
-                                .68f to Color.Transparent, 1f to Color.Black.copy(alpha = low))
-                            else arrayOf(0f to Color.White.copy(alpha = high), .25f to Color.White.copy(alpha = high * .25f),
-                                .62f to Color.Transparent, 1f to Color.Black.copy(alpha = low))
+                        if (gpuShader == null && (high > 0f || low > 0f)) {
+                            val safeHigh = min(high, ReferenceTexture.safeAlpha(base, title, caption, true)/255f * .40f)
+                            val safeLow = min(low, ReferenceTexture.safeAlpha(base, title, caption, false)/255f * .40f)
+                            val glaze = if (raised) arrayOf(0f to Color.White.copy(alpha = safeHigh),
+                                .16f to Color.White.copy(alpha = safeHigh * .7f), .4f to Color.White.copy(alpha = safeHigh * .15f),
+                                .68f to Color.Transparent, 1f to Color.Black.copy(alpha = safeLow))
+                            else arrayOf(0f to Color.White.copy(alpha = safeHigh), .25f to Color.White.copy(alpha = safeHigh * .25f),
+                                .62f to Color.Transparent, 1f to Color.Black.copy(alpha = safeLow))
                             drawRect(Brush.verticalGradient(*glaze))
                         }
                     }
@@ -409,8 +411,8 @@ private object ReferenceTexture {
         val key = spec.label + "/" + dark + "/" + base.toArgb() + "/" + title.toArgb() + "/" + caption.toArgb()
         cache.get(key)?.let { return it }
         val data = IntArray(N * N)
-        val maxBlack = safeAlpha(base, title, caption, false)
-        val maxWhite = safeAlpha(base, title, caption, true)
+        val maxBlack = (safeAlpha(base, title, caption, false) * if(spec.material==SpatialMaterial.Paper) 1f else .55f).toInt()
+        val maxWhite = (safeAlpha(base, title, caption, true) * if(spec.material==SpatialMaterial.Paper) 1f else .55f).toInt()
         for (y in 0 until N) for (x in 0 until N) {
             val u = (x + .5) / N
             val v = (y + .5) / N

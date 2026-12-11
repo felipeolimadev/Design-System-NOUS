@@ -44,10 +44,13 @@ fun NousStepper(value: Int, range: IntRange, onValueChange: (Int) -> Unit,
 fun NousPasswordField(value: String, onValueChange: (String) -> Unit, label: String,
     showLabel: String, hideLabel: String, modifier: Modifier = Modifier) {
     var visible by remember { mutableStateOf(false) }
-    OutlinedTextField(value, onValueChange, modifier, label = { Text(label) }, singleLine = true,
+    val preview = LocalNousSpecimenState.current
+    val shown = visible || preview == "Visible"
+    val enabled = preview != "Disabled"
+    OutlinedTextField(value, onValueChange, modifier, enabled=enabled, colors=nousFieldColors(), label = { Text(label) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
         shape = NousShapes.control, trailingIcon = {
-            TextButton({ visible = !visible }) { Text(if (visible) hideLabel else showLabel) }
+            NousButton({ visible = !visible }, enabled=enabled, style=NousButtonStyle.Text) { Text(if (shown) hideLabel else showLabel) }
         })
 }

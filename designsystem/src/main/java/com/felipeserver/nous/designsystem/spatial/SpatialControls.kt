@@ -218,6 +218,7 @@ fun SpatialPrecisionSlider(value: Float, onValueChange: (Float) -> Unit, label: 
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
             Text(display(value), style = MaterialTheme.typography.labelMedium.copy(fontFamily = NousFonts.Technical))
         }
-        Slider(value, onValueChange, valueRange = range, steps = steps, modifier = Modifier.semantics { contentDescription = label })
+        NousInstrumentSlider(value, onValueChange, range=range, steps=steps, graduations=true,
+            enabled=LocalNousSpecimenState.current!="Disabled", modifier=Modifier.semantics { contentDescription=label })
     }
 }
