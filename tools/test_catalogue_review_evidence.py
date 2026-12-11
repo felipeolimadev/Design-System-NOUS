@@ -41,8 +41,16 @@ class CatalogueEvidenceTest(unittest.TestCase):
                     Image.new("RGB", (80, 24), "white" if theme == "light" else "black").save(
                         self.source / f"{theme}-{name}.png")
         result = render(self.source, self.output, "accessibility", "1234567890abcdef", "35")
-        self.assertEqual(len(result["captures"]), 4)
-        self.assertEqual(result["boards"], [{"file": "accessibility.png", "pairs": 2}])
+        self.assertEqual(len(result["captures"]), 8)
+        self.assertEqual(result["boards"], [
+            {"file": "accessibility.png", "pairs": 2},
+            {"file": "accessibility-200.png", "pairs": 2},
+        ])
+        self.assertEqual({item["file"] for item in result["captures"]},
+                         {f"{theme}-{component}-font{scale}.png"
+                          for theme in ("light", "dark")
+                          for component in ("button", "field")
+                          for scale in (130, 200)})
 
     def test_focus_scope(self):
         for path in self.source.glob("*.png"):

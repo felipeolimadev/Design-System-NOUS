@@ -29,16 +29,20 @@ class CatalogueFontScaleTest {
         return ParcelFileDescriptor.AutoCloseInputStream(descriptor).bufferedReader().use { it.readText() }
     }
 
-    @Before fun enableLargeFont() {
+    @Before fun recordOriginalFontScale() {
         val original = shell("settings get system font_scale").trim()
         check(original == "null" || original.toFloatOrNull()?.let { it.isFinite() && it > 0f } == true) {
             "Unexpected original font scale: $original"
         }
         originalFontScale = original
-        shell("settings put system font_scale 1.3")
+    }
+
+    private fun applyFontScale(scale: Float) {
+        require(scale == 1.3f || scale == 2f)
+        shell("settings put system font_scale $scale")
         ui.activityRule.scenario.recreate()
         ui.waitForIdle()
-        assertEquals(1.3f, ui.activity.resources.configuration.fontScale, 0.02f)
+        assertEquals(scale, ui.activity.resources.configuration.fontScale, 0.02f)
     }
 
     @After fun restoreSystemFontScale() {
@@ -86,8 +90,8 @@ class CatalogueFontScaleTest {
         bitmap.recycle()
     }
 
-    @Test fun largeSystemFontPreservesButtonAndFieldInBothThemes() {
-        assertEquals(1.3f, ui.activity.resources.configuration.fontScale, 0.02f)
+    private fun verifyFontScale(scale: Float, suffix: String) {
+        applyFontScale(scale)
         val cases = listOf(
             Triple("10:127", "10:1786", "light"),
             Triple("10:130", "10:1793", "dark")
@@ -96,12 +100,18 @@ class CatalogueFontScaleTest {
             show(buttonId)
             val button = inRow(buttonId, hasText("Continuar") and hasClickAction())
             assertVisibleAndTarget(buttonId, button)
-            capture(buttonId, "$theme-button-font130")
+            capture(buttonId, "$theme-button-$suffix")
 
             show(fieldId)
             val field = inRow(fieldId, hasSetTextAction())
             assertVisibleAndTarget(fieldId, field)
-            capture(fieldId, "$theme-field-font130")
+            capture(fieldId, "$theme-field-$suffix")
         }
     }
+
+    @Test fun largeSystemFontPreservesButtonAndFieldInBothThemes() =
+        verifyFontScale(1.3f, "font130")
+
+    @Test fun maximumSystemFontPreservesButtonAndFieldInBothThemes() =
+        verifyFontScale(2f, "font200")
 }

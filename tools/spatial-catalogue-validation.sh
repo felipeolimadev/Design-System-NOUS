@@ -28,7 +28,7 @@ if [[ "$scope" == full || "$scope" == accessibility ]]; then
   adb shell am force-stop "$pkg"
   adb shell am instrument -w -r -e class "$pkg.CatalogueFontScaleTest" "$runner" 2>&1 |
     tee captures/catalogue-font-scale-instrumentation.txt || status=1
-  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/catalogue-font-scale-instrumentation.txt; then
+  if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/catalogue-font-scale-instrumentation.txt; then
     status=1
   fi
   restored_font_scale="$(adb shell settings get system font_scale | tr -d '\r')"
@@ -84,7 +84,7 @@ if [[ "$scope" == full || "$scope" == focus ]]; then
   specimens+=(button-focused-actual field-focused-actual)
 fi
 if [[ "$scope" == full || "$scope" == accessibility ]]; then
-  specimens+=(button-font130 field-font130)
+  specimens+=(button-font130 field-font130 button-font200 field-font200)
 fi
 for theme in light dark; do
   for specimen in "${specimens[@]}"; do

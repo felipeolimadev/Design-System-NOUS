@@ -93,3 +93,4 @@
 
 - [reference-maturity-rail-v1] [experiment/organic-spatial] **Melhorias:** Adicionados registros iniciais de maturidade para 71 componentes, rubrica verificável de 18 critérios, histórico de evidência, aba Maturidade e ordenação; navegação principal em rail com painel contextual inspirado no Material 3. Auditoria inicial confirma apenas estrutura, sem aprovação visual ou física.
 - [p007-typography-metrics] [experiment/organic-spatial] **Melhorias:** 35 métricas tipográficas existentes centralizadas em tokens DTCG e geradas para Android sp, preservando fonte, pesos e valores. Regressão Android pendente.
+- [p006-font200-coverage] [experiment/organic-spatial] **Melhorias:** Validação de fonte real do Android cobre 130% e 200% em testes independentes de botão e campo, com oito capturas previstas, alvos de 48dp e restauração exata da configuração. Evidências Android pendentes.

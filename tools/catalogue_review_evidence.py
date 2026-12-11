@@ -28,6 +28,7 @@ FOCUS = {
 }
 ACCESSIBILITY = {
     "accessibility": ("button-font130", "field-font130"),
+    "accessibility-200": ("button-font200", "field-font200"),
 }
 GROUPS = {
     "states": STATES,
