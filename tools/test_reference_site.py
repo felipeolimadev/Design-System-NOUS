@@ -8,6 +8,8 @@ meta=json.loads((root/"catalogue.json").read_text())
 assert meta["components"]==71 and meta["variants"]==342
 pages=list((root/"components").glob("*.html"))
 assert len(pages)==71
+assert set(meta["maturity"])=={p.stem for p in pages}
+assert all(0<=v["percent"]<=100 and v["verified"]<=v["applicable"] for v in meta["maturity"].values())
 class Links(HTMLParser):
     def __init__(self): super().__init__(); self.links=[]; self.frames=[]; self.images=[]; self.tabs=set()
     def handle_starttag(self,tag,attrs):
@@ -25,11 +27,11 @@ for page in root.rglob("*.html"):
             p=(page.parent/unquote(u.path)).resolve()
             assert p.is_relative_to(root) and p.exists(),(page,url)
     if page in pages:
-        assert parser.tabs=={"overview","specs","guidelines","accessibility"},page
+        assert parser.tabs=={"overview","specs","guidelines","accessibility","maturity"},page
         assert not parser.images,page
         supported=page.stem in meta["live_components"]
         assert len(parser.frames)==int(supported),page
         if supported:
             assert parse_qs(urlsplit(parser.frames[0]["src"]).query)["component"]==[page.stem]
 assert not list((root/"evidence").glob("*.png"))
-print("PASS: 71 pages, 342 variants, four documentation tabs, native preview routing, local links, no public PNG captures")
+print("PASS: 71 pages, 342 variants, five documentation tabs, native preview routing, local links, no public PNG captures")

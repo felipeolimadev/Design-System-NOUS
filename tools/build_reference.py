@@ -4,6 +4,7 @@ import argparse, csv, hashlib, html, json, re, shutil, subprocess
 from collections import defaultdict
 from pathlib import Path
 import markdown
+from reference_maturity import read_records, summarize, DIMENSIONS
 
 ROOT=Path(__file__).resolve().parents[1]
 REPO="https://github.com/felipeolimadev/Design-System-NOUS"
@@ -64,6 +65,8 @@ def source_index(inventory):
 def build(out,sha,playground=None):
     data=load_inventory(); sources=source_index(data); evdir=ROOT/"reference/evidence"
     evid=json.loads((evdir/"index.json").read_text()) if (evdir/"index.json").exists() else {}
+    maturity=read_records(data)["components"]
+    scores={name:summarize(record) for name,record in maturity.items()}
     by=defaultdict(list)
     out.mkdir(parents=True,exist_ok=True); (out/"assets").mkdir(exist_ok=True)
     for f in ("style.css","site.js"): shutil.copyfile(ROOT/"reference"/f,out/"assets"/f)
@@ -82,12 +85,39 @@ def build(out,sha,playground=None):
     labels = {slug:label for slug,label,_ in SECTIONS}
     families=defaultdict(list)
     for name,rows in data.items(): families[rows[0][0]].append(name)
+    rail_groups=[
+        ("index","Início","home",("index",)),
+        ("foundations","Fundamentos","book",("foundations","accessibility")),
+        ("materials","Estilos","palette",("materials","motion","patterns")),
+        ("components","Componentes","layers",("components","playground")),
+        ("develop","Desenvolver","code",("develop","quality")),
+        ("whats-new","Novidades","history",("whats-new",))
+    ]
+    paths={
+        "home":"M3 10 12 3l9 7v10h-6v-6H9v6H3z",
+        "book":"M3 4h7a2 2 0 0 1 2 2v15a3 3 0 0 0-3-3H3z M21 4h-7a2 2 0 0 0-2 2v15a3 3 0 0 1 3-3h6z",
+        "palette":"M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4h-1a1 1 0 0 1 0-2h4a4 4 0 0 0 4-4c0-5-4-8-9-8z M7 10h.01 M10 6h.01 M15 6h.01 M18 10h.01",
+        "layers":"m12 3 9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5",
+        "code":"m8 6-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16",
+        "history":"M3 11a9 9 0 1 1 2 7 M3 4v7h7 M12 7v5l4 2",
+        "search":"M15 15l5 5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0"
+    }
+    def icon(key):
+        return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'
     def page(key,title,body,prefix="",section=None):
-        nav="".join('<div class="nav-group"><div class="eyebrow">'+ESC(group)+'</div>'+''.join('<a '+('aria-current="page" ' if slug==(section or key) else '')+'href="'+prefix+slug+'.html">'+ESC(labels[slug])+'</a>' for slug in slugs)+'</div>' for group,slugs in groups)
-        if section=="components" or key=="components":
+        active=section or key
+        group=next(item for item in rail_groups if active in item[3])
+        rail='<nav class="nav-rail" aria-label="Navegação principal"><a class="rail-link rail-search" href="'+prefix+'components.html#search" aria-label="Buscar componentes">'+icon("search")+'<span>Buscar</span></a>'
+        for slug,label,glyph,items in rail_groups:
+            current=active in items
+            rail+='<a class="rail-link" '+('aria-current="true" ' if current else '')+'href="'+prefix+slug+'.html" '+('data-active-rail aria-controls="navigation" aria-expanded="false" ' if current and len(items)>1 else '')+'><span class="rail-icon">'+icon(glyph)+'</span><span>'+ESC(label)+'</span></a>'
+        rail+='</nav>'
+        nav='<div class="drawer-title"><strong>'+ESC(group[1])+'</strong><button id="drawer-close" aria-label="Fechar menu" type="button">×</button></div>'
+        nav+=''.join('<a '+('aria-current="page" ' if slug==active and section is None else '')+'href="'+prefix+slug+'.html">'+ESC("Visão geral" if slug==group[0] else labels[slug])+'</a>' for slug in group[3])
+        if active=="components":
             selected=key.split("/")[-1]
-            nav+='<div class="nav-group component-tree"><div class="eyebrow">Catálogo</div>'+''.join('<details '+('open' if selected in names else '')+'><summary>'+ESC(family.split(" — ",1)[-1])+'</summary>'+''.join('<a '+('aria-current="page" ' if name==selected else '')+'href="'+prefix+'components/'+name+'.html">'+ESC(name)+'</a>' for name in names)+'</details>' for family,names in sorted(families.items()))+'</div>'
-        doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ESC(title)+' · NOUS Reference</title><link rel="stylesheet" href="'+prefix+'assets/style.css"><script defer src="'+prefix+'assets/site.js"></script></head><body><a class="skip" href="#content">Pular para conteúdo</a><header><a class="brand" href="'+prefix+'index.html">NOUS <small>DESIGN SYSTEM</small></a><div><button id="menu" class="mobile" aria-expanded="false" aria-controls="navigation">Menu</button><button id="theme" aria-pressed="false">Tema</button><a href="'+REPO+'">GitHub</a></div></header><div class="shell"><nav id="navigation" aria-label="Navegação principal"><div class="eyebrow">Reference · experimental</div>'+nav+'</nav><main id="content">'+body+'<footer>NOUS Organic Spatial · referência experimental, não aprovação de release estável. <a href="'+REPO+'/commit/'+sha+'">Fonte '+sha[:12]+'</a></footer></main></div></body></html>'
+            nav+='<div class="component-tree"><div class="eyebrow">Biblioteca</div>'+''.join('<details '+('open' if selected in names else '')+'><summary>'+ESC(family.split(" — ",1)[-1])+'</summary>'+''.join('<a '+('aria-current="page" ' if name==selected else '')+'href="'+prefix+'components/'+name+'.html">'+ESC(name)+'</a>' for name in sorted(names))+'</details>' for family,names in sorted(families.items()))+'</div>'
+        doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ESC(title)+' · NOUS Reference</title><link rel="stylesheet" href="'+prefix+'assets/style.css"><script defer src="'+prefix+'assets/site.js"></script></head><body><a class="skip" href="#content">Pular para conteúdo</a><header><a class="brand" href="'+prefix+'index.html">NOUS <small>DESIGN SYSTEM</small></a><div><button id="menu" aria-expanded="false" aria-controls="navigation">Menu</button><button id="theme" aria-pressed="false">Tema</button><a href="'+REPO+'">GitHub</a></div></header><div class="shell">'+rail+'<nav id="navigation" aria-label="Navegação contextual" inert>'+nav+'</nav><button id="drawer-scrim" aria-label="Fechar menu" hidden></button><main id="content">'+body+'<footer>NOUS Organic Spatial · referência experimental, não aprovação de release estável. <a href="'+REPO+'/commit/'+sha+'">Fonte '+sha[:12]+'</a></footer></main></div></body></html>'
         path=out/(key+".html");path.parent.mkdir(parents=True,exist_ok=True);path.write_text(doc,encoding="utf-8")
     stats=f'<div class="grid"><div class="tile"><div class="metric">{len(data)}</div>Componentes</div><div class="tile"><div class="metric">{sum(map(len,data.values()))}</div>Variantes Figma</div><div class="tile"><div class="metric">{len(LIVE_COMPONENTS) if live else 0}</div>Demonstrações Web</div></div>'
     page("index","Visão geral",'<section class="hero"><div class="eyebrow">Organic Spatial · Design reference</div><h1>Conteúdo em primeiro plano. Interação com presença.</h1><p class="intro">Um sistema Android editorial, tátil e espacial. Materiais intencionais, controles precisos e composição adaptativa.</p><div class="hero-actions"><a class="button" href="components.html">Explorar componentes</a><a class="button secondary-button" href="playground.html">Laboratório web</a></div></section>'+stats+'<h2>Explore o sistema</h2><div class="grid">'+''.join('<a class="tile" href="'+k+'.html"><h3>'+ESC(t)+'</h3></a>' for k,t,_ in SECTIONS[1:])+'</div><p class="notice">Todos os componentes são candidatos experimentais. As demonstrações usam Kotlin compilado para WebAssembly. Evidências Android permanecem no repositório e CI. Componentes não portados são identificados.</p>')
@@ -98,9 +128,9 @@ def build(out,sha,playground=None):
         tiles=[]
         for name in names:
             count=len(by[name])
-            tiles.append(f'<a class="tile" data-component="{ESC(name+" "+family+" "+PURPOSE[name])}" data-live="{int(live and name in LIVE_COMPONENTS)}" href="components/{name}.html"><h3>{ESC(name)}</h3><p>{ESC(PURPOSE[name])}</p><p class="meta">{len(data[name])} variantes · {"Web interativo" if live and name in LIVE_COMPONENTS else "Web pendente"}</p></a>')
+            tiles.append(f'<a class="tile" data-component="{ESC(name+" "+family+" "+PURPOSE[name])}" data-live="{int(live and name in LIVE_COMPONENTS)}" data-maturity="{scores[name]["percent"]}" href="components/{name}.html"><h3>{ESC(name)}</h3><p>{ESC(PURPOSE[name])}</p><p class="meta">{len(data[name])} variantes · {"Web interativo" if live and name in LIVE_COMPONENTS else "Web pendente"}</p><div class="maturity-mini"><span>Requisitos verificados</span><strong>{scores[name]["percent"]}%</strong></div><progress aria-label="Completude NOUS" max="100" value="{scores[name]["percent"]}"></progress></a>')
         blocks.append(f'<section data-family><h2>{ESC(family)}</h2><div class="grid">{"".join(tiles)}</div></section>')
-    page("components","Componentes",'<div class="eyebrow">Biblioteca de componentes</div><h1>Componentes</h1><p class="intro">Controles, superfícies e padrões reutilizáveis, organizados por finalidade.</p><label for="search">Buscar por nome, uso ou família</label><input id="search" type="search" placeholder="Ex.: slider, painel, navegação"><p id="result-count" class="meta" aria-live="polite"></p><label class="filter-label"><input id="live-only" type="checkbox"> Somente demonstrações interativas</label>'+"".join(blocks))
+    page("components","Componentes",'<div class="eyebrow">Biblioteca de componentes</div><h1>Componentes</h1><p class="intro">Controles, superfícies e padrões reutilizáveis, organizados por finalidade.</p><label for="search">Buscar por nome, uso ou família</label><input id="search" type="search" placeholder="Ex.: slider, painel, navegação"><p id="result-count" class="meta" aria-live="polite"></p><label class="filter-label"><input id="live-only" type="checkbox"> Somente demonstrações interativas</label><p class="meta">Completude = critérios NOUS comprovados, não estimativa de qualidade nem cobertura WebAssembly. Auditoria inicial conservadora.</p><label for="maturity-order">Ordenar por maturidade</label> <select id="maturity-order"><option value="family">Famílias</option><option value="asc">Menor completude primeiro</option><option value="desc">Maior completude primeiro</option></select><div id="maturity-results" class="grid" hidden></div>'+"".join(blocks))
     for name,rows in data.items():
         family=rows[0][0]
         available=live and name in LIVE_COMPONENTS
@@ -125,7 +155,7 @@ def build(out,sha,playground=None):
           "NousGlassSurface":"Regular e Thin podem usar óptica; Dense e Solid são opacos."
         }.get(name,"Medidas específicas ainda em revisão; consulte as variantes e a API abaixo.")
         intro=f'<div class="component-hero"><div class="breadcrumb"><a href="../components.html">Componentes</a> / {ESC(family.split(" — ",1)[-1])}</div><h1>{ESC(name)}</h1><p class="intro">{ESC(PURPOSE[name])}</p><div class="resource-row"><span class="status-pill">Experimental</span><a href="{FIGMA+rows[0][1].replace(":","-")}">Figma</a><a href="{href(sources[name][0][0],sha)}">Kotlin</a><a href="../quality.html">Validação</a></div></div>'
-        tabs=[("overview","Visão geral"),("specs","Especificações"),("guidelines","Diretrizes"),("accessibility","Acessibilidade")]
+        tabs=[("overview","Visão geral"),("specs","Especificações"),("guidelines","Diretrizes"),("accessibility","Acessibilidade"),("maturity","Maturidade")]
         content=intro+'<nav class="component-tabs" aria-label="Documentação do componente">'+''.join(f'<a data-doc-tab="{key}" href="#{key}">{label}</a>' for key,label in tabs)+'</nav><div class="article-layout"><div class="article-body">'
         content+='<section data-doc-panel="overview" id="overview"><h2 id="demo">Demonstração</h2>'
         if available:
@@ -151,6 +181,26 @@ def build(out,sha,playground=None):
         content+='</section>'
         content+=f'<section data-doc-panel="guidelines" id="guidelines"><h2 id="usage">Uso recomendado</h2><p>{ESC(guidance)}</p><h2 id="implementation">Implementação</h2><p>Use a API compartilhada, tokens NOUS e estado controlado pelo chamador quando aplicável. Não reproduza componentes por conta própria.</p><p><a href="../develop.html">Guia de desenvolvimento</a> · <a href="../foundations.html">Fundamentos</a></p></section>'
         content+='<section data-doc-panel="accessibility" id="accessibility"><h2 id="interaction">Interação e leitura</h2><p>Valide foco, rótulos, estados desabilitados, RTL, fontes ampliadas e tecnologias assistivas. Não declare aprovação sem evidência específica.</p><h2 id="validation">Validação</h2><p><a href="../accessibility.html">Requisitos de acessibilidade</a> · <a href="../quality.html">Evidências e testes</a></p></section>'
+        record=maturity[name]; score=scores[name]
+        content+=f'<section data-doc-panel="maturity" id="maturity"><h2 id="readiness">Completude NOUS</h2><div class="maturity-summary"><strong>{score["percent"]}%</strong><div>{score["verified"]} de {score["applicable"]} critérios comprovados<br><progress aria-label="Completude NOUS" max="100" value="{score["percent"]}"></progress></div></div><p>Auditoria inicial conservadora: a porcentagem mede somente requisitos com evidência, não qualidade estimada. WebAssembly é independente.</p><p class="meta">Última revisão registrada: {ESC(record["review_date"])} · <a href="{REPO}/commit/{record["review_sha"]}">{record["review_sha"][:12]}</a></p><h2 id="criteria">Critérios e próximos passos</h2>'
+        status_labels={"verified":"Verificado","partial":"Evidência parcial","pending":"Pendente","blocked":"Bloqueado","not_applicable":"Não aplicável"}
+        for dimension,(label,criteria) in DIMENSIONS.items():
+            sub=summarize({"criteria":{cid:record["criteria"][cid] for cid,_,_ in criteria}})
+            percent=sub["percent"]
+            content+=f'<section class="maturity-dimension"><h3>{ESC(label)} <span>{str(percent)+"%" if percent is not None else "N/A"}</span></h3>'
+            for cid,criterion,_ in criteria:
+                item=record["criteria"][cid]
+                content+=f'<div class="criterion"><strong>{ESC(criterion)}</strong><span class="criterion-status {item["status"]}">{ESC(status_labels[item["status"]])}</span><p>{ESC(item["next"])}</p>'
+                if item.get("sha"): content+=f'<p class="meta">SHA de evidência: <a href="{REPO}/commit/{item["sha"]}">{item["sha"][:12]}</a></p>'
+                if item.get("evidence"): content+='<p class="meta">'+ ' · '.join(f'<a href="{ESC(url)}">Evidência {i+1}</a>' for i,url in enumerate(item["evidence"]))+'</p>'
+                if item.get("reason"): content+=f'<p>{ESC(item["reason"])}</p>'
+                content+='</div>'
+            content+='</section>'
+        content+='<h2 id="history">Evidências históricas</h2>'
+        for e in record["historical_captures"]:
+            content+=f'<p class="meta">{ESC(e["theme"]+" · "+e["state"])} · <a href="{REPO}/commit/{e["sha"]}">{e["sha"][:12]}</a> · <a href="{REPO}/actions/runs/{e["run"]}">Execução</a> — não certifica a versão atual.</p>'
+        if not record["historical_captures"]: content+='<p>Nenhuma captura arquivada nesta auditoria inicial.</p>'
+        content+='<p><a href="../quality.html">Política de validação</a> · <a href="'+href("docs/COMPONENT-MATURITY.md",sha)+'">Método de cálculo</a></p></section>'
         content+='</div><aside class="article-toc" aria-label="Nesta página"><div class="eyebrow">Nesta página</div><div id="article-links"></div></aside></div>'
         page("components/"+name,name,content,"../","components")
     def render_doc(path):
@@ -174,7 +224,7 @@ def build(out,sha,playground=None):
             body+='<section class="doc"><p class="meta"><a href="'+href(str((ROOT/path).resolve().relative_to(ROOT)),sha)+'">Documento de origem · '+ESC(d)+'</a></p>'+render_doc(path)+'</section>'
         page(key,title,body)
     (out/".nojekyll").touch()
-    (out/"catalogue.json").write_text(json.dumps({"sha":sha,"components":len(data),"variants":sum(map(len,data.values())),"captured_components":len([k for k,v in by.items() if v]),"captures":len(evid),"live_components":list(LIVE_COMPONENTS) if live else []},indent=2))
+    (out/"catalogue.json").write_text(json.dumps({"sha":sha,"components":len(data),"variants":sum(map(len,data.values())),"captured_components":len([k for k,v in by.items() if v]),"captures":len(evid),"live_components":list(LIVE_COMPONENTS) if live else [],"maturity":scores},indent=2))
     print("Generated",len(data),"component pages;",len(evid),"actual captures")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--out",type=Path,default=ROOT/"_reference");p.add_argument("--sha",required=True);p.add_argument("--playground",type=Path)
