@@ -842,6 +842,92 @@
           "$type": "number",
           "$value": 50
         }
+      },
+      "material": {
+        "paperTop": {
+          "$type": "number",
+          "$value": 0
+        },
+        "paperBottom": {
+          "$type": "number",
+          "$value": 0
+        },
+        "porcelainDarkTop": {
+          "$type": "number",
+          "$value": 0.035
+        },
+        "porcelainLightTop": {
+          "$type": "number",
+          "$value": 0.18
+        },
+        "porcelainBottom": {
+          "$type": "number",
+          "$value": 0.025
+        },
+        "graphiteTop": {
+          "$type": "number",
+          "$value": 0.06
+        },
+        "graphiteBottom": {
+          "$type": "number",
+          "$value": 0.1
+        },
+        "mineralTop": {
+          "$type": "number",
+          "$value": 0.075
+        },
+        "mineralBottom": {
+          "$type": "number",
+          "$value": 0.045
+        },
+        "frostTop": {
+          "$type": "number",
+          "$value": 0.1
+        },
+        "frostBottom": {
+          "$type": "number",
+          "$value": 0.015
+        },
+        "opticalTop": {
+          "$type": "number",
+          "$value": 0.025
+        },
+        "opticalBottom": {
+          "$type": "number",
+          "$value": 0.075
+        },
+        "frostDiffusion": {
+          "$type": "number",
+          "$value": 1
+        },
+        "frostRefraction": {
+          "$type": "number",
+          "$value": 0.06
+        },
+        "opticalDiffusion": {
+          "$type": "number",
+          "$value": 0.1
+        },
+        "opticalRefraction": {
+          "$type": "number",
+          "$value": 0.65
+        },
+        "frostMinimumScrim": {
+          "$type": "number",
+          "$value": 0.54
+        },
+        "opticalMinimumScrim": {
+          "$type": "number",
+          "$value": 0.2
+        },
+        "balancedDiffusionScale": {
+          "$type": "number",
+          "$value": 0.8
+        },
+        "balancedRefractionScale": {
+          "$type": "number",
+          "$value": 0.5
+        }
       }
     }
   },
@@ -1274,6 +1360,92 @@
           "$type": "number",
           "$value": "{primitive.spatialCandidate.geometry.capsulePercent}"
         }
+      },
+      "material": {
+        "paperTop": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.paperTop}"
+        },
+        "paperBottom": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.paperBottom}"
+        },
+        "porcelainDarkTop": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.porcelainDarkTop}"
+        },
+        "porcelainLightTop": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.porcelainLightTop}"
+        },
+        "porcelainBottom": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.porcelainBottom}"
+        },
+        "graphiteTop": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.graphiteTop}"
+        },
+        "graphiteBottom": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.graphiteBottom}"
+        },
+        "mineralTop": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.mineralTop}"
+        },
+        "mineralBottom": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.mineralBottom}"
+        },
+        "frostTop": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.frostTop}"
+        },
+        "frostBottom": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.frostBottom}"
+        },
+        "opticalTop": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.opticalTop}"
+        },
+        "opticalBottom": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.opticalBottom}"
+        },
+        "frostDiffusion": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.frostDiffusion}"
+        },
+        "frostRefraction": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.frostRefraction}"
+        },
+        "opticalDiffusion": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.opticalDiffusion}"
+        },
+        "opticalRefraction": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.opticalRefraction}"
+        },
+        "frostMinimumScrim": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.frostMinimumScrim}"
+        },
+        "opticalMinimumScrim": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.opticalMinimumScrim}"
+        },
+        "balancedDiffusionScale": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.balancedDiffusionScale}"
+        },
+        "balancedRefractionScale": {
+          "$type": "number",
+          "$value": "{primitive.spatialCandidate.material.balancedRefractionScale}"
+        }
       }
     }
   },
@@ -1541,6 +1713,92 @@
         "capsulePercent": {
           "$type": "number",
           "$value": "{semantic.spatialCandidate.geometry.capsulePercent}"
+        }
+      },
+      "material": {
+        "paperTop": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.paperTop}"
+        },
+        "paperBottom": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.paperBottom}"
+        },
+        "porcelainDarkTop": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.porcelainDarkTop}"
+        },
+        "porcelainLightTop": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.porcelainLightTop}"
+        },
+        "porcelainBottom": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.porcelainBottom}"
+        },
+        "graphiteTop": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.graphiteTop}"
+        },
+        "graphiteBottom": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.graphiteBottom}"
+        },
+        "mineralTop": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.mineralTop}"
+        },
+        "mineralBottom": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.mineralBottom}"
+        },
+        "frostTop": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.frostTop}"
+        },
+        "frostBottom": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.frostBottom}"
+        },
+        "opticalTop": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.opticalTop}"
+        },
+        "opticalBottom": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.opticalBottom}"
+        },
+        "frostDiffusion": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.frostDiffusion}"
+        },
+        "frostRefraction": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.frostRefraction}"
+        },
+        "opticalDiffusion": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.opticalDiffusion}"
+        },
+        "opticalRefraction": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.opticalRefraction}"
+        },
+        "frostMinimumScrim": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.frostMinimumScrim}"
+        },
+        "opticalMinimumScrim": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.opticalMinimumScrim}"
+        },
+        "balancedDiffusionScale": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.balancedDiffusionScale}"
+        },
+        "balancedRefractionScale": {
+          "$type": "number",
+          "$value": "{semantic.spatialCandidate.material.balancedRefractionScale}"
         }
       }
     }

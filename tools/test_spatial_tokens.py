@@ -71,6 +71,39 @@ class SpatialTokenTest(unittest.TestCase):
         with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "capsule percent"):
             gen.generate()
 
+    def test_material_fractions_and_generated_float_literals(self):
+        expected = {"paperTop": 0,
+                    "paperBottom": 0,
+                    "porcelainDarkTop": 0.035,
+                    "porcelainLightTop": 0.18,
+                    "porcelainBottom": 0.025,
+                    "graphiteTop": 0.06,
+                    "graphiteBottom": 0.1,
+                    "mineralTop": 0.075,
+                    "mineralBottom": 0.045,
+                    "frostTop": 0.1,
+                    "frostBottom": 0.015,
+                    "opticalTop": 0.025,
+                    "opticalBottom": 0.075,
+                    "frostDiffusion": 1,
+                    "frostRefraction": 0.06,
+                    "opticalDiffusion": 0.1,
+                    "opticalRefraction": 0.65,
+                    "frostMinimumScrim": 0.54,
+                    "opticalMinimumScrim": 0.2,
+                    "balancedDiffusionScale": 0.8,
+                    "balancedRefractionScale": 0.5}
+        for key, value in expected.items():
+            self.assertEqual(gen.resolve(f"component.spatialCandidate.material.{key}"), value)
+        self.assertEqual(gen.TARGET.read_text(encoding="utf-8"), gen.generate())
+
+    def test_material_fraction_rejects_out_of_bounds(self):
+        for value in (-0.01, 1.01):
+            data = copy.deepcopy(gen.DATA)
+            data["primitive"]["spatialCandidate"]["material"]["frostDiffusion"]["$value"] = value
+            with patch.object(gen, "DATA", data), self.assertRaisesRegex(ValueError, "material fraction"):
+                gen.generate()
+
     def test_alias_type_mismatch(self):
         data = copy.deepcopy(gen.DATA)
         data["component"]["spatialCandidate"]["editorial"]["displaySize"]["$value"] = "{semantic.light.canvas}"

@@ -15,3 +15,7 @@ P0-07: navigation/contextual radii and feedback/transition/expansion durations, 
 ### Shared spatial geometry
 
 Eight canonical geometry values now resolve from `spatialCandidate.geometry`: content/panel/editorial corner radii, minimum touch target, gutter, metadata gap, and capsule corner percent. Dimensions use DTCG px mapped to dp; the capsule is a bounded integer percentage (0–50), not a dp radius. The generator enforces the existing 48dp minimum target token. `SpatialGeometry` retains its public property types and values; metadata spacing remains 3dp. This is a value-preserving migration, not a change to measured accessibility coverage or a new visual direction.
+
+### Solid and optical material policy
+
+Twenty-one normalized numeric roles in `spatialCandidate.material` define the existing upper/lower gradient strengths, frost/optical diffusion and refraction, minimum scrim alpha, and balanced-quality multipliers. All are bounded in [0,1], resolved via primitive → semantic → component aliases and emitted as Kotlin Float constants. These are fractions rather than physical px, percent literals or milliseconds. The migration preserves original Float values, contrast thresholds, palette, elevation policy, adaptive opaque fallback and scrim search. It does not migrate the separate procedural shader parameters or establish physical-device visual parity. No public API or portal changes.

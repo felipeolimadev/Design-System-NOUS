@@ -107,4 +107,25 @@ internal object NousGeneratedTokens {
     const val spatialGeometryGutter = 20
     const val spatialGeometryMetadataGap = 3
     const val spatialGeometryCapsulePercent = 50
+    const val spatialMaterialPaperTop = 0.0f
+    const val spatialMaterialPaperBottom = 0.0f
+    const val spatialMaterialPorcelainDarkTop = 0.035f
+    const val spatialMaterialPorcelainLightTop = 0.18f
+    const val spatialMaterialPorcelainBottom = 0.025f
+    const val spatialMaterialGraphiteTop = 0.06f
+    const val spatialMaterialGraphiteBottom = 0.1f
+    const val spatialMaterialMineralTop = 0.075f
+    const val spatialMaterialMineralBottom = 0.045f
+    const val spatialMaterialFrostTop = 0.1f
+    const val spatialMaterialFrostBottom = 0.015f
+    const val spatialMaterialOpticalTop = 0.025f
+    const val spatialMaterialOpticalBottom = 0.075f
+    const val spatialMaterialFrostDiffusion = 1.0f
+    const val spatialMaterialFrostRefraction = 0.06f
+    const val spatialMaterialOpticalDiffusion = 0.1f
+    const val spatialMaterialOpticalRefraction = 0.65f
+    const val spatialMaterialFrostMinimumScrim = 0.54f
+    const val spatialMaterialOpticalMinimumScrim = 0.2f
+    const val spatialMaterialBalancedDiffusionScale = 0.8f
+    const val spatialMaterialBalancedRefractionScale = 0.5f
 }

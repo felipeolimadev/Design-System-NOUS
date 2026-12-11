@@ -6,13 +6,14 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
 import com.felipeserver.nous.designsystem.foundation.NousPalette
+import com.felipeserver.nous.designsystem.foundation.NousGeneratedTokens
 import com.felipeserver.nous.designsystem.materials.NousGlassStyle
 import com.felipeserver.nous.designsystem.materials.NousMaterial
 import com.felipeserver.nous.designsystem.materials.NousOpticalQuality
 
 /** Candidate solid finishes. No new renderer or public Haze dependency.
  * Light always comes from the upper edge; the gradient stays behind content.
- * All values are experimental until measured and transferred to generated tokens. */
+ * Gradient strengths resolve from generated experimental tokens; visual approval remains pending. */
 @Immutable
 internal data class SpatialFinish(
     val base: Color,
@@ -46,13 +47,13 @@ internal object SpatialFinishPolicy {
             else -> palette.ink
         }
         val strengths = when (material) {
-            SpatialMaterial.Paper -> 0f to 0f
-            SpatialMaterial.Porcelain -> (if (dark) .035f else .18f) to .025f
-            SpatialMaterial.Graphite -> .06f to .10f
-            SpatialMaterial.Mineral -> .075f to .045f
+            SpatialMaterial.Paper -> NousGeneratedTokens.spatialMaterialPaperTop to NousGeneratedTokens.spatialMaterialPaperBottom
+            SpatialMaterial.Porcelain -> (if (dark) NousGeneratedTokens.spatialMaterialPorcelainDarkTop else NousGeneratedTokens.spatialMaterialPorcelainLightTop) to NousGeneratedTokens.spatialMaterialPorcelainBottom
+            SpatialMaterial.Graphite -> NousGeneratedTokens.spatialMaterialGraphiteTop to NousGeneratedTokens.spatialMaterialGraphiteBottom
+            SpatialMaterial.Mineral -> NousGeneratedTokens.spatialMaterialMineralTop to NousGeneratedTokens.spatialMaterialMineralBottom
             // Opaque substitutes for optical materials. No simulated transparency.
-            SpatialMaterial.Frost -> .10f to .015f
-            SpatialMaterial.Optical -> .025f to .075f
+            SpatialMaterial.Frost -> NousGeneratedTokens.spatialMaterialFrostTop to NousGeneratedTokens.spatialMaterialFrostBottom
+            SpatialMaterial.Optical -> NousGeneratedTokens.spatialMaterialOpticalTop to NousGeneratedTokens.spatialMaterialOpticalBottom
         }
         fun safeTint(tint: Color, strength: Float): Color {
             val candidate = tint.copy(alpha = strength).compositeOver(base)
@@ -92,15 +93,15 @@ internal object SpatialOpticalPolicy {
         palette: NousPalette): SpatialOpticalFinish? {
         if (quality == NousOpticalQuality.Opaque) return null
         val (kind, diffusion, refraction) = when (material) {
-            SpatialMaterial.Frost -> Triple(NousMaterial.Regular, 1f, .06f)
-            SpatialMaterial.Optical -> Triple(NousMaterial.Thin, .10f, .65f)
+            SpatialMaterial.Frost -> Triple(NousMaterial.Regular, NousGeneratedTokens.spatialMaterialFrostDiffusion, NousGeneratedTokens.spatialMaterialFrostRefraction)
+            SpatialMaterial.Optical -> Triple(NousMaterial.Thin, NousGeneratedTokens.spatialMaterialOpticalDiffusion, NousGeneratedTokens.spatialMaterialOpticalRefraction)
             else -> return null
         }
-        val minimum = if (material == SpatialMaterial.Frost) .54f else .20f
+        val minimum = if (material == SpatialMaterial.Frost) NousGeneratedTokens.spatialMaterialFrostMinimumScrim else NousGeneratedTokens.spatialMaterialOpticalMinimumScrim
         val veil = safeScrim(palette.ink, palette.surface, minimum) ?: return null
         return SpatialOpticalFinish(kind,
-            NousGlassStyle(if (quality == NousOpticalQuality.Balanced) diffusion * .8f else diffusion,
-                if (quality == NousOpticalQuality.Balanced) refraction * .5f else refraction), veil)
+            NousGlassStyle(if (quality == NousOpticalQuality.Balanced) diffusion * NousGeneratedTokens.spatialMaterialBalancedDiffusionScale else diffusion,
+                if (quality == NousOpticalQuality.Balanced) refraction * NousGeneratedTokens.spatialMaterialBalancedRefractionScale else refraction), veil)
     }
 
     /** Null means even the solid base cannot meet the conservative target. */

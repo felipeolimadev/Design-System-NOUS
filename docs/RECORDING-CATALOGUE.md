@@ -99,3 +99,7 @@ Device matrix [48842740918](https://github.com/felipeolimadev/Design-System-NOUS
 ## P0-07 — shared spatial geometry tokens
 
 Previous device regression 48853606116 for f566163 is still running on API29/31/35 (emulator setup); preserve it. Move eight shared geometry values to typed primitive → semantic → component aliases and generated Kotlin: content 12dp, panel 28dp, editorial large/small 30/12dp, capsule 50%, touch 48dp, gutter 20dp, metadata gap 3dp. Existing public API and values preserved; no intended visual change, no site changes. Require integral nonnegative dimension roles, touchTarget >=48dp and capsulePercent <=50. Local generator parity and unit tests required, Android compilation and real regression pending.
+
+## P0-07 — solid and optical material tokens
+
+Matrices 48853606116 and 48854005552 remain in progress on API29/31/35; no completed regression claim. Move 21 existing gradient/optical fraction values to DTCG and generated Float constants. Preserve contrast guards 4.5/4.6, 14-iteration scrim search, elevation, material selection and procedural renderer. Reject values outside [0,1]. No intentional appearance or public API change; separate procedural parameters still pending. Validate generator parity and exact source values locally; Android regression pending. Keep portal untouched.

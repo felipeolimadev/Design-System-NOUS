@@ -109,6 +109,12 @@ def generate():
             path = "component.spatialCandidate." + profile + "." + key
             value = resolve(path)
             kind = token_at(path)["$type"]
+            if profile == "material":
+                if kind != "number" or not 0 <= value <= 1:
+                    raise ValueError("Expected material fraction in [0,1]: " + path)
+                # Kotlin Float literals; avoid integer suffixes such as 1f from JSON ints.
+                lines.append(f"    const val spatialMaterial{cap(key)} = {float(value)}f")
+                continue
             if key.endswith("Millis"):
                 if kind != "duration":
                     raise ValueError("Expected duration role: " + path)
