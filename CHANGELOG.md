@@ -141,3 +141,4 @@
 - [p010-native-outline-matrix] [experiment/organic-spatial] **Melhorias:** Ampliada instrumentação de geometria para dimensões, densidades, RTL e aninhamento usando paths e regiões Android; execução pendente.
 - [p008-optical-clock-evidence] [experiment/organic-spatial] **Melhorias:** Registrada evidência real API29: 12 comparações ópticas distinguíveis e três variantes de seleção avaliadas no relógio Compose; sem promoção de defaults.
 - [p004-isolate-motion-emulator] [experiment/organic-spatial] **Correções:** Separada instrumentação Android da gravação em boot novo, preservados gates de falha e ampliados diagnósticos ANR; nova revisão pendente.
+- [p011-composition-candidate] [experiment/organic-spatial] **Melhorias:** Contrato preparatório de composição neutra com três estudos, 90 combinações aritméticas e cinco testes aprovados; sem alterações de produção.
