@@ -78,3 +78,4 @@
 - [r39-junit-imports] [experiment/organic-spatial] **Correções:** Adicionados imports JUnit assertEquals/assertTrue ao teste de renderização da senha; build #30 falhou apenas na compilação androidTest por imports ausentes.
 - [p0-decoded-host-review] [experiment/organic-spatial] **Melhorias:** Decodificados os WebM host da revisão #29 em resolução comum; documentadas repetições exatas, mudanças materiais e caveats para não confundir gravação com FPS de GPU.
 - [p0-decoded-motion-automation] [experiment/organic-spatial] **Melhorias:** Revisão completa agora arquiva análise de conteúdo decodificado para cada vídeo disponível, com teste de dispatcher e validação de FFmpeg, mantendo o passo opcional e sem mascarar falhas de captura.
+- [p0-decoded-dispatch-test-fixture] [experiment/organic-spatial] **Correções:** Reescrito o fixture do teste de dispatcher para gerar scripts auxiliares válidos com quebras de linha reais.

@@ -181,3 +181,5 @@ Isso confirma mudanças de pixels durante os três inputs; não comprova fluidez
 ### Automação da análise de frames decodificados
 
 A revisão completa agora chama p0_decoded_motion.py sobre cada MP4/WebM que realmente exista em captures/quality após a comparação, e arquiva decoded-motion.json junto dos vídeos. A etapa é opcional e não mascara falha do gravador: erros de ffmpeg/ffprobe geram warning, mantendo os vídeos originais. O preflight executa py_compile e test_p0_decoded_motion.py; os testes de dispatcher verificam que o decoder roda depois do comparador e que falhas opcionais não interrompem a revisão. Isso mede conteúdo decodificado e repetições, não FPS da GPU.
+
+A primeira suíte local do dispatcher com decoded-motion encontrou erro no próprio fixture: o script de teste gravava sequências literais \\n em vez de quebras de linha, fazendo os stubs Python falharem antes de testar o fluxo. O fixture foi reescrito com strings newline corretas; reexecutar os 11 casos antes da próxima revisão.

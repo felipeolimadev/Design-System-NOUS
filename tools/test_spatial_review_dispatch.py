@@ -19,13 +19,16 @@ class ReviewDispatchTest(unittest.TestCase):
                     'echo "' + name + '" >> calls\n'
                     'if [[ "$FAIL" == "' + name + '" ]]; then exit 7; fi\n')
             for name in ("spatial-review-video.py", "p0_motion_quality.py", "p0_decoded_motion.py"):
-                extra = ''
+                extra = ""
                 if name == "p0_motion_quality.py":
-                    extra = 'Path("captures/quality").mkdir(parents=True, exist_ok=True)\\nPath("captures/quality/host.webm").write_bytes(b"video")\\n'
+                    extra = (
+                        'Path("captures/quality").mkdir(parents=True, exist_ok=True)\n'
+                        'Path("captures/quality/host.webm").write_bytes(b"video")\n'
+                    )
                 (tools / name).write_text(
-                    'import os,sys\\nfrom pathlib import Path\\n' + extra +
-                    'with Path("calls").open("a") as f: f.write("' + name + '\\n")\\n'
-                    'sys.exit(8 if os.environ.get("FAIL") == "' + name + '" else 0)\\n')
+                    "import os,sys\nfrom pathlib import Path\n" + extra +
+                    'with Path("calls").open("a") as f: f.write("' + name + '\\n")\n'
+                    'sys.exit(8 if os.environ.get("FAIL") == "' + name + '" else 0)\n')
             result = subprocess.run(["bash", str(SCRIPT), scope], cwd=root,
                                     env=dict(os.environ, FAIL=fail), capture_output=True,
                                     text=True, timeout=10)
