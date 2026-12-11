@@ -72,6 +72,12 @@ class QualityTest(unittest.TestCase):
             host.close()
             self.assertEqual(adb.call_count, 1)
 
+    def test_guest_screenrecord_uses_exec_preserved_shell_pid(self):
+        command = motion.guest_record_command('720x1600', 4000000, '/sdcard/nous-p0-motion-quality.mp4')
+        self.assertTrue(command.startswith('echo $; exec screenrecord '))
+        self.assertIn('--size 720x1600 --bit-rate 4000000 --time-limit 90', command)
+        self.assertNotIn('echo $;', command)
+
     def test_profile_extensions(self):
         self.assertEqual(motion.output_suffix('host'), '.webm')
         for profile in ('baseline','lighter'):

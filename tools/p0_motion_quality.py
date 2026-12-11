@@ -102,6 +102,11 @@ def load_review():
     return module
 
 
+def guest_record_command(size, bitrate, remote):
+    # Print the shell PID, then exec so the recorder keeps that PID for SIGINT.
+    return f'echo $; exec screenrecord --size {size} --bit-rate {bitrate} --time-limit 90 {remote}'
+
+
 def capture(profile, variant, destination):
     review = load_review()
     adb = review.adb
@@ -133,7 +138,7 @@ def capture(profile, variant, destination):
             host.start()
         else:
             adb('shell','rm','-f',remote)
-            proc = subprocess.Popen(['adb','shell',f'echo $; exec screenrecord --size {size} --bit-rate {bitrate} --time-limit 90 {remote}'],
+            proc = subprocess.Popen(['adb','shell',guest_record_command(size, bitrate, remote)],
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             origin = time.monotonic()
             if not select.select([proc.stdout],[],[],10)[0]:
