@@ -13,6 +13,27 @@ class NousContrastTest {
             }
         }
     }
+    @Test fun spatialOpaqueSemanticRoles() {
+        for ((name, palette) in listOf("light" to NousLightPalette, "dark" to NousDarkPalette)) {
+            val ordinary = listOf(palette.canvas, palette.surface, palette.muted)
+            val selectable = ordinary + palette.oliveSoft
+            for (bg in ordinary) {
+                for (fg in listOf(palette.ink, palette.secondary, palette.tertiary))
+                    assertTrue("$name ordinary text", NousSemantic.contrast(fg, bg) >= 4.5f)
+            }
+            for (bg in selectable) {
+                for (fg in listOf(palette.ink, palette.secondary, palette.olive, palette.clay, palette.offline))
+                    assertTrue("$name semantic text", NousSemantic.contrast(fg, bg) >= 4.5f)
+                assertTrue("$name functional outline", NousSemantic.contrast(palette.secondary, bg) >= 3f)
+            }
+            val onAccent = if (name == "dark") NousLightPalette.ink else palette.surface
+            for (accent in listOf(palette.olive, palette.clay, palette.offline))
+                assertTrue("$name on-accent text", NousSemantic.contrast(onAccent, accent) >= 4.5f)
+            assertTrue("$name offline status", NousSemantic.contrast(palette.offline, palette.offlineSoft) >= 4.5f)
+            assertTrue("$name ink action", NousSemantic.contrast(palette.canvas, palette.ink) >= 4.5f)
+        }
+    }
+
     @Test fun semanticStatusContrast() {
         for ((fg, bg) in listOf(
             NousGeneratedTokens.lightWarning to NousGeneratedTokens.lightWarningSoft,

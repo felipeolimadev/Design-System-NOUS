@@ -51,7 +51,9 @@ def matching(root, label):
     for node in root.iter("node"):
         if node.get("package") != PKG:
             continue
-        values = [normalized(node.get("text", "")), normalized(node.get("content-desc", ""))]
+        raw = [node.get("text", ""), node.get("content-desc", "")]
+        values = [normalized(v) for v in raw]
+        values += [normalized(line) for v in raw for line in v.splitlines()]
         if not any(label == v or v.startswith(label + ",") for v in values):
             continue
         target = node
@@ -82,7 +84,10 @@ def find(label, scroll=False, attempts=None):
                     x1, y1, x2, y2 = bounds(node)
                     if y2-y1 > 100:
                         x = (x1+x2)//2
-                        adb("shell", "input", "swipe", str(x), str(y1+int((y2-y1)*.80)), str(x), str(y1+int((y2-y1)*.25)), "350")
+                        start, end = (y1+int((y2-y1)*.80), y1+int((y2-y1)*.25))
+                        if scroll == "up":
+                            start, end = end, start
+                        adb("shell", "input", "swipe", str(x), str(start), str(x), str(end), "350")
         except (subprocess.SubprocessError, ET.ParseError, RuntimeError) as exc:
             last = str(exc)
         time.sleep(.3)
@@ -101,11 +106,15 @@ def find(label, scroll=False, attempts=None):
     raise RuntimeError(f"Cannot find {label!r}: {last}")
 
 
-def tap(label, scroll=False, events=None, origin=None):
+def tap(label, scroll=False, events=None, origin=None, hold_ms=0):
     _, (x, y) = find(label, scroll)
     if events is not None:
-        events.append({"action": "tap", "label": label, "hostElapsedSeconds": round(time.monotonic()-origin, 3)})
-    adb("shell", "input", "tap", str(x), str(y))
+        events.append({"action": "hold" if hold_ms else "tap", "label": label,
+                       "holdMs": hold_ms, "hostElapsedSeconds": round(time.monotonic()-origin, 3)})
+    if hold_ms:
+        adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), str(hold_ms))
+    else:
+        adb("shell", "input", "tap", str(x), str(y))
     time.sleep(.65)
 
 
@@ -135,7 +144,7 @@ def record(name, actions):
         time.sleep(1.2)
         if proc.poll() is not None:
             raise RuntimeError("screenrecord exited before journey")
-        actions(lambda label, scroll=False: tap(label, scroll, events, origin))
+        actions(lambda label, scroll=False, hold_ms=0: tap(label, scroll, events, origin, hold_ms))
         time.sleep(1)
     except Exception as exc:
         error = str(exc)
@@ -250,6 +259,27 @@ def main():
             find("Captura simulada · ISO 110", scroll=True)
 
         record("lens-instrument", lens)
+
+        # Run the isolated study after the four product clips. Use the same
+        # choices and real input actions for every variant, not static frames.
+        enter_demo("Componentes")
+        tap("Abrir laboratório P0", scroll=True)
+        tap("Materiais", scroll=True)
+        tap("Interação")
+        variants = ("A · Imediata", "B · Contínua", "C · Tátil")
+        for index, variant in enumerate(variants):
+            if index:
+                tap(variants[index-1], scroll="up")
+                tap(variant)
+            tap("Todos", scroll=True)
+
+            def selection(t):
+                t("Salvos", hold_ms=300)
+                t("Lidos")
+                t("Todos")
+                find("Todos")
+
+            record(f"living-selection-{index+1}", selection)
     finally:
         for key, value in saved.items():
             if value in ("", "null"):

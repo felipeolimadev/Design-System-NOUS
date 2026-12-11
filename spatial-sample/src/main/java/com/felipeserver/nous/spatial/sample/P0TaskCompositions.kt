@@ -166,7 +166,8 @@ import com.felipeserver.nous.designsystem.spatial.*
     }
 }
 
-@Composable internal fun P0Folio(reading: Boolean, onRead: () -> Unit, onSelect: () -> Unit) {
+@Composable internal fun P0Folio(reading: Boolean, onRead: () -> Unit, onSelect: () -> Unit,
+    filter: String, onFilterChange: (String) -> Unit) {
     if (reading) {
         TaskHeading("LEITURA / ENSAIO", "A arte de prestar atenção.", "Uma pausa em meio ao ruído.", editorial = true)
         HorizontalDivider(color = NousColors.Clay)
@@ -192,8 +193,7 @@ import com.felipeserver.nous.designsystem.spatial.*
                 StudyAction("Ler", onRead, Modifier.fillMaxWidth().testTag("p0-primary"))
             }
         }
-        var filter by rememberSaveable { mutableStateOf("all") }
-        StudyChoices(listOf("all" to "Tudo", "unread" to "Não lidos", "notes" to "Notas"), filter, { filter = it })
+        StudyChoices(listOf("all" to "Tudo", "unread" to "Não lidos", "notes" to "Notas"), filter, onFilterChange)
         Text("SUA COLEÇÃO", style = MaterialTheme.typography.labelLarge, color = NousColors.Secondary)
         val items = listOf("Design para a calma", "Um livro de pequenas coisas", "Notas sobre a luz")
         val visible = when(filter) { "notes" -> listOf(2); "unread" -> listOf(0, 1); else -> items.indices.toList() }

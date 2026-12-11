@@ -93,7 +93,12 @@ fun OrganicSpatialTheme(profile: NousProductProfile, direction: SpatialDirection
         val small = RoundedCornerShape(art.contentRadius.dp)
         CompositionLocalProvider(LocalSpatialDirection provides direction, LocalSpatialArtProfile provides art,
             LocalContentColor provides NousColors.Ink, LocalSpatialRoleProfile provides roles) {
-            MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = type,
+            // P0 contrast candidate: decorative dividers keep Border, but a
+            // functional outline (e.g. an unfocused text field) must be visible.
+            // Only OrganicSpatialTheme opts into this semantic role mapping.
+            val scheme = MaterialTheme.colorScheme.copy(outline = NousColors.Secondary,
+                outlineVariant = NousColors.Border)
+            MaterialTheme(colorScheme = scheme, typography = type,
                 shapes = Shapes(extraSmall = small, small = small,
                     medium = if (direction == SpatialDirection.Editorial) SpatialGeometry.editorial else small,
                     large = panel, extraLarge = panel), content = content)

@@ -72,3 +72,7 @@ P0-04 continua DOING; P0-05 continua REVIEW. P0-06 é o próximo refinamento dep
 - Android #140 passou no SHA df11fedacda27cf31f714ca50d58a0b8fd01dee1. Na revisão #22, API35 executou 6 testes instrumentados no segundo tema, mas não encontrou o título da galeria no início do vídeo. A causa exata da janela não estava registrada; não assumir defeito do motor óptico. API29 passou. Prévia real API29 da #22 mostra paleta coerente, mas as demos originais ainda compartilham uma shell e cápsulas genéricas; não equivale a revisão das composições por tarefa.
 - Corrigido gate de capturas: 52 por tema (49 anteriores + 3 variantes). Preservar falhas e adicionar diagnóstico de janela/atividade/XML no vídeo; incluir jornada Hub e prancha das composições por tarefa. A seleção mantém estado ao mudar variante; usar easing compartilhado e press de qualquer opção. Tudo permanece sample-only, opaco e candidato.
 - A revisão #23 estava em andamento sem artefatos ao consultar. Não encerrar P0-04/P0-05 nem inferir sucesso da nova execução; inspecionar evidências da revisão corrigida. P0-06 continua pendente.
+
+### Revisão #24 e continuação
+
+API29/35 passaram (208 capturas, 24 testes, 10 clipes), ver [run #24](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48697197586). Adicionadas jornadas de vídeo isoladas A/B/C após as jornadas de produto, com toque prolongado real, e teste de press cancelado. Não equivalem a teste de GPU; novo SHA ainda não validado. A aprovação visual e os gates de acessibilidade continuam pendentes.

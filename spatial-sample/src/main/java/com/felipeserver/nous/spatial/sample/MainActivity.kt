@@ -82,6 +82,10 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
     var precision by rememberSaveable { mutableStateOf(false) }
     val demo = Demo.valueOf(demoId)
     val candidate = taskComposition && demo != Demo.Components
+    // Separate caller-owned library/reader state from the changing content key.
+    var folioFilter by rememberSaveable(demoId) { mutableStateOf("all") }
+    val folioLibraryScroll = key(demoId) { rememberScrollState() }
+    val folioReaderScroll = key(demoId) { rememberScrollState() }
     val density = LocalDensity.current
     val actions = listOf( NousAction("search","Pesquisar",NousSymbols.Search), NousAction("save","Salvar",NousSymbols.Bookmark), NousAction("settings","Preferências",NousSymbols.Adjust))
     val destinations = listOf(NousDestination("home","Início",NousSymbols.Home),
@@ -133,13 +137,16 @@ private fun SpatialSample(updateBars: (Boolean) -> Unit) {
                     actions.take(2), onAction, "Mais", Modifier.padding(12.dp))
             }, content = { padding ->
                 key(demoId, selected, reading, candidate) {
-                    Column(Modifier.fillMaxSize().testTag("spatial-direction-$directionId").padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+                    val scroll = if (candidate && demo == Demo.Folio) {
+                        if (reading) folioReaderScroll else folioLibraryScroll
+                    } else rememberScrollState()
+                    Column(Modifier.fillMaxSize().testTag("spatial-direction-$directionId").padding(padding).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(if (candidate) 12.dp else 16.dp)) {
                         when (demo) {
                             Demo.Components -> ComponentGallery(note, { note = it }, { contextual = !contextual }, compact, { compact = !compact }, { settings = true }, { switcher = true })
                             Demo.Hub -> if (candidate) P0Hub(note, { note = it; contextual = true }) else HubDemo(note, { note = it }, { contextual = true })
                             Demo.Orbit -> if (candidate) P0Orbit(query, { query = it }, note, { note = it }) else OrbitDemo(note, { reading = !reading }, reading)
-                            Demo.Folio -> if (candidate) P0Folio(reading, { reading = !reading }, { contextual = true }) else FolioDemo(reading, { reading = !reading }, { contextual = true })
+                            Demo.Folio -> if (candidate) P0Folio(reading, { reading = !reading }, { contextual = true }, folioFilter, { folioFilter = it }) else FolioDemo(reading, { reading = !reading }, { contextual = true })
                             Demo.Lens -> if (candidate) P0Lens(iso, note) { modifier, zoom -> AbstractScene(modifier, zoom) } else LensDemo(iso, { iso = it }, note, { note = it })
                         }
                     }

@@ -202,6 +202,14 @@ class SpatialJourneyTest {
                     ui.onNodeWithTag("p0-living-choice-saved").assertHeightIsAtLeast(48.dp)
                         .performClick().assertIsSelected()
                     ui.onNodeWithTag("p0-living-choice-all").assertIsNotSelected()
+                    // A press cancelled before release cannot commit a new choice.
+                    ui.onNodeWithTag("p0-living-choice-all").performTouchInput {
+                        down(center)
+                        advanceEventTime(120)
+                        cancel()
+                    }
+                    ui.onNodeWithTag("p0-living-choice-saved").assertIsSelected()
+                    ui.onNodeWithTag("p0-living-choice-all").assertIsNotSelected()
                 }
                 capture("factor-${axis.key}-$i", tag)
             }
@@ -243,9 +251,16 @@ class SpatialJourneyTest {
         chooseTask("Folio", "Ideias reunidas.")
         primary()
         capture("task-folio")
-        primary().performClick()
+        ui.onNodeWithTag("study-choice-notes").performScrollTo().performClick().assertIsSelected()
+        ui.onNodeWithText("Design para a calma").assertDoesNotExist()
+        ui.onNodeWithText("Notas sobre a luz").assertExists()
+        ui.onNodeWithTag("p0-primary").performScrollTo().performClick()
         ui.onNodeWithText("A arte de prestar atenção.").assertIsDisplayed()
         capture("task-folio-reader")
+        ui.onNodeWithText("Voltar à biblioteca").performClick()
+        ui.onNodeWithTag("study-choice-notes").performScrollTo().assertIsSelected()
+        ui.onNodeWithText("Design para a calma").assertDoesNotExist()
+        ui.onNodeWithText("Notas sobre a luz").assertExists()
         chooseTask("Lens", "Precisão.")
         primary()
         capture("task-lens")
@@ -293,9 +308,13 @@ class SpatialJourneyTest {
         ui.onNodeWithTag("p0-route-confirm").performClick()
         ui.waitUntil(5000) { ui.onAllNodesWithText("Encaminhar link").fetchSemanticsNodes().isEmpty() }
         chooseTask("Folio", "Ideias reunidas.")
-        ui.onNodeWithTag("p0-primary").performClick()
+        ui.onNodeWithTag("study-choice-unread").performScrollTo().performClick().assertIsSelected()
+        ui.onNodeWithTag("p0-primary").performScrollTo().performClick()
         changeDirection("Editorial", "Spatial")
         ui.onNodeWithText("A arte de prestar atenção.").assertIsDisplayed()
+        ui.onNodeWithText("Voltar à biblioteca").performClick()
+        ui.onNodeWithTag("study-choice-unread").performScrollTo().assertIsSelected()
+        ui.onNodeWithText("Notas sobre a luz").assertDoesNotExist()
         chooseTask("Lens", "Precisão.")
         ui.onNodeWithText("ISO 100 · Ajustar").performClick()
         ui.onNodeWithText("Mais").performScrollTo().performClick()
