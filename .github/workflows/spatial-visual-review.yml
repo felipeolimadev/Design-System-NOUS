@@ -89,6 +89,12 @@ jobs:
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/visual_diff.py "visual-baselines/catalogue-api-${{ matrix.api }}" captures/catalogue catalogue-diffs
+          python3 -m unittest discover -s tools -p 'test_catalogue_review_evidence.py'
+      - name: Prepare paired catalogue evidence
+        if: always()
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 tools/catalogue_review_evidence.py captures/catalogue captures/catalogue-evidence --scope "${{ inputs.scope }}" --sha "$GITHUB_SHA" --api "${{ matrix.api }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
