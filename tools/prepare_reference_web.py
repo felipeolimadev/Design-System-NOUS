@@ -80,14 +80,63 @@ def prepare(out):
     glass = replace_once(glass, "Build.VERSION.SDK_INT >= 33 && !LocalReduceTransparency.current &&\n    !LocalInspectionMode.current && LocalView.current.isHardwareAccelerated",
                          "LocalWebOpticalExperiment.current && !LocalReduceTransparency.current && !LocalInspectionMode.current")
     write("materials/NousGlass.kt", glass)
+    # Canonical policies; capability adapters isolated to the web slice.
     policy = (SRC / "materials/NousOpticalPolicy.kt").read_text()
-    start, end = "enum class NousOpticalQuality", "@Immutable\ndata class NousOpticalDecision"
-    if policy.count(start) != 1 or policy.count(end) != 1:
-        raise ValueError("Optical quality declaration changed")
-    write("materials/WebOpticalCapability.kt",
-          "package com.felipeserver.nous.designsystem.materials\nimport androidx.compose.runtime.staticCompositionLocalOf\n" +
-          policy[policy.index(start):policy.index(end)] +
-          "val LocalWebOpticalExperiment = staticCompositionLocalOf { false }\n")
+    policy = replace_once(policy, "import android.app.ActivityManager\n", "")
+    policy = replace_once(policy, "import androidx.compose.ui.platform.LocalContext\n", "")
+    start = "@Composable\nfun rememberNousOpticalQuality()"
+    if policy.count(start)!=1: raise ValueError("Optical quality boundary changed")
+    policy = policy[:policy.index(start)] + """@Composable
+fun rememberNousOpticalQuality(): NousOpticalQuality =
+    if (LocalReduceTransparency.current || !LocalWebOpticalExperiment.current) NousOpticalQuality.Opaque
+    else NousOpticalQuality.Balanced
+
+val LocalWebOpticalExperiment = staticCompositionLocalOf { false }
+"""
+    write("materials/WebOpticalCapability.kt", policy)
+    for name in ("foundation/NousProductTheme.kt", "motion/NousMotion.kt",
+                 "spatial/SpatialColorScheme.kt", "spatial/SpatialControls.kt",
+                 "spatial/SpatialMaterialPolicy.kt", "spatial/SpatialRolePolicy.kt",
+                 "spatial/SpatialPatterns.kt", "spatial/SpatialTactileSwitch.kt",
+                 "spatial/SpatialReferenceOptical.kt"):
+        write(name, (SRC/name).read_text())
+    nav = (SRC/"spatial/SpatialNavigation.kt").read_text()
+    nav = replace_once(nav, "import com.felipeserver.nous.designsystem.iconography.NousIcons\n", "")
+    write("spatial/SpatialNavigation.kt", nav.replace("NousIcons.", "NousSymbols."))
+    motion = (SRC/"motion/NousInteraction.kt").read_text()
+    motion = replace_once(motion, "import android.view.HapticFeedbackConstants\n", "")
+    motion = replace_once(motion, "import androidx.compose.ui.platform.LocalView\n", "")
+    start = "@Composable\nfun rememberNousHaptics("
+    if motion.count(start)!=1: raise ValueError("Haptic boundary changed")
+    write("motion/NousInteraction.kt", motion[:motion.index(start)] + """@Composable
+fun rememberNousHaptics(enabled: Boolean = true): (NousHaptic) -> Unit = { _ -> }
+""")
+    typography = (SRC/"foundation/NousEditorialTypography.kt").read_text()
+    typography = replace_once(typography, "import com.felipeserver.nous.designsystem.R\n", "")
+    start, end = "@OptIn(ExperimentalTextApi::class)", "private fun editorial("
+    if typography.count(start)!=1 or typography.count(end)!=1:
+        raise ValueError("Editorial typography boundary changed")
+    typography = typography[:typography.index(start)] + """object NousFonts {
+    val Editorial = FontFamily.Serif
+    val Interface = FontFamily.SansSerif
+    val Technical = FontFamily.Monospace
+}
+""" + typography[typography.index(end):]
+    write("foundation/NousEditorialTypography.kt", typography)
+    spatial = (SRC/"spatial/SpatialFoundation.kt").read_text()
+    for line in ("import android.graphics.Paint\n", "import android.os.Build\n",
+                 "import androidx.compose.ui.draw.drawWithCache\n",
+                 "import androidx.compose.ui.graphics.nativeCanvas\n",
+                 "import androidx.compose.ui.graphics.drawscope.drawIntoCanvas\n",
+                 "import androidx.compose.ui.platform.LocalView\n"):
+        spatial = replace_once(spatial, line, "")
+    start, end = "        val hardware=LocalView.current", "        Surface(modifier, shape = shape"
+    if spatial.count(start)!=1 or spatial.count(end)!=1: raise ValueError("Procedural capability boundary changed")
+    spatial = spatial[:spatial.index(start)] + spatial[spatial.index(end):]
+    start, end = "                .then(if(procedural) Modifier.drawWithCache {", "                } else Modifier), content = content)"
+    if spatial.count(start)!=1 or spatial.count(end)!=1: raise ValueError("Procedural renderer boundary changed")
+    spatial = spatial[:spatial.index(start)] + ", content = content)" + spatial[spatial.index(end)+len(end):]
+    write("spatial/SpatialFoundation.kt", spatial)
     registry = json.loads((ROOT / "reference/web-components.json").read_text())
     if len(registry) != len(set(registry)) or not all(n.isidentifier() for n in registry):
         raise ValueError("Invalid web component registry")

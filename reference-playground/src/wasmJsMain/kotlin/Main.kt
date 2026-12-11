@@ -19,6 +19,7 @@ import com.felipeserver.nous.designsystem.components.*
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.iconography.NousSymbols
 import com.felipeserver.nous.designsystem.materials.*
+import com.felipeserver.nous.designsystem.spatial.*
 import kotlinx.browser.document
 import kotlinx.browser.window
 
@@ -35,17 +36,22 @@ fun main() {
 @Composable
 private fun Preview(component: String, dark: Boolean, modifier: Modifier = Modifier.fillMaxSize()) {
     var optical by remember { mutableStateOf(false) }
-    NousTheme(darkTheme = dark, reduceTransparency = !optical) {
+    val body: @Composable () -> Unit = {
         CompositionLocalProvider(
             LocalWebOpticalExperiment provides optical,
             LocalContentColor provides NousColors.Ink
         ) {
             Column(modifier.background(NousColors.Surface).verticalScroll(rememberScrollState()).padding(horizontal=16.dp, vertical=24.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Specimen(component, optical, { optical = it })
+                if(component.startsWith("Spatial") || component=="NousOpticalSurface")
+                    SpatialSpecimen(component,optical,{optical=it})
+                else Specimen(component, optical, { optical = it })
             }
         }
     }
+    if(component.startsWith("Spatial") || component=="NousOpticalSurface")
+        OrganicSpatialTheme(NousProductProfile.Editorial,SpatialDirection.Spatial,darkTheme=dark,reduceTransparency=!optical,content=body)
+    else NousTheme(darkTheme=dark,reduceTransparency=!optical,content=body)
 }
 
 @Composable

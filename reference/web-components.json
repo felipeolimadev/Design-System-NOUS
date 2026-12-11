@@ -52,5 +52,22 @@
   "NousPermissionRationale",
   "NousDropdownMenu",
   "NousSheet",
-  "NousAdaptiveScaffold"
+  "NousAdaptiveScaffold",
+  "SpatialPrecisionDial",
+  "SpatialComposer",
+  "SpatialCompactComposer",
+  "SpatialPrecisionSlider",
+  "SpatialSurface",
+  "SpatialEditorialHeader",
+  "SpatialMetadata",
+  "SpatialSplitBar",
+  "SpatialDock",
+  "SpatialMorphMenu",
+  "SpatialContextCapsule",
+  "SpatialScaffold",
+  "SpatialDetentSheet",
+  "SpatialActionSheet",
+  "SpatialEditorialGrid",
+  "SpatialTactileSwitch",
+  "NousOpticalSurface"
 ]
