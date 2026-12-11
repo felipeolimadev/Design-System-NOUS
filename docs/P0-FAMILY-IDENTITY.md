@@ -1,0 +1,54 @@
+# NOUS Organic Spatial — P0-05: gramática de família (candidata)
+    
+Estado: REVIEW de especificação, não aprovação visual. Base: 0f194a077ff55291756b722cc3bdbc886a2b8760. Decisões do proprietário: [P0-03](P0-ART-DIRECTION-RESEARCH.md). A validação P0-04 continua separada. Este guia não altera tokens, APIs, apps ou defaults.
+
+## Sete princípios verificáveis
+
+| Princípio | Regra de composição | Evitar | Evidência de revisão |
+|---|---|---|---|
+| Calm Technology | Um foco primário por região; feedback local e estados explícitos. | Badges, brilho e animação simultâneos competindo pela atenção. | Identificar ação e estado em uma tela sem explicação. |
+| Content First | Conteúdo ocupa o plano principal; controles seguem a tarefa, não o contorno de um card. | Card em cada linha, barras repetidas, hierarquia por containers. | Comparar o mesmo conteúdo e largura, registrando cortes e ordem de leitura. |
+| Intentional Depth | Canvas e conteúdo opacos; vidro apenas sobre backdrop conhecido em camada de interação; sheets sólidos. | Vidro sobre vidro, sombras ornamentais, blur em texto. | Comparar API29/API35 e preferência de transparência reduzida. |
+| Physical Intuition | Controles táteis para manipulação contínua e precisão; texto/ícone e estado acessíveis. | Dar aparência de botão a conteúdo estático, gesto secreto obrigatório. | Ajustar ISO, cancelar ou confirmar, ler valor e foco. |
+| Contextual Simplicity | Mostrar ações relacionadas no local da tarefa; ações raras em contexto explícito. | Dock universal com destinos artificiais, ação primária escondida. | Abrir e fechar Link Sheet, verificar destino e retorno. |
+| Visual Continuity | Animação explica origem, destino ou feedback; respeitar redução de movimento e preservar estado. | Atraso decorativo, animação de entrada em toda recomposição. | Vídeo de abertura/fechamento, retorno, interrupção e teste de estado. |
+| Family Identity | Paleta paper/ink/olive/clay e tipografia editorial/técnica compartilhadas; geometria e material por papel. | Aplicar a mesma shell a todos os apps ou trocar fonte/paleta para parecer original. | Comparação cega sem logos, em claro e escuro, das quatro composições. |
+
+## Assinatura comum e liberdade por produto
+
+| Produto | Composição dominante | Ação característica | O que não deve ser imposto |
+|---|---|---|---|
+| Hub / Workspace | Plano editorial de trabalho; títulos, dados e divisórias, agrupamento pela tarefa. | Comando de tinta, feedback inline e contexto de ação. | Vidro em cards de dados, navegação de browser. |
+| Orbit / Utility | Conteúdo primeiro, endereço legível, ação de encaminhamento contextual. | Link Sheet com destino, modo e confirmação explícitos. | Dock persistente quando a tarefa é apenas encaminhar; vidro no conteúdo. |
+| Folio / Editorial | Biblioteca e leitura como superfícies distintas; tipografia e ritmo de leitura. | Abrir leitura, voltar à biblioteca preservando posição e seleção. | Controles instrumentais permanentes, cartões decorativos em cada linha. |
+| Lens / Immersive | Visor dominante e interface instrumental; valores técnicos e estados explícitos. | Ajustar parâmetros, confirmar, capturar; controles opacos sobre backdrop imprevisível. | Glass obrigatório, serifas em valores técnicos, ações sobre o visor sem contraste. |
+
+As quatro composições compartilham fontes, cores semânticas, símbolos, níveis de interação, foco e alvo mínimo de 48dp. Material 3 pode continuar como implementação de semântica e interação; não deve determinar automaticamente a aparência final. Não há nova paleta, fonte, raio ou duração aprovada por este documento. As políticas candidatas em SpatialArtPolicy e SpatialRolePolicy permanecem como implementação de referência, não como especificação final dos tokens.
+
+## Protocolo de comparação P0-05
+
+1. Fixar SHA, API, densidade, largura, tema, direção e conteúdo sintético. Usar as mesmas condições para cada comparação.
+2. Revisar Hub, Orbit, Folio e Lens em claro/escuro, cada um na direção aprovada. Incluir estados de seleção, feedback, ação contextual e fallback quando aplicável.
+3. Ocultar marcas somente na apresentação de revisão (não remover identificação acessível do app); avaliar se a composição continua coerente como família.
+4. Avaliar cada princípio como Conforme / Parcial / Não conforme / Não avaliado. Anexar fixture ou vídeo, motivo e ação corretiva por produto. Não calcular média para mascarar um bloqueador.
+5. Qualquer clipping de ação essencial, contraste inadequado, perda de estado, alvo inacessível ou gesto sem alternativa bloqueia a aprovação daquela composição.
+6. Repetir com fonte ampliada, RTL, teclado e redução de transparência/movimento conforme aplicável. Verificar hardware real antes de afirmar desempenho ou qualidade óptica.
+7. Registrar parecer do proprietário; escolhas de direção da P0-03 não equivalem a aceite final da família.
+
+### Matriz de evidências (preencher somente após inspeção)
+
+| Produto | Claro | Escuro | Sem logo | Jornada | Parecer |
+|---|---|---|---|---|---|
+| Hub | Não avaliado | Não avaliado | Não avaliado | Não avaliado | Pendente |
+| Orbit | Não avaliado | Não avaliado | Não avaliado | Não avaliado | Pendente |
+| Folio | Não avaliado | Não avaliado | Não avaliado | Não avaliado | Pendente |
+| Lens | Não avaliado | Não avaliado | Não avaliado | Não avaliado | Pendente |
+
+Evidência de base: [Android validation #138](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48691951089) concluída com sucesso; [emulator review #22](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48691950794) estava em execução durante a preparação. Não inferir qualidade visual de um build verde. Vídeo do emulador não é medição de GPU nem substitui avaliação em dispositivo físico.
+
+## Continuação
+
+- P0-04: inspecionar capturas e vídeos do SHA de origem; verificar diferenças dos perfis e a jornada de preservação de estado. Corrigir defeitos com evidência antes de fechar.
+- P0-05: preencher matriz e revisar com o proprietário. Estado REVIEW de especificação até que as quatro composições tenham evidência e parecer.
+- P0-06: trabalhar paleta e contraste sem mudar defaults; P0-07: centralizar tokens candidatos somente após evidência dos papéis semânticos.
+- Não avançar em P1–P8, migrar consumidores, alterar main ou publicar stable/Maven com este guia.

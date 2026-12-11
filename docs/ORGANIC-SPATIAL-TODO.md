@@ -120,6 +120,8 @@ As fases são agrupamentos de trabalho, não uma cadeia estritamente serial. Dep
 
 | P0-04 | DOING | Agente | Política por camada/perfil | Testes unitários dos 12 pares e jornada de preservação de estado adicionados; CI pendente | Materiais, raios e tempos candidatos; validar capturas e gravações antes de marcar concluído. |
 
+| P0-05 | REVIEW (especificação candidata) | Agente | [Gramática de família](P0-FAMILY-IDENTITY.md) | Protocolo e critérios dos sete princípios; evidência por produto pendente | Revisar quatro composições sem logo, claro/escuro, acessibilidade e parecer do proprietário. |
+
 Adicionar registros conforme execução. O registro é evidência, não substitui a checkbox. Não inventar porcentagens de progresso: contar tarefas realmente concluídas / total e gates aprovados, sempre separado de maturidade visual.
 
 
