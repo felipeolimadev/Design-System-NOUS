@@ -57,6 +57,7 @@ class SelectionReviewTest(unittest.TestCase):
             sleep.assert_not_called()
             self.assertFalse(any("swipe" in c.args for c in adb.call_args_list))
             self.assertTrue((Path(tmp) / "last-anr-events.txt").is_file())
+            self.assertTrue((Path(tmp) / "last-anr-traces.txt").is_file())
 
     def test_non_system_message_is_not_anr(self):
         video.check_foreground_anr(self.node('<node package="com.example" text="Service is not responding"/>'))

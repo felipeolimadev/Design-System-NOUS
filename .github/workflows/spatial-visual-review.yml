@@ -22,7 +22,7 @@ jobs:
   review:
     if: github.ref == 'refs/heads/experiment/organic-spatial'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +62,7 @@ jobs:
           bash -n tools/spatial-catalogue-validation.sh
           bash -n tools/spatial-instrument-review.sh
           bash -n tools/spatial-review-dispatch.sh
+          bash -n tools/spatial-motion-setup.sh
           python3 -m unittest discover -s tools -p 'test_spatial_review_dispatch.py'
           python3 -m unittest discover -s tools -p 'test_spatial_shader_validation.py'
           python3 -m unittest discover -s tools -p 'test_figma_catalogue.py'
@@ -83,7 +84,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Exercise sample on Android and capture screenshots and real-time video
+      - name: Exercise sample on Android and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -92,7 +93,18 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash tools/spatial-review-dispatch.sh "${{ inputs.scope }}"
+          script: bash tools/spatial-review-dispatch.sh "${{ inputs.scope == 'full' && 'full-captures' || inputs.scope }}"
+      - name: Record real-time motion on a fresh emulator
+        if: success() && inputs.scope == 'full'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash tools/spatial-review-dispatch.sh motion
       - name: Prepare review sheets and manifest
         if: always() && inputs.scope == 'full'
         run: |

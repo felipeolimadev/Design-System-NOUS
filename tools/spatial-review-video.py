@@ -119,6 +119,9 @@ def find(label, scroll=False, attempts=None):
         ("last-crashes.txt", ("logcat", "-d", "-s", "AndroidRuntime:E")),
         ("last-anr-events.txt", ("logcat", "-d", "-b", "events", "-s", "am_anr")),
         ("last-anr-activity.txt", ("shell", "dumpsys", "activity", "lastanr")),
+        ("last-anr-traces.txt", ("shell", "dumpsys", "dropbox", "--print", "data_app_anr")),
+        ("last-cpuinfo.txt", ("shell", "dumpsys", "cpuinfo")),
+        ("last-memory.txt", ("shell", "dumpsys", "meminfo", PKG)),
     ):
         try:
             (OUT / name).write_text(adb(*args, check=False), encoding="utf-8")

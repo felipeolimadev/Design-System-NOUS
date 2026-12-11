@@ -14,7 +14,7 @@ class ReviewDispatchTest(unittest.TestCase):
             root = Path(directory)
             tools = root / "tools"
             tools.mkdir()
-            for name in ("spatial-instrument-review.sh", "spatial-review.sh"):
+            for name in ("spatial-instrument-review.sh", "spatial-review.sh", "spatial-motion-setup.sh"):
                 (tools / name).write_text(
                     'echo "' + name + '" >> calls\n'
                     'if [[ "$FAIL" == "' + name + '" ]]; then exit 7; fi\n')
@@ -63,6 +63,27 @@ class ReviewDispatchTest(unittest.TestCase):
         result, calls = self.run_scope("full")
         self.assertEqual(result.returncode, 0)
         self.assertEqual(calls, ["spatial-review.sh", "spatial-review-video.py", "p0_motion_quality.py", "p0_decoded_motion.py"])
+
+    def test_capture_only(self):
+        result, calls = self.run_scope("full-captures")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(calls, ["spatial-review.sh"])
+
+    def test_motion_fresh_setup(self):
+        result, calls = self.run_scope("motion")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(calls, ["spatial-motion-setup.sh", "spatial-review-video.py",
+                                 "p0_motion_quality.py", "p0_decoded_motion.py"])
+
+    def test_motion_setup_failure_stops_recording(self):
+        result, calls = self.run_scope("motion", "spatial-motion-setup.sh")
+        self.assertEqual(result.returncode, 7)
+        self.assertEqual(calls, ["spatial-motion-setup.sh"])
+
+    def test_motion_anr_remains_fatal(self):
+        result, calls = self.run_scope("motion", "spatial-review-video.py")
+        self.assertEqual(result.returncode, 8)
+        self.assertEqual(calls, ["spatial-motion-setup.sh", "spatial-review-video.py"])
 
     def test_invalid_scope(self):
         result, calls = self.run_scope("invalid")
