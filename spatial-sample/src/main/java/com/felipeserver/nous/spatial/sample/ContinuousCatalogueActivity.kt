@@ -197,11 +197,18 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
                 NousPasswordField(secret,{secret=it},"Senha","Mostrar","Ocultar")
             }
             "NousDialog" -> {
-                InlinePanel("Confirmação") { Text("Deseja continuar?"); Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    NousButton({popup=true},style=NousButtonStyle.Text){Text("Cancelar")}
-                    NousButton({popup=true}){Text("Confirmar")}
-                } }
-                if(popup) NousDialog("Confirmação","Deseja continuar?","Confirmar","Cancelar",{popup=false},{popup=false})
+                val title = "Confirmar alteração"
+                val detail = "Esta ação atualizará a preferência selecionada."
+                InlinePanel(title) {
+                    Text(detail)
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        NousButton({act("Cancelado")},style=NousButtonStyle.Text){Text("Cancelar")}
+                        NousButton({act("Confirmado")}){Text("Confirmar")}
+                    }
+                }
+                NousButton({popup=true},Modifier.fillMaxWidth(),style=NousButtonStyle.Secondary){Text("Abrir diálogo")}
+                if(popup) NousDialog(title,detail,"Confirmar","Cancelar",
+                    {act("Confirmado");popup=false},{act("Cancelado");popup=false})
             }
             "NousSnackbar" -> {
                 val data = remember { object : SnackbarData {
@@ -284,8 +291,20 @@ private fun CatalogueSpecimen(e: CatalogueEntry) {
                 if(popup) SpatialDetentSheet({popup=false}){Text("Painel contextual");NousButton({popup=false}){Text("Fechar")}}
             }
             "SpatialActionSheet" -> {
-                InlinePanel("Prévia inline · ação"){Text("Confirmar alteração");NousButton({popup=true}){Text("Continuar")}}
-                if(popup) SpatialActionSheet({popup=false},footer={NousButton({popup=false}){Text("Confirmar")}}){Text("Confirmar alteração")}
+                val choices = listOf("default" to "Padrão", "alternate" to "Alternativo")
+                val choice = selected.ifBlank { "default" }
+                val confirm = { act("Confirmado: " + choices.first { it.first == choice }.second); popup=false }
+                val body: @Composable ColumnScope.() -> Unit = {
+                    Text("Escolha uma ação",style=MaterialTheme.typography.headlineMedium)
+                    Text("Escolha o que deseja fazer.",color=NousColors.Secondary)
+                    NousSegmentedControl(choices,choice,{selected=it},Modifier.fillMaxWidth())
+                }
+                InlinePanel("Prévia inline · ação"){
+                    body()
+                    NousButton(confirm,Modifier.fillMaxWidth()){Text("Confirmar")}
+                }
+                NousButton({popup=true},Modifier.fillMaxWidth(),style=NousButtonStyle.Secondary){Text("Abrir painel")}
+                if(popup) SpatialActionSheet({popup=false},footer={NousButton(confirm,Modifier.fillMaxWidth()){Text("Confirmar")}},content=body)
             }
             "SpatialEditorialGrid" -> SpatialEditorialGrid(
                 modifier=if(e.axes["Layout"]=="Stacked")Modifier.widthIn(max=300.dp) else Modifier,

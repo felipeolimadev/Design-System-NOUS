@@ -10,7 +10,7 @@ fun NousDialog(title: String, message: String, confirmLabel: String, dismissLabe
                onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(onDismissRequest = onDismiss, title = { Text(title, style = MaterialTheme.typography.headlineMedium) },
         text = { Text(message) }, containerColor = NousColors.Surface, shape = NousShapes.panel,
-        confirmButton = { NousButton(onConfirm, style = NousButtonStyle.Text) { Text(confirmLabel) } },
+        confirmButton = { NousButton(onConfirm, style = NousButtonStyle.Primary) { Text(confirmLabel) } },
         dismissButton = { NousButton(onDismiss, style = NousButtonStyle.Text) { Text(dismissLabel) } })
 }
 @Composable

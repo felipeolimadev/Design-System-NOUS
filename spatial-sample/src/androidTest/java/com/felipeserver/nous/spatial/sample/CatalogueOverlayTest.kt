@@ -69,13 +69,13 @@ class CatalogueOverlayTest {
         row(ids.select, hasText("Dois") and hasClickAction()).assertExists()
 
         show(ids.dialog)
-        row(ids.dialog, hasText("Confirmar") and hasClickAction()).performClick()
+        row(ids.dialog, hasText("Abrir diálogo") and hasClickAction()).performClick()
         awaitWindow(dialog)
-        windowChild(dialog, hasText("Deseja continuar?")).assertIsDisplayed()
+        windowChild(dialog, hasText("Esta ação atualizará a preferência selecionada.")).assertIsDisplayed()
         capture(dialog, prefix + "dialog")
         windowChild(dialog, hasText("Cancelar") and hasClickAction()).performClick()
         awaitClosed(dialog)
-        row(ids.dialog, hasText("Confirmar") and hasClickAction()).performClick()
+        row(ids.dialog, hasText("Abrir diálogo") and hasClickAction()).performClick()
         awaitWindow(dialog)
         windowChild(dialog, hasText("Confirmar") and hasClickAction()).performClick()
         awaitClosed(dialog)
@@ -109,13 +109,16 @@ class CatalogueOverlayTest {
         awaitClosed(dialog)
 
         show(ids.actionSheet)
-        row(ids.actionSheet, hasText("Continuar") and hasClickAction()).performClick()
+        row(ids.actionSheet, hasText("Abrir painel") and hasClickAction()).performClick()
         awaitWindow(dialog)
         val confirm = windowChild(dialog, hasText("Confirmar") and hasClickAction())
         confirm.assertIsDisplayed()
+        windowChild(dialog, hasText("Padrão")).assertIsSelected()
         capture(dialog, prefix + "action-sheet")
+        windowChild(dialog, hasText("Alternativo") and hasClickAction()).performClick().assertIsSelected()
         confirm.performClick()
         awaitClosed(dialog)
+        ui.onNodeWithText("Confirmado: Alternativo").assertExists()
     }
 
     @Test fun lightOverlays() = exercise(Ids("light", "10:1380", "10:1685",
