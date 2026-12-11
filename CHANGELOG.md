@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-m02-finish-policy-r12] [experiment/organic-spatial] **Correções:** Aperfeiçoa o candidato isolado de switch com política de contraste e testes de acabamento e retorno háptico.
 - [organic-m01-stable-draw-r11] [experiment/organic-spatial] **Correções:** Mantém desenho direto do indicador em células persistentes e distingue entrega da tecla de falhas de apresentação do cartão.
 - [organic-m01-selection-interruptions-r10] [experiment/organic-spatial] **Correções:** Verifica seleção exclusiva pelas tags nativas no gravador e coleta evidência de pressionamento, cancelamento e inversão no laboratório.
 - [organic-m01-keyboard-contract-r9] [experiment/organic-spatial] **Correções:** Exige testes nativos de teclado, eixo RTL do cartão e coerência do valor anunciado no instrumento ISO.
