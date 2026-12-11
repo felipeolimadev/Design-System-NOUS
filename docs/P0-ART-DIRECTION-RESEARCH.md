@@ -131,3 +131,7 @@ Separate additive SpatialRoleProfile from the existing SpatialArtProfile ABI. Ed
 ## P0-04 — correção dos resultados do perfil host
 
 Revisão #29 (SHA fbccbf954c0b3863d1f14edd357fe554b9346450) teve gravação host bem-sucedida em API29 e API35; os erros de encerramento pertenciam aos perfis guest baseline/lighter, não ao host. Artefatos originais e métricas detalhadas em docs/LIVING-MATERIALS.md. Host WebM VP9 1080×2400: API29 23,05 fps de gravação, P95 62 ms; API35 23,40 fps, P95 51 ms; zero gaps >100 ms em ambos. Não interpretar como FPS real de renderização. O PID guest foi corrigido; full review seguinte revalida os perfis. P0-04 permanece DOING.
+
+### P0-04 — inspeção dos frames host da revisão #29
+
+Além da cadência de gravação, o vídeo host foi decodificado e comparado a 180×400 RGB24: API29 218 frames, zero repetições adjacentes exatas, 21 mudanças materiais (2,231/s); API35 269 frames, zero repetições, 13 mudanças (1,135/s). A sequência tem três inputs e longos intervalos de repouso; não é medida de FPS de animação nem fluidez. A próxima comparação completa, com PID guest corrigido, deve analisar os três perfis. P0-04 continua DOING.

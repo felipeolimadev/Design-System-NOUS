@@ -166,3 +166,14 @@ P0-04 PID correction follow-up: the initial attempted replacement still produced
 ### Correção retrospectiva da revisão #29 — resultado do host
 
 A inspeção dos JSONs originais nos artefatos [API29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48763472454/artifacts/16511897308) e [API35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48763472454/artifacts/16513825611) corrige a interpretação anterior: o perfil `host` **passou** nas duas APIs; quem falhou foram `baseline` e `lighter`, ambos com `Recorder did not stop cleanly`, consequência do comando de PID `echo $` que não emitia o PID. Resultados host (WebM VP9, 1080×2400): API29 218 frames, 23,05 fps de gravação, mediana 41 ms, P95 62 ms, máximo 79 ms, zero lacunas acima de 100 ms, duração 9,456 s; API35 269 frames, 23,40 fps, mediana 41 ms, P95 51 ms, máximo 100 ms, zero lacunas acima de 100 ms, duração 11,528 s. Os três inputs foram verificados. Esses valores são cadência do encoder/arquivo, não FPS da GPU, nem garantia de que cada frame representa conteúdo visual distinto. O backend host não está bloqueado; o PID dos perfis guest foi corrigido em `p0_motion_quality.py`, e a revisão completa seguinte reavalia os três perfis. P0-04 continua aberto até captura decodificada, testes de motion e validação real de fluidez.
+
+### Frames realmente diferentes — perfil host da revisão #29
+
+Aplicado `tools/p0_decoded_motion.py` aos WebM host originais, com FFmpeg/FFprobe, RGB24 reamostrado para 180×400, delta por canal ≥8 e fração alterada ≥0,1%:
+
+| API | Frames decodificados | Repetições adjacentes exatas | Mudanças materiais | Mudanças/s | Fração de transições com mudança |
+|---|---:|---:|---:|---:|---:|
+| 29 | 218 | 0 | 21 | 2,231 | 9,68% |
+| 35 | 269 | 0 | 13 | 1,135 | 4,85% |
+
+Isso confirma mudanças de pixels durante os três inputs; não comprova fluidez contínua. O restante do vídeo é majoritariamente repouso e o encoder pode produzir ruído/movimento aparente. Não interpretar `decodedFps` como FPS de GPU, nem `materialChanges/s` como frequência de animação. O script registra SHA256 e timestamps individuais. Os perfis guest baseline/lighter falharam na #29 por PID inválido; correção aplicada em `p0_motion_quality.py`, comparação nova em execução.
