@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 import p0_motion_quality as motion
 import p0_palette_audit as palette
 
@@ -39,3 +42,37 @@ class QualityTest(unittest.TestCase):
         self.assertEqual(w*y,h*x)
         self.assertLess(x*y,w*h)
         self.assertLess(b[1],a[1])
+
+
+    def test_host_console_rejects_ko_even_if_adb_exits_zero(self):
+        for response in ('KO: unsupported', 'unrecognized response', 'KO: busy\nOK'):
+            with self.subTest(response=response), self.assertRaises(RuntimeError):
+                motion.console(Mock(return_value=response), 'screenrecord', 'start')
+        self.assertEqual(motion.console(Mock(return_value='OK'), 'screenrecord', 'stop'), 'OK')
+
+    def test_host_recording_finalizes_local_webm(self):
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'recording.webm'
+            adb = Mock(return_value='OK')
+            host = motion.HostRecorder(adb, output)
+            host.start()
+            host.output.write_bytes(b'fixture-not-a-real-video')
+            with patch.object(motion.time, 'sleep'):
+                host.close()
+            adb.assert_any_call('emu', 'screenrecord', 'start', '--time-limit', '90', str(host.output), timeout=30)
+            adb.assert_any_call('emu', 'screenrecord', 'stop', timeout=30)
+            self.assertEqual(output.read_bytes(), b'fixture-not-a-real-video')
+
+    def test_host_failed_start_never_stops_another_recorder(self):
+        with TemporaryDirectory() as tmp:
+            adb = Mock(return_value='KO: busy')
+            host = motion.HostRecorder(adb, Path(tmp) / 'recording.webm')
+            with self.assertRaises(RuntimeError):
+                host.start()
+            host.close()
+            self.assertEqual(adb.call_count, 1)
+
+    def test_profile_extensions(self):
+        self.assertEqual(motion.output_suffix('host'), '.webm')
+        for profile in ('baseline','lighter'):
+            self.assertEqual(motion.output_suffix(profile), '.mp4')

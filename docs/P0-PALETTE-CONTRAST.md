@@ -76,3 +76,7 @@ Estados inativos são exceção de contraste, não um mecanismo para tornar info
 Android [#146](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48755284829) passou no SHA `2fc9637abe05127e970585799577d1bbc708bff2`. O resolver interno `spatialColorScheme` explicita os 48 roles (47 do contrato anterior mais scrim preto neutro, que não é cor de conteúdo). As 12 funções Fixed são invariantes nos temas. Apenas OrganicSpatialTheme usa o resolver; NousTheme e NousProductTheme não mudam. Sem alteração de hex dos tokens, fontes, motor óptico, geometria ou API pública. Referência: https://developer.android.com/reference/kotlin/androidx/compose/material3/ColorScheme.
 
 Três testes Kotlin acrescentados: igualdade dos roles com os tokens existentes, 64 pares por tema (128 verificações), estabilidade dos Fixed e preservação do esquema de entrada. Python exige 48 roles e 64 pares por tema. A CI anterior não valida o novo Kotlin; execução local não realizada por ausência de Gradle/SDK. Revisar CI e pranchas claro/escuro do novo SHA. Estados inativos, pixels compostos, foco, RTL, fonte ampliada, variações minerais e parecer continuam pendentes.
+
+### Validação #147 / #28
+
+Android #147 e revisão #28 passaram para o SHA `4d18ce74f327ff9fb20fd537fe782d0da65137c9`. Contrato aplicado e testes de CI aprovados; nova inspeção visual dos artefatos ainda pendente. Não há aprovação humana nem medição de contraste dos pixels.

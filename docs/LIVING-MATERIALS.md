@@ -126,3 +126,14 @@ Análise offline executada com MP4 reais; caminho de captura ADB novo ainda não
 | 35 | C | 84 | 5,22 | 1043,1 | 1355,3 |
 
 FFprobe sobre MP4 originais; média de clipe inclui períodos estáticos e não representa taxa de renderização. O isolamento resolveu navegação, não a amostragem temporal. Após as oito jornadas obrigatórias, a próxima revisão executará comparação opcional da variante C, mesma sequência de inputs em processos novos, 720x1600/4 Mbps versus 540x1200/2,5 Mbps. `captures/quality/comparison.json` registra resultados ou erros dos dois perfis, sem declarar vencedor automático. A falha experimental não oculta falhas obrigatórias, nem certifica movimento. Não promover perfil antes de verificar legibilidade e ganho real. Objetivo: reduzir lacunas durante interação e aproximar-se de 30 FPS reais quando houver movimento. Novo teste de emulador pendente.
+
+### Revisão #28 e terceiro perfil de gravação — host
+
+[Android #147](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249813) e [emulator #28](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48758249820) passaram no SHA `4d18ce74f327ff9fb20fd537fe782d0da65137c9`. Nos logs da comparação C:
+
+| API | ADB baseline FPS | ADB lighter FPS | P95 baseline/lighter (ms) |
+|---|---:|---:|---:|
+| 29 | 4,42 | 5,76 | 1003,7 / 1013,3 |
+| 35 | 6,77 | 7,08 | 1006,9 / 946,1 |
+
+Menor resolução não resolve os intervalos longos. Novo terceiro perfil `host` usa `adb emu screenrecord start --time-limit 90 <path.webm>` e `adb emu screenrecord stop`, gravando em arquivo local do runner. Documentação: https://developer.android.com/studio/run/emulator-record-screen e https://developer.android.com/studio/run/emulator-console. Sem assumir suporte de flags de tamanho/FPS no console. Preservar resolução/codec medidos, timestamps, duração e três inputs verificados; erros KO e arquivo ausente/incompleto não contam como sucesso. Mesmo laboratório e mesma sequência que os outros perfis; controle MP4 obrigatório intacto. Não há conversão/interpolação. Comparação inclui os três perfis na próxima revisão, mantendo erros opcionais separados. Testes unitários novos simulam o console; execução real do host ainda pendente e depende do suporte headless da versão instalada. FPS codificado não comprova frames distintos, nem desempenho de renderização. A captura determinística Compose e Perfetto permanecem frentes separadas; não implementadas neste commit. Não fechar P0-04.
