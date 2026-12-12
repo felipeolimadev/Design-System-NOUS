@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s1-recorder-session-r35] [experiment/organic-spatial] **Correções:** Prepara a janela para entrada nativa do gravador e preserva diagnósticos sem repetir testes falhos.
 - [organic-s1-adaptive-matrix-r34] [experiment/organic-spatial] **Melhorias:** Acrescenta matriz de tela, fonte, RTL e orientação reais para a biblioteca, com restauração do emulador e capturas por cenário.
 - [organic-w2-snapshot-sync-r33] [experiment/organic-spatial] **Correções:** Sincroniza a persistência e a telemetria G32 com o snapshot observado do Compose.
 - [organic-s3-lab-routes-r32] [experiment/organic-spatial] **Melhorias:** Organiza materiais, movimento e acessibilidade em rotas do laboratório, reutilizando os renderizadores e estudos existentes.

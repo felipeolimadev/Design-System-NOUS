@@ -112,7 +112,7 @@ if [[ "$scope" == full || "$scope" == states ]]; then
     status=1
   fi
   adb shell am force-stop "$pkg"
-  adb shell am instrument -w -r -e class "$pkg.RecorderJourneyTest" "$runner" 2>&1 |
+  bash tools/run-recorder-journey.sh "$runner" 2>&1 |
     tee captures/library/recorder-instrumentation.txt || status=1
   recorder_ok=1
   if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library/recorder-instrumentation.txt; then

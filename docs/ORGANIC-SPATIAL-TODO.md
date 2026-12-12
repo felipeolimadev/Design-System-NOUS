@@ -18,6 +18,8 @@
 
 > **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
 
+> **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
+
 > **S1/S2 · R34 — CANDIDATE.** Matriz real de sete configurações com 28 capturas, busca/tema/estado/retorno, alvos não cortados e restauração obrigatória de configurações. CI pendente; launcher preservado.
 
 > **S1/S2 · R28 — HISTÓRICO.** R26 LibraryJourneyTest verde, quatro PNGs completos; recorder falha em busca de texto apesar de nó visível na árvore. DFS nativa e evidência de entrada/retorno obrigatória; CI pendente.
