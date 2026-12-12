@@ -36,8 +36,18 @@ class RecorderJourneyTest {
     private fun visibleText(label: String): AccessibilityNodeInfo? {
         val root = automation.rootInActiveWindow ?: return null
         if (root.packageName?.toString() != instrumentation.targetContext.packageName) return null
-        return root.findAccessibilityNodeInfosByText(label)
-            .firstOrNull { it.isVisibleToUser && it.text?.toString() == label }
+        // Compose's virtual accessibility provider may expose a node through
+        // getChild but not implement framework text search. The R26 diagnostic
+        // proved this for Laboratório. Walk the actual visible tree instead.
+        fun find(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+            if (node.isVisibleToUser && node.text?.toString() == label) return node
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                find(child)?.let { return it }
+            }
+            return null
+        }
+        return find(root)
     }
 
     private fun await(label: String, condition: () -> Boolean) {
@@ -54,7 +64,7 @@ class RecorderJourneyTest {
         await("Visible target: $label") { visibleText(label) != null }
         val bounds = Rect()
         checkNotNull(visibleText(label)).getBoundsInScreen(bounds)
-        check(!bounds.isEmpty)
+        check(!bounds.isEmpty) { "Empty native bounds for $label" }
         val now = SystemClock.uptimeMillis()
         for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
             val event = MotionEvent.obtain(now, SystemClock.uptimeMillis(), action,
@@ -63,6 +73,7 @@ class RecorderJourneyTest {
                 event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
                 assertTrue("Native touch injected", automation.injectInputEvent(event, true))
             } finally { event.recycle() }
+            if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(70)
         }
     }
 

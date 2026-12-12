@@ -6,11 +6,13 @@
 
 > **W3 · R25 — CANDIDATE.** Chromium estático e CI 48913365698 com Wasm e shaders passaram nas cinco larguras. Regressão Chromium da navegação funcional em cinco larguras, foco modal, aliases, histórico, último item e overflow. Ver handoff R25. Runtime, zoom real, leitor, revisão visual e publicação ainda pendentes.
 
-> **W2 · R27 — CANDIDATE.** Editor G32 real no runtime Compose, com controles independentes, RTL, movimento, persistência e reset; gate de cliques reais e capturas pendente da CI.
+> **W2 · R27 — CANDIDATE.** Editor G32 real no runtime Compose, com controles independentes, RTL, movimento, persistência e reset; gate de cliques reais e capturas pendente da CI. R27 falhou na resolução de KMP 2.4.21 antes de compilar.
 
 > **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
 
-> **S1/S2 · R26 — CANDIDATE.** R24 falhou na abertura da gravação; captura escura cortada pelo IME. Teste nativo separado do relógio Compose, diagnóstico real e gate de altura de bitmap. Nova CI necessária; launcher preservado.
+> **S1/S2 · R28 — CANDIDATE.** R26 LibraryJourneyTest verde, quatro PNGs completos; recorder falha em busca de texto apesar de nó visível na árvore. DFS nativa e evidência de entrada/retorno obrigatória; CI pendente.
+
+> **S1/S2 · R26 — HISTÓRICO.** R24 falhou na abertura da gravação; captura escura cortada pelo IME. Teste nativo separado do relógio Compose, diagnóstico real e gate de altura de bitmap. Nova CI necessária; launcher preservado.
 
 > **S1/S2 · R24 — HISTÓRICO.** R22 compilou e percorreu busca, alternância, tema, recriação e retorno; falhou ao consultar a raiz Compose da activity anterior depois de abrir a gravação. Quatro PNGs recuperados; detalhe claro com IME ainda visível. R24 fecha teclado na navegação, elimina título duplicado e testa a gravação por lifecycle e árvore de acessibilidade reais. Nova CI necessária; launcher legado preservado.
 

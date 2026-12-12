@@ -114,16 +114,25 @@ if [[ "$scope" == full || "$scope" == states ]]; then
   adb shell am force-stop "$pkg"
   adb shell am instrument -w -r -e class "$pkg.RecorderJourneyTest" "$runner" 2>&1 |
     tee captures/library/recorder-instrumentation.txt || status=1
+  recorder_ok=1
   if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library/recorder-instrumentation.txt; then
     status=1
+    recorder_ok=0
   fi
   for name in recorder-entered recorder-returned recorder-failure; do
     for extension in txt png; do
       file="captures/library/$name.$extension"
-      if adb exec-out run-as "$pkg" cat "files/library-review/$name.$extension" > "$file.partial" 2>/dev/null; then
+      # Some adb exec-out implementations return success and put remote cat
+      # errors on stdout. Check file content, not just the shell return code.
+      if adb exec-out run-as "$pkg" cat "files/library-review/$name.$extension" > "$file.partial" 2>"$file.stderr" &&
+          python3 -c 'import sys; from pathlib import Path; b=Path(sys.argv[1]).read_bytes(); sys.exit(not (b.startswith(b"\x89PNG\r\n\x1a\n") if sys.argv[2]=="png" else b.startswith(b"resumed=")))' "$file.partial" "$extension"; then
         mv "$file.partial" "$file"
       else
         rm -f "$file.partial"
+        if [[ "$recorder_ok" == 1 && "$name" != recorder-failure ]]; then
+          echo "::error::Missing recorder journey evidence: $name.$extension"
+          status=1
+        fi
       fi
     done
   done
