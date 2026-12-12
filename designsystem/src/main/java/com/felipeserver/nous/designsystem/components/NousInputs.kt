@@ -21,12 +21,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.iconography.NousIcons
 import com.felipeserver.nous.designsystem.iconography.NousSymbols
+import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
+import com.felipeserver.nous.designsystem.spatial.SpatialMotionPhase
+import com.felipeserver.nous.designsystem.spatial.spatialMotionSpec
 
 /** Enabled fields need a functional outline; disabled and decorative roles remain separate. */
 internal fun nousUnfocusedFieldBorder(palette: NousPalette, forced: Boolean): Color =
@@ -64,26 +68,92 @@ fun NousSearchBar(query: String, onQueryChange: (String) -> Unit, label: String,
         trailingIcon = clear,singleLine = true, shape = NousShapes.control,colors=nousFieldColors())
 }
 @Composable
-internal fun NousSwitchTrack(checked:Boolean, enabled:Boolean) {
-    val p=NousColors.current
-    val reduced=LocalReduceMotion.current
-    val track by animateColorAsState(if(!enabled)p.muted else if(checked)p.olive else p.muted,
-        animationSpec=if(reduced)snap() else tween(180),label="NOUS switch pigment")
-    val position by animateDpAsState(if(checked)25.dp else 3.dp,
-        animationSpec=if(reduced)snap() else tween(180),label="NOUS switch thumb")
-    Box(Modifier.size(54.dp,32.dp).background(Brush.verticalGradient(listOf(
-        Color.Black.copy(alpha=.065f).compositeOver(track),track)),CircleShape)
-        .border(1.dp,if(enabled)p.secondary else p.border,CircleShape)) {
-        Surface(Modifier.align(Alignment.CenterStart).offset(x=position).size(26.dp),
-            shape=CircleShape,color=if(checked)p.canvas else p.surface,
-            contentColor=p.ink,shadowElevation=if(enabled)2.dp else 0.dp) {
-            Box(contentAlignment=Alignment.Center) {
-                if(checked) Icon(NousSymbols.Check,null,Modifier.size(16.dp))
-                else Box(Modifier.size(8.dp).border(1.dp,p.secondary,CircleShape))
+internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, tactile: Boolean = false) {
+    val p = NousColors.current
+    val reduced = LocalReduceMotion.current
+    val defaultDuration = 180
+    val width = 54.dp
+    val height = 32.dp
+    val thumbSize = 26.dp
+    val inset = (height - thumbSize) / 2
+    val targetTrack = if (enabled && checked) p.olive else p.muted
+    val track by animateColorAsState(
+        targetTrack,
+        animationSpec = if (tactile) spatialMotionSpec(SpatialMotionPhase.Feedback)
+            else if (reduced) snap() else tween(defaultDuration),
+        label = "NOUS switch pigment"
+    )
+    val position by animateDpAsState(
+        if (checked) width - thumbSize - inset else inset,
+        animationSpec = if (tactile) spatialMotionSpec(SpatialMotionPhase.Feedback)
+            else if (reduced) snap() else tween(defaultDuration),
+        label = "NOUS switch detent"
+    )
+    val finish = remember(p, checked, enabled, tactile) { resolveNousSwitchFinish(p, checked, enabled, tactile) }
+    val top = Color.Black.copy(alpha = if (tactile) .10f else .065f).compositeOver(track)
+    Box(Modifier.size(width, height)
+        .background(Brush.verticalGradient(listOf(top, track)), CircleShape)
+        .border(1.dp, if (enabled) p.secondary else p.border, CircleShape)) {
+        // CenterStart and offset(x) are both logical: do not negate x in RTL.
+        Surface(Modifier.align(Alignment.CenterStart).offset(x = position).size(thumbSize),
+            shape = CircleShape, color = finish.thumb, contentColor = finish.glyph,
+            border = finish.outline?.let { androidx.compose.foundation.BorderStroke(1.dp, it) },
+            shadowElevation = if (enabled) 2.dp else 0.dp) {
+            Box(contentAlignment = Alignment.Center) {
+                if (checked) Icon(NousSymbols.Check, null, Modifier.size(16.dp))
+                else Box(Modifier.size(if (tactile) 9.dp else 8.dp).border(1.dp, finish.ring, CircleShape))
             }
         }
     }
 }
+/** Pure finish policy: disabled controls stay neutral, and active thumbs retain
+ * a distinguishable edge even when custom palette colors nearly coincide.
+ * Resolve against both ends of the actual resting gradient. */
+internal data class NousSwitchFinish(
+    val thumb: Color, val glyph: Color, val ring: Color, val outline: Color?
+)
+
+internal fun resolveNousSwitchFinish(
+    p: NousPalette, checked: Boolean, enabled: Boolean, tactile: Boolean
+): NousSwitchFinish {
+    val target = if (enabled && checked) p.olive else p.muted
+    val top = Color.Black.copy(alpha = if (tactile) .10f else .065f).compositeOver(target)
+    fun againstTrack(color: Color) = minOf(
+        SpatialFinishPolicy.contrast(color, target), SpatialFinishPolicy.contrast(color, top))
+    val candidates = listOf(p.canvas, p.surface, p.ink, Color.Black, Color.White)
+    // Prefer a material-toned disk over another concentric outline.
+    // Sample the shortest progression toward a contrasting palette anchor.
+    fun offThumb(): Color {
+        if (againstTrack(p.surface) >= 3.2f) return p.surface
+        val anchors = listOf(p.ink, p.secondary, Color.Black, Color.White)
+            .filter { againstTrack(it) >= 3.2f }
+        for (step in 1..100) {
+            val fraction = step / 100f
+            for (anchor in anchors) {
+                val tone = lerp(p.surface, anchor, fraction)
+                if (againstTrack(tone) >= 3.2f) return tone
+            }
+        }
+        return p.surface
+    }
+    val thumb = when {
+        !enabled -> p.surface
+        !checked -> offThumb()
+        else -> candidates.firstOrNull { againstTrack(it) >= 3f }
+            ?: candidates.maxBy { againstTrack(it) }
+    }
+    val preferred = if (enabled) listOf(p.ink, p.canvas) else listOf(p.secondary, p.ink, p.canvas)
+    val glyphCandidates = preferred + listOf(Color.Black, Color.White)
+    val glyph = glyphCandidates.firstOrNull { SpatialFinishPolicy.contrast(it, thumb) >= 3f }
+        ?: glyphCandidates.maxBy { SpatialFinishPolicy.contrast(it, thumb) }
+    val ring = if (!tactile && SpatialFinishPolicy.contrast(p.secondary, thumb) >= 3f)
+        p.secondary else glyph
+    val outline = if (enabled && againstTrack(thumb) < 3f)
+        (listOf(p.secondary, p.ink, Color.Black, Color.White).firstOrNull { againstTrack(it) >= 3f }
+            ?: listOf(Color.Black, Color.White).maxBy { againstTrack(it) }) else null
+    return NousSwitchFinish(thumb, glyph, ring, outline)
+}
+
 @Composable
 fun NousSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(modifier.sizeIn(minWidth=80.dp,minHeight=48.dp).toggleable(checked,enabled=enabled,

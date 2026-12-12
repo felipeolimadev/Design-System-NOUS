@@ -31,3 +31,7 @@ Known initial limitations: navigation assumes a small set of destinations (3–4
 | Iconography | NousSymbols (original outlined glyphs; legacy NousIcons retained) |
 
 Use the new APIs only after checking catalog evidence and actual source. All visual defaults are opt-in; existing public APIs remain. AdaptiveScaffold content receives measured padding, which the caller applies once. OpticalSurface uses a caller-supplied estimated backdrop for conservative fallback, not actual GPU sampling. Dense/Paper/Ink are solid. The Studio includes candidate fixtures; actual hardware review and approved golden images remain required.
+
+## Organic Spatial — switch consolidation (experimental branch)
+
+The approved M02 direction shares a single 54 × 32 dp track, 26 dp thumb and logical 3/25 dp detents across NousSwitch, NousSettingsSwitch and SpatialTactileSwitch. NousSettingsRow and both preference presentations share layout internals; NousSettingsGroup remains a composition. Standalone target stays at least 80 × 48 dp. Preserve caller-owned state and a single toggle action; the track is decorative inside the row. Tactile keeps profile motion, reduced motion and one haptic dispatch per valid change. Disabled states use neutral pigment and retain state cues. The OFF disk uses a tonal contrast policy, with outline fallback. See [M02 review and provenance](reviews/M02-switch-preview.md); physical, Figma and canonical post-integration review are still pending.

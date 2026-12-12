@@ -17,3 +17,9 @@ Consolidar desenho e linha de preferências sem fundir APIs públicas. Preservar
 ## Próxima decisão
 
 Aceitar esta direção visual para integração experimental após gates pertinentes, ou solicitar ajuste específico. A integração requer aplicar patch no SHA atualizado, remover/arquivar draft conforme contrato, revalidar árvore canônica, exemplos, documentação, maturidade e capturas. O aceite não autoriza release estável ou mudança de defaults fora da branch.
+
+## Decisão registrada — 2026-12-11
+
+Felipe: “Aprovo visualmente o candidato M02 0d86053. Integre-o após cumprir os gates aplicáveis e continue.”
+
+[Wasm atual](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48905073544) concluído com sucesso, artefatos 16586846442 e 16586621856. Matriz Android aprovada; o patch exato, sem mudanças de acabamento, foi incorporado à branch experimental. [Patch histórico aprovado](https://github.com/felipeolimadev/Design-System-NOUS/blob/0d86053d4f1665cc6015195ac79307504e71fb33/docs/drafts/M02-switch-consolidation.patch). Aceite visual explícito, não aceite final do sistema. Gates M01 de isolamento do seletor e gravador, paridade Figma, movimento real/contraste durante transição, revisão física e validação pós-integração continuam abertos. Nenhum gate foi removido. A CI normal deve comprovar o SHA canônico antes de promover maturidade.

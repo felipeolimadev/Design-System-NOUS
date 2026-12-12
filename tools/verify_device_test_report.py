@@ -2,7 +2,6 @@
 """Require named device test cases in fresh AGP JUnit reports, not just a green job."""
 import argparse
 import json
-import os
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -24,13 +23,12 @@ REQUIRED = {
     PREFIX + "SwitchVisualFixtureTest.rtlLargeTextCustomPalette",
     PREFIX + "VisualFixtureTest.dark",
     PREFIX + "VisualFixtureTest.light",
+    PREFIX + "SwitchHapticContractTest.exactlyOnePulsePerValidChangeAndNoneOnCancelOrDisabled",
 }
 
-M02_REQUIRED = {PREFIX + "SwitchHapticContractTest.exactlyOnePulsePerValidChangeAndNoneOnCancelOrDisabled"}
 
-
-def verify(directory, candidate=False):
-    required = REQUIRED | (M02_REQUIRED if candidate else set())
+def verify(directory):
+    required = REQUIRED
     files = sorted(directory.rglob("TEST-*.xml"))
     if not files:
         raise ValueError("No AGP JUnit XML reports")
@@ -54,7 +52,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     try:
-        summary = verify(a.directory, candidate=os.environ.get("NOUS_M02_CANDIDATE") == "1")
+        summary = verify(a.directory)
     except (ValueError, ET.ParseError, OSError) as exc:
         raise SystemExit(str(exc)) from exc
     a.out.parent.mkdir(parents=True, exist_ok=True)

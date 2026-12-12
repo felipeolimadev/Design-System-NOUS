@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.components.*
 import com.felipeserver.nous.designsystem.materials.NousGlassHost
@@ -32,14 +33,21 @@ fun NousSettingsGroup(title: String, modifier: Modifier = Modifier, content: @Co
 @Composable
 fun NousSettingsSwitch(title: String, description: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit,
                        modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Row(modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
-        .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            description?.let { Text(it, color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall) }
-        }
-        NousSwitchTrack(checked, enabled)
+    SettingsToggle(title, description, checked, onCheckedChange, modifier, enabled)
+}
+
+@Composable
+internal fun SettingsToggle(title: String, description: String?, checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit, modifier: Modifier, enabled: Boolean, tactile: Boolean = false) {
+    SettingsLine(title, description, modifier,
+        interaction = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        titleStyle = if (tactile) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+        titleColor = if (!enabled) NousColors.Secondary else if (tactile) NousColors.Ink else LocalContentColor.current,
+        minHeight = if (tactile) 48.dp else NousSpacing.touchTarget,
+        verticalPadding = if (tactile) 6.dp else 0.dp,
+        horizontalSpacing = if (tactile) 12.dp else NousSpacing.md,
+        descriptionSpacing = if (tactile) 3.dp else 0.dp) {
+        NousSwitchTrack(checked, enabled, tactile)
     }
 }
 @Composable

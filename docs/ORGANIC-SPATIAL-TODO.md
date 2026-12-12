@@ -16,7 +16,7 @@
 
 > **Direção e continuidade:** [Guia mestre NOUS](../NOUS-Guia-GPT-Sol.md) · [Registro de continuidade M01/M02](ORGANIC-SPATIAL-HANDOFF.md). Consulte os critérios e dependências do guia antes de alterar tarefas; este TODO preserva os estados históricos e atuais por ID.
 
-**M02 — revisão do candidato (R18):** [proposta de aceite visual](reviews/M02-switch-preview.md) com manifesto de 27 capturas, 51 execuções Android e nove unitárias; matriz do candidato 0d86053 verde nas APIs 29/31/35. Wasm atual em validação na revisão. Aceite explícito e gates aplicáveis pendentes; patch continua isolado. Nenhum ID fechado.
+**M02 — integração experimental (R19):** [aceite visual explícito do candidato 0d86053](reviews/M02-switch-preview.md), Android 29/31/35 (51 casos instrumentados e nove unitários), 27 capturas e Wasm aprovado. Patch exato incorporado à biblioteca experimental; validação canônica, Figma, movimento real e dispositivo físico pendentes. M01 permanece em revisão independente. Nenhum ID fechado por inferência.
 
 ## 0.0 — Design System First (decisão vigente, 2026-12-11)
 

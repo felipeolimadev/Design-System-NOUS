@@ -11,6 +11,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.Role
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.materials.*
@@ -25,11 +28,29 @@ fun NousFloatingActionGroup(modifier: Modifier = Modifier, content: @Composable 
 @Composable
 fun NousSettingsRow(title: String, modifier: Modifier = Modifier, description: String? = null,
                     trailing: @Composable () -> Unit = {}) {
-    Row(modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget),
+    SettingsLine(title, description, modifier,
+        titleColor = if (LocalNousSpecimenState.current == "Disabled") NousColors.Secondary else NousColors.Ink,
+        trailing = trailing)
+}
+
+/** Shared row layout. Interaction belongs to the caller; the trailing drawing is decorative
+ * when used by SettingsToggle. Preserve the standalone row's non-interactive contract. */
+@Composable
+internal fun SettingsLine(title: String, description: String?, modifier: Modifier,
+    interaction: Modifier = Modifier,
+    titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    titleColor: Color = NousColors.Ink,
+    minHeight: Dp = NousSpacing.touchTarget,
+    verticalPadding: Dp = 0.dp,
+    horizontalSpacing: Dp = NousSpacing.md,
+    descriptionSpacing: Dp = 0.dp,
+    trailing: @Composable () -> Unit) {
+    Row(modifier.fillMaxWidth().heightIn(min = minHeight)
+        .then(interaction).padding(vertical = verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(NousSpacing.md)) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color=if(LocalNousSpecimenState.current=="Disabled")NousColors.Secondary else NousColors.Ink)
+        horizontalArrangement = Arrangement.spacedBy(horizontalSpacing)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(descriptionSpacing)) {
+            Text(title, style = titleStyle, color = titleColor)
             description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = NousColors.Secondary) }
         }
         trailing()
