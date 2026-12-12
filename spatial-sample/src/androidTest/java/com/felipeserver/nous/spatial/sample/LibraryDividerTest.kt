@@ -87,6 +87,16 @@ class LibraryDividerTest {
         try { File(out, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
         finally { bitmap.recycle() }
     }
+    private fun orientation(current: String, next: String) {
+        val variant = hasAnyAncestor(hasTestTag("library-variant"))
+        val inline = ui.onAllNodes(hasText(next, substring = false) and hasClickAction() and variant)
+        if (inline.fetchSemanticsNodes().size == 1) inline[0].performScrollTo().performClick()
+        else {
+            ui.onNode(hasText(current, substring = false) and hasClickAction()).performScrollTo().performClick()
+            ui.onNode(hasText(next, substring = false) and hasClickAction() and hasAnyAncestor(isPopup())).performClick()
+        }
+    }
+
     @Test fun dividerPixelGeometryDirectionThemesAndReset() {
         requestedDensity?.let { assertEquals("Actual display density", it.toFloat(), density, .001f) }
         settings("Claro", false)
@@ -103,19 +113,13 @@ class LibraryDividerTest {
         settings("Claro")
         verifyHorizontal(false, true)
         capture("light-horizontal-rtl")
-        val vertical = ui.onAllNodes(hasText("Vertical", substring = false) and hasClickAction()
-            and hasAnyAncestor(hasTestTag("library-variant")))
-        if (vertical.fetchSemanticsNodes().size == 1) vertical[0].performScrollTo().performClick()
-        else {
-            ui.onNode(hasText("Horizontal", substring = false) and hasClickAction()).performScrollTo().performClick()
-            ui.onNode(hasText("Vertical", substring = false) and hasClickAction() and hasAnyAncestor(isPopup())).performClick()
-        }
+        orientation("Horizontal", "Vertical")
         verifyVertical(false)
         capture("light-vertical")
         settings("Escuro")
         verifyVertical(true)
         capture("dark-vertical")
-        ui.onNodeWithText("Restaurar", substring = false).performScrollTo().performClick()
+        orientation("Vertical", "Horizontal")
         verifyHorizontal(true, true)
         File(out, "density.txt").writeText("density=$density\n")
     }

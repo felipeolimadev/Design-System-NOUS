@@ -81,6 +81,15 @@ internal fun librarySearchKey(value: String): String =
     Normalizer.normalize(value, Normalizer.Form.NFD).replace(diacritics, "")
         .lowercase(Locale.ROOT).trim().replace(searchSpacing, " ")
 
+// These families have dedicated editors in the APK. The canonical index
+// also includes planned families; only these four are discoverable here.
+private val liveEditorVariants = mapOf(
+    "G25" to listOf("NousDivider", "NousVerticalDivider"),
+    "G27" to listOf("NousDropdownMenu"),
+    "G30" to listOf("NousSlider", "NousRangeSlider", "SpatialPrecisionSlider"),
+    "G32" to listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch"),
+)
+
 private val variantNames = mapOf(
     "NousDivider" to "Horizontal",
     "NousVerticalDivider" to "Vertical",
@@ -126,39 +135,55 @@ private fun readLibrary(raw: String): LibraryCatalogue {
     val groups = data.getJSONArray("groups").objects().map {
         LibraryGroup(it.getString("id"), it.getString("name"))
     }
-    // Only list families with a dedicated live editor. The shared web index
-    // also includes planned components and historical aliases.
-    val editors = mapOf(
-        "G25" to listOf("NousDivider", "NousVerticalDivider"),
-        "G27" to listOf("NousDropdownMenu"),
-        "G30" to listOf("NousSlider", "NousRangeSlider", "SpatialPrecisionSlider"),
-        "G32" to listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch")
-    )
     val entries = data.getJSONArray("destinations").objects().mapNotNull {
         val id = it.getString("id")
-        val variants = editors[id] ?: return@mapNotNull null
+        val variants = liveEditorVariants[id] ?: return@mapNotNull null
         LibraryEntry(id, it.getString("group"), it.getString("name"), it.getString("english"),
             it.getString("purpose"), it.getJSONArray("aliases").strings() +
                 it.getJSONArray("legacy").strings(), variants)
     }
-    require(entries.size == editors.size && entries.map { it.id }.toSet() == editors.keys)
+    require(entries.size == liveEditorVariants.size && entries.map { it.id }.toSet() == liveEditorVariants.keys)
     require(entries.all { entry -> groups.any { it.id == entry.group } })
     return LibraryCatalogue(groups.filter { group -> entries.any { it.group == group.id } }, entries)
 }
 
-/** Caller-owned editor state, keyed by the functional destination rather
- * than the responsive composition path. Popup windows are deliberately transient. */
+/** Editor data follows the destination and variant, independent of layout and transient menus. */
 private data class LibraryDetailState(
     val variant: String,
+    val editors: Map<String, LibraryVariantState> = emptyMap(),
+)
+
+private data class LibraryVariantState(
     val enabled: Boolean = true,
     val checked: Boolean = false,
-    val reset: Int = 0,
     val menuAction: String? = null,
     val sliderValue: Float = 40f,
     val sliderLow: Float = 25f,
     val sliderHigh: Float = 75f,
     val sliderMax: Float = 100f,
-    val sliderSteps: Int = 0
+    val sliderSteps: Int = 0,
+)
+
+private fun LibraryVariantState.toBundle() = Bundle().apply {
+    putBoolean("enabled", enabled)
+    putBoolean("checked", checked)
+    putString("menuAction", menuAction)
+    putFloat("sliderValue", sliderValue)
+    putFloat("sliderLow", sliderLow)
+    putFloat("sliderHigh", sliderHigh)
+    putFloat("sliderMax", sliderMax)
+    putInt("sliderSteps", sliderSteps)
+}
+
+private fun Bundle.toVariantState() = LibraryVariantState(
+    enabled = getBoolean("enabled", true),
+    checked = getBoolean("checked", false),
+    menuAction = getString("menuAction"),
+    sliderValue = getFloat("sliderValue", 40f),
+    sliderLow = getFloat("sliderLow", 25f),
+    sliderHigh = getFloat("sliderHigh", 75f),
+    sliderMax = getFloat("sliderMax", 100f),
+    sliderSteps = getInt("sliderSteps"),
 )
 
 private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDetailState>, Bundle>(
@@ -167,15 +192,9 @@ private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDet
             states.forEach { (id, state) ->
                 putBundle(id, Bundle().apply {
                     putString("variant", state.variant)
-                    putBoolean("enabled", state.enabled)
-                    putBoolean("checked", state.checked)
-                    putInt("reset", state.reset)
-                    putString("menuAction", state.menuAction)
-                    putFloat("sliderValue", state.sliderValue)
-                    putFloat("sliderLow", state.sliderLow)
-                    putFloat("sliderHigh", state.sliderHigh)
-                    putFloat("sliderMax", state.sliderMax)
-                    putInt("sliderSteps", state.sliderSteps)
+                    putBundle("editors", Bundle().apply {
+                        state.editors.forEach { (variant, editor) -> putBundle(variant, editor.toBundle()) }
+                    })
                 })
             }
         }
@@ -184,18 +203,18 @@ private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDet
         mutableStateMapOf<String, LibraryDetailState>().apply {
             saved.keySet().forEach { id ->
                 saved.getBundle(id)?.let { state ->
-                    put(id, LibraryDetailState(
-                        variant = state.getString("variant").orEmpty(),
-                        enabled = state.getBoolean("enabled", true),
-                        checked = state.getBoolean("checked", false),
-                        reset = state.getInt("reset"),
-                        menuAction = state.getString("menuAction"),
-                        sliderValue = state.getFloat("sliderValue", 40f),
-                        sliderLow = state.getFloat("sliderLow", 25f),
-                        sliderHigh = state.getFloat("sliderHigh", 75f),
-                        sliderMax = state.getFloat("sliderMax", 100f),
-                        sliderSteps = state.getInt("sliderSteps")
-                    ))
+                    val variant = state.getString("variant") ?: return@let
+                    val editors = state.getBundle("editors")
+                    val values = if (editors != null) editors.keySet().mapNotNull { key ->
+                        editors.getBundle(key)?.let { key to it.toVariantState() }
+                    }.toMap() else {
+                        // Preserve the old shared values when splitting an existing destination into editors.
+                        val legacy = state.toVariantState()
+                        liveEditorVariants[id].orEmpty().associateWith { key ->
+                            legacy.copy(sliderValue = snapSlider(legacy.sliderValue, legacy.sliderMax, legacy.sliderSteps, key))
+                        }
+                    }
+                    put(id, LibraryDetailState(variant, values))
                 }
             }
         }
@@ -377,9 +396,10 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                     val detail: @Composable () -> Unit = {
                                         holder.SaveableStateProvider(selected.id) {
                                             val fallback = LibraryDetailState(selected.example)
-                                            LibraryDetail(selected, margin,
-                                                detailStates[selected.id] ?: fallback) { update ->
-                                                detailStates[selected.id] = (detailStates[selected.id] ?: fallback).update()
+                                            fun current() = detailStates[selected.id]
+                                                ?.takeIf { it.variant in selected.variants } ?: fallback
+                                            LibraryDetail(selected, margin, current()) { update ->
+                                                detailStates[selected.id] = current().update()
                                             }
                                         }
                                     }
@@ -462,8 +482,15 @@ private fun snapSlider(value: Float, max: Float, steps: Int, variant: String): F
 @Composable
 private fun LibraryDetail(entry: LibraryEntry,
     margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
-    val (variant, enabled, checked, reset, menuAction) = state
-    var menuOpen by remember(variant, reset) { mutableStateOf(false) }
+    val variant = state.variant
+    val initial = LibraryVariantState()
+    val current = state.editors[variant] ?: initial
+    val (enabled, checked, menuAction) = current
+    fun edit(update: LibraryVariantState.() -> LibraryVariantState) =
+        onChange { copy(editors = editors + (variant to (editors[variant] ?: initial).update())) }
+    val inputMode = LocalInputModeManager.current
+    val detailsFocus = remember { FocusRequester() }
+    var menuOpen by remember(variant) { mutableStateOf(false) }
     var detailsOpen by rememberSaveable(entry.id) { mutableStateOf(false) }
     val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
     val liveSlider = entry.id == "G30"
@@ -477,27 +504,27 @@ private fun LibraryDetail(entry: LibraryEntry,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (entry.id == "G32") when (variant) {
                 "NousSwitch" -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NousSwitch(checked, { value -> onChange { copy(checked = value) } }, Modifier.testTag("library-switch").semantics { contentDescription = "Preferência" }, enabled = enabled)
+                    NousSwitch(checked, { value -> edit { copy(checked = value) } }, Modifier.testTag("library-switch").semantics { contentDescription = "Preferência" }, enabled = enabled)
                     Text("Preferência", Modifier.clearAndSetSemantics { })
                 }
-                "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
-                else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
+                "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { value -> edit { copy(checked = value) } }, enabled = enabled)
+                else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { value -> edit { copy(checked = value) } }, enabled = enabled)
             } else if (liveSlider) {
-                val range = 0f..state.sliderMax
+                val range = 0f..current.sliderMax
                 when (variant) {
-                    "NousRangeSlider" -> NousRangeSlider(state.sliderLow..state.sliderHigh,
-                        { value -> onChange { copy(sliderLow = value.start, sliderHigh = value.endInclusive) } },
+                    "NousRangeSlider" -> NousRangeSlider(current.sliderLow..current.sliderHigh,
+                        { value -> edit { copy(sliderLow = value.start, sliderHigh = value.endInclusive) } },
                         Modifier.fillMaxWidth().testTag("library-range-slider"), valueRange = range, enabled = enabled)
-                    "SpatialPrecisionSlider" -> SpatialPrecisionSlider(state.sliderValue,
-                        { value -> onChange { copy(sliderValue = value) } }, "Valor", enabled = enabled,
+                    "SpatialPrecisionSlider" -> SpatialPrecisionSlider(current.sliderValue,
+                        { value -> edit { copy(sliderValue = value) } }, "Valor", enabled = enabled,
                         readingVisible = false, modifier = Modifier.fillMaxWidth().testTag("library-precision-slider"),
-                        range = range, steps = state.sliderSteps, display = { it.roundToInt().toString() })
-                    else -> NousSlider(state.sliderValue, { value -> onChange { copy(sliderValue = value) } },
+                        range = range, steps = current.sliderSteps, display = { it.roundToInt().toString() })
+                    else -> NousSlider(current.sliderValue, { value -> edit { copy(sliderValue = value) } },
                         Modifier.fillMaxWidth().testTag("library-slider").semantics { contentDescription = "Valor" },
                         valueRange = range, enabled = enabled)
                 }
-                Text(if (variant == "NousRangeSlider") "Intervalo: " + state.sliderLow.roundToInt() + "–" + state.sliderHigh.roundToInt()
-                    else "Valor atual: " + state.sliderValue.roundToInt(),
+                Text(if (variant == "NousRangeSlider") "Intervalo: " + current.sliderLow.roundToInt() + "–" + current.sliderHigh.roundToInt()
+                    else "Valor atual: " + current.sliderValue.roundToInt(),
                     color = NousColors.Secondary, modifier = Modifier.testTag("library-slider-reading"))
             } else if (liveDivider) {
                 if (variant == "NousVerticalDivider") {
@@ -519,14 +546,14 @@ private fun LibraryDetail(entry: LibraryEntry,
             } else if (edgeMenu) {
                 // A real popup attached to the trailing edge, never an inline
                 // picture of a menu. The selected action belongs to the sample.
-                Text("Ações da nota", style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
-                Box(Modifier.fillMaxWidth()) {
-                    Box(Modifier.align(Alignment.CenterEnd)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Ações da nota", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+                    Box {
                         NousIconButton(NousSymbols.More, "Abrir menu de ações", { menuOpen = true },
                             Modifier.testTag("library-edge-menu-anchor"))
                         NousDropdownMenu(menuOpen, { menuOpen = false }) {
                             listOf("Marcar para ler", "Copiar referência", "Arquivar").forEach { action ->
-                                DropdownMenuItem(text = { Text(action) }, onClick = { onChange { copy(menuAction = action) }; menuOpen = false })
+                                DropdownMenuItem(text = { Text(action) }, onClick = { edit { copy(menuAction = action) }; menuOpen = false })
                             }
                         }
                     }
@@ -538,7 +565,7 @@ private fun LibraryDetail(entry: LibraryEntry,
         if (variants.size > 1) {
             val options = variants.map { it to variantNames.getValue(it) }
             val select: (String) -> Unit = { value ->
-                onChange { copy(variant = value, sliderValue = snapSlider(sliderValue, sliderMax, sliderSteps, value)) }
+                onChange { copy(variant = value) }
             }
             BoxWithConstraints(Modifier.fillMaxWidth().testTag("library-variant")) {
                 if (maxWidth >= 88.dp * options.size && LocalDensity.current.fontScale <= 1.3f) {
@@ -552,30 +579,36 @@ private fun LibraryDetail(entry: LibraryEntry,
             }
         }
         if (entry.id == "G32") {
-            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } },
+            NousSettingsSwitch("Habilitado", null, enabled, { value -> edit { copy(enabled = value) } },
                 Modifier.testTag("library-switch-editor-enabled"))
         } else if (liveSlider) {
-            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } })
+            NousSettingsSwitch("Habilitado", null, enabled, { value -> edit { copy(enabled = value) } })
             NousSelectField("Faixa", listOf("100" to "0–100", "200" to "0–200"),
-                state.sliderMax.roundToInt().toString(), { key ->
+                current.sliderMax.roundToInt().toString(), { key ->
                     val max = key.toFloat()
-                    onChange {
+                    edit {
                         copy(sliderMax = max, sliderValue = snapSlider(sliderValue.coerceIn(0f, max), max, sliderSteps, variant),
                             sliderLow = sliderLow.coerceIn(0f, max), sliderHigh = sliderHigh.coerceIn(0f, max))
                     }
                 }, Modifier.fillMaxWidth().testTag("library-slider-range"))
             if (variant == "SpatialPrecisionSlider") {
                 NousSelectField("Passos", listOf("0" to "Contínuo", "9" to "10 intervalos", "19" to "20 intervalos"),
-                    state.sliderSteps.toString(), { key ->
+                    current.sliderSteps.toString(), { key ->
                         val steps = key.toInt()
-                        onChange { copy(sliderSteps = steps, sliderValue = snapSlider(sliderValue, sliderMax, steps, variant)) }
+                        edit { copy(sliderSteps = steps, sliderValue = snapSlider(sliderValue, sliderMax, steps, variant)) }
                     }, Modifier.fillMaxWidth().testTag("library-slider-steps"))
             } else Text("Ajuste contínuo; passos discretos disponíveis na variante de precisão.",
                 color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall)
         }
-        NousButton({ menuOpen = false; onChange { LibraryDetailState(entry.example, reset = reset + 1) } },
-            style = NousButtonStyle.Text) { Text("Restaurar") }
-        NousButton({ detailsOpen = !detailsOpen }, Modifier.testTag("library-technical-details"),
+        if (!liveDivider) {
+            NousButton({
+                menuOpen = false
+                if (inputMode.inputMode == InputMode.Keyboard) detailsFocus.requestFocus()
+                onChange { copy(editors = editors - variant) }
+            }, enabled = current != initial, style = NousButtonStyle.Text) { Text("Restaurar") }
+        }
+        NousButton({ detailsOpen = !detailsOpen },
+            Modifier.focusRequester(detailsFocus).testTag("library-technical-details"),
             style = NousButtonStyle.Text) {
             Text(if (detailsOpen) "Recolher detalhes técnicos" else "Detalhes técnicos")
         }

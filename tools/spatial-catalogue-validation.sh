@@ -255,7 +255,7 @@ if [[ "$scope" == full || "$scope" == instruments ]]; then
   if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library-slider/instrumentation.txt; then
     status=1
   fi
-  for name in light-slider light-precision dark-precision dark-range light-range-disabled dark-slider-reset; do
+  for name in light-slider light-precision dark-precision dark-range light-range-disabled dark-range-reset; do
     file="captures/library-slider/$name.png"
     if adb exec-out run-as "$pkg" cat "files/slider-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
         python3 -c 'import sys; from pathlib import Path; sys.exit(not Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))' "$file.partial"; then

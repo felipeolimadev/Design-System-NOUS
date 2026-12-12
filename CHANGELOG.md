@@ -218,3 +218,4 @@
 - [organic-v02-independent-evidence-r68] [experiment/organic-spatial] **Correções:** A revisão Android preserva capturas de materiais mesmo quando os testes de teclado falham, e exige foco real antes de injetar Espaço no interruptor.
 - [organic-v03-editor-choices-r69] [experiment/organic-spatial] **Design:** As fichas usam nomes de variantes em português, como Simples, Em lista e Tátil. A escolha aparece em segmentos quando há espaço, e as APIs ficam nos detalhes técnicos.
 - [organic-v00-hierarchy-r70] [experiment/organic-spatial] **Correções:** A gravação repete a leitura da interface após um erro temporário do Android e guarda o diagnóstico correspondente. A prova do APK normal pode rodar separadamente das fixtures.
+- [organic-v03-restore-variant-r71] [experiment/organic-spatial] **Correções:** Restaurar afeta apenas a variante aberta no editor. Ajustes das demais variantes são preservados, inclusive ao recriar a tela.
