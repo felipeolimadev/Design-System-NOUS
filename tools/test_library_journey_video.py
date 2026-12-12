@@ -42,7 +42,9 @@ class LauncherTest(unittest.TestCase):
         self.home_package = "com.android.launcher3"
         self.component = self.home_package + "/.Launcher"
         self.home = ET.fromstring(
-            f'<hierarchy><node package="{self.home_package}" bounds="[0,0][1080,2400]"/></hierarchy>'
+            f'<hierarchy><node package="{self.home_package}" resource-id="{self.home_package}:id/workspace" '
+            f'bounds="[0,0][1080,2400]"/><node package="{self.home_package}" '
+            f'resource-id="{self.home_package}:id/hotseat" bounds="[0,1873][1080,2400]"/></hierarchy>'
         )
         self.drawer = ET.fromstring(
             f'<hierarchy><node package="{self.home_package}" content-desc="{m.APP_LABEL}" '
@@ -64,14 +66,32 @@ class LauncherTest(unittest.TestCase):
                     m.launch_library("launch", "library-search")
             return [c.args for c in adb.call_args_list]
 
-    def test_launcher_drawer_swipe_then_exact_icon_tap_no_am_start(self):
+    def test_all_apps_key_then_exact_icon_tap_no_am_start(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             calls = self.launch(root, self.resumed)
-            self.assertEqual(calls[1][:3], ("shell", "input", "swipe"))
+            self.assertEqual(calls[1], ("shell", "input", "keyevent", "KEYCODE_ALL_APPS"))
             self.assertEqual(calls[3], ("shell", "input", "tap", "60", "50"))
             self.assertFalse(any("start" in c for c in calls))
             self.assertEqual(json.loads((root / "launch.json").read_text())["iconCenterPx"], [60, 50])
+
+    def test_pixel_fallback_swipes_above_hotseat(self):
+        diagnostics = {}
+        with patch.object(m.video, "hierarchy", side_effect=[self.home, self.home, self.drawer]), \
+             patch.object(m.video, "adb") as adb:
+            self.assertEqual(m.launcher_icon(self.home_package, diagnostics), (60, 50))
+        adb.assert_any_call("shell", "input", "swipe", "540", "1760", "540", "449", "240")
+        self.assertEqual(diagnostics["iconSource"], "all apps")
+
+    def test_only_real_all_apps_list_can_scroll(self):
+        initial_drawer = ET.fromstring(
+            f'<hierarchy><node package="{self.home_package}" scrollable="true" '
+            f'resource-id="{self.home_package}:id/apps_list" bounds="[0,240][1080,2280]"/></hierarchy>'
+        )
+        with patch.object(m.video, "hierarchy", side_effect=[self.home, initial_drawer, self.drawer]), \
+             patch.object(m.video, "adb") as adb:
+            self.assertEqual(m.launcher_icon(self.home_package, {}), (60, 50))
+        adb.assert_any_call("shell", "input", "swipe", "540", "1770", "540", "750", "350")
 
     def test_health_diagnostics_when_wrong_activity_resumed(self):
         with tempfile.TemporaryDirectory() as temp:

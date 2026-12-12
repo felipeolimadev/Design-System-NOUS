@@ -70,6 +70,70 @@ def icon_center(nodes):
     return None
 
 
+def drawer_visible(nodes):
+    return any(
+        node.get("resource-id", "").rsplit("/", 1)[-1] in {"apps_view", "apps_list", "search_container_all_apps"}
+        for node in nodes
+    )
+
+
+def launcher_icon(package, diagnostics):
+    nodes = launcher_nodes(package)
+    point = icon_center(nodes)
+    if point is not None:
+        diagnostics["iconSource"] = "home"
+        return point
+
+    diagnostics["drawerAttempt"] = "KEYCODE_ALL_APPS"
+    try:
+        video.adb("shell", "input", "keyevent", "KEYCODE_ALL_APPS")
+    except subprocess.CalledProcessError as exc:
+        diagnostics["allAppsKey"] = {"exitCode": exc.returncode, "stdout": exc.stdout, "stderr": exc.stderr}
+    nodes = launcher_nodes(package)
+    point = icon_center(nodes)
+    if point is None and not drawer_visible(nodes):
+        # Pixel Launcher intercepted the old gesture in the hotseat. Start in
+        # workspace above that container and its search field.
+        workspace = next((node for node in nodes if node.get("resource-id") == package + ":id/workspace"), None)
+        if workspace is None:
+            raise RuntimeError(f"Workspace unavailable after ALL_APPS on {package}")
+        left, top, right, bottom = video.bounds(workspace)
+        hotseat = next((node for node in nodes if node.get("resource-id") == package + ":id/hotseat"), None)
+        if hotseat is not None:
+            bottom = min(bottom, video.bounds(hotseat)[1])
+        if right <= left or bottom <= top:
+            raise RuntimeError("Home launcher had no usable workspace bounds")
+        x = str((left + right) // 2)
+        start = str(top + (bottom - top) * 94 // 100)
+        end = str(top + (bottom - top) * 24 // 100)
+        diagnostics["drawerAttempt"] += ", workspace swipe"
+        video.adb("shell", "input", "swipe", x, start, x, end, "240")
+        nodes = launcher_nodes(package)
+        point = icon_center(nodes)
+    if point is None:
+        # The last APK may be in a lower row. Only scroll a real app list.
+        for _ in range(3):
+            app_list = next((node for node in nodes if node.get("scrollable") == "true"
+                             and node.get("resource-id", "").endswith("/apps_list")), None)
+            if app_list is None:
+                break
+            left, top, right, bottom = video.bounds(app_list)
+            if right <= left or bottom <= top:
+                break
+            x = str((left + right) // 2)
+            start = str(top + (bottom - top) * 75 // 100)
+            end = str(top + (bottom - top) * 25 // 100)
+            video.adb("shell", "input", "swipe", x, start, x, end, "350")
+            nodes = launcher_nodes(package)
+            point = icon_center(nodes)
+            if point is not None:
+                break
+    if point is None:
+        raise RuntimeError(f"{APP_LABEL!r} missing from launcher {package} (drawer visible: {drawer_visible(nodes)})")
+    diagnostics["iconSource"] = "all apps"
+    return point
+
+
 def launch_library(phase, expected_tag, predicate=lambda _: True):
     diagnostics = {}
     try:
@@ -81,26 +145,7 @@ def launch_library(phase, expected_tag, predicate=lambda _: True):
         if "/" not in component:
             raise RuntimeError(f"Cannot resolve current user's Home: {home}")
         package = component.split("/", 1)[0]
-        nodes = launcher_nodes(package)
-        point = icon_center(nodes)
-        if point is None:
-            left, top, right, bottom = max(
-                map(video.bounds, nodes),
-                key=lambda rect: (rect[2] - rect[0]) * (rect[3] - rect[1]),
-            )
-            if right <= left or bottom <= top:
-                raise RuntimeError("Home launcher had no usable bounds")
-            x = str((left + right) // 2)
-            start = str(top + (bottom - top) * 86 // 100)
-            end = str(top + (bottom - top) * 30 // 100)
-            video.adb("shell", "input", "swipe", x, start, x, end, "350")
-            for _ in range(8):
-                point = icon_center(launcher_nodes(package))
-                if point is not None:
-                    break
-                time.sleep(.25)
-        if point is None:
-            raise RuntimeError(f"{APP_LABEL!r} missing from launcher {package}")
+        point = launcher_icon(package, diagnostics)
         (video.OUT / f"{phase}-icon.xml").write_text(video.adb("exec-out", "cat", video.DUMP))
         diagnostics["iconCenterPx"] = point
         start = time.monotonic()
@@ -212,8 +257,11 @@ def run():
             mark("returned to laboratory")
         video.record("library-clean-data-journey",journey)
         clip = video.OUT / "library-clean-data-journey.mp4"
+        # Output timestamps here belong to the null muxer only. Decode every
+        # input frame without changing the native variable-rate recording.
         subprocess.run(
-            ["ffmpeg", "-v", "error", "-xerror", "-i", str(clip), "-map", "0:v:0", "-f", "null", "-"],
+            ["ffmpeg", "-v", "error", "-xerror", "-i", str(clip), "-map", "0:v:0",
+             "-vf", "setpts=N/(30*TB)", "-f", "null", "-"],
             check=True,
         )
         report["passed"]=True
