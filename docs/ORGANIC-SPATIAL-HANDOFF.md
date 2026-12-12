@@ -433,3 +433,7 @@ Base e5307ed. `NousSelectField` usa rótulo persistente, valor alinhado ao iníc
 ## R78 · V06/S3 · Laboratório com a peça em primeiro plano
 
 Base 3e07b99. A comparação de materiais mantém as doze receitas e propõe navegação por família e acabamento, com qualidade e fundo independentes. A peça vem antes dos seletores. Texto rolável é uma nova fonte de fundo para avaliar Frost e Optical; a caixa cresce com fonte ampliada. O diagnóstico revela o caminho resolvido por `SpatialReferenceOpticalSurface` e preserva o link Figma. A assinatura anterior continua disponível. O motor procedural é o mesmo. O desenho reutiliza Paint e gradiente, dispensa host óptico em materiais opacos e descarta a textura da seleção anterior ao trocar as chaves. A prova percorre Frost e Optical no modo mínimo e confere a preservação do fundo. A coleta nativa e a inspeção de desempenho físico seguem pendentes. Changelog organic-v06-material-lab-r78.
+
+## R79 · V03 · Compilar a seta do seletor
+
+A [R78](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49012884984) parou antes do emulador. Faltava a importação de `dp` no tamanho da seta de abertura em `NousExtraInputs.kt`. A R79 corrige a importação canônica, usada pelo Android e pelo bridge Wasm. Capturas da R78 não foram produzidas nessa tentativa. Changelog organic-v03-select-field-dp-r79.
