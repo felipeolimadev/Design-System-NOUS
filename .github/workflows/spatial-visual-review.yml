@@ -120,6 +120,12 @@ jobs:
           python3 -m pip install Pillow==11.3.0
           python3 -m unittest discover -s tools -p 'test_p0_clock_isolation.py'
           python3 tools/p0_clock_isolation.py captures/clock-motion captures/clock-isolation-review.json
+      - name: Audit interrupted selection evidence
+        if: always() && inputs.scope == 'full'
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 -m unittest discover -s tools -p 'test_p0_clock_interruptions.py'
+          python3 tools/p0_clock_interruptions.py captures/clock-motion captures/clock-interruptions-review.json
       - name: Prepare review sheets and manifest
         if: always() && inputs.scope == 'full'
         run: |
