@@ -249,9 +249,9 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     val activeScene = sceneId.takeIf { destination == "examples" }
     val activeLab = labId.takeIf { destination == "lab" }
     val destinations = listOf(
-        NousDestination("library", "Biblioteca", NousSymbols.Bookmark),
-        NousDestination("examples", "Exemplos", NousSymbols.Home),
-        NousDestination("lab", "Laboratório", NousSymbols.Adjust)
+        NousDestination("library", "Biblioteca", NousSymbols.BookOpen),
+        NousDestination("examples", "Exemplos", NousSymbols.Pages),
+        NousDestination("lab", "Laboratório", NousSymbols.Dial)
     )
     fun closeDetail() {
         pendingRowFocus = keyboardReturnId.takeIf { inputMode.inputMode == InputMode.Keyboard }

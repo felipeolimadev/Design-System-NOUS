@@ -16,6 +16,30 @@ object NousSymbols {
         moveTo(5.5f, 9.5f); lineTo(5.5f, 20f); lineTo(10f, 20f); lineTo(10f, 14f)
         lineTo(14f, 14f); lineTo(14f, 20f); lineTo(18.5f, 20f); lineTo(18.5f, 9.5f)
     }
+    val BookOpen = symbol("NousBookOpen") {
+        moveTo(12f, 6f)
+        curveTo(9f, 4f, 6f, 4f, 3.5f, 5f)
+        lineTo(3.5f, 18f)
+        curveTo(6f, 17f, 9f, 17f, 12f, 19f)
+        curveTo(15f, 17f, 18f, 17f, 20.5f, 18f)
+        lineTo(20.5f, 5f)
+        curveTo(18f, 4f, 15f, 4f, 12f, 6f)
+        lineTo(12f, 19f)
+    }
+    val Pages = symbol("NousPages") {
+        moveTo(8f, 3.5f); lineTo(20f, 3.5f); lineTo(20f, 16f)
+        moveTo(4f, 7f); lineTo(16.5f, 7f); lineTo(16.5f, 20.5f); lineTo(4f, 20.5f); close()
+        moveTo(7.5f, 11f); lineTo(13f, 11f)
+        moveTo(7.5f, 15f); lineTo(12f, 15f)
+    }
+    val Dial = symbol("NousDial") {
+        moveTo(5f, 17.5f)
+        curveTo(2f, 13f, 4f, 5.5f, 9f, 4f)
+        curveTo(14f, 2f, 20f, 5.5f, 20.5f, 10.5f)
+        curveTo(21f, 13f, 20.5f, 15.5f, 19f, 17.5f)
+        moveTo(7f, 20f); lineTo(17f, 20f)
+        moveTo(12f, 12.5f); lineTo(15.5f, 8.5f)
+    }
     val Search = symbol("NousSearch") {
         moveTo(18f, 10.5f); curveTo(18f, 6.36f, 14.64f, 3f, 10.5f, 3f)
         curveTo(6.36f, 3f, 3f, 6.36f, 3f, 10.5f); curveTo(3f, 14.64f, 6.36f, 18f, 10.5f, 18f)

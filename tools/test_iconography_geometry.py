@@ -10,7 +10,7 @@ DECL = re.compile(r'val (\w+) = symbol\("([^"]+)"\) \{([^{}]+)\}')
 COMMAND = re.compile(r'(moveTo|lineTo|curveTo|close)\(([^)]*)\)')
 FLOAT = re.compile(r'-?(?:\d+(?:\.\d+)?|\.\d+)f')
 EXPECTED = {"Home", "Search", "Bookmark", "Add", "Close", "Check",
-            "Lens", "Orbit", "More", "Adjust", "Link"}
+            "Lens", "Orbit", "More", "Adjust", "Link", "ChevronDown", "BookOpen", "Pages", "Dial"}
 
 
 def cubic_extrema(p0, p1, p2, p3):

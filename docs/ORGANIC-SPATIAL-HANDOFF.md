@@ -449,3 +449,7 @@ Base e610d2f. Depois da prova V00, o mesmo APK segue para um segundo vídeo, com
 ## R82 · V04/G32 · Sinal ligado à posição do disco
 
 Base 951acfc. O disco continua no trilho M02 de 54 × 32 dp, com diâmetro de 26 dp, recuos de 3/25 dp e curvas existentes. A mesma posição anima seu deslocamento e a opacidade dos sinais. O anel desaparece entre 25% e 48% do curso e o check aparece entre 52% e 75%, sem sobreposição. Leitura da posição acontece no layout e na camada de desenho, com semântica imediata. Um teste puro verifica as extremidades e 101 frações. Os estados de repouso e o feedback háptico continuam candidatos à comparação visual com M02. Faltam quadros intermediários em claro/escuro, inversão, RTL e redução no SHA da rodada. Changelog organic-v04-switch-detent-r82.
+
+## R83 · V05 · Símbolos dos destinos do Sample
+
+Base 0ced6df. Biblioteca usa livro aberto, Exemplos usa composição de páginas e Laboratório usa um instrumento. Ajustes preserva o símbolo de controles. As novas formas reutilizam o grid 24 × 24 e o traço 1,8 do conjunto NOUS. As legendas e a seleção acessível permanecem. O guard estático audita limites e identidade de cada glifo, incluindo a seta de R77. Falta reconhecer as três formas em uso nas capturas do Android, em claro/escuro e escala ampliada. Changelog organic-v05-destination-symbols-r83.
