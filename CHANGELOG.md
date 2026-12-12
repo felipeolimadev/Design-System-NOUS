@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-w3-native-zoom-r37] [experiment/organic-spatial] **Melhorias:** Verifica zoom nativo de 200% no navegador, reflow, navegação e retorno de foco.
 - [organic-s1-adaptive-compile-r36] [experiment/organic-spatial] **Correções:** Corrige chamada de API de testes Compose da matriz adaptativa, preservando os gates de execução.
 - [organic-s1-recorder-session-r35] [experiment/organic-spatial] **Correções:** Prepara a janela para entrada nativa do gravador e preserva diagnósticos sem repetir testes falhos.
 - [organic-s1-adaptive-matrix-r34] [experiment/organic-spatial] **Melhorias:** Acrescenta matriz de tela, fonte, RTL e orientação reais para a biblioteca, com restauração do emulador e capturas por cenário.
