@@ -5,6 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 import markdown
 from reference_maturity import read_records, summarize, DIMENSIONS
+from validate_component_destinations import read_index as read_destination_index
 
 ROOT=Path(__file__).resolve().parents[1]
 REPO="https://github.com/felipeolimadev/Design-System-NOUS"
@@ -232,6 +233,8 @@ def build(out,sha,playground=None):
             path=str(Path("docs")/d)
             body+='<section class="doc"><p class="meta"><a href="'+href(str((ROOT/path).resolve().relative_to(ROOT)),sha)+'">Documento de origem · '+ESC(d)+'</a></p>'+render_doc(path)+'</section>'
         page(key,title,body)
+    destination_index=read_destination_index(live=live)
+    (out/"component-destinations.json").write_text(json.dumps({"sha":sha,**destination_index},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (out/".nojekyll").touch()
     (out/"catalogue.json").write_text(json.dumps({"sha":sha,"components":len(data),"variants":sum(map(len,data.values())),"captured_components":len([k for k,v in by.items() if v]),"captures":len(evid),"live_components":list(LIVE_COMPONENTS) if live else [],"maturity":scores},indent=2))
     print("Generated",len(data),"component pages;",len(evid),"actual captures")

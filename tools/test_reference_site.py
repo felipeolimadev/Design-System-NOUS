@@ -9,6 +9,15 @@ assert meta["components"]==71 and meta["variants"]==342
 pages=list((root/"components").glob("*.html"))
 assert len(pages)==71
 assert set(meta["maturity"])=={p.stem for p in pages}
+destination_index=json.loads((root/"component-destinations.json").read_text(encoding="utf-8"))
+assert destination_index["sha"]==meta["sha"]
+assert destination_index["counts"]=={"destinations":37,"legacy_apis":71,"figma_variants":342,"primary_apis":58,"auxiliary_apis":13,"missing_destinations":10}
+specimens=[s for d in destination_index["destinations"] for s in d["specimens"]]+[a["specimen"] for a in destination_index["auxiliary"]]
+assert len(specimens)==71 and {s["api"] for s in specimens}=={p.stem for p in pages}
+assert len({v["node"] for s in specimens for v in s["figma_variants"]})==342
+assert all((root/s["route"]).is_file() for s in specimens)
+assert {s["api"] for s in specimens if s["web_available"]}==set(meta["live_components"])
+assert all((root/a["documentation"]).is_file() for a in destination_index["auxiliary"])
 assert all(0<=v["percent"]<=100 and v["verified"]<=v["applicable"] for v in meta["maturity"].values())
 class Links(HTMLParser):
     def __init__(self): super().__init__(); self.links=[]; self.frames=[]; self.images=[]; self.tabs=set(); self.maturity=[]

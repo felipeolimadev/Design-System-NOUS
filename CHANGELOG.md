@@ -167,3 +167,4 @@
 - [m3-scope-v1] [experiment/organic-spatial] **Design:** Plano de consolidação do NOUS em 37 entradas de referência, com fichas de interação, movimento e materiais, revisão da validação Android e nova proposta de navegação para o Sample e o site.
 - [sol-night-v1] [experiment/organic-spatial] **Melhorias:** Orientações de trabalho autônomo para avançar entre rodadas, preservar decisões pendentes e retomar verificações sem interromper o proprietário.
 - [organic-g00-device-session-r20] [experiment/organic-spatial] **Correções:** Prepara a janela do emulador para teclado real e preserva diagnósticos e os dois gates de testes Android mesmo se a execução falhar; revalidação em dispositivo pendente.
+- [organic-s1-shared-taxonomy-r21] [experiment/organic-spatial] **Melhorias:** Define os 37 destinos funcionais e gera o índice compartilhado da biblioteca, com busca por aliases e todas as rotas e variantes legadas preservadas; novo visual ainda em preparação.
