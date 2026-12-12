@@ -1,5 +1,7 @@
 # Public component inventory
 
+> Inventário de compatibilidade. Para escolher o destino recomendado, criar os ausentes e consolidar variantes, usar [NOUS-M3](NOUS-M3.md). O mapeamento é um plano de migração, sem remoção de APIs nesta revisão.
+
 | Package | API | Purpose |
 |---|---|---|
 | foundation | NousTheme, NousColors, NousPalette, NousTypography, NousSpacing, NousShapes, NousElevation | Tokens and theme |

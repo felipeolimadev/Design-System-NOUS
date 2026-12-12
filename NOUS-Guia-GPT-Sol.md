@@ -1,5 +1,7 @@
 # NOUS · Direção de design e execução para agentes GPT Sol
 
+> **Direção vigente após R19.** Leia [NOUS-M3](docs/NOUS-M3.md) para o escopo dos 37 destinos, fila G00, fichas, materiais, movimento, navegação do Sample e redesign da Reference. Substitui as instruções conflitantes de sequência e de arquitetura desta edição. As seções 01, 04 e os apêndices A–D preservam o contexto histórico. O patch D já foi integrado. Use o prompt atualizado em E.
+
 **Edição de transferência · 11 de dezembro de 2026 · Felipe Oliveira Lima**  
 Biblioteca Organic Spatial · Android Compose, Figma e NOUS Reference · Versão de referência [8053685](https://github.com/felipeolimadev/Design-System-NOUS/commit/80536855b6088b2c6e2373891f3998762db52b0d)
 
@@ -31,7 +33,7 @@ Felipe pode anexar este Markdown, copiar o prompt final e dizer apenas “Contin
 
 **Ordem de autoridade.** As instruções atuais de Felipe orientam a execução. Confira o contrato atual em `AGENTS.md`, as decisões datadas, o arquivo de trabalho e os resultados do SHA relevante. Este documento organiza as decisões e propõe uma direção. A tabela histórica do apêndice preserva as tarefas, inclusive itens adiados. Ela não substitui decisões posteriores, nem autoriza publicação estável. Em conflito real, isole o item e avance em trabalho independente.
 
-## 01 · Estado de transferência e primeira ação
+## 01 · Estado de transferência histórico (R1)
 
 - Repositório [felipeolimadev/Design-System-NOUS](https://github.com/felipeolimadev/Design-System-NOUS/tree/experiment/organic-spatial). Usar a branch existente `experiment/organic-spatial`. Não criar outra, forçar push, alterar main, apagar branches, tags ou trabalho concorrente.
 - [Catálogo no Space](https://chatgpt.com/space/page_137e2e573f908191bad1de768622b20d) e [Component Library — Candidates no Figma](https://www.figma.com/design/UVlibwJxWnsyEQydpeU5RX?node-id=7-158). O Figma orienta a arte. O Sample experimental permite testar a proposta no Android antes da aprovação. Resultado melhor no Android deve voltar ao mestre para decisão explícita.
@@ -2178,7 +2180,7 @@ Commit ou diff entregue ao integrador
 Primeiro passo independente na retomada
 ```
 
-## D · Rascunho recuperável da M02
+## D · Histórico M02 já integrado na R19 — não reaplicar
 
 A base deste diff é 80536855b6088b2c6e2373891f3998762db52b0d. Não executar o Markdown como script. Em um checkout limpo e compatível, extrair apenas o bloco diff a um arquivo temporário e usar `git apply --check` primeiro. Se o teste inverso `git apply --reverse --check` passar, a alteração pode já existir. Não usar a operação inversa para desfazer trabalho. Se houver divergência, adaptar manualmente por função. A aplicação não encerra a missão. Faltam os testes e as revisões descritos na M02.
 
@@ -2368,16 +2370,14 @@ index f6c4796..250a9e0 100644
  }
 ```
 
-## E · Prompt inicial para copiar no GPT Sol
+## E · Prompt vigente para copiar no GPT Sol
 
 ```text
-Assuma a execução do NOUS Design System conforme o documento anexo NOUS-Guia-GPT-Sol.md. Trabalhe com autonomia e economia de contexto. Leia 00–03 e 08 uma vez. Depois consulte somente a missão ativa, sua ficha Cxx e os IDs relevantes do apêndice A. Verifique o estado real da branch experiment/organic-spatial em felipeolimadev/Design-System-NOUS antes de editar.
+Assuma o NOUS Design System em experiment/organic-spatial. Leia AGENTS.md, docs/NOUS-M3.md, o último handoff e o TODO atual. No guia mestre leia 00–03 e 08 uma vez. O plano NOUS-M3 substitui o prompt antigo, a ordem de missões e os destinos conflitantes. Confira HEAD e trabalho concorrente. O candidato M02 aprovado já foi integrado em 5b496c4. Não reaplique o apêndice D.
 
-Comece pela M01. Confira as três execuções da R1 no commit 8053685 e eventuais atualizações posteriores. Corrija primeiro os bloqueadores reais. Em seguida, retome M02. O apêndice D contém um rascunho não validado. Compare com os arquivos atuais, aproveite apenas o que ainda for necessário e teste. Depois siga a tarefa P0 de maior prioridade liberada pelas dependências.
+Execute agora G00 se ainda pendente, verificando os resultados mais recentes, teclado do switch e cartão na API 35 e execução incompleta na 29. Preserve o visual aprovado. Priorize a navegação S1–S3 do Sample e W1–W3 da Reference com uma taxonomia compartilhada. Mostre cedo um percurso completo de busca, teste e retorno ao mesmo ponto. Preserve gravação, rotas legadas e Wasm.
 
-Preserve a filosofia Extensions of the mind e a identidade Organic Spatial. Exija acabamento premium, hierarquia clara, tipografia editorial, materiais com função e interação precisa. Simplifique duplicações preservando acessibilidade, comportamento e compatibilidade. Compare Figma e Android em estados equivalentes. Mostre capturas reais com tema, estado, API e SHA. Não invente validação.
+Entregue todos os G01–G37 por ondas. Crie G03, G04, G08, G09, G10, G11, G14, G17, G21 e G25 onde ainda ausentes e complete os demais. Para cada um siga a ficha e a linha de movimento, material, shader, fallback e resposta tátil. Aplique Organic Spatial, tokens NOUS, acessibilidade e redução de efeitos. Consolide por função, preserve API/ABI e trate especializações como receitas. Exija prova antes de manter exceções.
 
-Faça um único commit ao final de cada rodada coerente, com testes, documentação, changelog e maturidade atualizados. Proteja trabalho concorrente. Não crie branches, altere main, migre apps ou publique versão estável. Coordene execuções para evitar cancelar ou repetir builds.
-
-“Continue” significa revisar o resultado anterior, investigar falhas, corrigir, validar e avançar sem repetir o que já foi comprovado. Se uma tarefa depender de mim, de acesso ou de aparelho físico, registre a pendência e avance nas independentes. Não pare apenas para apresentar um plano. Responda em português, de forma breve, com commit, evidências, pendências e próximo ID. Comece agora.
+Continue significa rever a última evidência, corrigir, validar e avançar autonomamente sem repetir trabalho. Se houver dependência externa, registre-a e siga a próxima frente independente. Implemente, teste, atualize documentação, TODO, handoff, maturidade comprovada e changelog. Um commit por rodada coerente. Mostre capturas reais em claro e escuro, vídeos para movimento, SHA, CI, pendências e próximo ID. Não crie branch, não altere main, consumidores ou releases e não declare aprovação sem evidência.
 ```
