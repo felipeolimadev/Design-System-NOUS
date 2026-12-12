@@ -136,6 +136,26 @@ if [[ "$scope" == full || "$scope" == states ]]; then
       fi
     done
   done
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/scenes
+  adb shell am instrument -w -r -e class "$pkg.SampleScenesTest" "$runner" 2>&1 |
+    tee captures/scenes/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/scenes/instrumentation.txt; then
+    status=1
+  fi
+  for theme in light dark; do
+    for scene in index reading choice precision; do
+      name="$theme-$scene"
+      file="captures/scenes/$name.png"
+      if adb exec-out run-as "$pkg" cat "files/scene-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
+          python3 -c 'import sys; from pathlib import Path; sys.exit(not Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))' "$file.partial"; then
+        mv "$file.partial" "$file"
+      else
+        echo "::error::Missing or invalid neutral scene capture: $name"
+        status=1
+      fi
+    done
+  done
   for name in light-library light-switch dark-library dark-switch; do
     file="captures/library/$name.png"
     if adb exec-out run-as "$pkg" cat "files/library-review/$name.png" > "$file.partial" 2> "$file.stderr" &&

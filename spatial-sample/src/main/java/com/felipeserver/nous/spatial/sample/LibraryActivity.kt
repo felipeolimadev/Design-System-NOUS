@@ -107,6 +107,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     }
     var destination by rememberSaveable { mutableStateOf("library") }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    var sceneId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf("all") }
     var settings by rememberSaveable { mutableStateOf(false) }
@@ -131,8 +132,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
         NousDestination("lab", "Laboratório", NousSymbols.Adjust)
     )
     SideEffect { updateBars(dark) }
-    BackHandler(!settings && (selected != null || destination != "library")) {
-        if (selected != null) detailId = null else destination = "library"
+    BackHandler(!settings && (selected != null || sceneId != null || destination != "library")) {
+        when { selected != null -> detailId = null; sceneId != null -> sceneId = null; else -> destination = "library" }
     }
     OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = dark,
         reduceTransparency = reduceTransparency, reduceMotion = reduceMotion) {
@@ -218,7 +219,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Column(Modifier.width(132.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) {
-                                    leaveSearch(); destination = item.id; detailId = null
+                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null
                                 }
                             }
                         }
@@ -226,7 +227,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 4.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.weight(1f)) {
-                                    leaveSearch(); destination = item.id; detailId = null
+                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null
                                 }
                             }
                         }
@@ -236,8 +237,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                     Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (selected != null) NousButton({ detailId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
-                            Text(if (selected != null) "Componentes" else "NOUS", Modifier.weight(1f),
+                            if (selected != null || sceneId != null) NousButton({ detailId = null; sceneId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
+                            Text(if (selected != null) "Componentes" else if (sceneId != null) "Exemplos" else "NOUS", Modifier.weight(1f),
                                 color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
                             NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))
                         }
@@ -254,12 +255,14 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                         Box(Modifier.weight(1f)) { detail() }
                                     } else detail()
                                 }
-                                "examples" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
-                                    verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    Text("Exemplos", style = MaterialTheme.typography.headlineLarge)
-                                    Text("Estudos anteriores", style = MaterialTheme.typography.titleMedium)
-                                    Text("Explore as composições existentes de leitura, escolha e precisão. As novas cenas neutras estão em preparação.", color = NousColors.Secondary)
-                                    NousButton({ context.startActivity(Intent(context, MainActivity::class.java)) }, Modifier.fillMaxWidth()) { Text("Abrir estudos anteriores") }
+                                "examples" -> if (sceneId == null) {
+                                    SampleSceneIndex(margin, { sceneId = it }) {
+                                        context.startActivity(Intent(context, MainActivity::class.java))
+                                    }
+                                } else {
+                                    holder.SaveableStateProvider("scene-" + sceneId) {
+                                        SampleScene(requireNotNull(sceneId), margin)
+                                    }
                                 }
                                 else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
                                     verticalArrangement = Arrangement.spacedBy(16.dp)) {

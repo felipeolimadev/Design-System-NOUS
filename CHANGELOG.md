@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s3-neutral-scenes-r29] [experiment/organic-spatial] **Design:** Introduz exemplos neutros de leitura, escolha e precisão no Sample candidato, preservando estudos anteriores e exigindo capturas reais.
 - [organic-s1-accessibility-tree-r28] [experiment/organic-spatial] **Correções:** Localiza alvos visíveis pela árvore nativa e rejeita diagnósticos falsos do gravador; preserva o teste de toque e retorno.
 - [organic-w2-switch-lab-r27] [experiment/organic-spatial] **Melhorias:** Acrescenta laboratório Compose dos interruptores com valor, habilitação, direção, movimento e restauração; validação real pendente.
 - [organic-s1-native-journey-r26] [experiment/organic-spatial] **Correções:** Separa a prova nativa de entrada e retorno do gravador, exporta diagnósticos e exige altura integral nas capturas da biblioteca.
