@@ -60,3 +60,12 @@
 @media(max-width:900px){.reference-hero{grid-template-columns:1fr}}
 @media(max-width:600px){header{gap:8px;padding:8px 12px}header div{gap:4px;flex-wrap:wrap;justify-content:flex-end}header button{padding-inline:9px;font-size:.8rem}.brand{font-size:1.3rem}.header-search{min-width:40px}.functional-grid,.destination-grid{grid-template-columns:1fr}.functional-group,.destination-card{padding:12px 4px}.reference-hero{padding-block:16px 24px}.functional-stage iframe{min-height:420px}}
 @media(max-width:760px){.shell>.nav-rail{padding-bottom:max(4px,env(safe-area-inset-bottom))}.shell>.nav-rail .rail-link{font-size:.68rem}.shell>#navigation{bottom:calc(64px + env(safe-area-inset-bottom));height:auto;max-height:none}main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}}
+
+/* A single modal context below 1000px; the docked desktop panel stays non-modal. */
+html.drawer-modal body{overflow:hidden}
+@media(max-width:999px){.shell>#navigation.open{overscroll-behavior:contain;overflow-y:auto}.shell>#navigation{max-height:calc(100dvh - var(--header-height) - 8px)}}
+@media(max-width:760px){.shell>#navigation{max-height:calc(100dvh - var(--header-height) - 64px - env(safe-area-inset-bottom));top:var(--header-height)}}
+
+/* Visibility must change immediately so the close control can receive keyboard focus. */
+@media(max-width:999px){.shell>#navigation{transition:transform .16s,opacity .16s}.shell>#navigation.open{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.shell>#navigation{transition:none}}

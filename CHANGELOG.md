@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-w3-navigation-r25] [experiment/organic-spatial] **Correções:** Melhora o foco do menu contextual, restaura busca e posição pelo histórico e acrescenta regressão Chromium em cinco larguras.
 - [organic-s1-ime-recorder-r24] [experiment/organic-spatial] **Correções:** Fecha o teclado ao navegar pela Biblioteca, elimina título redundante e valida a entrada/saída do modo contínuo pela activity e árvore de acessibilidade reais.
 - [organic-w1-functional-reference-r23] [experiment/organic-spatial] **Design:** Reorganiza a Reference em quatro destinos, introduz catálogo funcional e fichas por finalidade com demonstrações existentes e preserva links técnicos legados; validação visual pendente.
 - [organic-m02-integrate-approved-r19] [experiment/organic-spatial] **Design:** Integra o desenho consolidado de switches aprovado pelo proprietário, preservando as APIs e tornando obrigatórios os testes de acabamento e retorno háptico.
