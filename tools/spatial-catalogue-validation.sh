@@ -111,6 +111,22 @@ if [[ "$scope" == full || "$scope" == states ]]; then
   if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library/instrumentation.txt; then
     status=1
   fi
+  adb shell am force-stop "$pkg"
+  adb shell am instrument -w -r -e class "$pkg.RecorderJourneyTest" "$runner" 2>&1 |
+    tee captures/library/recorder-instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library/recorder-instrumentation.txt; then
+    status=1
+  fi
+  for name in recorder-entered recorder-returned recorder-failure; do
+    for extension in txt png; do
+      file="captures/library/$name.$extension"
+      if adb exec-out run-as "$pkg" cat "files/library-review/$name.$extension" > "$file.partial" 2>/dev/null; then
+        mv "$file.partial" "$file"
+      else
+        rm -f "$file.partial"
+      fi
+    done
+  done
   for name in light-library light-switch dark-library dark-switch; do
     file="captures/library/$name.png"
     if adb exec-out run-as "$pkg" cat "files/library-review/$name.png" > "$file.partial" 2> "$file.stderr" &&

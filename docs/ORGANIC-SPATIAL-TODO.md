@@ -4,11 +4,13 @@
 
 > **G00 · R22 — REVALIDATED.** Matriz 48909924960 em d697bf8 verde nas APIs 29/31/35; comparação de goldens e instrumentação passaram. Sem afirmar causa raiz isolada. Preservar gates e acabamento.
 
-> **W3 · R25 — CANDIDATE.** Regressão Chromium da navegação funcional em cinco larguras, foco modal, aliases, histórico, último item e overflow. Ver handoff R25. Runtime, zoom real, leitor, revisão visual e publicação ainda pendentes.
+> **W3 · R25 — CANDIDATE.** Chromium estático nas cinco larguras passou. Regressão Chromium da navegação funcional em cinco larguras, foco modal, aliases, histórico, último item e overflow. Ver handoff R25. Runtime, zoom real, leitor, revisão visual e publicação ainda pendentes.
 
 > **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
 
-> **S1/S2 · R24 — CANDIDATE.** R22 compilou e percorreu busca, alternância, tema, recriação e retorno; falhou ao consultar a raiz Compose da activity anterior depois de abrir a gravação. Quatro PNGs recuperados; detalhe claro com IME ainda visível. R24 fecha teclado na navegação, elimina título duplicado e testa a gravação por lifecycle e árvore de acessibilidade reais. Nova CI necessária; launcher legado preservado.
+> **S1/S2 · R26 — CANDIDATE.** R24 falhou na abertura da gravação; captura escura cortada pelo IME. Teste nativo separado do relógio Compose, diagnóstico real e gate de altura de bitmap. Nova CI necessária; launcher preservado.
+
+> **S1/S2 · R24 — HISTÓRICO.** R22 compilou e percorreu busca, alternância, tema, recriação e retorno; falhou ao consultar a raiz Compose da activity anterior depois de abrir a gravação. Quatro PNGs recuperados; detalhe claro com IME ainda visível. R24 fecha teclado na navegação, elimina título duplicado e testa a gravação por lifecycle e árvore de acessibilidade reais. Nova CI necessária; launcher legado preservado.
 
 > **Fila vigente pós-R19 · [NOUS-M3](NOUS-M3.md)** — G00 revalidado em d697bf8 (causa raiz ainda não isolada). Em seguida S1–S3 e W1–W3 com G32 como percurso de prova e ondas G01–G37. Criar os dez destinos ausentes, completar os demais e aplicar a matriz de movimento e materiais. A fila é transversal às tarefas históricas. As 165 tarefas abaixo são a linha de base original, sem recontagem automática. Nenhuma entrega deste plano está marcada como concluída.
 

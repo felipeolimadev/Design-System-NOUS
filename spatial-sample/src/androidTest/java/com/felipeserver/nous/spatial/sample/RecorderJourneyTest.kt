@@ -1,0 +1,105 @@
+package com.felipeserver.nous.spatial.sample
+
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Independent real-clock journey: no Compose test clock or root registry crosses
+ * activities. A native tap must open the recorder; native Back must return. */
+@RunWith(AndroidJUnit4::class)
+class RecorderJourneyTest {
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    private val automation get() = instrumentation.uiAutomation
+    private val directory get() = File(instrumentation.targetContext.filesDir, "library-review").apply { mkdirs() }
+
+    private fun activities(): String {
+        var result = ""
+        instrumentation.runOnMainSync {
+            result = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .joinToString { "${it.javaClass.simpleName}:focus=${it.hasWindowFocus()}" }
+        }
+        return result
+    }
+
+    private fun visibleText(label: String): AccessibilityNodeInfo? {
+        val root = automation.rootInActiveWindow ?: return null
+        if (root.packageName?.toString() != instrumentation.targetContext.packageName) return null
+        return root.findAccessibilityNodeInfosByText(label)
+            .firstOrNull { it.isVisibleToUser && it.text?.toString() == label }
+    }
+
+    private fun await(label: String, condition: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + 20_000
+        while (SystemClock.uptimeMillis() < deadline) {
+            instrumentation.waitForIdleSync()
+            if (condition()) return
+            SystemClock.sleep(150)
+        }
+        throw AssertionError("$label; activities=${activities()}; root=${automation.rootInActiveWindow?.packageName}")
+    }
+
+    private fun tap(label: String) {
+        await("Visible target: $label") { visibleText(label) != null }
+        val bounds = Rect()
+        checkNotNull(visibleText(label)).getBoundsInScreen(bounds)
+        check(!bounds.isEmpty)
+        val now = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(now, SystemClock.uptimeMillis(), action,
+                bounds.exactCenterX(), bounds.exactCenterY(), 0)
+            try {
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue("Native touch injected", automation.injectInputEvent(event, true))
+            } finally { event.recycle() }
+        }
+    }
+
+    private fun diagnostic(name: String) {
+        val root = automation.rootInActiveWindow
+        val lines = mutableListOf("resumed=${activities()}", "root=${root?.packageName}")
+        fun visit(node: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 12 || lines.size > 500) return
+            lines += "${" ".repeat(depth)}${node.className} text=${node.text} desc=${node.contentDescription} visible=${node.isVisibleToUser}"
+            for (i in 0 until node.childCount) node.getChild(i)?.let { visit(it, depth + 1) }
+        }
+        root?.let { visit(it, 0) }
+        File(directory, "$name.txt").writeText(lines.joinToString("\n"))
+        automation.takeScreenshot()?.let { bitmap ->
+            File(directory, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    @Test fun nativeRecorderRoundTrip() {
+        ActivityScenario.launch(LibraryActivity::class.java).use {
+            try {
+                await("Library focused") { activities().contains("LibraryActivity:focus=true") }
+                tap("Laboratório")
+                tap("Abrir gravação contínua")
+                await("Recorder focused with real title") {
+                    activities().contains("ContinuousCatalogueActivity:focus=true") && visibleText("NOUS / CATÁLOGO") != null
+                }
+                diagnostic("recorder-entered")
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                await("Library restored to Lab") {
+                    activities().contains("LibraryActivity:focus=true") && visibleText("Abrir gravação contínua") != null
+                }
+                diagnostic("recorder-returned")
+            } catch (failure: Throwable) {
+                diagnostic("recorder-failure")
+                throw failure
+            }
+        }
+    }
+}
