@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v03-select-recess-menu-origin-r92] [experiment/organic-spatial] **Melhorias:** Dá um plano próprio ao campo Select e acrescenta folga de origem e tratamento de Escape ao menu.
 - [organic-v07-control-reference-r91] [experiment/organic-spatial] **Documentação:** Atualiza as fichas G30 e G32 com as provas e o comportamento atual dos controles.
 - [organic-v01-display-glyph-evidence-r90] [experiment/organic-spatial] **Correções:** Retira a composição extra da legenda e acrescenta um recorte nativo comparável ao do Compose.
 - [organic-v06-independent-recording-r89] [experiment/organic-spatial] **Melhorias:** Disponibiliza a gravação em emulador do APK normal em uma execução independente.

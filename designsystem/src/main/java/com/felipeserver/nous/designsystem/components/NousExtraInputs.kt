@@ -27,15 +27,16 @@ fun NousSelectField(label: String, options: List<Pair<String, String>>, selected
     Box(modifier) {
         NousTactileAction(
             onClick = { open = true }, modifier = Modifier.fillMaxWidth(), enabled = enabled,
-            base = palette.surface, foreground = palette.ink, shape = NousShapes.control,
-            outlined = true, raised = false,
+            base = palette.muted, foreground = palette.ink, shape = NousShapes.control,
+            raised = false,
         ) {
             Row(Modifier.fillMaxWidth().padding(vertical = NousSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
                 Column(Modifier.weight(1f)) {
                     Text(label, style = if (selected == null) MaterialTheme.typography.bodyMedium
-                        else MaterialTheme.typography.labelMedium)
+                        else MaterialTheme.typography.labelMedium,
+                        color = if (enabled && selected != null) palette.secondary else LocalContentColor.current)
                     if (selected != null) Text(selected, style = MaterialTheme.typography.bodyMedium)
                 }
                 Icon(NousSymbols.ChevronDown, null, Modifier.size(20.dp))

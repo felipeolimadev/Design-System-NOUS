@@ -8,6 +8,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
 
@@ -32,9 +38,22 @@ fun NousOptionSurface(selected: Boolean, onClick: () -> Unit, modifier: Modifier
 @Composable
 fun NousDropdownMenu(expanded: Boolean, onDismissRequest: () -> Unit, modifier: Modifier = Modifier,
                      content: @Composable ColumnScope.() -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest, modifier = modifier,
-        shape = NousShapes.menu, containerColor = NousColors.Surface, border = BorderStroke(1.dp, NousColors.Border),
-        tonalElevation = 0.dp, shadowElevation = NousElevation.floating, content = content)
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier.onPreviewKeyEvent { event ->
+            if (event.key != Key.Escape) return@onPreviewKeyEvent false
+            if (event.type == KeyEventType.KeyUp) onDismissRequest()
+            true
+        },
+        offset = DpOffset(0.dp, 4.dp),
+        shape = NousShapes.menu,
+        containerColor = NousColors.Surface,
+        border = BorderStroke(1.dp, NousColors.Border),
+        tonalElevation = 0.dp,
+        shadowElevation = NousElevation.floating,
+        content = content,
+    )
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

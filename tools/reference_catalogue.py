@@ -109,6 +109,15 @@ fun NotificationPreference() {
     )
 }"""
         result += '<section id="usage"><h2>Uso</h2><p>Use para alternar uma preferência binária com efeito imediato. Mantenha o rótulo junto ao controle; não dependa apenas da cor.</p><p>Evite para executar comandos, escolher várias opções ou confirmar formulários.</p><p>O contato aparece no disco. O trilho mede 54 × 32 dp, o disco mede 26 dp e o alvo isolado tem pelo menos 80 × 48 dp. O sinal acompanha a posição do disco. Com movimento reduzido, disco e sinal trocam juntos.</p></section><section id="implementation"><h2>Implementação</h2><p>O estado pertence ao chamador.</p><pre><code id="switch-code">' + e(snippet) + '</code></pre><button type="button" data-copy="switch-code">Copiar Kotlin</button> <span id="copy-status" class="meta" role="status"></span></section><section id="accessibility"><h2>Acessibilidade</h2><p>Preserve papel de switch, estado binário, indisponibilidade e rótulo. O foco por teclado aparece ao redor do trilho. O <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48994941378">contrato Android da R68</a> passou nas APIs 29, 31 e 35. A paridade de teclado e leitor de tela Web ainda está em revisão. A confirmação háptica depende do Android.</p></section>'
+    elif item["id"] == "G27":
+        result += (
+            '<section id="usage"><h2>Uso</h2><p>Use o menu para ações próximas à âncora. '
+            'Para um valor persistente, use o campo com rótulo, valor atual e seta.</p></section>'
+            '<section id="implementation"><h2>Implementação</h2><p>A janela opaca mantém uma folga '
+            'de 4 dp em relação à âncora. O campo e o menu compartilham a mesma janela e os mesmos itens de escolha.</p></section>'
+            '<section id="accessibility"><h2>Acessibilidade</h2><p>Preserve o rótulo da âncora e deixe o conteúdo '
+            'rolar quando necessário. Teste o fechamento por Escape e a volta de foco à origem.</p></section>'
+        )
     elif item["id"] == "G30":
         result += (
             '<section id="usage"><h2>Uso</h2><p>Ajuste um valor, um intervalo ou uma medida por passos. '

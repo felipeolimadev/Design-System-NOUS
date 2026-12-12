@@ -495,3 +495,8 @@ A [R84](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/490142
 ## R91 · V02/V07 · Evidência do contorno e atualização da Reference
 
 A [R85](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014367492) passou nas APIs 29, 31 e 35. Comparação das capturas do artefato API35 16634890027 com a R68 mostra linhas externas mais leves em B/C, principalmente no botão em fundo escuro. O ganho de profundidade entre Direcional e Satin ainda é pequeno nas duas peças a 1×. O novo desenho segue em estudo. A ficha G30 da Reference liga a comparação e descreve o valor controlado e a semântica. G32 documenta o sinal ligado à posição e a troca conjunta em modo reduzido. O runtime segue compartilhado. Nenhuma mudança de maturidade.
+
+
+## R92 · V03 · Distinguir o campo de uma ação
+
+Na captura do Laboratório da R79, todos os campos tinham borda de alto contraste e o mesmo peso. O seletor compartilhado passa a usar o plano opaco rebaixado, rótulo secundário e valor em tinta. Mantém a seta, o papel de botão, o estado desabilitado e o foco do mecanismo compartilhado. O menu acrescenta folga de 4 dp, com a janela reutilizando o cálculo de limites, rolagem e orientação da biblioteca Compose. Escape no conteúdo solicita o mesmo fechamento usado por Voltar. A ficha G27 da Reference acompanha e preserva o exemplo runtime. Verificar em claro/escuro, 200%, RTL e entrada de teclado nativa antes de fechar V03.

@@ -300,7 +300,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Alinhar à âncora, fundo sólido, coluna reservada para marca, texto e atalho opcional. Usar grupos e separadores com economia. Select é campo com menu. Transformação da âncora é acabamento opcional.
 - **Interação.** Reposicionar no espaço útil antes de recortar. Limitar altura e permitir rolagem. Setas percorrem opções, Enter confirma e Escape retorna à origem. Manter seleção e destaque de foco distintos.
-- **Acabamento R61.** Menu sólido, pivô na borda útil mais próxima e sombra sem corte. Testar âncora na última linha com teclado aberto. Ver V03.
+- **Acabamento R61.** Menu sólido, pivô na borda útil mais próxima e sombra sem corte. A R92 usa folga de 4 dp na origem. O campo Select usa um plano rebaixado, com rótulo de apoio, valor e seta. Testar âncora na última linha com teclado aberto. Ver V03.
 - **Prova.** Abrir nos quatro cantos, com teclado, RTL, janela baixa e vinte opções. A última deve estar acessível. Clique externo não ativa opção.
 
 ### G28 · [Radio button](https://m3.material.io/components/radio-button/overview)
