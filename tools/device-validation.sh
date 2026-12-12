@@ -35,8 +35,8 @@ done
 # Native M02 comparison stays separate from historical editorial goldens.
 mkdir -p captures/switches
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.SwitchVisualFixtureTest "$runner" | tee captures/switches/instrumentation.txt
-grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/switches/instrumentation.txt
-for theme in light dark; do
+grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/switches/instrumentation.txt
+for theme in light dark rtl-custom; do
   for id in standalone settings tactile; do
     name="switch-$theme-$id"
     tmp="captures/switches/$name.png.partial"

@@ -21,6 +21,7 @@ REQUIRED = {
     PREFIX + "SwitchContractTest.darkRtlLargeTextReducedMotionContract",
     PREFIX + "SwitchVisualFixtureTest.light",
     PREFIX + "SwitchVisualFixtureTest.dark",
+    PREFIX + "SwitchVisualFixtureTest.rtlLargeTextCustomPalette",
     PREFIX + "VisualFixtureTest.dark",
     PREFIX + "VisualFixtureTest.light",
 }

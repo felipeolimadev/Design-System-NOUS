@@ -7,6 +7,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -44,13 +50,29 @@ class SwitchVisualFixtureTest {
             verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 
-    private fun capture(dark: Boolean, theme: String) {
+    private fun capture(dark: Boolean, theme: String, stress: Boolean = false) {
+        val specimens = if (stress) listOf(
+            Triple("Sincronização automática de preferências", false, true),
+            Triple("Preferência indisponível", true, false)
+        ) else states
         compose.setContent {
             OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = dark,
                 reduceTransparency = true, reduceMotion = true) {
+                val density = LocalDensity.current
+                val direction = LocalLayoutDirection.current
+                val palette = NousColors.current
+                val fixturePalette = if (stress) palette.copy(
+                    surface = Color(0xFF787878), muted = Color(0xFF797979),
+                    olive = Color(0xFF767676)
+                ) else palette
+                CompositionLocalProvider(
+                    LocalNousPalette provides fixturePalette,
+                    LocalDensity provides if (stress) Density(density.density, 2f) else density,
+                    LocalLayoutDirection provides if (stress) LayoutDirection.Rtl else direction
+                ) {
                 Column(Modifier.width(320.dp).verticalScroll(rememberScrollState())) {
                     Group("standalone") {
-                        states.forEach { (title, checked, enabled) ->
+                        specimens.forEach { (title, checked, enabled) ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(title, Modifier.weight(1f), color = NousColors.Ink)
                                 NousSwitch(checked, {}, enabled = enabled)
@@ -58,15 +80,16 @@ class SwitchVisualFixtureTest {
                         }
                     }
                     Group("settings") {
-                        states.forEach { (title, checked, enabled) ->
+                        specimens.forEach { (title, checked, enabled) ->
                             NousSettingsSwitch(title, "Preferência de exemplo", checked, {}, enabled = enabled)
                         }
                     }
                     Group("tactile") {
-                        states.forEach { (title, checked, enabled) ->
+                        specimens.forEach { (title, checked, enabled) ->
                             SpatialTactileSwitch(title, "Preferência de exemplo", checked, {}, enabled = enabled)
                         }
                     }
+                }
                 }
             }
         }
@@ -92,4 +115,5 @@ class SwitchVisualFixtureTest {
 
     @Test fun light() = capture(false, "light")
     @Test fun dark() = capture(true, "dark")
+    @Test fun rtlLargeTextCustomPalette() = capture(false, "rtl-custom", stress = true)
 }

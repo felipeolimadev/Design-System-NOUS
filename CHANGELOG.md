@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-m02-disabled-rtl-r17] [experiment/organic-spatial] **Design:** Harmoniza a legenda indisponível no candidato e acrescenta revisão nativa RTL com fonte ampliada e paleta adversa.
 - [organic-m02-tonal-thumb-r16] [experiment/organic-spatial] **Design:** Refina o candidato de switch desligado com contraste tonal no disco, evitando contornos concêntricos desnecessários.
 - [organic-m01-interruption-audit-r15] [experiment/organic-spatial] **Correções:** Audita as interrupções da seleção e exige evidência distinta da resposta tátil, sem relaxar os gates anteriores.
 - [organic-m02-haptic-fixture-r14] [experiment/organic-spatial] **Correções:** Isola o despacho háptico no teste do candidato e reconhece corretamente opções já selecionadas no Android.
