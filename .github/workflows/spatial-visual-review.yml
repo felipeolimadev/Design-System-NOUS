@@ -58,11 +58,17 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_p0_mineral_candidates.py'
           python3 tools/generate_mineral_specimens.py --check
           python3 -m unittest discover -s tools -p 'test_p0_decoded_motion.py'
-          if ! command -v ffprobe >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends ffmpeg
+          if [[ "${{ inputs.scope }}" == full || "${{ inputs.scope }}" == states ]]; then
+            if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+              # Use the runner's signed Ubuntu archive only. Unrelated vendor
+              # repositories must not prevent installing the video tools.
+              test -s /etc/apt/sources.list.d/ubuntu.sources
+              sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update -qq
+              sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- install -y --no-install-recommends ffmpeg
+            fi
+            ffprobe -version | head -n 1
+            ffmpeg -version | head -n 1
           fi
-          ffprobe -version | head -n 1
           bash -n tools/spatial-review.sh
           bash -n tools/spatial-shader-validation.sh
           bash -n tools/spatial-catalogue-validation.sh

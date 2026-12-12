@@ -28,6 +28,8 @@
 
 > **S3 · R51 — CANDIDATE.** Instalação real sem -r e prova de interrupção Home/retorno, launcher legado confirmado pelo package manager. CI pendente.
 
+> **S3 · R53 — CANDIDATE.** R52 não chegou ao Android: apt HTTP403 em fonte Microsoft não relacionada. FFmpeg restrito aos scopes de vídeo e fonte Ubuntu assinada; reexecutar AX.
+
 > **S3 · R52 — CANDIDATE.** R50 matriz 7/7, foco AX recusado na primeira ação. Solicita exploração por toque na sessão temporária, exige configuração efetiva e restaura flags; nova CI necessária.
 
 > **S3 · R50 — HISTÓRICO.** Ações e foco do provedor nativo de acessibilidade, quatro PNGs/árvores exigidos. CI pendente; TalkBack humano separado.

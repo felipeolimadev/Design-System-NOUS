@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-ci-video-scope-r53] [experiment/organic-spatial] **Correções:** Restringe a preparação do FFmpeg aos escopos que gravam vídeo, sem depender de repositórios de terceiros.
 - [organic-s3-ax-session-r52] [experiment/organic-spatial] **Correções:** Prepara a sessão de exploração por toque para validar foco de acessibilidade e preserva o diagnóstico de configuração.
 - [organic-s3-clean-install-interruption-r51] [experiment/organic-spatial] **Melhorias:** Exige instalação limpa do APK e verifica a preservação da ficha após interrupção pelo Home.
 - [organic-s3-native-ax-actions-r50] [experiment/organic-spatial] **Melhorias:** Exercita as ações do provedor nativo de acessibilidade da biblioteca e verifica estados e rótulos do interruptor.
