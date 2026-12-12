@@ -10,7 +10,7 @@
 
 > **W3 · R25 — CANDIDATE.** Chromium estático e CI 48913365698 com Wasm e shaders passaram nas cinco larguras. Regressão Chromium da navegação funcional em cinco larguras, foco modal, aliases, histórico, último item e overflow. Ver handoff R25. Runtime, zoom real, leitor, revisão visual e publicação ainda pendentes.
 
-> **W2 · R33 — CANDIDATE.** Evidência R31 mostra UI ligada após toque, atributo desatualizado. Leitura de snapshot em composição e verificação de sessionStorage; CI pendente. Shaders 10/10 por tema e fallback passaram.
+> **W2 · R33/R35 — FUNCTIONAL REVIEW.** CI 48917726372 e 48918318725 verdes: três variantes G32 em 390/880 px, persistência, disabled e reset. Sem aceite visual, teclado/leitor de tela ou promoção de maturidade. Evidência R31 mostra UI ligada após toque, atributo desatualizado. Leitura de snapshot em composição e verificação de sessionStorage; CI pendente. Shaders 10/10 por tema e fallback passaram.
 
 > **W2 · R31 — HISTÓRICO.** CI db6c607 compilou Wasm, falhou no primeiro toque G32. Diagnóstico de hit-test, frame e coordenadas; preservação de distribuição mesmo em falha. Nova prova pendente.
 
@@ -19,6 +19,8 @@
 > **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
 
 > **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
+
+> **S1/S2 · R36 — CANDIDATE.** R34/R35 bloqueadas por chamada inexistente onNodeWith; corrigida para onNode, reexecutar ambos os scopes.
 
 > **S1/S2 · R34 — CANDIDATE.** Matriz real de sete configurações com 28 capturas, busca/tema/estado/retorno, alvos não cortados e restauração obrigatória de configurações. CI pendente; launcher preservado.
 

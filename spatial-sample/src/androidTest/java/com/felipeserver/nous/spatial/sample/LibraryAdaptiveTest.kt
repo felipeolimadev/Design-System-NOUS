@@ -62,7 +62,7 @@ class LibraryAdaptiveTest {
         ui.onNodeWithTag("library-settings").performClick()
         ui.onNodeWithText("Claro", substring = false).performScrollTo().performClick()
         if (args.getString("rtl") == "true") {
-            ui.onNodeWith(hasAnyAncestor(hasTestTag("library-direction")) and hasClickAction())
+            ui.onNode(hasAnyAncestor(hasTestTag("library-direction")) and hasClickAction())
                 .performScrollTo().performClick()
             ui.onNodeWithText("RTL", substring = false).performClick()
         }
