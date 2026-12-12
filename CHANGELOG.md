@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s2-edge-menu-r43] [experiment/organic-spatial] **Melhorias:** Demonstra menu ancorado real na ficha G27 e verifica seleção, fechamento nativo e retorno à busca.
 - [organic-s1-font-delivery-r42] [experiment/organic-spatial] **Correções:** Alinha o teste de paisagem à regra adaptativa e aguarda a entrega da fonte real antes e depois de recriar a activity.
 - [organic-s1-rotation-contract-r41] [experiment/organic-spatial] **Melhorias:** Verifica mudança real de orientação durante o detalhe e contrato instalado de launcher único e rotas explícitas.
 - [organic-s1-matrix-isolation-r40] [experiment/organic-spatial] **Correções:** Isola configuração de paisagem e estabiliza a activity e o teclado antes da prova de layout.

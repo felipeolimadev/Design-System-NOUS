@@ -196,6 +196,24 @@ if [[ "$scope" == full || "$scope" == states ]]; then
       fi
     done
   done
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/menu-journey
+  adb shell am instrument -w -r -e class "$pkg.LibraryMenuJourneyTest" "$runner" 2>&1 |
+    tee captures/menu-journey/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/menu-journey/instrumentation.txt; then
+    status=1
+  fi
+  for name in light-menu-open light-menu-selected dark-menu-open dark-menu-closed; do
+    file="captures/menu-journey/$name.png"
+    if adb exec-out run-as "$pkg" cat "files/menu-journey-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(not Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))' "$file.partial"; then
+      mv "$file.partial" "$file"
+    else
+      echo "::error::Missing or invalid G27 menu capture: $name"
+      rm -f "$file.partial"
+      status=1
+    fi
+  done
   for name in light-library light-switch dark-library dark-switch; do
     file="captures/library/$name.png"
     if adb exec-out run-as "$pkg" cat "files/library-review/$name.png" > "$file.partial" 2> "$file.stderr" &&

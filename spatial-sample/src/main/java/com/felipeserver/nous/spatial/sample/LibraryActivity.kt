@@ -326,6 +326,9 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
     var enabled by rememberSaveable { mutableStateOf(true) }
     var checked by rememberSaveable { mutableStateOf(false) }
     var reset by rememberSaveable { mutableIntStateOf(0) }
+    var menuAction by rememberSaveable { mutableStateOf<String?>(null) }
+    var menuOpen by remember(variant, reset) { mutableStateOf(false) }
+    val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
     val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy
     val matching = specimens.filter { it.component == variant && it.dark == dark }
     var axisIndex by rememberSaveable(variant) { mutableIntStateOf(0) }
@@ -347,6 +350,23 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
                 }
                 "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { checked = it }, enabled = enabled)
                 else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { checked = it }, enabled = enabled)
+            } else if (edgeMenu) {
+                // A real popup attached to the trailing edge, never an inline
+                // picture of a menu. The selected action belongs to the sample.
+                Text("Ações da nota", style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+                Box(Modifier.fillMaxWidth()) {
+                    Box(Modifier.align(Alignment.CenterEnd)) {
+                        NousIconButton(NousSymbols.More, "Abrir menu de ações", { menuOpen = true },
+                            Modifier.testTag("library-edge-menu-anchor"))
+                        NousDropdownMenu(menuOpen, { menuOpen = false }) {
+                            listOf("Marcar para ler", "Copiar referência", "Arquivar").forEach { action ->
+                                DropdownMenuItem(text = { Text(action) }, onClick = { menuAction = action; menuOpen = false })
+                            }
+                        }
+                    }
+                }
+                Text(menuAction?.let { "Última ação: " + it } ?: "Nenhuma ação selecionada",
+                    color = NousColors.Secondary, modifier = Modifier.testTag("library-menu-feedback"))
             } else if (specimen != null) {
                 key(specimen.id, reset) { CatalogueSpecimen(specimen) }
                 Text("Espécime legado · não representa a ficha consolidada", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
@@ -358,11 +378,11 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
             NousSettingsSwitch("Ligado", null, checked, { checked = it })
             NousSettingsSwitch("Habilitado", null, enabled, { enabled = it })
             Text(if (checked) "Estado atual: ligado" else "Estado atual: desligado", color = NousColors.Secondary)
-        } else if (matching.isNotEmpty()) {
+        } else if (!edgeMenu && matching.isNotEmpty()) {
             NousSelectField("Estado de referência", matching.mapIndexed { index, item -> index.toString() to item.label },
                 axisIndex.toString(), { axisIndex = it.toInt() }, Modifier.fillMaxWidth())
         }
-        NousButton({ checked = false; enabled = true; variant = entry.example.orEmpty(); axisIndex = 0; reset++ },
+        NousButton({ checked = false; enabled = true; variant = entry.example.orEmpty(); axisIndex = 0; menuAction = null; menuOpen = false; reset++ },
             Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Restaurar") }
         Text("Uso", style = MaterialTheme.typography.titleMedium)
         Text(entry.purpose)
