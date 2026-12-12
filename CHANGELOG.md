@@ -227,3 +227,4 @@
 - [organic-v03-select-field-r77] [experiment/organic-spatial] **Design:** Os seletores mostram um rótulo persistente, o valor alinhado ao início e a seta de abertura.
 - [organic-v06-material-lab-r78] [experiment/organic-spatial] **Design:** O laboratório abre com a amostra de material. É possível alternar família, acabamento e qualidade, rolar texto no fundo e consultar o modo de renderização nos detalhes.
 - [organic-v03-select-field-dp-r79] [experiment/organic-spatial] **Correções:** Corrige a compilação da seta do seletor na biblioteca Android e na Reference.
+- [organic-v01-segment-clock-r80] [experiment/organic-spatial] **Design:** O estudo de segmentos concentra o toque na cápsula. A versão tátil comprime a face, e a legenda é desenhada em uma camada independente.

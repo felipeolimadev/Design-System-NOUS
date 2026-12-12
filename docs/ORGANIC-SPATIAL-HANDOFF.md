@@ -437,3 +437,7 @@ Base 3e07b99. A comparação de materiais mantém as doze receitas e propõe nav
 ## R79 · V03 · Compilar a seta do seletor
 
 A [R78](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49012884984) parou antes do emulador. Faltava a importação de `dp` no tamanho da seta de abertura em `NousExtraInputs.kt`. A R79 corrige a importação canônica, usada pelo Android e pelo bridge Wasm. Capturas da R78 não foram produzidas nessa tentativa. Changelog organic-v03-select-field-dp-r79.
+
+## R80 · V01 · Isolar o contato e os glifos dos segmentos
+
+Base 07d91be. O artefato 16625692913 da [R63](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48993666803) mostrou 217 pixels de Lidos variando até 3/255 após selecionar Salvos, no mesmo retângulo dos glifos visto na R14. O cancelamento restaurou exatamente o quadro, mas a comparação da pressão B/C não demonstrou diferença suficiente. A origem anterior da rasterização segue indeterminada. O candidato grava as legendas em camada estável e desenha contato na cápsula de cada segmento. A é imediata, B varia a tonalidade e C acrescenta compressão de até 1 dp. O destino semântico é imediato e cada célula conserva sua fração em uma interrupção. O teste de A agora exige mudança dentro da face e margem invariável. O escopo manual contact roda as mesmas auditorias exatas numa revisão independente, sem dispensar nenhuma prova de full. Changelog organic-v01-segment-clock-r80.

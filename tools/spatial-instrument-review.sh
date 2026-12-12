@@ -2,7 +2,7 @@
 set -euo pipefail
 # Disposable emulator, same app and instrumentation APKs as full review.
 scope="${1:-instruments}"
-case "$scope" in instruments|overlays|states|focus|accessibility) ;; *) echo "Invalid focused scope" >&2; exit 2 ;; esac
+case "$scope" in instruments|overlays|states|focus|accessibility|contact) ;; *) echo "Invalid focused scope" >&2; exit 2 ;; esac
 pkg=com.felipeserver.nous.spatial.sample
 mkdir -p captures
 app="$(find spatial-sample/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
@@ -19,4 +19,8 @@ adb shell wm density >> captures/device.txt
 adb shell getprop ro.build.version.sdk >> captures/device.txt
 adb shell settings get system font_scale >> captures/device.txt
 printf 'SHA=%s\nScope=%s\n' "${GITHUB_SHA:-unknown}" "$scope" > captures/provenance.txt
-bash tools/spatial-catalogue-validation.sh "$runner" "$scope"
+if [[ "$scope" == contact ]]; then
+  bash tools/spatial-clock-review.sh "$runner"
+else
+  bash tools/spatial-catalogue-validation.sh "$runner" "$scope"
+fi

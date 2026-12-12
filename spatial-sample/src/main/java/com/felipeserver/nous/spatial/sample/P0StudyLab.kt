@@ -1,12 +1,15 @@
 package com.felipeserver.nous.spatial.sample
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
@@ -17,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -309,28 +313,7 @@ private fun FoundationStateSpecimen(variant: Int) {
 private fun LivingSelectionStudy(variant: Int) {
     val choices = listOf("all" to "Todos", "read" to "Lidos", "saved" to "Salvos")
     var selected by rememberSaveable { mutableIntStateOf(0) }
-    val reduced = LocalReduceMotion.current
-    val roles = LocalSpatialRoleProfile.current
     val sources = remember { List(choices.size) { MutableInteractionSource() } }
-    val allPressed by sources[0].collectIsPressedAsState()
-    val readPressed by sources[1].collectIsPressedAsState()
-    val savedPressed by sources[2].collectIsPressedAsState()
-    // A press on another option must not deform the current selection.
-    val pressed = when (selected) { 0 -> allPressed; 1 -> readPressed; else -> savedPressed }
-    // A distant selection must never illuminate a third option in transit.
-    val reveal = remember { Animatable(1f) }
-    var lastChoice by remember { mutableIntStateOf(selected) }
-    LaunchedEffect(selected, reduced, variant) {
-        val changed = selected != lastChoice
-        lastChoice = selected
-        if (changed && !reduced && variant != 0) {
-            reveal.snapTo(.82f)
-            reveal.animateTo(1f, tween(roles.duration(SpatialMotionPhase.Transition), easing = NousMotion.easing))
-        } else reveal.snapTo(1f)
-    }
-    val scale by animateFloatAsState(if (!reduced && variant == 2 && pressed) 1.06f else 1f,
-        animationSpec = if (reduced || variant != 2) snap() else
-            tween(roles.duration(SpatialMotionPhase.Feedback), easing = NousMotion.easing), label = "P0 selection press")
     val shape = SpatialGeometry.capsule
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Seleção por tarefa", style = MaterialTheme.typography.titleMedium)
@@ -340,11 +323,11 @@ private fun LivingSelectionStudy(variant: Int) {
                 Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     choices.forEachIndexed { index, (id, label) ->
                         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .background(if (selected == index) NousColors.OliveSoft else NousColors.Surface, shape)
+                            .background(NousColors.Surface, shape)
                             .selectable(selected = selected == index, interactionSource = sources[index],
                                 indication = null, role = Role.RadioButton, onClick = { selected = index })
                             .testTag("p0-living-choice-$id"), contentAlignment = Alignment.CenterStart) {
-                            Box(Modifier.matchParentSize().sampleContactFace(sources[index], shape))
+                            ContactStudyFace(selected == index, variant, sources[index], Modifier.matchParentSize())
                             Text(if (selected == index) "✓ $label" else label,
                                 Modifier.padding(8.dp), color = NousColors.Ink)
                         }
@@ -360,26 +343,8 @@ private fun LivingSelectionStudy(variant: Int) {
                                     onClick = { selected = index })
                                 .testTag("p0-living-choice-$id").padding(horizontal = 4.dp),
                                 contentAlignment = Alignment.Center) {
-                                // Keep one draw node in every cell, selected or not.
-                                // Draw the pigment directly instead of adding/removing a
-                                // transformed graphics layer beside the labels.
-                                val pigment = NousColors.OliveSoft
-                                Canvas(Modifier.matchParentSize().padding(vertical = 4.dp)) {
-                                    if (selected == index) {
-                                        val w = (size.width * reveal.value * scale).coerceIn(0f, size.width)
-                                        val h = (size.height * (2f - scale)).coerceIn(0f, size.height)
-                                        if (w > 0f && h > 0f) {
-                                            drawRoundRect(
-                                                color = pigment,
-                                                topLeft = Offset((size.width - w) / 2f, (size.height - h) / 2f),
-                                                size = Size(w, h),
-                                                cornerRadius = CornerRadius(minOf(w, h) / 2f)
-                                            )
-                                        }
-                                    }
-                                }
-                                Box(Modifier.matchParentSize().padding(vertical = 4.dp)
-                                    .sampleContactFace(sources[index], shape))
+                                ContactStudyFace(selected == index, variant, sources[index],
+                                    Modifier.matchParentSize().padding(vertical = 4.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(16.dp)) {
                                         if (selected == index) Icon(
@@ -387,8 +352,9 @@ private fun LivingSelectionStudy(variant: Int) {
                                             null, Modifier.fillMaxSize(), tint = NousColors.Olive)
                                     }
                                     Spacer(Modifier.width(4.dp))
-                                    Text(label, color = NousColors.Ink, style = MaterialTheme.typography.labelLarge,
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                    // Record static glyphs independently of the face below them.
+                                    Text(label, Modifier.graphicsLayer(), color = NousColors.Ink,
+                                        style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                     // Reserve the same optical space after the text as before it.
                                     // The check belongs to the selected cell, not to the label's center.
                                     Spacer(Modifier.width(4.dp))
@@ -402,5 +368,51 @@ private fun LivingSelectionStudy(variant: Int) {
         }
         Text("Indicador opaco · estado e rótulos preservados", color = NousColors.Secondary,
             style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+
+private val StudyPressEasing = CubicBezierEasing(.20f, 0f, 0f, 1f)
+
+@Composable
+private fun ContactStudyFace(selected: Boolean, variant: Int,
+    source: MutableInteractionSource, modifier: Modifier) {
+    val pressed by source.collectIsPressedAsState()
+    val focused by source.collectIsFocusedAsState()
+    val reduced = LocalReduceMotion.current
+    val roles = LocalSpatialRoleProfile.current
+    val contact = animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = when {
+            variant == 0 || reduced -> snap()
+            pressed -> tween(90, easing = StudyPressEasing)
+            else -> spring(dampingRatio = 1f, stiffness = 900f)
+        },
+        label = "NOUS study contact",
+    )
+    val selection = animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = if (variant == 0 || reduced) snap()
+            else tween(roles.duration(SpatialMotionPhase.Transition), easing = NousMotion.easing),
+        label = "NOUS study selection",
+    )
+    val pigment = NousColors.OliveSoft
+    val ink = NousColors.Ink
+    val shape = SpatialGeometry.capsule
+    Canvas(modifier.then(if (focused) Modifier.border(2.dp, NousColors.Secondary, shape) else Modifier)) {
+        val depth = contact.value
+        val inset = if (variant == 2 && !reduced) 1.dp.toPx() * depth else 0f
+        val width = (size.width * (.82f + .18f * selection.value) - inset * 2).coerceAtLeast(0f)
+        val height = (size.height - inset * 2).coerceAtLeast(0f)
+        if (width > 0f && height > 0f) {
+            val position = Offset((size.width - width) / 2, (size.height - height) / 2)
+            val face = Size(width, height)
+            val corner = CornerRadius(minOf(width, height) / 2f)
+            if (selected) drawRoundRect(pigment, position, face, corner)
+            if (depth > 0f) {
+                val strength = if (variant == 2) .10f else .05f
+                drawRoundRect(ink.copy(alpha = depth * strength), position, face, corner)
+            }
+        }
     }
 }

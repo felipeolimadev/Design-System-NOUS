@@ -14,7 +14,7 @@ record_motion() {
     fi
 }
 case "${1:-full}" in
-  instruments|overlays|states|focus|accessibility)
+  instruments|overlays|states|focus|accessibility|contact)
     bash tools/spatial-instrument-review.sh "$1"
     ;;
   full-captures)

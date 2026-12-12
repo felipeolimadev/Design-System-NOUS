@@ -1,6 +1,8 @@
 package com.felipeserver.nous.spatial.sample
 
 import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.ViewConfiguration
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -50,21 +52,59 @@ class LivingSelectionClockTest {
             (ui.mainClock.currentTime - start).toString())
     }
 
+    private fun holdChoice(id: String) {
+        choice(id).performTouchInput { down(center) }
+        // Native clickable inside a scroll container waits through the tap
+        // timeout before emitting Press; the Compose clock then drives paint.
+        SystemClock.sleep(ViewConfiguration.getTapTimeout().toLong() + 40L)
+        ui.mainClock.advanceTimeBy(160)
+    }
+
+    private fun verifyImmediateContact(directory: File) {
+        val start = ui.mainClock.currentTime
+        val all = choice("all").assertIsSelected()
+        val rest = all.captureToImage().asAndroidBitmap()
+        holdChoice("all")
+        val pressed = all.captureToImage().asAndroidBitmap()
+        capture(0, "pressed-selected", start, directory)
+        all.performTouchInput { cancel() }
+        ui.mainClock.advanceTimeBy(192)
+        val restored = all.assertIsSelected().captureToImage().asAndroidBitmap()
+        try {
+            check(rest.width == pressed.width && rest.height == pressed.height)
+            val margin = (ui.activity.resources.displayMetrics.density * 2).toInt()
+            var interiorChanges = 0
+            var marginChanges = 0
+            for (y in 0 until rest.height) for (x in 0 until rest.width) {
+                if (rest.getPixel(x, y) == pressed.getPixel(x, y)) continue
+                if (x < margin || x >= rest.width - margin || y < margin || y >= rest.height - margin) marginChanges++
+                else interiorChanges++
+            }
+            check(interiorChanges > 0 && marginChanges == 0) {
+                "Immediate contact changed $interiorChanges inner pixels and $marginChanges margin pixels"
+            }
+            check(rest.sameAs(restored)) { "Immediate variant retained a pixel change after cancellation" }
+        } finally {
+            rest.recycle()
+            pressed.recycle()
+            restored.recycle()
+        }
+        capture(0, "cancelled-selected", start, directory)
+    }
+
     private fun verifyInterruptedSelection(variant: Int, directory: File) {
         // Real touch down/cancel, then reverse an in-flight semantic selection.
         // Keep the original clock captures intact; interruption has its own phases.
         val start = ui.mainClock.currentTime
         choice("all").assertIsSelected()
-        choice("all").performTouchInput { down(center) }
-        ui.mainClock.advanceTimeBy(160)
+        holdChoice("all")
         choice("all").assertIsSelected()
         capture(variant, "pressed-selected", start, directory)
         choice("all").performTouchInput { cancel() }
         ui.mainClock.advanceTimeBy(512)
         choice("all").assertIsSelected()
         capture(variant, "cancelled-selected", start, directory)
-        choice("saved").performTouchInput { down(center) }
-        ui.mainClock.advanceTimeBy(160)
+        holdChoice("saved")
         choice("all").assertIsSelected()
         choice("saved").assertIsNotSelected()
         capture(variant, "pressed-unselected", start, directory)
@@ -118,11 +158,10 @@ class LivingSelectionClockTest {
                 ui.mainClock.advanceTimeBy(400)
                 choice("saved").assertIsSelected()
                 capture(variant, "settled", start, directory)
-                if (variant != 0) {
-                    choice("all").performClick()
-                    ui.mainClock.advanceTimeBy(512)
-                    verifyInterruptedSelection(variant, directory)
-                }
+                choice("all").performClick()
+                ui.mainClock.advanceTimeBy(512)
+                if (variant == 0) verifyImmediateContact(directory)
+                else verifyInterruptedSelection(variant, directory)
                 ui.mainClock.autoAdvance = true
                 ui.waitForIdle()
             }
