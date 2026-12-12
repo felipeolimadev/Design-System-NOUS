@@ -20,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,6 +98,50 @@ private fun readLibrary(raw: String): LibraryCatalogue {
     return LibraryCatalogue(groups, entries)
 }
 
+/** Caller-owned editor state, keyed by the functional destination rather
+ * than the responsive composition path. Popup windows are deliberately transient. */
+private data class LibraryDetailState(
+    val variant: String,
+    val enabled: Boolean = true,
+    val checked: Boolean = false,
+    val reset: Int = 0,
+    val axisIndex: Int = 0,
+    val menuAction: String? = null
+)
+
+private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDetailState>, Bundle>(
+    save = { states ->
+        Bundle().apply {
+            states.forEach { (id, state) ->
+                putBundle(id, Bundle().apply {
+                    putString("variant", state.variant)
+                    putBoolean("enabled", state.enabled)
+                    putBoolean("checked", state.checked)
+                    putInt("reset", state.reset)
+                    putInt("axisIndex", state.axisIndex)
+                    putString("menuAction", state.menuAction)
+                })
+            }
+        }
+    },
+    restore = { saved ->
+        mutableStateMapOf<String, LibraryDetailState>().apply {
+            saved.keySet().forEach { id ->
+                saved.getBundle(id)?.let { state ->
+                    put(id, LibraryDetailState(
+                        variant = state.getString("variant").orEmpty(),
+                        enabled = state.getBoolean("enabled", true),
+                        checked = state.getBoolean("checked", false),
+                        reset = state.getInt("reset"),
+                        axisIndex = state.getInt("axisIndex"),
+                        menuAction = state.getString("menuAction")
+                    ))
+                }
+            }
+        }
+    }
+)
+
 @Composable
 private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     val context = LocalContext.current
@@ -122,6 +168,9 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     val systemDirection = LocalLayoutDirection.current
     val listState = rememberLazyListState()
     val holder = rememberSaveableStateHolder()
+    val detailStates = rememberSaveable(saver = LibraryDetailStatesSaver) {
+        mutableStateMapOf<String, LibraryDetailState>()
+    }
     val scope = rememberCoroutineScope()
     fun updateQuery(value: String) { query = value; scope.launch { listState.scrollToItem(0) } }
     fun updateGroup(value: String) { group = value; scope.launch { listState.scrollToItem(0) } }
@@ -249,7 +298,11 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                 "library" -> if (selected == null) library() else {
                                     val detail: @Composable () -> Unit = {
                                         holder.SaveableStateProvider(selected.id) {
-                                            LibraryDetail(selected, specimens, dark, margin)
+                                            val fallback = LibraryDetailState(selected.example.orEmpty())
+                                            LibraryDetail(selected, specimens, dark, margin,
+                                                detailStates[selected.id] ?: fallback) { update ->
+                                                detailStates[selected.id] = (detailStates[selected.id] ?: fallback).update()
+                                            }
                                         }
                                     }
                                     if (split) Row(Modifier.fillMaxSize().testTag("library-split")) {
@@ -321,17 +374,13 @@ private fun SampleNavItem(item: NousDestination, selected: Boolean, modifier: Mo
 }
 
 @Composable
-private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, dark: Boolean, margin: androidx.compose.ui.unit.Dp) {
-    var variant by rememberSaveable { mutableStateOf(entry.example.orEmpty()) }
-    var enabled by rememberSaveable { mutableStateOf(true) }
-    var checked by rememberSaveable { mutableStateOf(false) }
-    var reset by rememberSaveable { mutableIntStateOf(0) }
-    var menuAction by rememberSaveable { mutableStateOf<String?>(null) }
+private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, dark: Boolean,
+    margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
+    val (variant, enabled, checked, reset, axisIndex, menuAction) = state
     var menuOpen by remember(variant, reset) { mutableStateOf(false) }
     val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
     val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy
     val matching = specimens.filter { it.component == variant && it.dark == dark }
-    var axisIndex by rememberSaveable(variant) { mutableIntStateOf(0) }
     val specimen = matching.getOrNull(axisIndex)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("library-detail-" + entry.id),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -345,11 +394,11 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (entry.id == "G32") when (variant) {
                 "NousSwitch" -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NousSwitch(checked, { checked = it }, Modifier.testTag("library-switch").semantics { contentDescription = "Preferência" }, enabled = enabled)
+                    NousSwitch(checked, { value -> onChange { copy(checked = value) } }, Modifier.testTag("library-switch").semantics { contentDescription = "Preferência" }, enabled = enabled)
                     Text("Preferência")
                 }
-                "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { checked = it }, enabled = enabled)
-                else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { checked = it }, enabled = enabled)
+                "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
+                else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
             } else if (edgeMenu) {
                 // A real popup attached to the trailing edge, never an inline
                 // picture of a menu. The selected action belongs to the sample.
@@ -360,7 +409,7 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
                             Modifier.testTag("library-edge-menu-anchor"))
                         NousDropdownMenu(menuOpen, { menuOpen = false }) {
                             listOf("Marcar para ler", "Copiar referência", "Arquivar").forEach { action ->
-                                DropdownMenuItem(text = { Text(action) }, onClick = { menuAction = action; menuOpen = false })
+                                DropdownMenuItem(text = { Text(action) }, onClick = { onChange { copy(menuAction = action) }; menuOpen = false })
                             }
                         }
                     }
@@ -373,16 +422,16 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
             } else Text("Espécime indisponível neste tema.")
         }
         Text("Variante", style = MaterialTheme.typography.titleMedium)
-        NousSelectField("Variante", variants.map { it to it }, variant, { variant = it }, Modifier.fillMaxWidth())
+        NousSelectField("Variante", variants.map { it to it }, variant, { value -> onChange { copy(variant = value, axisIndex = 0) } }, Modifier.fillMaxWidth())
         if (entry.id == "G32") {
-            NousSettingsSwitch("Ligado", null, checked, { checked = it })
-            NousSettingsSwitch("Habilitado", null, enabled, { enabled = it })
+            NousSettingsSwitch("Ligado", null, checked, { value -> onChange { copy(checked = value) } })
+            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } })
             Text(if (checked) "Estado atual: ligado" else "Estado atual: desligado", color = NousColors.Secondary)
         } else if (!edgeMenu && matching.isNotEmpty()) {
             NousSelectField("Estado de referência", matching.mapIndexed { index, item -> index.toString() to item.label },
-                axisIndex.toString(), { axisIndex = it.toInt() }, Modifier.fillMaxWidth())
+                axisIndex.toString(), { value -> onChange { copy(axisIndex = value.toInt()) } }, Modifier.fillMaxWidth())
         }
-        NousButton({ checked = false; enabled = true; variant = entry.example.orEmpty(); axisIndex = 0; menuAction = null; menuOpen = false; reset++ },
+        NousButton({ menuOpen = false; onChange { LibraryDetailState(entry.example.orEmpty(), reset = reset + 1) } },
             Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Restaurar") }
         Text("Uso", style = MaterialTheme.typography.titleMedium)
         Text(entry.purpose)
