@@ -33,14 +33,14 @@ class RecorderJourneyTest {
         return result
     }
 
-    private fun visibleText(label: String): AccessibilityNodeInfo? {
+    private fun visibleNode(matches: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
         val root = automation.rootInActiveWindow ?: return null
         if (root.packageName?.toString() != instrumentation.targetContext.packageName) return null
         // Compose's virtual accessibility provider may expose a node through
         // getChild but not implement framework text search. The R26 diagnostic
         // proved this for Laboratório. Walk the actual visible tree instead.
         fun find(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-            if (node.isVisibleToUser && node.text?.toString() == label) return node
+            if (node.isVisibleToUser && matches(node)) return node
             for (i in 0 until node.childCount) {
                 val child = node.getChild(i) ?: continue
                 find(child)?.let { return it }
@@ -49,6 +49,10 @@ class RecorderJourneyTest {
         }
         return find(root)
     }
+
+    private fun visibleText(label: String) = visibleNode { it.text?.toString() == label }
+
+    private fun visibleRoute(id: String) = visibleNode { it.viewIdResourceName == id }
 
     private fun await(label: String, condition: () -> Boolean) {
         val deadline = SystemClock.uptimeMillis() + 20_000
@@ -99,12 +103,14 @@ class RecorderJourneyTest {
                 tap("Laboratório")
                 tap("Materiais e shaders")
                 await("Materials visible") {
-                    activities().contains("LibraryActivity:focus=true") && visibleText("Materiais · R3.3") != null
+                    activities().contains("LibraryActivity:focus=true") &&
+                        visibleRoute("lab-materials") != null && visibleText("Materiais e shaders") != null
                 }
                 diagnostic("recorder-entered")
                 instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 await("Library restored to Lab") {
-                    activities().contains("LibraryActivity:focus=true") && visibleText("Movimento e interação") != null
+                    activities().contains("LibraryActivity:focus=true") &&
+                        visibleRoute("lab-index") != null && visibleText("Movimento e interação") != null
                 }
                 diagnostic("recorder-returned")
             } catch (failure: Throwable) {

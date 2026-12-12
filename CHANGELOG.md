@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v06-material-route-proof-r86] [experiment/organic-spatial] **Correções:** Verifica os destinos acessíveis da jornada real do Laboratório após a troca do título histórico pelo editorial.
 - [organic-v02-instrument-border-r85] [experiment/organic-spatial] **Experimento:** Ajusta a espessura do contorno nas duas peças do estudo de acabamento e mantém as cores e os caminhos de qualidade.
 - [organic-v01-segment-glyph-layer-r84] [experiment/organic-spatial] **Experimento:** Isola a composição das legendas do seletor de estudos e registra a diferença de rasterização residual da revisão Android.
 - [organic-ci-unit-qa-split-r58] [experiment/organic-spatial] **Correções:** Separa os testes unitários dos sete executáveis de QA da Reference na compilação Android, mantendo as validações Web no workflow próprio.

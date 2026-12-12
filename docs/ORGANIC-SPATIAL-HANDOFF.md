@@ -465,3 +465,8 @@ A camada do tamanho da legenda usa composição isolada. O texto continua nativo
 ## R85 · V02 · Aliviar o contorno do botão e do disco
 
 A matriz R68 mostrou que o limite de 1 dp atraía o olhar antes do Satin no botão secundário e no disco. B/C usam limite de um pixel físico com piso de 0,5 dp, conservando pigmento, elevação e propriedades óticas. O pico da borda direcional acompanha o novo recuo para evitar um segundo halo distante do limite. A mantém a geometria de referência. Repetir a matriz de 15 capturas por API e comparar reconhecimento e contraste de limite com a R68. Nenhuma mudança de maturidade.
+
+
+## R86 · V06 · Verificar a nova rota no teste nativo
+
+A [R79](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49013140455) compilou o APK instalado e a instrumentação. O teste de parada e retorno do Laboratório aguardava o título histórico “Materiais · R3.3” em LibraryActivity, que agora abre a apresentação editorial. A prova usa as rotas nativas lab-materials e lab-index acompanhadas dos títulos visíveis. Continua exigindo LibraryActivity em foco, toque real e comando Voltar. R72 API35, artefato 16633880762: a instrumentação das cenas passou e as seis capturas 1080 × 2209 de Leitura, Escolha e Precisão mostram a hierarquia de cada cena nos dois temas. Em Precisão, título do controle e valor central permanecem legíveis; a captura escura registra o limite 100%, com incremento desabilitado. A revisão agregada falhou nas antigas auditorias de relógio e na gravação de movimento. Conferir a rodada de prova ampliada e a revisão isolada de contato separadamente.
