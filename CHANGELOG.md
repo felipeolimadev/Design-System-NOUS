@@ -165,3 +165,4 @@
 - [p006-mineral-debug-specimens] [experiment/organic-spatial] **Melhorias:** Laboratório debug de gradientes minerais gerados a partir da auditoria, 8 capturas previstas por API; gerador e testes estáticos aprovados. Sem alteração de material de produção.
 - [organic-review-r1] [experiment/organic-spatial] **Design:** Seleção em trilho único, detalhes com seta e ações de expansão, controle de precisão desabilitável e transição local no laboratório. Validação visual pendente.
 - [m3-scope-v1] [experiment/organic-spatial] **Design:** Plano de consolidação do NOUS em 37 entradas de referência, com fichas de interação, movimento e materiais, revisão da validação Android e nova proposta de navegação para o Sample e o site.
+- [sol-night-v1] [experiment/organic-spatial] **Melhorias:** Orientações de trabalho autônomo para avançar entre rodadas, preservar decisões pendentes e retomar verificações sem interromper o proprietário.

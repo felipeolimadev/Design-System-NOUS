@@ -139,3 +139,7 @@ Base 1b33158907d6688e888f4689ea8a7d431fd00689. Felipe aprovou visualmente o cand
 ## Pós-R19 · Redirecionamento de escopo · m3-scope-v1
 
 Base 5b496c4. [Plano normativo e revisão](NOUS-M3.md). M02 integrado. Web 48906478902 passou. Android 48906492276 falhou nas APIs 29 (relatório parcial) e 35 (teclado do cartão e switch), 31 passou. Próximo passo G00, depois S1 e taxonomia compartilhada com W1. Não reaplicar o patch. O plano mapeia 71 nomes para 37 destinos e camadas auxiliares. Sem mudanças de implementação, Figma, maturidade ou aprovações nesta rodada.
+
+## Execução autônoma · sol-night-v1
+
+Plano 448595c. Aplicar seção 02 e prompt E do guia. Sem perguntas ao proprietário. Preservar aprovações reservadas e retomar G00 a partir da última evidência. Conferir também a CI web 48908570811 e eventuais resultados posteriores. Sem mudanças de componentes ou de maturidade.

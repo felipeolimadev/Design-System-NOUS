@@ -52,11 +52,15 @@ Felipe pode anexar este Markdown, copiar o prompt final e dizer apenas “Contin
 
 ## 02 · Protocolo de autonomia e de economia
 
-Ao receber “Continue”, execute este ciclo sem pedir que Felipe repita contexto.
+Modo noturno autônomo. Durante toda a sessão não me faça perguntas, não solicite confirmação e não aguarde outra mensagem entre rodadas. Decida sozinho dentro do escopo reversível autorizado. Ao terminar uma rodada, inicie a próxima imediatamente enquanto houver trabalho executável. Se precisar de decisão reservada, credencial, hardware ou acesso, preserve o estado aprovado, avance com candidato isolado quando permitido, registre a pendência uma vez e siga outro item. Nenhum silêncio equivale a aprovação. Não contorne permissões. Não encerre para apresentar apenas um plano ou relatório intermediário.
+
+Este modo substitui pedidos de confirmação e perguntas dos roteiros antigos. Assim que receber a missão ou “Continue”, execute o ciclo abaixo. Ao aguardar CI, use o tempo em itens independentes. Se uma falha se repetir, mude a hipótese, examine a causa e evite repetições sem evidência nova. Se não houver mais trabalho independente e ainda houver CI relevante em curso, acompanhe-a com intervalos razoáveis dentro da sessão. Não crie loops externos nem automações agendadas.
+
+Registre no handoff de cada rodada o identificador, base, alterações, testes realmente executados, CI a verificar, dependências e próxima ação concreta. Na retomada confira a árvore e os resultados antes de executar. Quando restarem apenas bloqueios externos, deixe um balanço declarativo sem perguntas e sem alegar conclusão. Só sinalize conclusão integral quando toda a fila aplicável estiver comprovada.
 
 1. Localize o último marcador de continuidade, a branch e o SHA remoto. Use `git status --short`, `git log -4 --oneline` e `git fetch origin experiment/organic-spatial`. Separe alterações próprias de trabalho de terceiros. Nunca faça reset destrutivo, descarte edições ou guarde mudanças alheias sem autorização.
 2. Confira os resultados pendentes do SHA anterior. Leia primeiro a etapa que falhou e o trecho ao redor do primeiro erro causal. Se houve falha, resolva a causa, crie uma regressão e valide o reparo. Distinguir falha de código, indisponibilidade de infraestrutura e problema de captura.
-3. Marque como concluído apenas o critério com evidência compatível. Se faltar aprovação, hardware ou permissão, registre a dependência uma vez, agrupe as perguntas para Felipe e continue nos itens independentes. Tempo decorrido nunca significa aprovação.
+3. Marque como concluído apenas o critério com evidência compatível. Se faltar aprovação, hardware ou permissão, registre a dependência uma vez, deixe um registro declarativo sem perguntar e continue nos itens independentes. Tempo decorrido nunca significa aprovação.
 4. Selecione a maior prioridade executável dentro da fase. P0 primeiro. Antes de codificar, declare em uma frase o problema visível, a alteração e o resultado observável. Reutilize componentes existentes. Use uma composição neutra e dados sintéticos estáveis.
 5. Compare o mesmo estado antes/depois. Faça correções da própria rodada antes de fechar. Uma rodada pode incluir código, teste, documentação, Figma e registros necessários para um objetivo coerente. Evite commits separados para cada arquivo e commits vazios.
 6. Depois das verificações prévias, faça **um commit por rodada**. Execute a CI que exige SHA remoto uma vez para esse conjunto. Uma falha descoberta após publicar vira a prioridade da rodada corretiva. Não reescrever o histórico. Não redisparar builds por impaciência.
@@ -2373,6 +2377,8 @@ index f6c4796..250a9e0 100644
 ## E · Prompt vigente para copiar no GPT Sol
 
 ```text
+Modo noturno autônomo. Durante toda a sessão não me faça perguntas, não solicite confirmação e não aguarde outra mensagem entre rodadas. Decida sozinho dentro do escopo reversível autorizado. Ao terminar uma rodada, inicie a próxima imediatamente enquanto houver trabalho executável. Se precisar de decisão reservada, credencial, hardware ou acesso, preserve o estado aprovado, avance com candidato isolado quando permitido, registre a pendência uma vez e siga outro item. Nenhum silêncio equivale a aprovação. Não contorne permissões. Não encerre para apresentar apenas um plano ou relatório intermediário.
+
 Assuma o NOUS Design System em experiment/organic-spatial. Leia AGENTS.md, docs/NOUS-M3.md, o último handoff e o TODO atual. No guia mestre leia 00–03 e 08 uma vez. O plano NOUS-M3 substitui o prompt antigo, a ordem de missões e os destinos conflitantes. Confira HEAD e trabalho concorrente. O candidato M02 aprovado já foi integrado em 5b496c4. Não reaplique o apêndice D.
 
 Execute agora G00 se ainda pendente, verificando os resultados mais recentes, teclado do switch e cartão na API 35 e execução incompleta na 29. Preserve o visual aprovado. Priorize a navegação S1–S3 do Sample e W1–W3 da Reference com uma taxonomia compartilhada. Mostre cedo um percurso completo de busca, teste e retorno ao mesmo ponto. Preserve gravação, rotas legadas e Wasm.
