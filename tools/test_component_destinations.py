@@ -27,7 +27,20 @@ class DestinationContractTest(unittest.TestCase):
         self.assertEqual({s["route"] for s in specimens}, {f"components/{r[1]}.html" for r in rows})
         self.assertEqual({v["node"] for s in specimens for v in s["figma_variants"]}, {r[2] for r in rows})
         self.assertEqual({s["api"] for s in specimens if s["web_available"]}, set(self.web))
-        self.assertEqual(index["counts"]["missing_destinations"], 10)
+        self.assertEqual(index["counts"]["missing_destinations"], 9)
+        self.assertEqual(index["counts"]["candidate_destinations"], 1)
+
+    def test_new_candidate_has_no_fabricated_legacy_specimen(self):
+        index = self.build(live=True)
+        divider = next(d for d in index["destinations"] if d["id"] == "G25")
+        self.assertEqual(divider["android_status"], "candidate_android")
+        self.assertEqual(divider["candidate_apis"], ["NousDivider", "NousVerticalDivider"])
+        self.assertEqual(divider["specimens"], [])
+        self.assertIn("nousdivider", divider["search_terms"])
+        manifest = deepcopy(self.manifest)
+        manifest["destinations"][24]["candidate_apis"] = ["NousButton"]
+        with self.assertRaisesRegex(ValueError, "candidate"):
+            self.build(manifest)
 
     def test_no_false_runtime_or_specimen_claim(self):
         index = self.build()

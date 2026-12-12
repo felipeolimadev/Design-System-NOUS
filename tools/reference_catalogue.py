@@ -57,7 +57,7 @@ def home(index, live):
     return result + '</div></section><section class="editorial-links"><h2>Aprenda a construir</h2><p><a href="foundations.html">Fundamentos</a> · <a href="playground.html">Laboratório Compose</a> · <a href="develop.html">Integração</a></p></section>'
 
 def catalogue(index):
-    result = '<h1>Componentes</h1><p class="intro">Encontre controles e superfícies por finalidade.</p><label for="search">Buscar componentes</label><input id="search" type="search" placeholder="Ex.: chave, slider, painel" autocomplete="off"><details class="catalogue-filters"><summary>Filtros</summary><label class="filter-label"><input id="live-only" type="checkbox"> Somente demonstrações Web</label><label for="availability-filter">Disponibilidade Android</label><select id="availability-filter"><option value="">Todas</option><option value="legacy_catalogued">API existente</option><option value="missing">Em preparação</option></select></details><p id="result-count" class="meta" aria-live="polite"></p><p id="empty-results" hidden>Nenhum componente encontrado. <button id="reset-search" type="button">Restaurar filtros</button></p>'
+    result = '<h1>Componentes</h1><p class="intro">Encontre controles e superfícies por finalidade.</p><label for="search">Buscar componentes</label><input id="search" type="search" placeholder="Ex.: chave, slider, painel" autocomplete="off"><details class="catalogue-filters"><summary>Filtros</summary><label class="filter-label"><input id="live-only" type="checkbox"> Somente demonstrações Web</label><label for="availability-filter">Disponibilidade Android</label><select id="availability-filter"><option value="">Todas</option><option value="legacy_catalogued">API existente</option><option value="candidate_android">Candidato Android</option><option value="missing">Em preparação</option></select></details><p id="result-count" class="meta" aria-live="polite"></p><p id="empty-results" hidden>Nenhum componente encontrado. <button id="reset-search" type="button">Restaurar filtros</button></p>'
     for g in index["groups"]:
         result += f'<section id="group-{g["id"]}" data-destination-group><h2>{e(g["name"])}</h2><div class="destination-grid">'
         for d in group_entries(index,g["id"]):
@@ -66,7 +66,7 @@ def catalogue(index):
             terms = d["search_terms"] + [normalized(d["purpose"]), normalized(g["name"]),d["id"].lower()]
             # A legacy settings switch belongs to G26 in search, but is also a G32 example.
             aliases = [s["api"] for s in vv if normalized(s["api"]) in d["search_terms"]]
-            status = "Em preparação" if d["android_status"] == "missing" else "Demonstração Web" if available else "Android · Web pendente"
+            status = "Em preparação" if d["android_status"] == "missing" else "Candidato Android · Web pendente" if d["android_status"] == "candidate_android" else "Demonstração Web" if available else "Android · Web pendente"
             result += f'<a class="destination-card" data-destination="{d["id"]}" data-terms="{e("|".join(terms))}" data-variants="{e("|".join(aliases))}" data-live="{int(available)}" data-status="{d["android_status"]}" href="{route(d)}"><span class="group-mark" aria-hidden="true">{MARKS[g["id"]]}</span><span><h3>{e(d["name"])}</h3><p>{e(d["purpose"])}</p><small>{status}</small></span></a>'
         result += '</div></section>'
     result += '<section id="auxiliary"><h2>Fundamentos e padrões</h2><ul class="auxiliary-list">'
@@ -91,7 +91,7 @@ def detail(index, item, plan_href):
             result += f'<option value="{e(api)}"{" selected" if api==primary["api"] else ""}>{e(api)}</option>'
         result += '</select><button id="reset-preview" type="button">Restaurar</button></div><p class="meta">' + ('Laboratório G32: altere valor, habilitação, direção e movimento. O estado é mantido ao trocar variante ou tema nesta aba.' if switch_lab else 'Espécimes legados em revisão. Trocar a variante reinicia o exemplo.') + '</p></section>'
     else:
-        result += '<section id="overview" class="pending-preview"><strong>Demonstração indisponível</strong><p>' + ('Componente em preparação.' if not primary else 'WebAssembly não incluído nesta compilação.') + ' Nenhuma interação é simulada.</p></section>'
+        result += '<section id="overview" class="pending-preview"><strong>Demonstração indisponível</strong><p>' + ('API Android candidata em validação. WebAssembly ainda não disponível.' if item.get('candidate_apis') else 'Componente em preparação.' if not primary else 'WebAssembly não incluído nesta compilação.') + ' Nenhuma interação é simulada.</p></section>'
     if item["id"] == "G32":
         snippet = """import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -108,6 +108,8 @@ fun NotificationPreference() {
     )
 }"""
         result += '<section id="usage"><h2>Uso</h2><p>Use para alternar uma preferência binária com efeito imediato. Mantenha o rótulo junto ao controle; não dependa apenas da cor.</p><p>Evite para executar comandos, escolher várias opções ou confirmar formulários.</p><p>Trilho: 54 × 32 dp; polegar: 26 dp; alvo isolado: no mínimo 80 × 48 dp.</p></section><section id="implementation"><h2>Implementação</h2><p>O estado pertence ao chamador.</p><pre><code id="switch-code">' + e(snippet) + '</code></pre><button type="button" data-copy="switch-code">Copiar Kotlin</button> <span id="copy-status" class="meta" role="status"></span></section><section id="accessibility"><h2>Acessibilidade</h2><p>Preserve papel de switch, estado binário, indisponibilidade e rótulo. A matriz Android 29/31/35 em d697bf8 passou; paridade de teclado e leitor de tela Web ainda não comprovada. Feedback háptico indisponível no navegador.</p></section>'
+    elif item["id"] == "G25" and item.get("candidate_apis"):
+        result += '<section id="usage"><h2>Uso</h2><p>Separe grupos no mesmo plano. Prefira espaço se o contraste entre planos já for suficiente. Linha de 1 dp, recuos lógicos; sem sombra ou movimento.</p></section><section id="implementation"><h2>Implementação candidata</h2><pre><code>NousDivider(startInset = 24.dp)\nNousVerticalDivider(length = 48.dp)</code></pre><p>API Android em revisão; sem evidência Figma nem demonstração Web atribuída.</p></section><section id="accessibility"><h2>Acessibilidade</h2><p>Separador decorativo: não cria alvo de toque, foco ou anúncio. Validação específica pendente.</p></section>'
     else:
         result += f'<section id="usage"><h2>Uso</h2><p>{e(item["purpose"])}</p><p>Ficha consolidada em revisão.</p></section><section id="implementation"><h2>Implementação</h2><p>Consulte as APIs existentes abaixo.</p></section><section id="accessibility"><h2>Acessibilidade</h2><p>Validação específica em preparação. Consulte os <a href="../accessibility.html">requisitos</a>.</p></section>'
     result += '<details class="technical-details" id="details"><summary>Detalhes técnicos</summary><p><a href="' + e(plan_href) + '">Ficha normativa NOUS-M3</a> · <a href="../quality.html">Qualidade e evidências</a></p><ul class="legacy-links">'

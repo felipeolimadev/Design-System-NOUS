@@ -11,7 +11,7 @@ assert len(pages)==71
 assert set(meta["maturity"])=={p.stem for p in pages}
 destination_index=json.loads((root/"component-destinations.json").read_text(encoding="utf-8"))
 assert destination_index["sha"]==meta["sha"]
-assert destination_index["counts"]=={"destinations":37,"legacy_apis":71,"figma_variants":342,"primary_apis":58,"auxiliary_apis":13,"missing_destinations":10}
+assert destination_index["counts"]=={"destinations":37,"legacy_apis":71,"figma_variants":342,"primary_apis":58,"auxiliary_apis":13,"missing_destinations":9,"candidate_destinations":1}
 specimens=[s for d in destination_index["destinations"] for s in d["specimens"]]+[a["specimen"] for a in destination_index["auxiliary"]]
 assert len(specimens)==71 and {s["api"] for s in specimens}=={p.stem for p in pages}
 assert len({v["node"] for s in specimens for v in s["figma_variants"]})==342

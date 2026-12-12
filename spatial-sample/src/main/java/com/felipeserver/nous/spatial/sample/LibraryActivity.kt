@@ -83,9 +83,11 @@ internal fun librarySearchKey(value: String): String =
 private data class LibraryGroup(val id: String, val name: String)
 private data class LibraryEntry(
     val id: String, val group: String, val name: String, val english: String,
-    val purpose: String, val aliases: List<String>, val legacy: List<String>, val example: String?
+    val purpose: String, val aliases: List<String>, val legacy: List<String>, val legacyExample: String?,
+    val candidates: List<String> = emptyList()
 ) {
-    val terms = listOf(name, english, purpose, id) + aliases + legacy
+    val example = legacyExample ?: candidates.firstOrNull()
+    val terms = listOf(name, english, purpose, id) + aliases + legacy + candidates
     fun matches(query: String) = librarySearchKey(query).split(Regex("\\s+")).all { word ->
         terms.any { librarySearchKey(it).contains(word) }
     }
@@ -100,7 +102,8 @@ private fun readLibrary(raw: String): LibraryCatalogue {
     val entries = data.getJSONArray("destinations").objects().map {
         LibraryEntry(it.getString("id"), it.getString("group"), it.getString("name"), it.getString("english"),
             it.getString("purpose"), it.getJSONArray("aliases").strings(), it.getJSONArray("legacy").strings(),
-            if (it.isNull("example")) null else it.getString("example"))
+            if (it.isNull("example")) null else it.getString("example"),
+            it.optJSONArray("candidate_apis")?.strings().orEmpty())
     }
     require(groups.size == 6 && groups.map { it.id }.distinct().size == 6)
     require(entries.size == 37 && entries.map { it.id }.distinct().size == 37)
@@ -309,6 +312,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                                 Text(entry.purpose, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
                                                 if (alias != null) Text(alias, style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
                                                 if (entry.example == null) Text("Em preparação", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+                                                else if (entry.candidates.isNotEmpty()) Text("Candidato", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
                                             }
                                         }
                                         HorizontalDivider(color = NousColors.Border)
@@ -442,8 +446,9 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: Lazy<List<CatalogueEnt
     var menuOpen by remember(variant, reset) { mutableStateOf(false) }
     val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
     val liveSlider = entry.id == "G30"
-    val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy
-    val needsLegacy = entry.example != null && entry.id != "G32" && !liveSlider && !edgeMenu
+    val liveDivider = entry.id == "G25" && entry.candidates.isNotEmpty()
+    val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy + entry.candidates
+    val needsLegacy = entry.example != null && entry.id != "G32" && !liveSlider && !edgeMenu && !liveDivider
     var loadAttempt by remember { mutableIntStateOf(0) }
     val legacyResult by produceState<Result<List<CatalogueEntry>>?>(
         initialValue = if (needsLegacy && specimens.isInitialized()) Result.success(specimens.value) else null,
@@ -501,6 +506,25 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: Lazy<List<CatalogueEnt
                 Text(if (variant == "NousRangeSlider") "Intervalo: " + state.sliderLow.roundToInt() + "–" + state.sliderHigh.roundToInt()
                     else "Valor atual: " + state.sliderValue.roundToInt(),
                     color = NousColors.Secondary, modifier = Modifier.testTag("library-slider-reading"))
+            } else if (liveDivider) {
+                if (variant == "NousVerticalDivider") {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text("Leitura", Modifier.weight(1f))
+                        NousVerticalDivider(48.dp, Modifier.testTag("divider-vertical"))
+                        Text("Notas", Modifier.weight(1f))
+                    }
+                } else {
+                    Text("Leitura")
+                    NousDivider(Modifier.testTag("divider-full"))
+                    Text("Notas", Modifier.padding(start = 24.dp))
+                    NousDivider(Modifier.testTag("divider-start"), startInset = 24.dp)
+                    Text("Referências", Modifier.padding(start = 24.dp))
+                    NousDivider(Modifier.testTag("divider-inner"), startInset = 24.dp, endInset = 24.dp)
+                    Text("Arquivo", Modifier.padding(start = 24.dp))
+                }
+                Text("Candidato Android · 1 dp · sem interação", color = NousColors.Secondary,
+                    style = MaterialTheme.typography.labelSmall)
             } else if (edgeMenu) {
                 // A real popup attached to the trailing edge, never an inline
                 // picture of a menu. The selected action belongs to the sample.

@@ -79,6 +79,8 @@ def build_index(manifest, tsv, web_components, plan, *, live=False):
     legacy_owners = {}
     alias_owners = {}
     missing = set()
+    candidates = {}
+    allowed_candidates = {"G25": ["NousDivider", "NousVerticalDivider"]}
 
     def claim_alias(term, owner):
         key = normalized(term)
@@ -105,7 +107,12 @@ def build_index(manifest, tsv, web_components, plan, *, live=False):
             missing.add(id_)
             if item["example"] is not None:
                 raise ValueError(f"Missing family cannot claim a specimen: {id_}")
-        for term in [item["name"], item["english"], *item["aliases"], *item["legacy"]]:
+        candidate = item.get("candidate_apis", [])
+        if candidate:
+            if item["legacy"] or candidate != allowed_candidates.get(id_) or any(api in inventory for api in candidate):
+                raise ValueError(f"Invalid candidate API mapping: {id_}")
+            candidates[id_] = candidate
+        for term in [item["name"], item["english"], *item["aliases"], *item["legacy"], *candidate]:
             claim_alias(term, id_)
         for api in item["legacy"]:
             claim_api(api, id_)
@@ -139,12 +146,12 @@ def build_index(manifest, tsv, web_components, plan, *, live=False):
         id_ = item["id"]
         search_terms = sorted(k for k, v in alias_owners.items() if v == id_)
         enriched.append({**item, "search_terms": search_terms,
-                         "android_status": "legacy_catalogued" if item["legacy"] else "missing",
+                         "android_status": "legacy_catalogued" if item["legacy"] else "candidate_android" if id_ in candidates else "missing",
                          "specimens": [specimen(api) for api in item["legacy"]]})
     return {"schema": 1, "groups": groups, "destinations": enriched,
             "auxiliary": [{**item, "specimen": specimen(item["api"])} for item in auxiliary],
             "counts": {"destinations": 37, "legacy_apis": 71, "figma_variants": 342,
-                       "primary_apis": 58, "auxiliary_apis": 13, "missing_destinations": len(missing)}}
+                       "primary_apis": 58, "auxiliary_apis": 13, "missing_destinations": len(missing - candidates.keys()), "candidate_destinations": len(candidates)}}
 
 
 def read_index(*, live=False):
