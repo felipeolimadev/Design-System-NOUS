@@ -13,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import kotlin.math.roundToInt
 
 /** Logical Compose-clock samples of the existing neutral selection fixture.
  * Not real-time input latency, device FPS or GPU performance evidence. */
@@ -42,14 +43,42 @@ class LivingSelectionClockTest {
         }
         bitmap.recycle()
         // Capture the actual untouched option, not an estimated strip that also includes text.
-        val untouched = choice("read").assertIsNotSelected().assertIsDisplayed()
-            .captureToImage().asAndroidBitmap()
+        val option = choice("read").assertIsNotSelected().assertIsDisplayed()
+        val untouched = option.captureToImage().asAndroidBitmap()
         File(directory, "variant-$variant-$label-option.png").outputStream().use {
             check(untouched.compress(Bitmap.CompressFormat.PNG, 100, it))
         }
         untouched.recycle()
+        if (variant == 0 && label in listOf("before", "early", "settled", "cancelled-selected")) {
+            captureDisplayOption(option, label, directory)
+        }
         File(directory, "variant-$variant-$label.txt").writeText(
             (ui.mainClock.currentTime - start).toString())
+    }
+
+    private fun captureDisplayOption(option: SemanticsNodeInteraction, label: String, directory: File) {
+        val bounds = option.fetchSemanticsNode().boundsInWindow
+        val origin = ui.runOnIdle {
+            val window = IntArray(2).also(ui.activity.window.decorView::getLocationInWindow)
+            val display = IntArray(2).also(ui.activity.window.decorView::getLocationOnScreen)
+            Pair(display[0] - window[0], display[1] - window[1])
+        }
+        val screen = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        try {
+            val x = bounds.left.roundToInt() + origin.first
+            val y = bounds.top.roundToInt() + origin.second
+            val width = bounds.right.roundToInt() + origin.first - x
+            val height = bounds.bottom.roundToInt() + origin.second - y
+            val crop = Bitmap.createBitmap(screen, x, y, width, height)
+            try {
+                File(directory, "variant-0-$label-display-option.png").outputStream().use {
+                    check(crop.compress(Bitmap.CompressFormat.PNG, 100, it))
+                }
+                File(directory, "variant-0-$label-display-option.txt").writeText("$x,$y,$width,$height")
+            } finally {
+                if (crop !== screen) crop.recycle()
+            }
+        } finally { screen.recycle() }
     }
 
     private fun holdChoice(id: String) {

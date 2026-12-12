@@ -20,7 +20,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.CornerRadius
@@ -353,11 +352,10 @@ private fun LivingSelectionStudy(variant: Int) {
                                             null, Modifier.fillMaxSize(), tint = NousColors.Olive)
                                     }
                                     Spacer(Modifier.width(4.dp))
-                                    // Rasterize only the label into a local layer. Selection and
-                                    // contact repaint the face below it without blending onto glyphs.
+                                    // Keep the label independent of the moving face below it.
                                     Text(
                                         label,
-                                        Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen),
+                                        Modifier.graphicsLayer(),
                                         color = NousColors.Ink,
                                         style = MaterialTheme.typography.labelLarge,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,

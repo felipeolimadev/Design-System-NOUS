@@ -58,4 +58,15 @@ for phase in pressed-selected cancelled-selected; do
     fi
   done
 done
+# Compare the native display sampler with the original Compose capture without
+# substituting either PNG or relaxing the original RGB audit.
+for phase in before early settled cancelled-selected; do
+  for ext in png txt; do
+    name="variant-0-$phase-display-option.$ext"
+    if ! adb exec-out run-as "$pkg" cat "files/clock-motion/$name" > "captures/clock-motion/$name" || ! test -s "captures/clock-motion/$name"; then
+      echo "::error::Missing native option evidence: $name"
+      status=1
+    fi
+  done
+done
 exit "$status"

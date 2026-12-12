@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v01-display-glyph-evidence-r90] [experiment/organic-spatial] **Correções:** Retira a composição extra da legenda e acrescenta um recorte nativo comparável ao do Compose.
 - [organic-v06-independent-recording-r89] [experiment/organic-spatial] **Melhorias:** Disponibiliza a gravação em emulador do APK normal em uma execução independente.
 - [organic-v06-page-material-preview-r88] [experiment/organic-spatial] **Melhorias:** Abre o material sobre uma página rolável e reúne qualidade e fundo nas condições da amostra.
 - [organic-v01-native-keyboard-focus-r87] [experiment/organic-spatial] **Correções:** Prepara o modo de teclado antes da prova nativa do cartão e das três apresentações do interruptor.
