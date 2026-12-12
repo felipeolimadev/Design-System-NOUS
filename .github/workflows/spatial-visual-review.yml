@@ -66,6 +66,7 @@ jobs:
           bash -n tools/run-recorder-journey.sh
           python3 -m unittest discover -s tools -p 'test_recorder_journey_session.py'
           python3 -m py_compile tools/library_adaptive_review.py
+          python3 -m unittest discover -s tools -p 'test_library_adaptive_review.py'
           bash -n tools/spatial-instrument-review.sh
           bash -n tools/spatial-review-dispatch.sh
           bash -n tools/spatial-motion-setup.sh

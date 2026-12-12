@@ -147,6 +147,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
             }
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().imePadding().testTag("sample-library-root")) {
+                val compactHeight = maxHeight < 360.dp
                 val rail = maxWidth >= 600.dp
                 val split = maxWidth >= 840.dp && LocalDensity.current.fontScale <= 1.3f
                 val margin = if (maxWidth < 360.dp) 16.dp else 20.dp
@@ -161,7 +162,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                 }
                 val library: @Composable () -> Unit = {
                     Column(Modifier.fillMaxSize()) {
-                        Text("Biblioteca", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink,
+                        if (!compactHeight) Text("Biblioteca", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink,
                             modifier = Modifier.padding(horizontal = margin, vertical = 8.dp))
                         NousSearchBar(query, { updateQuery(it) }, "Buscar componentes", "Limpar busca",
                             Modifier.fillMaxWidth().padding(horizontal = margin).testTag("library-search"))
@@ -239,7 +240,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (selected != null || sceneId != null || labId != null) NousButton({ detailId = null; sceneId = null; labId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
-                            Text(if (selected != null) "Componentes" else if (sceneId != null) "Exemplos" else if (labId != null) "Laboratório" else "NOUS", Modifier.weight(1f),
+                            Text(if (selected != null) "Componentes" else if (sceneId != null) "Exemplos" else if (labId != null) "Laboratório" else if (destination == "library" && compactHeight) "Biblioteca" else "NOUS", Modifier.weight(1f),
                                 color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
                             NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))
                         }

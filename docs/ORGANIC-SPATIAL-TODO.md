@@ -6,7 +6,7 @@
 
 > **G00 · R22 — REVALIDATED.** Matriz 48909924960 em d697bf8 verde nas APIs 29/31/35; comparação de goldens e instrumentação passaram. Sem afirmar causa raiz isolada. Preservar gates e acabamento.
 
-> **W3 · R37 — CANDIDATE.** QA com zoom nativo de aba Chromium 200%, reflow e foco nos dois temas; CI pendente.
+> **W3 · R37 — FUNCTIONAL REVIEW.** CI 48919291314 verde com zoom nativo e oito capturas; leitor de tela/teclado Compose ainda pendentes. QA com zoom nativo de aba Chromium 200%, reflow e foco nos dois temas; CI pendente.
 
 > **W3 · R30 — CANDIDATE.** Shell de runtime diferencia falha, timeout e carregamento; retry acessível e teste de recuperação real. Validação do novo Wasm pendente.
 
@@ -22,7 +22,9 @@
 
 > **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
 
-> **S1/S2 · R36 — CANDIDATE.** R34/R35 bloqueadas por chamada inexistente onNodeWith; corrigida para onNode, reexecutar ambos os scopes.
+> **S1/S2 · R38 — CANDIDATE.** R36 states verde e matriz 5/7; corrige estabilização da orientação e espaço de busca/IME em altura curta, sem relaxar gates. Nova CI necessária.
+
+> **S1/S2 · R36 — HISTÓRICO.** R34/R35 bloqueadas por chamada inexistente onNodeWith; corrigida para onNode, reexecutar ambos os scopes.
 
 > **S1/S2 · R34 — CANDIDATE.** Matriz real de sete configurações com 28 capturas, busca/tema/estado/retorno, alvos não cortados e restauração obrigatória de configurações. CI pendente; launcher preservado.
 

@@ -2,6 +2,8 @@ package com.felipeserver.nous.spatial.sample
 
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -34,12 +36,47 @@ class LibraryAdaptiveTest {
         assertTrue("$tag clipped vertically", bounds.height + 1 >= node.size.height)
     }
 
-    private fun capture(name: String) {
-        ui.waitForIdle()
-        val bitmap = ui.onNodeWithTag("sample-library-root").captureToImage().asAndroidBitmap()
+    private fun imeVisible(): Boolean {
+        var visible = false
+        instrumentation.runOnMainSync {
+            visible = ViewCompat.getRootWindowInsets(ui.activity.window.decorView)
+                ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        }
+        return visible
+    }
+
+    private fun awaitFullHeight(expected: Int) {
+        val deadline = SystemClock.uptimeMillis() + 15_000
+        var stableSince = 0L
+        while (SystemClock.uptimeMillis() < deadline) {
+            ui.waitForIdle()
+            val height = ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().size.height
+            if (!imeVisible() && height == expected) {
+                if (stableSince == 0L) stableSince = SystemClock.uptimeMillis()
+                if (SystemClock.uptimeMillis() - stableSince >= 600) return
+            } else stableSince = 0L
+            SystemClock.sleep(100)
+        }
+        throw AssertionError("IME/layout did not settle to full height $expected")
+    }
+
+    private fun capture(name: String, expectedHeight: Int? = null): Int {
         val directory = File(instrumentation.targetContext.filesDir, "adaptive-review")
         check(directory.isDirectory || directory.mkdirs())
-        File(directory, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+        val deadline = SystemClock.uptimeMillis() + 15_000
+        do {
+            ui.waitForIdle()
+            val bitmap = ui.onNodeWithTag("sample-library-root").captureToImage().asAndroidBitmap()
+            if (!imeVisible() && (expectedHeight == null || bitmap.height == expectedHeight)) {
+                File(directory, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+                val height = bitmap.height
+                bitmap.recycle()
+                return height
+            }
+            bitmap.recycle()
+            SystemClock.sleep(200)
+        } while (SystemClock.uptimeMillis() < deadline)
+        throw AssertionError("Could not capture full-height $name")
     }
 
     @Test fun searchSwitchAndNavigationAtRealConfiguration() {
@@ -49,7 +86,7 @@ class LibraryAdaptiveTest {
         val landscape = args.getString("landscape") == "true"
         val rail = args.getString("rail") == "true"
         val split = args.getString("split") == "true"
-        val config = ui.activity.resources.configuration
+        val config = Configuration(ui.activity.resources.configuration)
         assertEquals(expectedScale, config.fontScale, .02f)
         assertEquals(if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT, config.orientation)
         assertTrue("Expected display width near $expectedWidth, got ${config.screenWidthDp}",
@@ -73,18 +110,18 @@ class LibraryAdaptiveTest {
             val listBounds = ui.onNodeWithTag("library-list").fetchSemanticsNode().boundsInRoot
             assertTrue("RTL rail should be to the right of content", navBounds.left >= listBounds.right - 1)
         }
-        capture("$label-light-list")
+        val fullHeight = ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().size.height
+        awaitFullHeight(fullHeight)
+        val fullBitmapHeight = capture("$label-light-list")
         ui.onNode(hasSetTextAction()).performTextReplacement("chave")
-        // Text replacement can leave IME open on some builds. Back dismisses
-        // only that window before the destination is exercised.
-        var ime = false
-        instrumentation.runOnMainSync {
-            ime = ViewCompat.getRootWindowInsets(ui.activity.window.decorView)
-                ?.isVisible(WindowInsetsCompat.Type.ime()) == true
-        }
-        if (ime) instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        ui.waitForIdle()
+        ui.onNode(hasSetTextAction()).assertTextContains("chave")
+        // Allow an asynchronous platform IME to open before deciding whether
+        // native Back is needed. Never send Back to an already closed window.
+        SystemClock.sleep(600)
+        if (imeVisible()) instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        awaitFullHeight(fullHeight)
         ui.onNodeWithTag("library-list").performScrollToKey("G32")
+        ui.waitForIdle()
         ui.onNodeWithTag("library-entry-G32").assertIsDisplayed().performClick()
         if (split) ui.onNodeWithTag("library-split").assertIsDisplayed()
         else ui.onNodeWithTag("library-split").assertDoesNotExist()
@@ -92,19 +129,19 @@ class LibraryAdaptiveTest {
         toggle.performScrollTo().assertIsOff()
         target("library-switch")
         toggle.performClick().assertIsOn()
-        capture("$label-light-detail")
+        capture("$label-light-detail", fullBitmapHeight)
         ui.activityRule.scenario.recreate()
         ui.onNodeWithTag("library-switch").assertIsOn()
         ui.onNodeWithTag("library-settings").performClick()
         ui.onNodeWithText("Escuro", substring = false).performScrollTo().performClick()
         ui.onNodeWithText("Concluir", substring = false).performClick()
         ui.onNodeWithTag("library-switch").performScrollTo().assertIsOn()
-        capture("$label-dark-detail")
+        capture("$label-dark-detail", fullBitmapHeight)
         ui.onNodeWithText("Voltar", substring = false).performClick()
         ui.onNode(hasSetTextAction()).assertTextContains("chave")
         ui.onNodeWithTag("library-list").performScrollToKey("G32")
         ui.onNodeWithTag("library-entry-G32").assertIsDisplayed()
-        capture("$label-dark-list")
+        capture("$label-dark-list", fullBitmapHeight)
         val directory = File(instrumentation.targetContext.filesDir, "adaptive-review")
         File(directory, "$label.txt").writeText("widthDp=${config.screenWidthDp}\nheightDp=${config.screenHeightDp}\nfontScale=${config.fontScale}\norientation=${config.orientation}\nrail=$rail\nsplit=$split\n")
     }

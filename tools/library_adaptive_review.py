@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import subprocess
+import time
 from pathlib import Path
 
 PKG = "com.felipeserver.nous.spatial.sample"
@@ -26,6 +27,30 @@ def override(text, kind):
     match = re.search(r"^Override "+kind+r": (\S+)$",text,re.M)
     return match.group(1) if match else None
 
+def config_matches(output, landscape, width):
+    # am get-config reports the effective system Configuration rather than
+    # the requested setting. Require orientation and width after rotation.
+    config = next((line for line in output.splitlines() if line.startswith("config: ")), "")
+    orientation = "land" if landscape else "port"
+    match = re.search(r"(?:^|-)w(\d+)dp(?:-|$)", config)
+    return bool(match and ("-"+orientation+"-") in config and abs(int(match.group(1))-width)<=48)
+
+def await_configuration(landscape, width, font, timeout=25):
+    deadline=time.monotonic()+timeout
+    stable=0
+    last=""
+    while time.monotonic()<deadline:
+        last=adb("shell","am","get-config")
+        scale=adb("shell","settings","get","system","font_scale")
+        try: scale_ok=abs(float(scale)-font)<.02
+        except ValueError: scale_ok=False
+        if config_matches(last,landscape,width) and scale_ok:
+            stable+=1
+            if stable>=3: return last
+        else: stable=0
+        time.sleep(.5)
+    raise RuntimeError("Configuration did not stabilize: "+last)
+
 def run(runner, out):
     out.mkdir(parents=True, exist_ok=True)
     # Refuse to change arbitrary physical devices.
@@ -43,12 +68,14 @@ def run(runner, out):
             report["cases"].append(case)
             try:
                 adb("shell","am","force-stop",PKG)
-                adb("shell","settings","put","system","user_rotation","1" if landscape else "0")
                 adb("shell","wm","size",f"{w}x{h}")
+                adb("shell","wm","user-rotation","lock","1" if landscape else "0")
                 adb("shell","settings","put","system","font_scale",str(font))
                 case["display"]={k:adb("shell","wm",k) for k in ("size","density")}
                 assert override(case["display"]["size"],"size")==f"{w}x{h}"
                 assert override(case["display"]["density"],"density")=="160"
+                case["effective_config"]=await_configuration(landscape,h if landscape else w,font)
+                (out/f"{label}-before-config.txt").write_text(case["effective_config"]+"\n")
                 args=["-e","class",PKG+".LibraryAdaptiveTest"]
                 for key,val in {"matrix":label,"width":h if landscape else w,"font":font,
                     "landscape":landscape,"rail":rail,"split":split,"rtl":rtl}.items():
