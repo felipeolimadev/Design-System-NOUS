@@ -339,3 +339,7 @@ Base e767d296f7778152160d68647ded74c7c7b165b9. Android validation [48978337170](
 ## R59 · Sample somente com a nova Biblioteca
 
 Decisão do proprietário em 12/12/2026 sobre a base 0451605. LibraryActivity é o único launcher. G25, G27, G30 e G32 têm demonstrações próprias. Busca e índice ignoram fichas em preparação e exemplos legados. Exemplos e Laboratório sem atalhos históricos. As atividades antigas e testes correspondentes foram isolados em src/review e src/reviewTest, incluídos apenas em revisão com -PnousReviewFixtures=true. O Sample normal e sua validação assinada usam a configuração padrão. Os controles de compatibilidade da biblioteca e a taxonomia do site permanecem. 232 testes Python passaram localmente. Conferir o APK da CI antes de declarar validação nativa. Sem promoção de maturidade ou aceite visual.
+
+## R60 · Corrigir descoberta Kotlin da revisão isolada
+
+71564a7 · Android validation 48981424384 passou e publicou Sample 163.1. APK 506c2cfc5f86cfff0260c226e29f869fa3f4548ba0c6d68da43aabe899e8c17d conferido contra a publicação. LibraryActivity é o launcher único. DEX sem MainActivity, ContinuousCatalogueActivity, P0TaskCompositionsKt. Sem TSV legado no APK. API 35 48981497115 executou os sete casos da interface nova com sucesso (capturas do artefato 16620730065 em claro/escuro). Revisão geral falhou em ClassNotFoundException no ContinuousCatalogueTest. Com Kotlin integrado, registrar as raízes Kotlin de revisão em AndroidSourceSet.kotlin. Mudança limitada ao opt-in de revisão. Revalidar states, sem alterar a publicação.
