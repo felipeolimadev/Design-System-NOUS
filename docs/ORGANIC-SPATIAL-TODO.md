@@ -26,7 +26,9 @@
 
 > **S3 · R45 — CANDIDATE.** Vídeo nativo com dados limpos, checkpoints XML, tempo até busca, menu e gravador; entrada explícita, CI pendente. Rotação continua gate separado.
 
-> **S2 · R44 — CANDIDATE.** R41 perdeu estado do switch ao girar para split; estado do editor hoisted por destino na raiz e Saver explícito, gate intacto. Nova CI necessária.
+> **S2 · R46 — CANDIDATE.** Foco por ID no retorno por teclado e gate nativo Tab/Enter/Space/Back; CI pendente.
+
+> **S2 · R44 — FUNCTIONAL REVIEW.** R44 states 48923537711 verde, rotação real e consulta preservadas, três PNGs íntegros. R41 perdeu estado do switch ao girar para split; estado do editor hoisted por destino na raiz e Saver explícito, gate intacto. Nova CI necessária.
 
 > **S2/S3 · R43 — FUNCTIONAL REVIEW.** G27 1/1 verde e quatro PNGs; execução geral falhou no gate rotação antes de R44. G27 popup real na borda, seleção/tema/reset e Back nativo; quatro capturas exigidas, CI pendente.
 

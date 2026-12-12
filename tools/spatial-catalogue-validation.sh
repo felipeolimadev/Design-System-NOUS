@@ -225,6 +225,26 @@ if [[ "$scope" == full || "$scope" == states ]]; then
     fi
   done
 fi
+if [[ "$scope" == full || "$scope" == focus ]]; then
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/library-keyboard
+  adb shell am instrument -w -r -e class "$pkg.LibraryKeyboardTest" "$runner" 2>&1 |
+    tee captures/library-keyboard/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library-keyboard/instrumentation.txt; then
+    status=1
+  fi
+  for name in light-row-focused light-switch-focused-on light-row-returned; do
+    file="captures/library-keyboard/$name.png"
+    if adb exec-out run-as "$pkg" cat "files/library-keyboard-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(not Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))' "$file.partial"; then
+      mv "$file.partial" "$file"
+    else
+      echo "::error::Missing or invalid keyboard evidence: $name"
+      rm -f "$file.partial"
+      status=1
+    fi
+  done
+fi
 if [[ "$scope" == full || "$scope" == accessibility ]]; then
   python3 tools/library_adaptive_review.py "$runner" || status=1
 fi

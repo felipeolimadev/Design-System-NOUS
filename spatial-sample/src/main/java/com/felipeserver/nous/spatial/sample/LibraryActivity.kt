@@ -24,6 +24,10 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -156,6 +160,9 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     }
     var destination by rememberSaveable { mutableStateOf("library") }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    var keyboardReturnId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingRowFocus by remember { mutableStateOf<String?>(null) }
+    val inputMode = LocalInputModeManager.current
     var sceneId by rememberSaveable { mutableStateOf<String?>(null) }
     var labId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -184,9 +191,14 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
         NousDestination("examples", "Exemplos", NousSymbols.Home),
         NousDestination("lab", "Laboratório", NousSymbols.Adjust)
     )
+    fun closeDetail() {
+        pendingRowFocus = keyboardReturnId.takeIf { inputMode.inputMode == InputMode.Keyboard }
+        keyboardReturnId = null
+        detailId = null
+    }
     SideEffect { updateBars(dark) }
     BackHandler(!settings && (selected != null || sceneId != null || labId != null || destination != "library")) {
-        when { selected != null -> detailId = null; sceneId != null -> sceneId = null; labId != null -> labId = null; else -> destination = "library" }
+        when { selected != null -> closeDetail(); sceneId != null -> sceneId = null; labId != null -> labId = null; else -> destination = "library" }
     }
     OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = dark,
         reduceTransparency = reduceTransparency, reduceMotion = reduceMotion) {
@@ -242,8 +254,22 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                         val alias = entry.terms.firstOrNull {
                                             query.isNotBlank() && librarySearchKey(it).contains(librarySearchKey(query))
                                         }?.takeUnless { it == entry.name || it == entry.purpose }
-                                        Row(Modifier.fillMaxWidth().heightIn(min = 72.dp)
-                                            .clickable(role = Role.Button) { leaveSearch(); detailId = entry.id }
+                                        val rowFocus = remember { FocusRequester() }
+                                        LaunchedEffect(pendingRowFocus, selected == null) {
+                                            if (selected == null && pendingRowFocus == entry.id) {
+                                                // Wait for the reattached focus target; do not focus the search field.
+                                                withFrameNanos { }
+                                                if (inputMode.inputMode == InputMode.Keyboard && rowFocus.requestFocus()) {
+                                                    pendingRowFocus = null
+                                                } else if (inputMode.inputMode != InputMode.Keyboard) pendingRowFocus = null
+                                            }
+                                        }
+                                        Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).focusRequester(rowFocus)
+                                            .clickable(role = Role.Button) {
+                                                keyboardReturnId = entry.id.takeIf { inputMode.inputMode == InputMode.Keyboard }
+                                                pendingRowFocus = null
+                                                leaveSearch(); detailId = entry.id
+                                            }
                                             .testTag("library-entry-" + entry.id).padding(vertical = 10.dp),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                             Icon(when (entry.group) {
@@ -274,6 +300,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) {
                                     leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
+                                    keyboardReturnId = null; pendingRowFocus = null
                                 }
                             }
                         }
@@ -282,6 +309,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.weight(1f)) {
                                     leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
+                                    keyboardReturnId = null; pendingRowFocus = null
                                 }
                             }
                         }
@@ -291,7 +319,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                     Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (selected != null || sceneId != null || labId != null) NousButton({ detailId = null; sceneId = null; labId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
+                            if (selected != null || sceneId != null || labId != null) NousButton({ if (selected != null) closeDetail() else { sceneId = null; labId = null } }, style = NousButtonStyle.Text) { Text("Voltar") }
                             Text(if (selected != null) "Componentes" else if (sceneId != null) "Exemplos" else if (labId != null) "Laboratório" else if (destination == "library" && compactHeight) "Biblioteca" else "NOUS", Modifier.weight(1f),
                                 color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
                             NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))

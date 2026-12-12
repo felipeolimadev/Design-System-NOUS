@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s2-keyboard-return-r46] [experiment/organic-spatial] **Melhorias:** Restaura foco de teclado ao retornar do detalhe e verifica ativação e navegação por teclas reais.
 - [organic-s3-library-video-r45] [experiment/organic-spatial] **Melhorias:** Acrescenta gravação nativa da jornada da biblioteca com dados limpos, checkpoints de acessibilidade e tempos de entrada.
 - [organic-s2-hoisted-detail-state-r44] [experiment/organic-spatial] **Correções:** Preserva os ajustes e a seleção da ficha em um estado do chamador independente do layout responsivo.
 - [organic-s2-edge-menu-r43] [experiment/organic-spatial] **Melhorias:** Demonstra menu ancorado real na ficha G27 e verifica seleção, fechamento nativo e retorno à busca.
