@@ -24,6 +24,22 @@ class LibrarySliderTest {
 
     private fun values() = ui.onAllNodes(progress).fetchSemanticsNodes()
         .map { it.config[SemanticsProperties.ProgressBarRangeInfo].current }.sorted()
+    // Compose interpolates normalized Float fractions. Keep the endpoint count
+    // exact and tolerate only numerical noise (< 0.001% of the 100-unit range).
+    private fun assertValues(vararg expected: Float) {
+        val actual = values()
+        assertEquals("Endpoint count", expected.size, actual.size)
+        expected.forEachIndexed { index, value ->
+            assertEquals("Endpoint $index", value, actual[index], .0005f)
+        }
+    }
+    private fun assertPrecisionContract() {
+        val info = ui.onNode(progress).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+        assertEquals(0f, info.range.start, .0005f)
+        assertEquals(200f, info.range.endInclusive, .0005f)
+        assertEquals(9, info.steps)
+        ui.onNodeWithTag("library-slider-reading").assertTextContains("Valor atual: 120")
+    }
     private fun set(value: Float) {
         ui.onNode(progress and action).performSemanticsAction(SemanticsActions.SetProgress) { check(it(value)) }
         ui.waitForIdle()
@@ -52,28 +68,30 @@ class LibrarySliderTest {
         theme("Claro")
         ui.onNode(hasSetTextAction()).performTextReplacement("G30")
         ui.onNodeWithTag("library-entry-G30").assertIsDisplayed().performClick()
-        assertEquals(listOf(40f), values())
+        assertValues(40f)
         set(60f)
-        assertEquals(listOf(60f), values())
+        assertValues(60f)
         capture("light-slider")
         select("0–100", "0–200")
         select("NousSlider", "SpatialPrecisionSlider")
         select("Contínuo", "10 intervalos")
         set(120f)
-        assertEquals(listOf(120f), values())
+        assertValues(120f)
+        assertPrecisionContract()
         capture("light-precision")
         theme("Escuro")
         ui.activityRule.scenario.recreate()
-        assertEquals(listOf(120f), values())
+        assertValues(120f)
+        assertPrecisionContract()
         capture("dark-precision")
         select("SpatialPrecisionSlider", "NousRangeSlider")
-        assertEquals(listOf(25f, 75f), values())
+        assertValues(25f, 75f)
         val lower = ui.onAllNodes(progress).fetchSemanticsNodes().minBy {
             it.config[SemanticsProperties.ProgressBarRangeInfo].current
         }.config[SemanticsProperties.ProgressBarRangeInfo]
         ui.onNode(progress and SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, lower) and action)
             .performSemanticsAction(SemanticsActions.SetProgress) { check(it(50f)) }
-        assertEquals(listOf(50f,75f), values())
+        assertValues(50f,75f)
         capture("dark-range")
         ui.onNode(hasText("Habilitado") and hasClickAction()).performScrollTo().performClick()
         ui.onAllNodes(progress).assertCountEquals(2)
@@ -82,7 +100,7 @@ class LibrarySliderTest {
         theme("Claro")
         capture("light-range-disabled")
         ui.onNodeWithText("Restaurar", substring = false).performScrollTo().performClick()
-        assertEquals(listOf(40f), values())
+        assertValues(40f)
         ui.onNode(progress).assertIsEnabled()
         theme("Escuro")
         capture("dark-slider-reset")

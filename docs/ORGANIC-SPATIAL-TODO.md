@@ -24,9 +24,11 @@
 
 > **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
 
-> **S3 · R45 — CANDIDATE.** Vídeo nativo com dados limpos, checkpoints XML, tempo até busca, menu e gravador; entrada explícita, CI pendente. Rotação continua gate separado.
+> **S3 · R45 — FUNCTIONAL REVIEW.** CI 48924321019 verde, vídeo 113s e seis checkpoints; entrada explícita, sem leitor humano nem análise visual de frames. Vídeo nativo com dados limpos, checkpoints XML, tempo até busca, menu e gravador; entrada explícita, CI pendente. Rotação continua gate separado.
 
-> **S2 · R47 — CANDIDATE.** G30 três variantes reais, faixa, valor, intervalo e passos da precisão; seis capturas e teste pendentes.
+> **S2 · R48 — CANDIDATE.** R47 falhou somente na comparação Float 120.00001; delta .0005, contagem e faixa/steps/texto exigidos. Nova CI necessária.
+
+> **S2 · R47 — HISTÓRICO.** G30 três variantes reais, faixa, valor, intervalo e passos da precisão; seis capturas e teste pendentes.
 
 > **S2 · R46 — FUNCTIONAL REVIEW.** CI 48924528519 verde, teclado real e retorno de foco, três PNGs inspecionados. Foco por ID no retorno por teclado e gate nativo Tab/Enter/Space/Back; CI pendente.
 
