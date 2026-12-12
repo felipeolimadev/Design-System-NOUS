@@ -401,3 +401,7 @@ Testes dos gravadores passaram. Nova coleta completa, frames dos segmentos, Talk
 ## R71 · V03/S2 · Restaurar a variante aberta
 
 Base 8050303. Cada variante guarda seus ajustes por chave estável, inclusive após recriação da atividade. O reset limpa apenas a variante aberta, permanece desabilitado quando ela está no estado inicial e devolve foco de teclado para Detalhes técnicos. Os divisores mudam de orientação pelo seletor. O menu de ações tem a âncora junto ao título. Ao recuperar o formato anterior do Bundle, os valores compartilhados são preservados nas variantes compatíveis. A regressão do slider ajusta Simples, Precisão e Intervalo, reinicia só o intervalo e confere novamente os dois valores preservados. Validação nativa da rodada pendente. Changelog organic-v03-restore-variant-r71.
+
+## R72 · V06/S3 · Página e escolha nas cenas neutras
+
+Base c5e88c3. Leitura conserva o papel Fine Grain e o trecho existente, reserva espaço para a marca ao lado do título e usa a ação textual dentro da página para marcar e desfazer. Escolha aplica os avisos em uma lista única com seleção exclusiva, sinal na margem e indicação Em uso na opção aplicada. Desfazer recupera a opção anterior. A regressão comprova escolha em edição, aplicação, desfazer e persistência da marca ao navegar. Capturas Android, posição de leitura com texto maior e RTL seguem pendentes nesta revisão. Changelog organic-v06-neutral-scenes-r72.

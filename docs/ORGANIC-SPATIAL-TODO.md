@@ -12,7 +12,7 @@ A ordem abaixo substitui filas anteriores conflitantes. Ler [o guia](../NOUS-Gui
 | V03 | IN_PROGRESS | R69 integra G07 aos editores, dá nomes de uso às variantes, reduz a ênfase do reset e recolhe detalhes técnicos. R71 isola o estado por variante e reposiciona a âncora do menu ao lado do título. Resta refinar ações e testar menu e foco em cantos e com IME. |
 | V04 | IN_PROGRESS | R67 concentra a leitura de Precisão no dial e usa passos explícitos. Resta o teste de gestos, teclado, extremos e RTL. A pele final do slider e o movimento do sinal G32 ainda aguardam as provas V01/V02. |
 | V05 | IN_PROGRESS | R66 abre a vitrine com quatro miniaturas estáticas, prioridade de busca por nome e alias e filetes de 1 px no eixo do texto. Busca rebaixada, barra contínua, retorno ao item e provas adaptativas ainda na fila. |
-| V06 | PENDING | Implementar S1–S3 em SPATIAL-SAMPLE, atualizar Exemplos e Laboratório. Completar jornada, texto grande, RTL e redução. Provar a identidade comum entre as três cenas |
+| V06 | IN_PROGRESS | R72 coloca a marca dentro de Leitura e a seleção de Escolha na margem com estado aplicado e desfazer. Resta consolidar Laboratório e executar a jornada completa com texto grande, RTL e redução. |
 | V07 | PENDING | Comparar cenas e desempenho, corrigir regressões. Consolidar Material, movimento, Figma e Reference W1–W3 no escopo alterado. Atualizações de cada componente continuam obrigatórias na própria rodada |
 | V08 | PENDING | Completar lacunas G01–G37 pela sequência NOUS-M3. Expor só editores reais. Auditar cobertura e compatibilidade. Registrar aceites externos pendentes sem tocar nos consumidores |
 
