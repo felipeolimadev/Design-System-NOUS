@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-w2-pointer-evidence-r31] [experiment/organic-spatial] **Correções:** Diagnostica coordenadas e entrega de ponteiro no laboratório G32 e conserva a distribuição candidata para reprodução sem publicar.
 - [organic-w3-runtime-recovery-r30] [experiment/organic-spatial] **Correções:** Evita carregamento indefinido do runtime Web, oferece recuperação por teclado e distingue indisponibilidade de demonstração real.
 - [organic-s3-neutral-scenes-r29] [experiment/organic-spatial] **Design:** Introduz exemplos neutros de leitura, escolha e precisão no Sample candidato, preservando estudos anteriores e exigindo capturas reais.
 - [organic-s1-accessibility-tree-r28] [experiment/organic-spatial] **Correções:** Localiza alvos visíveis pela árvore nativa e rejeita diagnósticos falsos do gravador; preserva o teste de toque e retorno.

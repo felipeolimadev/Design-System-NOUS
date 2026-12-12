@@ -10,7 +10,9 @@
 
 > **W3 · R25 — CANDIDATE.** Chromium estático e CI 48913365698 com Wasm e shaders passaram nas cinco larguras. Regressão Chromium da navegação funcional em cinco larguras, foco modal, aliases, histórico, último item e overflow. Ver handoff R25. Runtime, zoom real, leitor, revisão visual e publicação ainda pendentes.
 
-> **W2 · R27 — CANDIDATE.** Editor G32 real no runtime Compose, com controles independentes, RTL, movimento, persistência e reset; gate de cliques reais e capturas pendente da CI. R27 falhou na resolução de KMP 2.4.21 antes de compilar.
+> **W2 · R31 — CANDIDATE.** CI db6c607 compilou Wasm, falhou no primeiro toque G32. Diagnóstico de hit-test, frame e coordenadas; preservação de distribuição mesmo em falha. Nova prova pendente.
+
+> **W2 · R27 — HISTÓRICO.** Editor G32 real no runtime Compose, com controles independentes, RTL, movimento, persistência e reset; gate de cliques reais e capturas pendente da CI. R27 falhou na resolução de KMP 2.4.21 antes de compilar.
 
 > **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
 
@@ -20,7 +22,7 @@
 
 > **S1/S2 · R24 — HISTÓRICO.** R22 compilou e percorreu busca, alternância, tema, recriação e retorno; falhou ao consultar a raiz Compose da activity anterior depois de abrir a gravação. Quatro PNGs recuperados; detalhe claro com IME ainda visível. R24 fecha teclado na navegação, elimina título duplicado e testa a gravação por lifecycle e árvore de acessibilidade reais. Nova CI necessária; launcher legado preservado.
 
-> **S3 · R29 — CANDIDATE.** Três cenas neutras interativas, navegação e estados preservados; oito capturas exigidas pela instrumentação. Laboratório dedicado e validação visual/adaptativa pendentes.
+> **S3 · R29 — FUNCTIONAL REVIEW.** CI 48915650013 verde, 8 PNGs completos inspecionados; sem aceite visual/adaptativo. Três cenas neutras interativas, navegação e estados preservados; oito capturas exigidas pela instrumentação. Laboratório dedicado e validação visual/adaptativa pendentes.
 
 > **Fila vigente pós-R19 · [NOUS-M3](NOUS-M3.md)** — G00 revalidado em d697bf8 (causa raiz ainda não isolada). Em seguida S1–S3 e W1–W3 com G32 como percurso de prova e ondas G01–G37. Criar os dez destinos ausentes, completar os demais e aplicar a matriz de movimento e materiais. A fila é transversal às tarefas históricas. As 165 tarefas abaixo são a linha de base original, sem recontagem automática. Nenhuma entrega deste plano está marcada como concluída.
 
