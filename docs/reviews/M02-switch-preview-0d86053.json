@@ -1,0 +1,255 @@
+{
+  "status": "preview-pending-owner-review",
+  "base_sha": "0d86053d4f1665cc6015195ac79307504e71fb33",
+  "run": 48905070443,
+  "web_preview_run": 48905073544,
+  "web_status_at_review": "in_progress",
+  "android": [
+    {
+      "api": 29,
+      "artifact": 16586671377,
+      "patch_sha256": "d386678369590f6b5a51da0f33c910f8a792384ac00d8e4db84e68fdde3f211b",
+      "candidate_tree": "6ae3bf7ee4975b50d16b9d81ebaebe43edc1d1e6",
+      "instrumentation": 17,
+      "unit_tests": 3,
+      "captures": [
+        {
+          "file": "captures/switches/switch-light-standalone.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "eec9180519d2a1ed58c5596ddf7e6288ddc2dce9af0c3cd8fcd070766a0e4b7c",
+          "theme": "light",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-light-settings.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "3e4770273d3f073e97ff19acf374d264385143804c6699e248d2acf68374b71e",
+          "theme": "light",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-light-tactile.png",
+          "width": 840,
+          "height": 659,
+          "sha256": "aa5b689d1bb2308b7c0eb871e273aab9a2799ae84aa380610c0037dd602df0c7",
+          "theme": "light",
+          "presentation": "tactile"
+        },
+        {
+          "file": "captures/switches/switch-dark-standalone.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "234f4d8b07e46d1e08f5237a96fa364b10fa5bcc9e9e8020559e2ab1a8dffa72",
+          "theme": "dark",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-dark-settings.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "4d3e2be11b5c79a69d874199f06254b51dbbfc72751dc0641e0c652e74721b3f",
+          "theme": "dark",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-dark-tactile.png",
+          "width": 840,
+          "height": 659,
+          "sha256": "cb079e49a93d9ea9fc5896b18ed8aa2630055f3f9b036122784a50d0674f518d",
+          "theme": "dark",
+          "presentation": "tactile"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-standalone.png",
+          "width": 840,
+          "height": 640,
+          "sha256": "eecd36f6404aac31c2aa62ad9e98656c43605a3b5334892772dc95d93ceb05f4",
+          "theme": "rtl-custom",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-settings.png",
+          "width": 840,
+          "height": 943,
+          "sha256": "a548a7a5da81c90c04546791c4d4aa0170937b1597a35d17f86ab899a37995fc",
+          "theme": "rtl-custom",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-tactile.png",
+          "width": 840,
+          "height": 997,
+          "sha256": "abbe343a3bc71ec9b1047bab53a7c5ba7fb5816ea5179f63926ed61ccc093a2a",
+          "theme": "rtl-custom",
+          "presentation": "tactile"
+        }
+      ]
+    },
+    {
+      "api": 31,
+      "artifact": 16586296700,
+      "patch_sha256": "d386678369590f6b5a51da0f33c910f8a792384ac00d8e4db84e68fdde3f211b",
+      "candidate_tree": "6ae3bf7ee4975b50d16b9d81ebaebe43edc1d1e6",
+      "instrumentation": 17,
+      "unit_tests": 3,
+      "captures": [
+        {
+          "file": "captures/switches/switch-light-standalone.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "859976107fc6c35bccf00d3dd57996b49e48b74ea16223474b69f875153ff6ea",
+          "theme": "light",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-light-settings.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "e4323b0fc6794aa0f8c9747a3a85346654fcfa80989768ac67eeb5b568bb9955",
+          "theme": "light",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-light-tactile.png",
+          "width": 840,
+          "height": 659,
+          "sha256": "e5dfc5ce40dbd2b07c737e204657621289175008634df5da3d24a02a91825771",
+          "theme": "light",
+          "presentation": "tactile"
+        },
+        {
+          "file": "captures/switches/switch-dark-standalone.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "c323420281751c00b00e926fc011a865883612c4067adea02b882582177353ff",
+          "theme": "dark",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-dark-settings.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "d3f6ea0f69f5c4e3914f01e2106a4453b75ec50c1288d3db7bf4f0c64db43365",
+          "theme": "dark",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-dark-tactile.png",
+          "width": 840,
+          "height": 659,
+          "sha256": "5e36d77f5e7e5ad644e4d64197d429dd2dead0f42cc71e8d9137a741d5a7e376",
+          "theme": "dark",
+          "presentation": "tactile"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-standalone.png",
+          "width": 840,
+          "height": 640,
+          "sha256": "1e82e0d5c4edd896dd4492bb95e68b61d25df9bbe53bc88600e3b70fdc3038b3",
+          "theme": "rtl-custom",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-settings.png",
+          "width": 840,
+          "height": 943,
+          "sha256": "09f42622b60aba7816f31057e39a418649f943a0b4403ecf4a2076a8e060073c",
+          "theme": "rtl-custom",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-tactile.png",
+          "width": 840,
+          "height": 997,
+          "sha256": "55fe611f4b1899b44f9b1dd11c55c7169de535656ff3bb8feca3c5c836571e7b",
+          "theme": "rtl-custom",
+          "presentation": "tactile"
+        }
+      ]
+    },
+    {
+      "api": 35,
+      "artifact": 16586331715,
+      "patch_sha256": "d386678369590f6b5a51da0f33c910f8a792384ac00d8e4db84e68fdde3f211b",
+      "candidate_tree": "6ae3bf7ee4975b50d16b9d81ebaebe43edc1d1e6",
+      "instrumentation": 17,
+      "unit_tests": 3,
+      "captures": [
+        {
+          "file": "captures/switches/switch-light-standalone.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "f8e8d980b6c7547c5df182accd61a547d5a4c539ee572362426747b06102e6b0",
+          "theme": "light",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-light-settings.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "04924df5a7547dc2277b883254ad6da93da740de1c995a6e7511222df0fb6b67",
+          "theme": "light",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-light-tactile.png",
+          "width": 840,
+          "height": 659,
+          "sha256": "feb7a682ccf667805247d7e64a8bae6401d5460d0384d3ef0f10b02f9c33e0c8",
+          "theme": "light",
+          "presentation": "tactile"
+        },
+        {
+          "file": "captures/switches/switch-dark-standalone.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "02d8e08b189debcfa1294e47b93c868503dcc130bd1de4dc15dc3a07c94d0ff8",
+          "theme": "dark",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-dark-settings.png",
+          "width": 840,
+          "height": 631,
+          "sha256": "a7631913fcfd745fa6de9ccc22727e38d883a4eb191b224d3765260858bd2f38",
+          "theme": "dark",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-dark-tactile.png",
+          "width": 840,
+          "height": 659,
+          "sha256": "2d28874996a5642e74c2618d8d164b2e8e4a667d65b4c64b87dfea775a36a136",
+          "theme": "dark",
+          "presentation": "tactile"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-standalone.png",
+          "width": 840,
+          "height": 640,
+          "sha256": "84dda0b1848ae29ab32cfa1d254da2de130771e05d601dc485c6ed8cb13882d3",
+          "theme": "rtl-custom",
+          "presentation": "standalone"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-settings.png",
+          "width": 840,
+          "height": 943,
+          "sha256": "f3f7ead06419e0d29f2c66effb8fae47b3423f31a8f5da9641256a403a19ea8e",
+          "theme": "rtl-custom",
+          "presentation": "settings"
+        },
+        {
+          "file": "captures/switches/switch-rtl-custom-tactile.png",
+          "width": 840,
+          "height": 997,
+          "sha256": "fb26018162bd36e92ed561be66a0637af81a3df9c2a0b5da4a09dfc3371bfd7e",
+          "theme": "rtl-custom",
+          "presentation": "tactile"
+        }
+      ]
+    }
+  ]
+}
