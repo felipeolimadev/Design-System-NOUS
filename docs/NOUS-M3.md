@@ -345,7 +345,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Conservar M02 aprovado. Corpo 54×32 dp, disco 26 dp, recuos lógicos 3/25 dp, alvo avulso 80×48 dp. Preservar marca, acabamento tonal de repouso e diferença entre indisponível ligado e desligado.
 - **Interação.** Linha de preferências em G26 usa o mesmo mecanismo. Estado vem do chamador. Uma resposta tátil por mudança habilitada, nenhuma ao cancelar. Não desviar da interação nativa para contornar um teste.
-- **Acabamento R61.** Uma peça física e um único sinal por posição. A R63 limita a resposta de contato ao disco e desenha o foco ao redor do trilho. Provar o estado intermediário em vídeo e preservar M02 como comparação. Ver V01 e V04.
+- **Acabamento R61.** Uma peça física e um único sinal por posição. A R63 limita a resposta de contato ao disco e desenha o foco ao redor do trilho. Na R82, o símbolo antigo some entre 25% e 48% do percurso e o novo aparece entre 52% e 75%. Com redução, posição e sinal mudam de uma vez. Provar o estado intermediário em vídeo e preservar M02 como comparação. Ver V01 e V04.
 - **Prova.** Repetir o teste de Espaço da R19 nas três apresentações. Comparar repouso ligado e desligado, custom RTL a 200%, tema escuro e acionamento físico separado.
 
 ### G33 · [Tabs](https://m3.material.io/components/tabs/overview)

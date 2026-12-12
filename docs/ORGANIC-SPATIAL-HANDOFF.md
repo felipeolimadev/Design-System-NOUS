@@ -490,3 +490,8 @@ O escopo journey compila o APK normal e roda somente a instalação limpa e a gr
 ## R90 · V01 · Medir a legenda com o capturador do Android
 
 A [R84](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014223851) repetiu as nove diferenças de isolamento e as duas de interrupção nas APIs 29/35. Artefatos 16633649690 e 16633926582. A composição offscreen não corrigiu o texto: no API29, 189 pixels e pico 2/255 na mesma caixa da R80; no API35, 213 pixels e pico 3/255 dentro dos glifos. A camada offscreen foi retirada para eliminar seu custo. A captura extra registra quatro recortes do display Android e suas coordenadas, preservando os arquivos Compose e seus três gates RGB exatos. Comparar as diferenças de cada capturador com o próprio repouso antes de atribuir a origem à renderização ou à captura.
+
+
+## R91 · V02/V07 · Evidência do contorno e atualização da Reference
+
+A [R85](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014367492) passou nas APIs 29, 31 e 35. Comparação das capturas do artefato API35 16634890027 com a R68 mostra linhas externas mais leves em B/C, principalmente no botão em fundo escuro. O ganho de profundidade entre Direcional e Satin ainda é pequeno nas duas peças a 1×. O novo desenho segue em estudo. A ficha G30 da Reference liga a comparação e descreve o valor controlado e a semântica. G32 documenta o sinal ligado à posição e a troca conjunta em modo reduzido. O runtime segue compartilhado. Nenhuma mudança de maturidade.

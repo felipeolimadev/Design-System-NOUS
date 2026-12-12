@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v07-control-reference-r91] [experiment/organic-spatial] **Documentação:** Atualiza as fichas G30 e G32 com as provas e o comportamento atual dos controles.
 - [organic-v01-display-glyph-evidence-r90] [experiment/organic-spatial] **Correções:** Retira a composição extra da legenda e acrescenta um recorte nativo comparável ao do Compose.
 - [organic-v06-independent-recording-r89] [experiment/organic-spatial] **Melhorias:** Disponibiliza a gravação em emulador do APK normal em uma execução independente.
 - [organic-v06-page-material-preview-r88] [experiment/organic-spatial] **Melhorias:** Abre o material sobre uma página rolável e reúne qualidade e fundo nas condições da amostra.

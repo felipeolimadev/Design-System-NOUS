@@ -108,7 +108,20 @@ fun NotificationPreference() {
         onCheckedChange = { checked = it }
     )
 }"""
-        result += '<section id="usage"><h2>Uso</h2><p>Use para alternar uma preferência binária com efeito imediato. Mantenha o rótulo junto ao controle; não dependa apenas da cor.</p><p>Evite para executar comandos, escolher várias opções ou confirmar formulários.</p><p>O contato aparece no disco. O trilho mede 54 × 32 dp, o disco mede 26 dp e o alvo isolado tem pelo menos 80 × 48 dp.</p></section><section id="implementation"><h2>Implementação</h2><p>O estado pertence ao chamador.</p><pre><code id="switch-code">' + e(snippet) + '</code></pre><button type="button" data-copy="switch-code">Copiar Kotlin</button> <span id="copy-status" class="meta" role="status"></span></section><section id="accessibility"><h2>Acessibilidade</h2><p>Preserve papel de switch, estado binário, indisponibilidade e rótulo. O foco por teclado aparece ao redor do trilho. O <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48994941378">contrato Android da R68</a> passou nas APIs 29, 31 e 35. A paridade de teclado e leitor de tela Web ainda está em revisão. A confirmação háptica depende do Android.</p></section>'
+        result += '<section id="usage"><h2>Uso</h2><p>Use para alternar uma preferência binária com efeito imediato. Mantenha o rótulo junto ao controle; não dependa apenas da cor.</p><p>Evite para executar comandos, escolher várias opções ou confirmar formulários.</p><p>O contato aparece no disco. O trilho mede 54 × 32 dp, o disco mede 26 dp e o alvo isolado tem pelo menos 80 × 48 dp. O sinal acompanha a posição do disco. Com movimento reduzido, disco e sinal trocam juntos.</p></section><section id="implementation"><h2>Implementação</h2><p>O estado pertence ao chamador.</p><pre><code id="switch-code">' + e(snippet) + '</code></pre><button type="button" data-copy="switch-code">Copiar Kotlin</button> <span id="copy-status" class="meta" role="status"></span></section><section id="accessibility"><h2>Acessibilidade</h2><p>Preserve papel de switch, estado binário, indisponibilidade e rótulo. O foco por teclado aparece ao redor do trilho. O <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48994941378">contrato Android da R68</a> passou nas APIs 29, 31 e 35. A paridade de teclado e leitor de tela Web ainda está em revisão. A confirmação háptica depende do Android.</p></section>'
+    elif item["id"] == "G30":
+        result += (
+            '<section id="usage"><h2>Uso</h2><p>Ajuste um valor, um intervalo ou uma medida por passos. '
+            'Mantenha os limites e a unidade explícitos quando forem relevantes.</p></section>'
+            '<section id="implementation"><h2>Implementação</h2><p>O estado pertence ao chamador. '
+            'O ensaio acetinado compara o mesmo botão e o mesmo disco em três níveis de qualidade. '
+            'O disco da demonstração mantém o acabamento de referência. '
+            '<a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014367492">'
+            'Comparação Android da R85</a>.</p></section>'
+            '<section id="accessibility"><h2>Acessibilidade</h2><p>Exponha um valor por peça. '
+            'Declare o valor atual e os limites na escala que o usuário reconhece. Confira a navegação '
+            'por teclado e o sentido lógico em RTL.</p></section>'
+        )
     elif item["id"] == "G25" and item.get("candidate_apis"):
         result += '<section id="usage"><h2>Uso</h2><p>Separe grupos no mesmo plano. Prefira espaço se o contraste entre planos já for suficiente. Linha de 1 dp, recuos lógicos; sem sombra ou movimento.</p></section><section id="implementation"><h2>Implementação candidata</h2><pre><code>NousDivider(startInset = 24.dp)\nNousVerticalDivider(length = 48.dp)</code></pre><p>API Android em revisão; sem evidência Figma nem demonstração Web atribuída.</p></section><section id="accessibility"><h2>Acessibilidade</h2><p>Separador decorativo: não cria alvo de toque, foco ou anúncio. Validação específica pendente.</p></section>'
     else:
