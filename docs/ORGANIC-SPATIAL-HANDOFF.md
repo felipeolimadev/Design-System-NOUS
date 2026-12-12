@@ -411,3 +411,7 @@ Base c5e88c3. Leitura conserva o papel Fine Grain e o trecho existente, reserva 
 Base 18068a4. O índice compartilhado concentra rótulos dos quatro editores ativos. O Sample usa os mesmos rótulos que a ficha web e a Reference conserva as chaves Kotlin, parâmetros de URL, aliases e runtime. A ficha G32 explica o contato e liga à matriz R68. A geração estática passou, com 71 rotas legadas. Teste do contrato garante rótulo humano e opção de URL para G32, e rejeita nomes de API alheios ao destino. A validação Wasm e a implantação dependem da automação já autorizada.
 
 Foi possível inspecionar a página de candidatos no Figma e localizar os mestres de interruptor e segmentos. O plano Starter atingiu a cota de chamadas de edição, de modo que a sincronização fica pendente. Changelog organic-v07-shared-variant-labels-r73.
+
+## R74 · V05/S1 · Navegação com contexto
+
+Base dbf7148. A barra e o rail usam um plano contínuo e um filete de 1 px. A opção ativa ganha um encaixe atrás do símbolo e peso na legenda. A pressão continua recortada à peça. Cada destino restaura a página que estava aberta, e tocar no destino atual mantém a tela. A prova abre Interruptores, alterna para Leitura e retorna aos dois estados, inclusive durante a retomada pelo teclado em suítes separadas. Faltam captura em claro/escuro, contraste do encaixe, 200%, paisagem e refinamento dos símbolos e da busca. Changelog organic-v05-destination-context-r74.

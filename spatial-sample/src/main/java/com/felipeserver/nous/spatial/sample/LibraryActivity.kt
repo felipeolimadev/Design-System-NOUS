@@ -26,6 +26,9 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.Modifier
@@ -242,7 +245,9 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     }
     val scope = rememberCoroutineScope()
     fun updateQuery(value: String) { query = value; scope.launch { listState.scrollToItem(0) } }
-    val selected = catalogue.entries.firstOrNull { it.id == detailId }
+    val selected = catalogue.entries.firstOrNull { destination == "library" && it.id == detailId }
+    val activeScene = sceneId.takeIf { destination == "examples" }
+    val activeLab = labId.takeIf { destination == "lab" }
     val destinations = listOf(
         NousDestination("library", "Biblioteca", NousSymbols.Bookmark),
         NousDestination("examples", "Exemplos", NousSymbols.Home),
@@ -254,9 +259,16 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
         detailId = null
     }
     SideEffect { updateBars(dark) }
-    BackHandler(!settings && (selected != null || sceneId != null || labId != null || destination != "library")) {
-        when { selected != null -> closeDetail(); sceneId != null -> sceneId = null; labId != null -> labId = null; else -> destination = "library" }
+    fun backWithinDestination() {
+        when {
+            selected != null -> closeDetail()
+            activeScene != null -> sceneId = null
+            activeLab != null -> labId = null
+            else -> destination = "library"
+        }
     }
+    val atDestinationDetail = selected != null || activeScene != null || activeLab != null
+    BackHandler(!settings && (atDestinationDetail || destination != "library"), onBack = ::backWithinDestination)
     OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = dark,
         reduceTransparency = reduceTransparency, reduceMotion = reduceMotion) {
         CompositionLocalProvider(
@@ -350,23 +362,26 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         }
                     }
                 }
+                fun selectDestination(id: String) {
+                    if (id != destination) {
+                        leaveSearch()
+                        destination = id
+                    }
+                }
                 val nav: @Composable () -> Unit = {
+                    val plane = NousColors.Surface
                     if (rail) {
-                        Column(Modifier.width(132.dp).fillMaxHeight().testTag("library-navigation-rail").verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
+                        Column(Modifier.width(132.dp).fillMaxHeight().background(plane)
+                            .testTag("library-navigation-rail").verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
                             destinations.forEach { item ->
-                                SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) {
-                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
-                                    keyboardReturnId = null; pendingRowFocus = null
-                                }
+                                SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) { selectDestination(item.id) }
                             }
                         }
                     } else {
-                        Row(Modifier.fillMaxWidth().testTag("library-navigation-bottom").selectableGroup().padding(horizontal = 4.dp)) {
+                        Row(Modifier.fillMaxWidth().background(plane).testTag("library-navigation-bottom")
+                            .selectableGroup().padding(horizontal = 4.dp)) {
                             destinations.forEach { item ->
-                                SampleNavItem(item, destination == item.id, Modifier.weight(1f)) {
-                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
-                                    keyboardReturnId = null; pendingRowFocus = null
-                                }
+                                SampleNavItem(item, destination == item.id, Modifier.weight(1f)) { selectDestination(item.id) }
                             }
                         }
                     }
@@ -375,8 +390,9 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                     Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (selected != null || sceneId != null || labId != null) NousButton({ if (selected != null) closeDetail() else { sceneId = null; labId = null } }, style = NousButtonStyle.Text) { Text("Voltar") }
-                            Text(if (selected != null) "Componentes" else if (sceneId != null) "Exemplos" else if (labId != null) "Laboratório" else if (destination == "library" && compactHeight) "Biblioteca" else "NOUS", Modifier.weight(1f),
+                            if (atDestinationDetail) NousButton(::backWithinDestination,
+                                style = NousButtonStyle.Text) { Text("Voltar") }
+                            Text(if (selected != null) "Componentes" else if (activeScene != null) "Exemplos" else if (activeLab != null) "Laboratório" else if (destination == "library" && compactHeight) "Biblioteca" else "NOUS", Modifier.weight(1f),
                                 color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
                             NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))
                         }
@@ -414,12 +430,15 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                 }
                             }
                         }
-                        if (!rail) { HorizontalDivider(color = NousColors.Border); nav() }
+                        if (!rail) {
+                            HorizontalDivider(thickness = with(LocalDensity.current) { 1f.toDp() }, color = NousColors.Border)
+                            nav()
+                        }
                     }
                 }
                 if (rail) Row(Modifier.fillMaxSize()) {
                     nav()
-                    VerticalDivider(color = NousColors.Border)
+                    VerticalDivider(thickness = with(LocalDensity.current) { 1f.toDp() }, color = NousColors.Border)
                     Box(Modifier.weight(1f)) { page() }
                 } else page()
                 if (settings) SpatialActionSheet({ settings = false }, footer = {
@@ -451,12 +470,21 @@ private fun SampleNavItem(item: NousDestination, selected: Boolean, modifier: Mo
         .padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val shape = NousShapes.control
-        Box(Modifier.background(if (selected) NousColors.OliveSoft else NousColors.Canvas, shape)) {
+        val pigment = NousColors.Muted
+        val ink = NousColors.Ink
+        val seat = remember(pigment, ink) {
+            Brush.verticalGradient(listOf(
+                ink.copy(alpha = .09f).compositeOver(pigment),
+                pigment,
+                Color.White.copy(alpha = .045f).compositeOver(pigment),
+            ))
+        }
+        Box(if (selected) Modifier.background(seat, shape) else Modifier) {
             Box(Modifier.matchParentSize().sampleContactFace(contact, shape))
             Icon(item.icon, null, Modifier.padding(horizontal = 14.dp, vertical = 6.dp).size(24.dp),
-                tint = if (selected) NousColors.Olive else NousColors.Secondary)
+                tint = if (selected) ink else NousColors.Secondary)
         }
-        Text(item.label, style = MaterialTheme.typography.labelMedium,
+        Text(item.label, style = if (selected) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
             color = if (selected) NousColors.Ink else NousColors.Secondary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
