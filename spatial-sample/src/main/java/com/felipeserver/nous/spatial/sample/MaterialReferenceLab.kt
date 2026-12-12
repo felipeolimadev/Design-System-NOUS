@@ -13,8 +13,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,11 +38,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.felipeserver.nous.designsystem.components.NousButton
+import com.felipeserver.nous.designsystem.components.NousButtonStyle
+import com.felipeserver.nous.designsystem.components.NousSelectField
 import com.felipeserver.nous.designsystem.foundation.NousColors
 import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
 import com.felipeserver.nous.designsystem.foundation.NousFonts
 import com.felipeserver.nous.designsystem.materials.LocalReduceTransparency
 import com.felipeserver.nous.designsystem.materials.NousGlassHost
+import com.felipeserver.nous.designsystem.materials.NousGlassMode
 import com.felipeserver.nous.designsystem.materials.NousOpticalQuality
 import com.felipeserver.nous.designsystem.spatial.SpatialProceduralMaterials
 import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
@@ -50,15 +54,38 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.*
 
-private enum class ReferenceQuality { Full, Balanced, Minimal }
-private enum class ReferenceBackdrop { Figma, Light, Dark, Checker }
+private enum class ReferenceQuality(val label: String) {
+    Full("Completa"), Balanced("Equilibrada"), Minimal("Mínima");
+}
+private enum class ReferenceBackdrop(val label: String) {
+    Figma("Faixas de cor"), Reading("Texto rolável"), Light("Claro"), Dark("Escuro"), Checker("Quadriculado");
+}
+
+private fun SpatialMaterial.label() = when (this) {
+    SpatialMaterial.Paper -> "Papel"
+    SpatialMaterial.Porcelain -> "Porcelana"
+    SpatialMaterial.Frost -> "Vidro difuso"
+    SpatialMaterial.Optical -> "Vidro óptico"
+    SpatialMaterial.Graphite -> "Grafite"
+    SpatialMaterial.Mineral -> "Mineral"
+}
 private data class Spec(
     val material: SpatialMaterial, val finish: String, val caption: String,
     val lightId: String, val darkId: String, val height: Int = 78,
     val grain: Double = 0.0, val fiber: Double = 0.0, val relief: Double = 0.0, val laid: Double = 0.0,
     val highlight: Float = 0f, val shade: Float = 0f
 ) {
-    val label: String get() = if (finish == "Default") material.name else "$material / $finish"
+    val label: String get() = when (finish) {
+        "Smooth" -> "Liso"
+        "FineGrain" -> "Grão fino"
+        "Fiber" -> "Fibra"
+        "Laid" -> "Vergê"
+        "Pressed" -> "Prensado"
+        "Matte" -> "Fosco"
+        "Satin" -> "Acetinado"
+        "Glazed" -> "Esmaltado"
+        else -> material.label()
+    }
     val optical: Boolean get() = material == SpatialMaterial.Frost || material == SpatialMaterial.Optical
     fun id(dark: Boolean) = if (dark) darkId else lightId
 }
@@ -78,53 +105,53 @@ private val specimens = listOf(
 )
 
 @Composable
-internal fun MaterialReferenceLab() {
+internal fun MaterialReferenceLab(historical: Boolean = false) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     var quality by rememberSaveable { mutableStateOf(ReferenceQuality.Full.name) }
     var backdrop by rememberSaveable { mutableStateOf(ReferenceBackdrop.Figma.name) }
+    var diagnostics by rememberSaveable { mutableStateOf(false) }
     val spec = specimens[index.coerceIn(specimens.indices)]
     val q = ReferenceQuality.valueOf(quality)
     val bg = ReferenceBackdrop.valueOf(backdrop)
+    val finishes = specimens.filter { it.material == spec.material }
     val dark = NousColors.Canvas.luminance() < .5f
     val uri = LocalUriHandler.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("FIGMA / SPATIAL SURFACE", fontFamily = NousFonts.Interface, color = NousColors.Secondary, fontSize = 12.sp)
-        Text("Materiais · R3.3", fontFamily = NousFonts.Editorial, fontSize = 28.sp, color = NousColors.Ink)
-        Text("Selecione um dos 12 acabamentos. O tema segue as preferências do laboratório.", fontSize = 12.sp, color = NousColors.Secondary)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            specimens.forEachIndexed { i, entry ->
-                FilterChip(selected = index == i, onClick = { index = i }, label = { Text(entry.label) })
-            }
-        }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ReferenceQuality.entries.forEach { entry ->
-                FilterChip(selected = q == entry, onClick = { quality = entry.name }, label = { Text(entry.name) })
-            }
-        }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ReferenceBackdrop.entries.forEach { entry ->
-                FilterChip(selected = bg == entry, onClick = { backdrop = entry.name }, label = { Text(entry.name) })
-            }
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (historical) Text("Materiais · R3.3", style = MaterialTheme.typography.headlineSmall)
         Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ReferenceSpecimen(spec, q, bg)
+            ReferenceSpecimen(spec, q, bg, diagnostics = diagnostics)
         }
-        Text("304 × 128 dp · face 276 × " + spec.height + " dp · radius 18 dp · Figma " + spec.id(dark),
-            fontSize = 12.sp, color = NousColors.Secondary)
-        NousButton({ uri.openUri("https://www.figma.com/design/UVlibwJxWnsyEQydpeU5RX?node-id=" + spec.id(dark).replace(':','-')) }) {
-            Text("Abrir mestre no Figma")
+        NousSelectField("Material", SpatialMaterial.entries.map { it.name to it.label() }, spec.material.name, { family ->
+            index = specimens.indexOfFirst { it.material.name == family }
+        })
+        if (finishes.size > 1) {
+            NousSelectField("Acabamento", finishes.map { it.finish to it.label }, spec.finish, { finish ->
+                index = specimens.indexOfFirst { it.material == spec.material && it.finish == finish }
+            })
         }
-        Text("Referência candidata: compare com o mestre. Paridade de pixels e desempenho ainda não certificados.",
-            fontSize = 12.sp, color = NousColors.Secondary)
+        NousSelectField("Qualidade", ReferenceQuality.entries.map { it.name to it.label }, quality, { quality = it })
+        NousSelectField("Fundo", ReferenceBackdrop.entries.map { it.name to it.label }, backdrop, { backdrop = it })
+        NousButton({ diagnostics = !diagnostics }, style = NousButtonStyle.Text) {
+            Text(if (diagnostics) "Recolher diagnóstico" else "Detalhes técnicos")
+        }
+        if (diagnostics) {
+            Text(spec.caption, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
+            Text("Referência de mestre: 304 × 128 dp · face de 276 × " + spec.height + " dp",
+                style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
+            NousButton({
+                uri.openUri("https://www.figma.com/design/UVlibwJxWnsyEQydpeU5RX?node-id=" + spec.id(dark).replace(':', '-'))
+            }, style = NousButtonStyle.Text) { Text("Abrir mestre no Figma") }
+        }
     }
 }
 
 @Composable
-private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: ReferenceBackdrop) {
+private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: ReferenceBackdrop,
+    diagnostics: Boolean = false) {
     val palette = NousColors.current
     val dark = palette.canvas.luminance() < .5f
     val colors = listOf(palette.ink, palette.clay, palette.oliveSoft, palette.surface)
-    val shape = RoundedCornerShape(18.dp)
+    val shape = remember { RoundedCornerShape(18.dp) }
     val base = when (spec.material) {
         SpatialMaterial.Paper -> palette.canvas
         SpatialMaterial.Graphite -> NousDarkPalette.surface
@@ -143,113 +170,142 @@ private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: R
     }
     val hardware = LocalView.current.isHardwareAccelerated
     val reduce = LocalReduceTransparency.current
-    val density = LocalDensity.current.density
+    val density = LocalDensity.current
+    val faceHeight = maxOf(spec.height.dp, (36f + 40f * density.fontScale).dp)
+    val stageHeight = maxOf(128.dp, faceHeight + 40.dp)
     // Full is a genuine GPU procedural field; no bitmap generation on a successful GPU path.
-    val gpuShader = remember(spec, dark, base, title, caption, quality, density, hardware) {
+    val gpuShader = remember(spec, dark, base, title, caption, quality, density.density, faceHeight, hardware) {
         if (!spec.optical && quality == ReferenceQuality.Full && hardware && Build.VERSION.SDK_INT >= 33) {
-            SpatialProceduralMaterials.create(spec.material,spec.finish,dark,base,title,caption,density,276f,spec.height.toFloat())
+            SpatialProceduralMaterials.create(spec.material,spec.finish,dark,base,title,caption,density.density,276f,faceHeight.value)
         } else null
     }
-    val bitmap by produceState<Bitmap?>(null, spec, dark, quality, base, title, caption, gpuShader) {
-        value = null
-        if (!spec.optical && quality != ReferenceQuality.Minimal && gpuShader == null) {
-            value = withContext(Dispatchers.Default) { ReferenceTexture.tile(spec, dark, base, title, caption) }
-        }
-    }
-    val shader = remember(gpuShader, bitmap, density) {
-        gpuShader ?: bitmap?.let { b ->
-            BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
-                setLocalMatrix(Matrix().apply { setScale(density * .5f, density * .5f) })
+    val bitmap by key(spec, dark, quality, base, title, caption, gpuShader) {
+        produceState<Bitmap?>(null) {
+            if (!spec.optical && quality != ReferenceQuality.Minimal && gpuShader == null) {
+                value = withContext(Dispatchers.Default) { ReferenceTexture.tile(spec, dark, base, title, caption) }
             }
         }
     }
+    val shader = remember(gpuShader, bitmap, density.density) {
+        gpuShader ?: bitmap?.let { b ->
+            BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
+                setLocalMatrix(Matrix().apply { setScale(density.density * .5f, density.density * .5f) })
+            }
+        }
+    }
+    val paint = remember(shader) {
+        shader?.let { material ->
+            Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = material }
+        }
+    }
+    var opticalMode by remember(spec, quality, reduce, hardware) { mutableStateOf<NousGlassMode?>(null) }
     val backend = when {
-        spec.optical && (quality == ReferenceQuality.Minimal || reduce || Build.VERSION.SDK_INT < 33 || !hardware) -> "Opaque fallback"
-        spec.optical -> "Haze solicitado"
+        spec.optical -> when (opticalMode) {
+            NousGlassMode.Optical -> "Haze com fonte no fundo"
+            NousGlassMode.Solid -> "Pigmento opaco"
+            null -> "Resolvendo o material"
+        }
         quality == ReferenceQuality.Minimal -> "Pigmento"
         gpuShader != null -> "AGSL procedural · GPU"
         bitmap == null -> "Gerando textura em cache"
         else -> "Textura em cache · fallback"
     }
+    val background: @Composable BoxScope.() -> Unit = {
+        Canvas(Modifier.fillMaxSize()) {
+            when (backdrop) {
+                ReferenceBackdrop.Figma -> colors.forEachIndexed { i, color ->
+                    drawRect(color, topLeft = Offset(size.width * i / 4, 0f),
+                        size = androidx.compose.ui.geometry.Size(size.width / 4, size.height))
+                }
+                ReferenceBackdrop.Reading -> drawRect(palette.canvas)
+                ReferenceBackdrop.Light -> drawRect(Color.White)
+                ReferenceBackdrop.Dark -> drawRect(Color.Black)
+                ReferenceBackdrop.Checker -> for (y in 0..7) for (x in 0..18) {
+                    val cell = 16.dp.toPx()
+                    drawRect(if ((x + y) % 2 == 0) palette.ink else palette.surface,
+                        topLeft = Offset(x * cell, y * cell), size = androidx.compose.ui.geometry.Size(cell,cell))
+                }
+            }
+            if (spec.optical && backdrop == ReferenceBackdrop.Figma) repeat(16) { i ->
+                val x = (8 + i * 18).dp.toPx()
+                drawLine(if (i % 2 == 0) palette.ink else palette.surface, Offset(x, 0f),
+                    Offset(x, size.height), strokeWidth = 2.dp.toPx(), alpha = .48f)
+            }
+        }
+        if (backdrop == ReferenceBackdrop.Reading) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                repeat(3) {
+                    Text("Uma página aberta muda a relação com o tempo. O olhar encontra espaço para seguir uma ideia e retornar a uma frase.",
+                        style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                }
+            }
+        }
+    }
+    val specimen: @Composable BoxScope.() -> Unit = {
+        val face = Modifier.align(Alignment.TopStart).offset(x = 14.dp, y = 24.dp)
+            .size(276.dp, faceHeight)
+        val labels: @Composable () -> Unit = {
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(spec.material.label(), fontFamily = NousFonts.Interface, fontWeight = FontWeight.SemiBold,
+                    color = title, fontSize = 16.sp, lineHeight = 24.sp, maxLines = 1)
+                Text(spec.label, fontFamily = NousFonts.Interface, color = caption,
+                    fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+            }
+        }
+        if (spec.optical) {
+            val opticalQuality = when (quality) {
+                ReferenceQuality.Full -> NousOpticalQuality.Full
+                ReferenceQuality.Balanced -> NousOpticalQuality.Balanced
+                ReferenceQuality.Minimal -> NousOpticalQuality.Opaque
+            }
+            SpatialReferenceOpticalSurface(spec.material, opticalQuality, face,
+                onModeResolved = { opticalMode = it }) { labels() }
+        } else {
+            val raised = spec.material == SpatialMaterial.Porcelain
+            val border = spec.material == SpatialMaterial.Porcelain || spec.material == SpatialMaterial.Graphite
+            val high = when {
+                quality == ReferenceQuality.Minimal -> 0f
+                spec.material == SpatialMaterial.Porcelain && dark -> spec.highlight * .55f
+                spec.material == SpatialMaterial.Mineral && dark -> .042f
+                else -> spec.highlight
+            }
+            val low = when {
+                quality == ReferenceQuality.Minimal -> 0f
+                dark && (spec.material == SpatialMaterial.Porcelain || spec.material == SpatialMaterial.Mineral) -> .022f
+                else -> spec.shade
+            }
+            Box(face.then(if (raised) Modifier.shadow(2.dp, shape) else Modifier).clip(shape)
+                .then(if (border) Modifier.border(1.dp, if (spec.material == SpatialMaterial.Graphite)
+                    NousDarkPalette.border else palette.border, shape) else Modifier)) {
+                val glaze = remember(gpuShader, raised, high, low, base, title, caption) {
+                    if (gpuShader == null && (high > 0f || low > 0f)) {
+                        val safeHigh = min(high, ReferenceTexture.safeAlpha(base, title, caption, true) / 255f * .40f)
+                        val safeLow = min(low, ReferenceTexture.safeAlpha(base, title, caption, false) / 255f * .40f)
+                        val stops = if (raised) arrayOf(0f to Color.White.copy(alpha = safeHigh),
+                            .16f to Color.White.copy(alpha = safeHigh * .7f), .4f to Color.White.copy(alpha = safeHigh * .15f),
+                            .68f to Color.Transparent, 1f to Color.Black.copy(alpha = safeLow))
+                        else arrayOf(0f to Color.White.copy(alpha = safeHigh), .25f to Color.White.copy(alpha = safeHigh * .25f),
+                            .62f to Color.Transparent, 1f to Color.Black.copy(alpha = safeLow))
+                        Brush.verticalGradient(*stops)
+                    } else null
+                }
+                Canvas(Modifier.matchParentSize()) {
+                    drawRect(base)
+                    if (paint != null) drawIntoCanvas { canvas ->
+                        canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
+                    }
+                    if (glaze != null) drawRect(glaze)
+                }
+                labels()
+            }
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(backend, fontSize = 12.sp, color = palette.secondary)
-        NousGlassHost(Modifier.width(304.dp).height(128.dp).testTag("figma-material-" + spec.id(dark)), background = {
-            Canvas(Modifier.fillMaxSize()) {
-                when (backdrop) {
-                    ReferenceBackdrop.Figma -> colors.forEachIndexed { i, color ->
-                        drawRect(color, topLeft = Offset(size.width * i / 4, 0f),
-                            size = androidx.compose.ui.geometry.Size(size.width / 4, size.height))
-                    }
-                    ReferenceBackdrop.Light -> drawRect(Color.White)
-                    ReferenceBackdrop.Dark -> drawRect(Color.Black)
-                    ReferenceBackdrop.Checker -> for (y in 0..7) for (x in 0..18) {
-                        val cell = 16.dp.toPx()
-                        drawRect(if ((x + y) % 2 == 0) palette.ink else palette.surface,
-                            topLeft = Offset(x * cell, y * cell), size = androidx.compose.ui.geometry.Size(cell,cell))
-                    }
-                }
-                if (spec.optical && backdrop == ReferenceBackdrop.Figma) repeat(16) { i ->
-                    val x = (8 + i * 18).dp.toPx()
-                    drawLine(if (i % 2 == 0) palette.ink else palette.surface, Offset(x, 0f),
-                        Offset(x, size.height), strokeWidth = 2.dp.toPx(), alpha = .48f)
-                }
-            }
-        }, content = {
-            val face = Modifier.align(Alignment.TopStart).offset(x = 14.dp, y = 24.dp)
-                .size(276.dp, spec.height.dp)
-            val labels: @Composable () -> Unit = {
-                Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(spec.material.name, fontFamily = NousFonts.Interface, fontWeight = FontWeight.SemiBold,
-                        color = title, fontSize = 16.sp, lineHeight = 24.sp, maxLines = 1)
-                    Text(spec.caption, fontFamily = NousFonts.Interface, color = caption,
-                        fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
-                }
-            }
-            if (spec.optical) {
-                val opticalQuality = when (quality) {
-                    ReferenceQuality.Full -> NousOpticalQuality.Full
-                    ReferenceQuality.Balanced -> NousOpticalQuality.Balanced
-                    ReferenceQuality.Minimal -> NousOpticalQuality.Opaque
-                }
-                SpatialReferenceOpticalSurface(spec.material, opticalQuality, face) { labels() }
-            } else {
-                val raised = spec.material == SpatialMaterial.Porcelain
-                val border = spec.material == SpatialMaterial.Porcelain || spec.material == SpatialMaterial.Graphite
-                val high = when {
-                    quality == ReferenceQuality.Minimal -> 0f
-                    spec.material == SpatialMaterial.Porcelain && dark -> spec.highlight * .55f
-                    spec.material == SpatialMaterial.Mineral && dark -> .042f
-                    else -> spec.highlight
-                }
-                val low = when {
-                    quality == ReferenceQuality.Minimal -> 0f
-                    dark && (spec.material == SpatialMaterial.Porcelain || spec.material == SpatialMaterial.Mineral) -> .022f
-                    else -> spec.shade
-                }
-                Box(face.then(if (raised) Modifier.shadow(2.dp, shape) else Modifier).clip(shape)
-                    .then(if (border) Modifier.border(1.dp, if (spec.material == SpatialMaterial.Graphite)
-                        NousDarkPalette.border else palette.border, shape) else Modifier)) {
-                    Canvas(Modifier.matchParentSize()) {
-                        drawRect(base)
-                        if (shader != null) drawIntoCanvas { canvas ->
-                            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader }
-                            canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
-                        }
-                        if (gpuShader == null && (high > 0f || low > 0f)) {
-                            val safeHigh = min(high, ReferenceTexture.safeAlpha(base, title, caption, true)/255f * .40f)
-                            val safeLow = min(low, ReferenceTexture.safeAlpha(base, title, caption, false)/255f * .40f)
-                            val glaze = if (raised) arrayOf(0f to Color.White.copy(alpha = safeHigh),
-                                .16f to Color.White.copy(alpha = safeHigh * .7f), .4f to Color.White.copy(alpha = safeHigh * .15f),
-                                .68f to Color.Transparent, 1f to Color.Black.copy(alpha = safeLow))
-                            else arrayOf(0f to Color.White.copy(alpha = safeHigh), .25f to Color.White.copy(alpha = safeHigh * .25f),
-                                .62f to Color.Transparent, 1f to Color.Black.copy(alpha = safeLow))
-                            drawRect(Brush.verticalGradient(*glaze))
-                        }
-                    }
-                    labels()
-                }
-            }
-        })
+        val stage = Modifier.width(304.dp).height(stageHeight).testTag("figma-material-" + spec.id(dark))
+        if (spec.optical) NousGlassHost(stage, background = background, content = specimen)
+        else Box(stage) { background(); specimen() }
+        if (diagnostics) Text(backend, style = MaterialTheme.typography.bodyMedium, color = palette.secondary)
     }
 }
 

@@ -429,3 +429,7 @@ O [API 35 da R71](https://github.com/felipeolimadev/Design-System-NOUS/actions/r
 ## R77 · V03 · Distinguir o seletor de uma ação
 
 Base e5307ed. `NousSelectField` usa rótulo persistente, valor alinhado ao início lógico e seta original NOUS. O campo reutiliza o alvo e o feedback de foco da ação compartilhada, com superfície sólida sem sombra em repouso. O popup permanece a janela Menu canônica. A API e as chaves de variante foram preservadas. Reference e maturidade registram o contrato. Conferência visual, RTL, fonte ampliada, tecla Voltar e IME pendentes para este acabamento. Changelog organic-v03-select-field-r77.
+
+## R78 · V06/S3 · Laboratório com a peça em primeiro plano
+
+Base 3e07b99. A comparação de materiais mantém as doze receitas e propõe navegação por família e acabamento, com qualidade e fundo independentes. A peça vem antes dos seletores. Texto rolável é uma nova fonte de fundo para avaliar Frost e Optical; a caixa cresce com fonte ampliada. O diagnóstico revela o caminho resolvido por `SpatialReferenceOpticalSurface` e preserva o link Figma. A assinatura anterior continua disponível. O motor procedural é o mesmo. O desenho reutiliza Paint e gradiente, dispensa host óptico em materiais opacos e descarta a textura da seleção anterior ao trocar as chaves. A prova percorre Frost e Optical no modo mínimo e confere a preservação do fundo. A coleta nativa e a inspeção de desempenho físico seguem pendentes. Changelog organic-v06-material-lab-r78.

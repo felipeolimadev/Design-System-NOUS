@@ -29,8 +29,6 @@ internal fun SampleLabIndex(margin: Dp, onOpen: (String) -> Unit, onSettings: ()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("lab-index"),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Laboratório", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
-        Text("Observe um fator por vez. Os estudos não alteram os componentes em produção.",
-            style = MaterialTheme.typography.bodyLarge, color = NousColors.Secondary)
         val entries = listOf(
             Triple("materials", "Materiais e shaders", "Doze acabamentos, qualidade e fundo de referência."),
             Triple("motion", "Movimento e interação", "Compare os estudos A/B/C existentes e suas interrupções."),
@@ -63,7 +61,6 @@ internal fun SampleLaboratory(id: String, margin: Dp, onSettings: () -> Unit) {
         when (id) {
             "materials" -> {
                 Text("Materiais e shaders", style = MaterialTheme.typography.headlineLarge)
-                Text("Compare qualidade e fundo mantendo acabamento, escala e geometria do mestre.", color = NousColors.Secondary)
                 MaterialReferenceLab()
             }
             "motion" -> {

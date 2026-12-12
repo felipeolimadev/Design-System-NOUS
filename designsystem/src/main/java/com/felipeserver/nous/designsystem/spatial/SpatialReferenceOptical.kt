@@ -10,11 +10,13 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.NousColors
 import com.felipeserver.nous.designsystem.materials.LocalNousGlassStyle
+import com.felipeserver.nous.designsystem.materials.NousGlassMode
 import com.felipeserver.nous.designsystem.materials.LocalNousOpticalQuality
 import com.felipeserver.nous.designsystem.materials.NousGlassSurface
 import com.felipeserver.nous.designsystem.materials.NousOpticalQuality
@@ -27,11 +29,24 @@ fun SpatialReferenceOpticalSurface(
     quality: NousOpticalQuality,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
+) = SpatialReferenceOpticalSurface(material, quality, modifier, onModeResolved = null, content = content)
+
+/** Reports the resolved rendering branch without including diagnostics in accessibility content. */
+@Composable
+fun SpatialReferenceOpticalSurface(
+    material: SpatialMaterial,
+    quality: NousOpticalQuality,
+    modifier: Modifier = Modifier,
+    onModeResolved: ((NousGlassMode) -> Unit)?,
+    content: @Composable BoxScope.() -> Unit
 ) {
     require(material == SpatialMaterial.Frost || material == SpatialMaterial.Optical)
     val shape = RoundedCornerShape(18.dp)
     val available = isNousOpticalHostAvailable()
     val finish = if (available) SpatialOpticalPolicy.resolve(material, quality, NousColors.current) else null
+    if (onModeResolved != null) SideEffect {
+        onModeResolved(if (finish == null) NousGlassMode.Solid else NousGlassMode.Optical)
+    }
     if (finish == null) {
         Box(modifier.clip(shape).background(NousColors.Surface).border(1.dp, NousColors.Border, shape),
             propagateMinConstraints = true, content = content)

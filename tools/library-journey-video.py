@@ -250,7 +250,7 @@ def run():
             observation("library-search",lambda n:"g27" in n.get("text","").lower())
             t("Laboratório")
             t("Materiais e shaders",scroll=True)
-            video.find("Materiais · R3.3",attempts=8)
+            observation("lab-materials")
             mark("materials lab")
             video.adb("shell","input","keyevent","KEYCODE_BACK")
             video.find("Movimento e interação",scroll=True)

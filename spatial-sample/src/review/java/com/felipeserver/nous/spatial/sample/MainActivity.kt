@@ -232,7 +232,7 @@ private fun ComponentGallery(note: String, onNote: (String) -> Unit, onContext: 
     NousButton({ showFigmaMaterials = !showFigmaMaterials }, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) {
         Text(if (showFigmaMaterials) "Fechar catálogo Figma de materiais" else "Abrir catálogo Figma de materiais")
     }
-    if (showFigmaMaterials) MaterialReferenceLab()
+    if (showFigmaMaterials) MaterialReferenceLab(historical = true)
     NousGlassHost(Modifier.fillMaxWidth().height(245.dp).testTag("spatial-material-lab"), background = {
         Column(Modifier.fillMaxSize()) {
             // Repeated hard boundaries expose diffusion versus refraction on the

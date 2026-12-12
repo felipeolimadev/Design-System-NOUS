@@ -34,6 +34,12 @@ class SampleLaboratoryTest {
         ui.onNodeWithTag("lab-entry-" + id).performScrollTo().performClick()
         ui.onNodeWithTag("lab-" + id).assertIsDisplayed()
     }
+    private fun choose(field: String, value: String) {
+        ui.onNode(hasText(field, substring = false) and hasClickAction()).performScrollTo().performClick()
+        ui.onNode(hasText(value, substring = false) and hasClickAction() and hasAnyAncestor(isPopup()))
+            .performClick()
+    }
+
     private fun back() = ui.onNodeWithText("Voltar", substring = false).performClick()
 
     @Test fun labRoutesAndCanonicalSpecimens() {
@@ -41,12 +47,21 @@ class SampleLaboratoryTest {
         ui.onNodeWithText("Laboratório", substring = false).performClick()
         capture("light-index")
         open("materials")
-        ui.onNodeWithText("Materiais · R3.3").assertExists()
         ui.onNodeWithTag("figma-material-10:4018").assertExists()
         capture("light-materials")
         theme("Escuro")
         ui.onNodeWithTag("figma-material-10:4027").assertExists()
         capture("dark-materials")
+        choose("Fundo", "Texto rolável")
+        choose("Material", "Vidro difuso")
+        ui.onNodeWithTag("figma-material-10:4063").assertExists()
+        choose("Qualidade", "Mínima")
+        ui.onNodeWithText("Detalhes técnicos").performScrollTo().performClick()
+        ui.onNodeWithText("Pigmento opaco").assertExists()
+        choose("Material", "Vidro óptico")
+        ui.onNodeWithTag("figma-material-10:4081").assertExists()
+        ui.onNodeWithText("Pigmento opaco").assertExists()
+        ui.onNode(hasText("Fundo") and hasClickAction()).assertTextContains("Texto rolável")
         back()
         capture("dark-index")
         open("motion")
