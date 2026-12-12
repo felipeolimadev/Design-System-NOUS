@@ -15,9 +15,9 @@ CASES = [
     ("360",360,800,1.0,False,False,False,False),
     ("600-rtl",600,900,1.0,False,True,False,True),
     ("840",840,1000,1.0,False,True,True,False),
-    ("landscape",480,840,1.0,True,True,False,False),
     ("600-font130",600,900,1.3,False,True,False,False),
     ("360-font200",360,800,2.0,False,False,False,False),
+    ("landscape",840,480,1.0,True,True,False,False),
 ]
 def adb(*args):
     result = subprocess.run(["adb", *args],capture_output=True,check=True)
@@ -69,15 +69,17 @@ def run(runner, out):
             try:
                 adb("shell","am","force-stop",PKG)
                 adb("shell","wm","size",f"{w}x{h}")
-                adb("shell","wm","user-rotation","lock","1" if landscape else "0")
+                # Set the real display dimensions in their natural orientation.
+                # No rotation transition from a preceding case is needed.
+                adb("shell","wm","user-rotation","lock","0")
                 adb("shell","settings","put","system","font_scale",str(font))
                 case["display"]={k:adb("shell","wm",k) for k in ("size","density")}
                 assert override(case["display"]["size"],"size")==f"{w}x{h}"
                 assert override(case["display"]["density"],"density")=="160"
-                case["effective_config"]=await_configuration(landscape,h if landscape else w,font)
+                case["effective_config"]=await_configuration(landscape,w,font)
                 (out/f"{label}-before-config.txt").write_text(case["effective_config"]+"\n")
                 args=["-e","class",PKG+".LibraryAdaptiveTest"]
-                for key,val in {"matrix":label,"width":h if landscape else w,"font":font,
+                for key,val in {"matrix":label,"width":w,"font":font,
                     "landscape":landscape,"rail":rail,"split":split,"rtl":rtl}.items():
                     args += ["-e",key,str(val).lower()]
                 result = subprocess.run(["adb","shell","am","instrument","-w","-r",*args,runner],

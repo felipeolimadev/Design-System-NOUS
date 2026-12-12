@@ -3,11 +3,11 @@ package com.felipeserver.nous.spatial.sample
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.SystemClock
-import android.view.KeyEvent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -57,7 +57,8 @@ class LibraryAdaptiveTest {
             } else stableSince = 0L
             SystemClock.sleep(100)
         }
-        throw AssertionError("IME/layout did not settle to full height $expected")
+        val actual = ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().size.height
+        throw AssertionError("IME/layout did not settle: expected=$expected actual=$actual imeVisible=${imeVisible()}")
     }
 
     private fun capture(name: String, expectedHeight: Int? = null): Int {
@@ -86,6 +87,14 @@ class LibraryAdaptiveTest {
         val landscape = args.getString("landscape") == "true"
         val rail = args.getString("rail") == "true"
         val split = args.getString("split") == "true"
+        val expectedOrientation = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+        // The activity may receive configuration asynchronously after launch.
+        ui.waitUntil(15_000) {
+            val current = ui.activity.resources.configuration
+            current.orientation == expectedOrientation &&
+                kotlin.math.abs(current.screenWidthDp - expectedWidth) <= 48 &&
+                kotlin.math.abs(current.fontScale - expectedScale) <= .02f
+        }
         val config = Configuration(ui.activity.resources.configuration)
         assertEquals(expectedScale, config.fontScale, .02f)
         assertEquals(if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT, config.orientation)
@@ -115,10 +124,13 @@ class LibraryAdaptiveTest {
         val fullBitmapHeight = capture("$label-light-list")
         ui.onNode(hasSetTextAction()).performTextReplacement("chave")
         ui.onNode(hasSetTextAction()).assertTextContains("chave")
-        // Allow an asynchronous platform IME to open before deciding whether
-        // native Back is needed. Never send Back to an already closed window.
-        SystemClock.sleep(600)
-        if (imeVisible()) instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        // Explicitly dismiss the platform IME through its window controller.
+        // This is the matrix's layout setup, not a claim about native Back.
+        // LibraryJourneyTest and RecorderJourneyTest retain native interaction.
+        instrumentation.runOnMainSync {
+            WindowCompat.getInsetsController(ui.activity.window, ui.activity.window.decorView)
+                .hide(WindowInsetsCompat.Type.ime())
+        }
         awaitFullHeight(fullHeight)
         ui.onNodeWithTag("library-list").performScrollToKey("G32")
         ui.waitForIdle()

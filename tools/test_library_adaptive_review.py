@@ -16,6 +16,10 @@ class ConfigurationTests(unittest.TestCase):
         self.assertFalse(m.config_matches(land,False,600))
         self.assertFalse(m.config_matches(port,False,840))
         self.assertFalse(m.config_matches("Override size: 600x900",False,600))
+    def test_landscape_is_last_and_uses_wide_display(self):
+        self.assertEqual(len(m.CASES),7)
+        self.assertEqual(m.CASES[-1][:3],("landscape",840,480))
+        self.assertTrue(all(w<h for _,w,h,*_ in m.CASES[:-1]))
     def test_wait_requires_three_consecutive_matches(self):
         port="config: en-rUS-w600dp-h850dp-port-mdpi"
         land="config: en-rUS-w795dp-h432dp-land-mdpi"

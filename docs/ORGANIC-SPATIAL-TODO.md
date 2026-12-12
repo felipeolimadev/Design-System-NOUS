@@ -24,7 +24,9 @@
 
 > **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
 
-> **S1/S2 · R38 — CANDIDATE.** R36 states verde e matriz 5/7; corrige estabilização da orientação e espaço de busca/IME em altura curta, sem relaxar gates. Nova CI necessária.
+> **S1/S2 · R40 — CANDIDATE.** R38 4/7, falhas IME 320 e orientação. Display largo natural por último, aguarda configuração da activity, fecha IME pelo controlador. CI pendente; não equivale a rotação durante uso.
+
+> **S1/S2 · R38 — HISTÓRICO.** R36 states verde e matriz 5/7; corrige estabilização da orientação e espaço de busca/IME em altura curta, sem relaxar gates. Nova CI necessária.
 
 > **S1/S2 · R36 — HISTÓRICO.** R34/R35 bloqueadas por chamada inexistente onNodeWith; corrigida para onNode, reexecutar ambos os scopes.
 
