@@ -83,12 +83,13 @@ def detail(index, item, plan_href):
     result = f'<article class="functional-detail"><div class="breadcrumb"><a href="../components.html">Componentes</a> / <a href="../components.html#group-{group["id"]}">{e(group["name"])}</a></div><h1>{e(item["name"])}</h1><p class="intro">{e(item["purpose"])}</p>'
     available = [s for s in vv if s["web_available"]]
     if primary and primary["web_available"]:
-        url = runtime(primary["api"],"../")
-        result += f'<section id="overview"><figure class="native-figure"><div class="native-stage functional-stage"><iframe id="destination-preview" class="component-preview" title="Demonstração de {e(item["name"])}" data-preview="{e(primary["api"])}" src="{e(url)}" height="420" loading="lazy"></iframe></div><figcaption><span>Compose · exemplo interativo</span><a id="open-preview" href="{e(url)}">Abrir em tela maior</a></figcaption></figure><div class="demo-options"><label for="destination-variant">Variante</label><select id="destination-variant">'
+        switch_lab = item["id"] == "G32" and {"NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch"}.issubset({s["api"] for s in available})
+        url = runtime(primary["api"],"../") + ("&lab=g32" if switch_lab else "")
+        result += f'<section id="overview"><figure class="native-figure"><div class="native-stage functional-stage"><iframe id="destination-preview" class="component-preview" title="Demonstração de {e(item["name"])}" data-preview="{e(primary["api"])}" src="{e(url)}" height="{580 if switch_lab else 420}" loading="lazy"></iframe></div><figcaption><span>Compose · exemplo interativo</span><a id="open-preview" href="{e(url)}">Abrir em tela maior</a></figcaption></figure><div class="demo-options"><label for="destination-variant">Variante</label><select id="destination-variant">'
         for s in available:
             api = s["api"]
             result += f'<option value="{e(api)}"{" selected" if api==primary["api"] else ""}>{e(api)}</option>'
-        result += '</select><button id="reset-preview" type="button">Restaurar</button></div><p class="meta">Espécimes legados em revisão. Trocar a variante reinicia o exemplo.</p></section>'
+        result += '</select><button id="reset-preview" type="button">Restaurar</button></div><p class="meta">' + ('Laboratório G32: altere valor, habilitação, direção e movimento. O estado é mantido ao trocar variante ou tema nesta aba.' if switch_lab else 'Espécimes legados em revisão. Trocar a variante reinicia o exemplo.') + '</p></section>'
     else:
         result += '<section id="overview" class="pending-preview"><strong>Demonstração indisponível</strong><p>' + ('Componente em preparação.' if not primary else 'WebAssembly não incluído nesta compilação.') + ' Nenhuma interação é simulada.</p></section>'
     if item["id"] == "G32":

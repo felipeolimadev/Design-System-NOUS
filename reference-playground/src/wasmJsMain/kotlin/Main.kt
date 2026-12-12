@@ -28,7 +28,8 @@ fun main() {
     val query = window.location.search.removePrefix("?").split("&").associate { it.substringBefore("=") to it.substringAfter("=", "") }
     val component = query["component"]
     ComposeViewport(document.getElementById("app")!!) {
-        if (component != null && component in supported) Preview(component, query["theme"] == "dark", procedural = query["procedural"] != "off")
+        if (query["lab"] == "g32" && component != null && component in switchLabVariants) SwitchLab(component, query["theme"] == "dark")
+        else if (component != null && component in supported) Preview(component, query["theme"] == "dark", procedural = query["procedural"] != "off")
         else Catalogue(query["theme"] == "dark")
         SideEffect { document.getElementById("fallback")?.remove() }
     }

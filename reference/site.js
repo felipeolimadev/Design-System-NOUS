@@ -92,7 +92,7 @@ if(variant&&preview){
    u.searchParams.set("component",variant.value);u.searchParams.set("theme",html.dataset.theme);
    preview.dataset.preview=variant.value;preview.src=u.href;document.getElementById("open-preview").href=u.href;
  }
- variant.addEventListener("change",load);document.getElementById("reset-preview").addEventListener("click",load);load();
+ variant.addEventListener("change",load);document.getElementById("reset-preview").addEventListener("click",()=>{if(new URL(preview.src).searchParams.get("lab")==="g32"){try{sessionStorage.removeItem("nous-g32-switch-lab")}catch(e){}}load()});load();
 }
 document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",async()=>{
  const status=document.getElementById("copy-status");

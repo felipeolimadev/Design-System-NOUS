@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-w2-switch-lab-r27] [experiment/organic-spatial] **Melhorias:** Acrescenta laboratório Compose dos interruptores com valor, habilitação, direção, movimento e restauração; validação real pendente.
 - [organic-s1-native-journey-r26] [experiment/organic-spatial] **Correções:** Separa a prova nativa de entrada e retorno do gravador, exporta diagnósticos e exige altura integral nas capturas da biblioteca.
 - [organic-w3-navigation-r25] [experiment/organic-spatial] **Correções:** Melhora o foco do menu contextual, restaura busca e posição pelo histórico e acrescenta regressão Chromium em cinco larguras.
 - [organic-s1-ime-recorder-r24] [experiment/organic-spatial] **Correções:** Fecha o teclado ao navegar pela Biblioteca, elimina título redundante e valida a entrada/saída do modo contínuo pela activity e árvore de acessibilidade reais.
