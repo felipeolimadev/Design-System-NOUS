@@ -17,7 +17,7 @@ CASES = [
     ("840",840,1000,1.0,False,True,True,False),
     ("600-font130",600,900,1.3,False,True,False,False),
     ("360-font200",360,800,2.0,False,False,False,False),
-    ("landscape",840,480,1.0,True,True,False,False),
+    ("landscape",840,480,1.0,True,True,True,False),
 ]
 def adb(*args):
     result = subprocess.run(["adb", *args],capture_output=True,check=True)

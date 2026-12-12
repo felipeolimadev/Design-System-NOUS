@@ -20,6 +20,9 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(len(m.CASES),7)
         self.assertEqual(m.CASES[-1][:3],("landscape",840,480))
         self.assertTrue(all(w<h for _,w,h,*_ in m.CASES[:-1]))
+        # Both 840dp cases must use the same width-based split contract.
+        self.assertTrue(m.CASES[-1][6])
+        self.assertTrue(next(c for c in m.CASES if c[0]=="840")[6])
     def test_wait_requires_three_consecutive_matches(self):
         port="config: en-rUS-w600dp-h850dp-port-mdpi"
         land="config: en-rUS-w795dp-h432dp-land-mdpi"

@@ -24,9 +24,11 @@
 
 > **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
 
+> **S1/S2 · R42 — CANDIDATE.** R40 matriz 6/7; orientação correta, divergência de expectativa de split em 840dp. Corrige expectativa conforme regra vigente e aguarda entrega efetiva de font_scale nos testes legados; nova CI necessária.
+
 > **S1/S2 · R41 — CANDIDATE.** Auditoria de intents/manifestos e teste real de orientação durante detalhe; gate de launcher único e rotas explícitas. CI pendente; launcher ainda legado.
 
-> **S1/S2 · R40 — CANDIDATE.** R38 4/7, falhas IME 320 e orientação. Display largo natural por último, aguarda configuração da activity, fecha IME pelo controlador. CI pendente; não equivale a rotação durante uso.
+> **S1/S2 · R40 — HISTÓRICO.** R38 4/7, falhas IME 320 e orientação. Display largo natural por último, aguarda configuração da activity, fecha IME pelo controlador. CI pendente; não equivale a rotação durante uso.
 
 > **S1/S2 · R38 — HISTÓRICO.** R36 states verde e matriz 5/7; corrige estabilização da orientação e espaço de busca/IME em altura curta, sem relaxar gates. Nova CI necessária.
 

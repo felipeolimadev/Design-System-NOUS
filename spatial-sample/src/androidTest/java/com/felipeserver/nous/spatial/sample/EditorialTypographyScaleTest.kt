@@ -44,7 +44,7 @@ class EditorialTypographyScaleTest {
     }
 
     @After fun restoreSystemFontScale() {
-        fontScaleSnapshot?.restore(::shell, {
+        fontScaleSnapshot?.restore(::shell, { ui.waitForIdle() }, {
             ui.activityRule.scenario.recreate()
             ui.waitForIdle()
         }, { ui.activity.resources.configuration.fontScale })
@@ -52,8 +52,9 @@ class EditorialTypographyScaleTest {
 
     private fun setSystemFontScale(scale: Float) {
         shell("settings put system font_scale $scale")
+        awaitSystemFontScale(scale, ::shell, { ui.waitForIdle() }, { ui.activity.resources.configuration.fontScale })
         ui.activityRule.scenario.recreate()
-        ui.waitForIdle()
+        awaitSystemFontScale(scale, ::shell, { ui.waitForIdle() }, { ui.activity.resources.configuration.fontScale })
         assertEquals(scale, ui.activity.resources.configuration.fontScale, 0.02f)
     }
 

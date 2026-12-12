@@ -1,8 +1,39 @@
 package com.felipeserver.nous.spatial.sample
 
 import android.util.Log
+import android.os.SystemClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+
+/** Observe the actual Android configuration and persisted setting together.
+ * Recreating before delivery may reapply the old Configuration. Never
+ * silently accept a different scale or repeat a failed test. */
+internal fun awaitSystemFontScale(
+    expected: Float,
+    shell: (String) -> String,
+    settle: () -> Unit,
+    actualScale: () -> Float,
+    allowAbsent: Boolean = false
+) {
+    val deadline = SystemClock.uptimeMillis() + 20_000
+    var stableSince = 0L
+    var actual = Float.NaN
+    var stored = ""
+    while (SystemClock.uptimeMillis() < deadline) {
+        settle()
+        actual = actualScale()
+        stored = shell("settings get system font_scale").trim()
+        val numeric = stored.toFloatOrNull()
+        val storedOk = (numeric != null && kotlin.math.abs(numeric - expected) <= .02f) ||
+            (allowAbsent && stored == "null")
+        if (storedOk && kotlin.math.abs(actual - expected) <= .02f) {
+            if (stableSince == 0L) stableSince = SystemClock.uptimeMillis()
+            if (SystemClock.uptimeMillis() - stableSince >= 600) return
+        } else stableSince = 0L
+        SystemClock.sleep(100)
+    }
+    throw AssertionError("System font scale did not stabilize: expected=$expected actual=$actual stored=$stored")
+}
 
 /**
  * Emulator font-scale settings can be materialized by the Android framework
@@ -34,11 +65,13 @@ internal class SystemFontScaleSnapshot private constructor(
         }
     }
 
-    fun restore(shell: (String) -> String, recreate: () -> Unit, actualScale: () -> Float) {
+    fun restore(shell: (String) -> String, settle: () -> Unit, recreate: () -> Unit, actualScale: () -> Float) {
         // Deleting directly after a 200% test can leave the active Android
         // configuration enlarged. First restore the known original scale.
         shell("settings put system font_scale ${storedValue ?: effectiveScale.toString()}")
+        awaitSystemFontScale(effectiveScale, shell, settle, actualScale)
         recreate()
+        awaitSystemFontScale(effectiveScale, shell, settle, actualScale)
         assertEquals("Effective font scale was not restored", effectiveScale, actualScale(), 0.02f)
 
         if (storedValue != null) {
@@ -47,7 +80,9 @@ internal class SystemFontScaleSnapshot private constructor(
         }
 
         shell("settings delete system font_scale")
+        awaitSystemFontScale(effectiveScale, shell, settle, actualScale, allowAbsent = true)
         recreate()
+        awaitSystemFontScale(effectiveScale, shell, settle, actualScale, allowAbsent = true)
         assertEquals("Effective scale changed after removing font_scale", effectiveScale, actualScale(), 0.02f)
         val finalValue = stored(shell)
         if (finalValue != null) {
