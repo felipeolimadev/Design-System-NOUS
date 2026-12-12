@@ -26,9 +26,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -149,6 +152,11 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                     catalogue.entries.filter { (group == "all" || it.group == group) && it.matches(query) }
                 }
                 val focusManager = LocalFocusManager.current
+                val keyboard = LocalSoftwareKeyboardController.current
+                fun leaveSearch() {
+                    keyboard?.hide()
+                    focusManager.clearFocus(force = true)
+                }
                 val library: @Composable () -> Unit = {
                     Column(Modifier.fillMaxSize()) {
                         Text("Biblioteca", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink,
@@ -180,7 +188,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                             query.isNotBlank() && librarySearchKey(it).contains(librarySearchKey(query))
                                         }?.takeUnless { it == entry.name || it == entry.purpose }
                                         Row(Modifier.fillMaxWidth().heightIn(min = 72.dp)
-                                            .clickable(role = Role.Button) { focusManager.clearFocus(); detailId = entry.id }
+                                            .clickable(role = Role.Button) { leaveSearch(); detailId = entry.id }
                                             .testTag("library-entry-" + entry.id).padding(vertical = 10.dp),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                             Icon(when (entry.group) {
@@ -210,7 +218,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Column(Modifier.width(132.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) {
-                                    destination = item.id; detailId = null
+                                    leaveSearch(); destination = item.id; detailId = null
                                 }
                             }
                         }
@@ -218,7 +226,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 4.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.weight(1f)) {
-                                    destination = item.id; detailId = null
+                                    leaveSearch(); destination = item.id; detailId = null
                                 }
                             }
                         }
@@ -229,7 +237,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (selected != null) NousButton({ detailId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
-                            Text(if (selected != null) selected.name else "NOUS", Modifier.weight(1f),
+                            Text(if (selected != null) "Componentes" else "NOUS", Modifier.weight(1f),
                                 color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
                             NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))
                         }
@@ -328,7 +336,7 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (entry.id == "G32") when (variant) {
                 "NousSwitch" -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NousSwitch(checked, { checked = it }, Modifier.testTag("library-switch"), enabled = enabled)
+                    NousSwitch(checked, { checked = it }, Modifier.testTag("library-switch").semantics { contentDescription = "Preferência" }, enabled = enabled)
                     Text("Preferência")
                 }
                 "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { checked = it }, enabled = enabled)

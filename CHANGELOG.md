@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s1-ime-recorder-r24] [experiment/organic-spatial] **Correções:** Fecha o teclado ao navegar pela Biblioteca, elimina título redundante e valida a entrada/saída do modo contínuo pela activity e árvore de acessibilidade reais.
 - [organic-w1-functional-reference-r23] [experiment/organic-spatial] **Design:** Reorganiza a Reference em quatro destinos, introduz catálogo funcional e fichas por finalidade com demonstrações existentes e preserva links técnicos legados; validação visual pendente.
 - [organic-m02-integrate-approved-r19] [experiment/organic-spatial] **Design:** Integra o desenho consolidado de switches aprovado pelo proprietário, preservando as APIs e tornando obrigatórios os testes de acabamento e retorno háptico.
 - [organic-m02-review-dossier-r18] [experiment/organic-spatial] **Melhorias:** Registra as evidências e a proposta de aceite do candidato de switches, preservando a maturidade histórica.
