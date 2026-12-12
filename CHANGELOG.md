@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-ci-unit-qa-split-r58] [experiment/organic-spatial] **Correções:** Separa os testes unitários dos sete executáveis de QA da Reference na compilação Android, mantendo as validações Web no workflow próprio.
 - [organic-g25-mdpi-proof-r57] [experiment/organic-spatial] **Melhorias:** Exige prova G25 adicional em densidade 1×, com capturas independentes e restauração da configuração do emulador; registra as validações anteriores.
 - [organic-g25-divider-pixel-gate-r56] [experiment/organic-spatial] **Melhorias:** Verifica geometria, pigmento e recuos lógicos dos divisores com capturas reais nos dois temas.
 - [organic-s3-streamed-install-r55] [experiment/organic-spatial] **Correções:** Reconhece a saída de sucesso da instalação por streaming do ADB sem aceitar falhas.
