@@ -74,8 +74,11 @@ class LibraryActivity : ComponentActivity() {
 
 private fun JSONArray.strings() = List(length()) { getString(it) }
 private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
+private val diacritics = Regex("\\p{M}+")
+private val searchSpacing = Regex("\\s+")
 internal fun librarySearchKey(value: String): String =
-    Normalizer.normalize(value, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT).trim()
+    Normalizer.normalize(value, Normalizer.Form.NFD).replace(diacritics, "")
+        .lowercase(Locale.ROOT).trim().replace(searchSpacing, " ")
 
 private data class LibraryGroup(val id: String, val name: String)
 private data class LibraryEntry(
@@ -83,9 +86,23 @@ private data class LibraryEntry(
     val purpose: String, val aliases: List<String>, val variants: List<String>
 ) {
     val example = variants.first()
-    val terms = listOf(name, english, purpose, id) + aliases + variants
-    fun matches(query: String) = librarySearchKey(query).split(Regex("\\s+")).all { word ->
-        terms.any { librarySearchKey(it).contains(word) }
+    val searchName = librarySearchKey(name)
+    val searchTerms = (listOf(name, english, purpose, id) + aliases + variants).map(::librarySearchKey)
+
+    fun searchRank(query: String): Int? = when {
+        query.isEmpty() || query == searchName -> 0
+        query in searchTerms -> 1
+        searchName.startsWith(query) -> 2
+        searchTerms.any { it.startsWith(query) } -> 3
+        query.split(' ').all { word -> searchTerms.any { word in it } } -> 4
+        else -> null
+    }
+    val summary = when (id) {
+        "G25" -> "Separe partes de uma lista."
+        "G27" -> "Mostre ações junto ao item."
+        "G30" -> "Ajuste um valor ou intervalo."
+        "G32" -> "Ative uma preferência."
+        else -> purpose
     }
 }
 private data class LibraryCatalogue(val groups: List<LibraryGroup>, val entries: List<LibraryEntry>)
@@ -107,7 +124,8 @@ private fun readLibrary(raw: String): LibraryCatalogue {
         val id = it.getString("id")
         val variants = editors[id] ?: return@mapNotNull null
         LibraryEntry(id, it.getString("group"), it.getString("name"), it.getString("english"),
-            it.getString("purpose"), it.getJSONArray("aliases").strings(), variants)
+            it.getString("purpose"), it.getJSONArray("aliases").strings() +
+                it.getJSONArray("legacy").strings(), variants)
     }
     require(entries.size == editors.size && entries.map { it.id }.toSet() == editors.keys)
     require(entries.all { entry -> groups.any { it.id == entry.group } })
@@ -232,7 +250,9 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                 val split = maxWidth >= 840.dp && LocalDensity.current.fontScale <= 1.3f
                 val margin = if (maxWidth < 360.dp) 16.dp else 20.dp
                 val visible = remember(catalogue, query) {
-                    catalogue.entries.filter { it.matches(query) }
+                    val normalized = librarySearchKey(query)
+                    catalogue.entries.mapNotNull { entry -> entry.searchRank(normalized)?.let { it to entry } }
+                        .sortedBy { it.first }.map { it.second }
                 }
                 val focusManager = LocalFocusManager.current
                 val keyboard = LocalSoftwareKeyboardController.current
@@ -255,54 +275,52 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                     NousButton({ updateQuery("") }, style = NousButtonStyle.Secondary) { Text("Limpar pesquisa") }
                                 }
                             }
-                            catalogue.groups.forEach { category ->
-                                val rows = visible.filter { it.group == category.id }
-                                if (rows.isNotEmpty()) {
-                                    item(key = "group-" + category.id) {
-                                        Text(category.name, style = MaterialTheme.typography.titleMedium,
-                                            color = NousColors.Secondary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-                                    }
-                                    items(rows, key = { it.id }) { entry ->
-                                        val alias = entry.terms.firstOrNull {
-                                            query.isNotBlank() && librarySearchKey(it).contains(librarySearchKey(query))
-                                        }?.takeUnless { it == entry.name || it == entry.purpose }
-                                        val rowFocus = remember { FocusRequester() }
-                                        LaunchedEffect(pendingRowFocus, selected == null) {
-                                            if (selected == null && pendingRowFocus == entry.id) {
-                                                // Wait for the reattached focus target; do not focus the search field.
-                                                withFrameNanos { }
-                                                if (inputMode.inputMode == InputMode.Keyboard && rowFocus.requestFocus()) {
-                                                    pendingRowFocus = null
-                                                } else if (inputMode.inputMode != InputMode.Keyboard) pendingRowFocus = null
-                                            }
-                                        }
-                                        val contact = remember { MutableInteractionSource() }
-                                        Box(Modifier.fillMaxWidth().heightIn(min = 72.dp).focusRequester(rowFocus)
-                                            .clickable(interactionSource = contact, indication = null, role = Role.Button) {
-                                                keyboardReturnId = entry.id.takeIf { inputMode.inputMode == InputMode.Keyboard }
+                            // The four live specimens fit a single editorial column.
+                            // Larger catalogues can reuse the canonical groups in browse mode.
+                            val byGroup = catalogue.entries.size > 4 && query.isBlank()
+                            val sections = if (byGroup) catalogue.groups.map { group ->
+                                group to visible.filter { it.group == group.id }
+                            } else listOf(null to visible)
+                            sections.forEach { (category, rows) ->
+                                if (category != null && rows.isNotEmpty()) item(key = "group-" + category.id) {
+                                    Text(category.name, style = MaterialTheme.typography.titleMedium,
+                                        color = NousColors.Secondary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                                }
+                                items(rows, key = { it.id }) { entry ->
+                                    val rowFocus = remember { FocusRequester() }
+                                    LaunchedEffect(pendingRowFocus, selected == null) {
+                                        if (selected == null && pendingRowFocus == entry.id) {
+                                            // Wait for the reattached focus target; do not focus the search field.
+                                            withFrameNanos { }
+                                            if (inputMode.inputMode == InputMode.Keyboard && rowFocus.requestFocus()) {
                                                 pendingRowFocus = null
-                                                leaveSearch(); detailId = entry.id
-                                            }
-                                            .testTag("library-entry-" + entry.id), contentAlignment = Alignment.Center) {
-                                            Box(Modifier.matchParentSize().padding(vertical = 3.dp)
-                                                .sampleContactFace(contact, NousShapes.control))
-                                            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                                verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(when (entry.id) {
-                                                    "G27" -> NousSymbols.More
-                                                    "G30" -> NousSymbols.Adjust
-                                                    "G32" -> NousSymbols.Check
-                                                    else -> NousSymbols.Bookmark
-                                                }, null, Modifier.size(28.dp), tint = NousColors.Olive)
-                                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                    Text(entry.name, style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
-                                                    Text(entry.purpose, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
-                                                    if (alias != null) Text(alias, style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
-                                                }
+                                            } else if (inputMode.inputMode != InputMode.Keyboard) pendingRowFocus = null
+                                        }
+                                    }
+                                    val contact = remember { MutableInteractionSource() }
+                                    Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).focusRequester(rowFocus)
+                                        .clickable(interactionSource = contact, indication = null, role = Role.Button) {
+                                            keyboardReturnId = entry.id.takeIf { inputMode.inputMode == InputMode.Keyboard }
+                                            pendingRowFocus = null
+                                            leaveSearch(); detailId = entry.id
+                                        }
+                                        .testTag("library-entry-" + entry.id), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.matchParentSize().padding(vertical = 3.dp)
+                                            .sampleContactFace(contact, NousShapes.control))
+                                        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            verticalAlignment = Alignment.Top) {
+                                            LibraryThumbnail(entry.id)
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(entry.name, style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+                                                Text(entry.summary, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
                                             }
                                         }
-                                        HorizontalDivider(color = NousColors.Border)
+                                    }
+                                    if (entry.id != rows.last().id) {
+                                        val rule = with(LocalDensity.current) { 1f.toDp() }
+                                        HorizontalDivider(Modifier.padding(start = 60.dp),
+                                            thickness = rule, color = NousColors.Border)
                                     }
                                 }
                             }

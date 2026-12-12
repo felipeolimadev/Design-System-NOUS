@@ -132,13 +132,14 @@ class LibraryJourneyTest {
     }
 
     @Test fun searchToggleThemeRecreateAndReturn() {
-        assertEquals("chave selecao", librarySearchKey("CHAVE seleção"))
+        assertEquals("chave selecao", librarySearchKey("  CHAVE   seleção "))
         theme("Claro")
         awaitImeClosed()
         val fullHeight = ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().size.height
         val fullBitmapHeight = capture("light-library")
         ui.onNode(hasSetTextAction()).performTextInput("chave")
-        ui.onNodeWithTag("library-entry-G32").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("library-entry-G32").assertIsDisplayed()
+            .assertTextContains("Ative uma preferência.").performClick()
         awaitImeClosed()
         val available = ui.onNodeWithTag("library-switch-editor-enabled")
         verifySwitchContact("light", beginsOn = false, available = available)

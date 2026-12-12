@@ -213,3 +213,4 @@
 - [organic-v01-contact-r63] [experiment/organic-spatial] **Design:** Interruptores, segmentos e destinos da Biblioteca concentram o feedback de toque na peça visível. A margem clicável do interruptor e a seleção pelo teclado continuam disponíveis.
 - [organic-v02-finish-study-r64] [experiment/organic-spatial] **Design:** Acrescenta um ensaio do relevo e do acetinado no botão secundário e no slider, com três caminhos de qualidade para comparação.
 - [organic-v00-drawer-r65] [experiment/organic-spatial] **Correções:** O gravador localiza o ícone do Sample na gaveta de aplicativos do emulador e preserva o vídeo original para conferência.
+- [organic-v05-library-thumbnails-r66] [experiment/organic-spatial] **Design:** A Biblioteca mostra miniaturas de Divisores, Menus, Controles deslizantes e Interruptores. A busca aceita nomes técnicos e dá prioridade a correspondências pelo nome.

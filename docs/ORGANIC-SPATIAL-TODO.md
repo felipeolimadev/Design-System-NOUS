@@ -11,7 +11,7 @@ A ordem abaixo substitui filas anteriores conflitantes. Ler [o guia](../NOUS-Gui
 | V02 | IN_PROGRESS | R64 compara base, borda direcional e Satin no botão secundário e slider reais, sob o mesmo papel. Capturas Full/Balanced/Minimal, claro/escuro e fonte 200% pendentes da matriz Android. Seleção e adoção no Sample dependem da revisão visual e de custo. |
 | V03 | PENDING | Ações, segmentos, seletor, reset e menu. Demonstrar hierarquia e foco nos editores reais |
 | V04 | PENDING | Interruptor, slider, faixa e precisão. Verificar valor, movimento interrompido e estados com teclado |
-| V05 | PENDING | Busca, navegação adaptativa, divisores e Biblioteca. Retorno ao item após rolagem, busca e troca de destino |
+| V05 | IN_PROGRESS | R66 abre a vitrine com quatro miniaturas estáticas, prioridade de busca por nome e alias e filetes de 1 px no eixo do texto. Busca rebaixada, barra contínua, retorno ao item e provas adaptativas ainda na fila. |
 | V06 | PENDING | Implementar S1–S3 em SPATIAL-SAMPLE, atualizar Exemplos e Laboratório. Completar jornada, texto grande, RTL e redução. Provar a identidade comum entre as três cenas |
 | V07 | PENDING | Comparar cenas e desempenho, corrigir regressões. Consolidar Material, movimento, Figma e Reference W1–W3 no escopo alterado. Atualizações de cada componente continuam obrigatórias na própria rodada |
 | V08 | PENDING | Completar lacunas G01–G37 pela sequência NOUS-M3. Expor só editores reais. Auditar cobertura e compatibilidade. Registrar aceites externos pendentes sem tocar nos consumidores |

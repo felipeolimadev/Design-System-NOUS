@@ -38,6 +38,9 @@ class LibraryLiveOnlyTest {
             ui.onNodeWithText("Nenhum componente encontrado").assertExists()
             ui.onNodeWithTag("library-entry-" + id).assertDoesNotExist()
         }
+        ui.onNode(hasSetTextAction()).performTextReplacement("  spatialtactileswitch  ")
+        ui.onNodeWithTag("library-entry-G32").assertIsDisplayed().assertTextContains("Interruptores")
+        ui.onNodeWithText("SpatialTactileSwitch", ignoreCase = true).assertDoesNotExist()
         open("G32")
         ui.onNodeWithTag("library-switch").assertIsDisplayed()
         capture("live-system")
