@@ -41,3 +41,5 @@ The approved M02 direction shares a single 54 × 32 dp track, 26 dp thumb and lo
 **Contato R61 (candidato).** As três apresentações do interruptor mostram a pressão no disco. A margem do alvo e a linha de preferência continuam acionáveis. O foco usa dois contornos ao redor do trilho e a preferência de movimento reduzido aplica o estado tonal imediatamente. Em `NousSegmentedControl`, a pressão fica na forma da opção tocada e a marca só muda quando a seleção é acionada. As assinaturas e o estado controlado pelo chamador permanecem compatíveis.
 
 **Ajuste de precisão.** Use `SpatialPrecisionSlider(readingVisible = false, enabled = …)` quando um mostrador vizinho já apresenta o mesmo valor. O slider continua anunciando rótulo e valor e mantém gestos, passos e ajuste assistivo. O mostrador mantém dois botões de passo com alvos de 48 dp e pode empilhá-los quando falta espaço.
+
+**Busca.** `NousSearchBar` usa papel opaco rebaixado, rótulo persistente e contorno externo de foco. O chamador fornece o texto de limpar. Edição, IME e cursor permanecem nativos. `NousSearchField` reutiliza o campo e adiciona sugestões.

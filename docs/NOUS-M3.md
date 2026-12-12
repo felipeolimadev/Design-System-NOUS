@@ -318,7 +318,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Um campo de busca com lupa no início e limpar no fim, altura inicial de 56 dp. Ao expandir, conservar eixo do texto e colocar resultados sob ele. Paleta de comandos vira exemplo de busca com ações.
 - **Interação.** Separar consulta, expansão e resultados. Exibir estados inicial, pesquisando, lista vazia e erro. Tratar Voltar progressivamente. Não incluir motor de consulta ou atalhos globais na biblioteca.
-- **Acabamento R61.** Busca rebaixada, rótulo estável e resultados sobre papel. Transferir foco sem deslocar a primeira sugestão ao atualizar a lista. Ver V05.
+- **Acabamento R61.** Busca rebaixada, rótulo estável e resultados sobre papel. A R75 aplica o rebaixo à busca compartilhada e mantém foco externo. Transferir foco sem deslocar a primeira sugestão ao atualizar a lista. Ver V05.
 - **Prova.** Usar consulta acentuada, limpar, reabrir e navegar por teclado. Resposta antiga não substitui a atual na amostra. Selecionar não dispara duas buscas.
 
 ### G30 · [Sliders](https://m3.material.io/components/sliders/overview)

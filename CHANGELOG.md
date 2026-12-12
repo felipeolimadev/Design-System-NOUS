@@ -222,3 +222,4 @@
 - [organic-v06-neutral-scenes-r72] [experiment/organic-spatial] **Design:** A marca de Leitura aparece na própria página. Em Escolha, a opção em uso aparece na lista e a última aplicação pode ser desfeita.
 - [organic-v07-shared-variant-labels-r73] [experiment/organic-spatial] **Melhorias:** Sample e Reference usam os mesmos nomes de variantes. A ficha do interruptor documenta o contato no disco e vincula a verificação Android.
 - [organic-v05-destination-context-r74] [experiment/organic-spatial] **Design:** A navegação da Biblioteca usa uma barra contínua com indicação sob o ícone. Trocar de destino conserva a tela aberta em cada seção.
+- [organic-v05-recessed-search-r75] [experiment/organic-spatial] **Design:** A busca da Biblioteca ganha fundo de papel rebaixado, rótulo persistente e contorno de foco.

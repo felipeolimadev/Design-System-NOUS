@@ -64,11 +64,49 @@ fun NousTextField(value: String, onValueChange: (String) -> Unit, label: String,
 }
 @Composable
 fun NousSearchBar(query: String, onQueryChange: (String) -> Unit, label: String,
-                  clearLabel: String, modifier: Modifier = Modifier) {
-    val clear: (@Composable () -> Unit)? = if (query.isNotEmpty()) { { NousIconButton(NousIcons.Close, clearLabel, { onQueryChange("") }) } } else null
-    OutlinedTextField(value = query, onValueChange = onQueryChange, modifier = modifier.fillMaxWidth(),
-        label = { Text(label) }, leadingIcon = { Icon(NousIcons.Search, null) },
-        trailingIcon = clear,singleLine = true, shape = NousShapes.control,colors=nousFieldColors())
+    clearLabel: String, modifier: Modifier = Modifier) {
+    val palette = NousColors.current
+    val shape = NousShapes.control
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val focusFrame = if (focused) Modifier.nousFocusIndicator(shape, outside = true) else Modifier
+    val paperRecess = remember(palette) {
+        Brush.verticalGradient(
+            0f to palette.ink.copy(alpha = .07f).compositeOver(palette.muted),
+            .35f to palette.muted,
+            .8f to palette.muted,
+            1f to palette.canvas.copy(alpha = .4f).compositeOver(palette.muted),
+        )
+    }
+    val clear: (@Composable () -> Unit)? = if (query.isNotEmpty()) {
+        { NousIconButton(NousIcons.Close, clearLabel, { onQueryChange("") }) }
+    } else null
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth().then(focusFrame)
+            .background(paperRecess, shape)
+            .border(1.dp, if (focused) palette.olive else palette.secondary, shape),
+        label = { Text(label) },
+        leadingIcon = { Icon(NousIcons.Search, null) },
+        trailingIcon = clear,
+        singleLine = true,
+        shape = shape,
+        interactionSource = source,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            focusedTextColor = palette.ink,
+            unfocusedTextColor = palette.ink,
+            focusedLabelColor = palette.ink,
+            unfocusedLabelColor = palette.secondary,
+            focusedLeadingIconColor = palette.ink,
+            unfocusedLeadingIconColor = palette.secondary,
+            cursorColor = palette.ink,
+        ),
+    )
 }
 @Composable
 internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: MutableInteractionSource,

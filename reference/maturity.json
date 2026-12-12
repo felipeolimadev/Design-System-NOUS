@@ -2263,7 +2263,7 @@
         },
         "material_roles": {
           "status": "pending",
-          "next": "Auditar material por função, acabamento, profundidade e contraste."
+          "next": "Inspecionar papel, hierarquia e borda da busca R75 em ambos os temas."
         },
         "fallback": {
           "status": "pending",
@@ -2271,15 +2271,15 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Conferir IME, consulta, limpar e navegação da sugestão no Sample e Web."
         },
         "motion": {
           "status": "pending",
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "partial",
-          "next": "Capturas reais claro/escuro do candidato 19a2d25 inspecionadas. Revalidar todos os estados, escalas e versão atual.",
+          "status": "pending",
+          "next": "Capturar busca vazia, preenchida e focada em claro e escuro no SHA atual.",
           "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
           "evidence": [
             "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
@@ -2290,8 +2290,8 @@
           "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
         },
         "contrast": {
-          "status": "partial",
-          "next": "API35: contorno habilitado medido em pixels de origem, mínimo 5,10:1 claro e 7,79:1 escuro; erro preservado. Revalidar foco real, alvos, texto e SHA atual; sem crédito integral.",
+          "status": "pending",
+          "next": "Medir rótulo, lupa e borda da busca, inclusive com foco real.",
           "sha": "19a2d25003b196698bdec72c385a17d9bb60de43",
           "evidence": [
             "https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48875134858/artifacts/16569577757"
@@ -2865,7 +2865,7 @@
         },
         "material_roles": {
           "status": "pending",
-          "next": "Auditar material por função, acabamento, profundidade e contraste."
+          "next": "Inspecionar papel, hierarquia e borda da busca R75 em ambos os temas."
         },
         "fallback": {
           "status": "pending",
@@ -2873,7 +2873,7 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Conferir IME, consulta, limpar e navegação da sugestão no Sample e Web."
         },
         "motion": {
           "status": "pending",
@@ -2881,7 +2881,7 @@
         },
         "themes": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Inspecionar capturas de ambos os temas no SHA atual."
+          "next": "Capturar busca vazia, preenchida e focada em claro e escuro no SHA atual."
         },
         "layouts": {
           "status": "pending",
@@ -2889,7 +2889,7 @@
         },
         "contrast": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Medir contraste e verificar alvos de 48 dp quando interativos."
+          "next": "Medir rótulo, lupa e borda da busca, inclusive com foco real."
         },
         "semantics": {
           "status": "pending",
