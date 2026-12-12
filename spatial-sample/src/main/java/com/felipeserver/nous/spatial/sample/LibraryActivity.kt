@@ -50,6 +50,9 @@ import com.felipeserver.nous.designsystem.iconography.NousSymbols
 import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
 import com.felipeserver.nous.designsystem.spatial.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
@@ -171,8 +174,13 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     val catalogue = remember(context) {
         context.assets.open("component-destinations.json").bufferedReader().use { readLibrary(it.readText()) }
     }
-    val specimens = remember(context) {
-        context.assets.open("figma-catalogue.tsv").bufferedReader().use { parseCatalogue(it.readLines()) }
+    val appContext = context.applicationContext
+    // The list and modern live editors do not need the 342 legacy variants.
+    // Cache only successful parses and perform the first read off the UI thread.
+    val specimens = remember(appContext) {
+        lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+            appContext.assets.open("figma-catalogue.tsv").bufferedReader().use { parseCatalogue(it.readLines()) }
+        }
     }
     var destination by rememberSaveable { mutableStateOf("library") }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -428,14 +436,36 @@ private fun snapSlider(value: Float, max: Float, steps: Int, variant: String): F
 }
 
 @Composable
-private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, dark: Boolean,
+private fun LibraryDetail(entry: LibraryEntry, specimens: Lazy<List<CatalogueEntry>>, dark: Boolean,
     margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
     val (variant, enabled, checked, reset, axisIndex, menuAction) = state
     var menuOpen by remember(variant, reset) { mutableStateOf(false) }
     val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
     val liveSlider = entry.id == "G30"
     val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy
-    val matching = specimens.filter { it.component == variant && it.dark == dark }
+    val needsLegacy = entry.example != null && entry.id != "G32" && !liveSlider && !edgeMenu
+    var loadAttempt by remember { mutableIntStateOf(0) }
+    val legacyResult by produceState<Result<List<CatalogueEntry>>?>(
+        initialValue = if (needsLegacy && specimens.isInitialized()) Result.success(specimens.value) else null,
+        specimens, needsLegacy, loadAttempt
+    ) {
+        if (!needsLegacy) {
+            value = null
+        } else {
+            value = null
+            value = try {
+                Result.success(withContext(Dispatchers.IO) { specimens.value })
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Result.failure(failure)
+            }
+        }
+    }
+    val matching = remember(legacyResult, variant, dark, needsLegacy) {
+        if (needsLegacy) legacyResult?.getOrNull().orEmpty().filter { it.component == variant && it.dark == dark }
+        else emptyList()
+    }
     val specimen = matching.getOrNull(axisIndex)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("library-detail-" + entry.id),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -488,8 +518,19 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
                 }
                 Text(menuAction?.let { "Última ação: " + it } ?: "Nenhuma ação selecionada",
                     color = NousColors.Secondary, modifier = Modifier.testTag("library-menu-feedback"))
+            } else if (legacyResult == null) {
+                Row(Modifier.fillMaxWidth().testTag("library-legacy-loading"),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    NousProgress(Modifier.size(24.dp))
+                    Text("Carregando referência…", color = NousColors.Secondary)
+                }
+            } else if (legacyResult?.isFailure == true) {
+                Text("Não foi possível carregar a referência.", modifier = Modifier.testTag("library-legacy-error"))
+                NousButton({ loadAttempt++ }, style = NousButtonStyle.Secondary) { Text("Tentar novamente") }
             } else if (specimen != null) {
-                key(specimen.id, reset) { CatalogueSpecimen(specimen) }
+                Box(Modifier.fillMaxWidth().testTag("library-legacy-ready")) {
+                    key(specimen.id, reset) { CatalogueSpecimen(specimen) }
+                }
                 Text("Espécime legado · não representa a ficha consolidada", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
             } else Text("Espécime indisponível neste tema.")
         }
