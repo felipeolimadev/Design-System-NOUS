@@ -460,3 +460,8 @@ Base 0ced6df. Biblioteca usa livro aberto, Exemplos usa composição de páginas
 A [R80](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49013335543) executou a instrumentação nas APIs 29 e 35, mas falhou nas comparações RGB exatas. Inspeção do artefato 16633043976 (API 29): Lidos difere em 189 pixels, exclusivamente nos glifos, com máximo de 2/255 por canal. Os deltas são idênticos nas fases early, middle e settled de A, B e C. Pressão e cancelamento de A foram confinados à face e voltaram ao repouso exato. B e C passaram a apresentar deltas distintos sob pressão. A auditoria de interrupção completa tem 14 fases e duas diferenças, ambas em Lidos durante forward; todos os retornos ficam exatos. Nenhuma tolerância foi alterada.
 
 A camada do tamanho da legenda usa composição isolada. O texto continua nativo, mede e fornece semântica como antes. A mossa e o indicador mantêm suas próprias camadas. Validar se a composição resolve o delta nos dois backends Android, comparar nitidez em ambas as paletas e medir custo antes de considerar a técnica em um componente compartilhado.
+
+
+## R85 · V02 · Aliviar o contorno do botão e do disco
+
+A matriz R68 mostrou que o limite de 1 dp atraía o olhar antes do Satin no botão secundário e no disco. B/C usam limite de um pixel físico com piso de 0,5 dp, conservando pigmento, elevação e propriedades óticas. O pico da borda direcional acompanha o novo recuo para evitar um segundo halo distante do limite. A mantém a geometria de referência. Repetir a matriz de 15 capturas por API e comparar reconhecimento e contraste de limite com a R68. Nenhuma mudança de maturidade.

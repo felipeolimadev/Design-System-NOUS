@@ -247,8 +247,9 @@ internal fun NousInstrumentThumb(enabled: Boolean) {
     val p = NousColors.current
     val study = LocalNousControlStudy.current
     val underStudy = enabled && study.finish != NousControlFinish.Current
+    val outlineWidth = if (underStudy) nousStudyOutlineWidth() else 1.dp
     Surface(Modifier.size(20.dp), shape = CircleShape, color = p.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, p.olive),
+        border = androidx.compose.foundation.BorderStroke(outlineWidth, p.olive),
         shadowElevation = if (!enabled) 0.dp else if (underStudy) 1.dp else 2.dp) {
         if (underStudy) Box(Modifier.fillMaxSize().nousStudyFace(study, CircleShape,
             p.canvas.luminance() < .5f, p.surface, p.ink))

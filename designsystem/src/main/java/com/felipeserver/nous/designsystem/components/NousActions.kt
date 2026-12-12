@@ -87,6 +87,7 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
     val transparent = base == Color.Transparent
     val study = LocalNousControlStudy.current.takeIf { enabled && outlined && raised && !transparent }
     val underStudy = study != null && study.finish != NousControlFinish.Current
+    val outlineWidth = if (underStudy) nousStudyOutlineWidth() else 1.dp
     val bg = when {
         !enabled && !transparent -> p.muted
         !enabled -> Color.Transparent
@@ -101,7 +102,7 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
         .clickable(interactionSource=source, indication=null, enabled=usable, role=Role.Button, onClick=onClick),
         contentAlignment=Alignment.Center, propagateMinConstraints=true) {
         Surface(Modifier.padding(inset), shape=shape, color=bg, contentColor=ink,
-            border=if(outlined || (press && !transparent)) BorderStroke(1.dp,if(enabled) p.secondary else p.border) else null,
+            border=if(outlined || (press && !transparent)) BorderStroke(outlineWidth,if(enabled) p.secondary else p.border) else null,
             shadowElevation=depth) {
             val lighting = if(enabled && raised && !transparent) Brush.verticalGradient(
                 listOf((if(press) Color.Black.copy(alpha=.07f) else Color.White.copy(alpha=.055f)).compositeOver(bg),

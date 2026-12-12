@@ -14,7 +14,9 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
 import com.felipeserver.nous.designsystem.spatial.SpatialProceduralMaterials
@@ -26,6 +28,11 @@ internal data class NousControlStudy(val finish: NousControlFinish, val quality:
 internal val LocalNousControlStudy = staticCompositionLocalOf {
     NousControlStudy(NousControlFinish.Current, NousControlQuality.Full)
 }
+
+private fun Density.studyOutlineWidth() = 1f.toDp().coerceAtLeast(.5.dp)
+
+@Composable
+internal fun nousStudyOutlineWidth() = LocalDensity.current.studyOutlineWidth()
 
 @Composable
 internal fun Modifier.nousStudyFace(
@@ -52,7 +59,7 @@ internal fun Modifier.nousStudyFace(
         }
         // One physical pixel immediately inside the existing functional outline.
         // Keep the light in screen coordinates even in RTL.
-        val rimInset = 1.dp.toPx() + .5f
+        val rimInset = studyOutlineWidth().toPx() + .5f
         val rimSize = Size((size.width - rimInset * 2).coerceAtLeast(0f),
             (size.height - rimInset * 2).coerceAtLeast(0f))
         val rimOutline = if (!rimSize.isEmpty()) shape.createOutline(rimSize, layoutDirection, this) else null
