@@ -217,7 +217,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                 }
                 val nav: @Composable () -> Unit = {
                     if (rail) {
-                        Column(Modifier.width(132.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
+                        Column(Modifier.width(132.dp).fillMaxHeight().testTag("library-navigation-rail").verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) {
                                     leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
@@ -225,7 +225,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                             }
                         }
                     } else {
-                        Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 4.dp)) {
+                        Row(Modifier.fillMaxWidth().testTag("library-navigation-bottom").selectableGroup().padding(horizontal = 4.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.weight(1f)) {
                                     leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
@@ -251,7 +251,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                             LibraryDetail(selected, specimens, dark, margin)
                                         }
                                     }
-                                    if (split) Row(Modifier.fillMaxSize()) {
+                                    if (split) Row(Modifier.fillMaxSize().testTag("library-split")) {
                                         Box(Modifier.weight(1f)) { library() }
                                         Box(Modifier.weight(1f)) { detail() }
                                     } else detail()
@@ -293,7 +293,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                     Text("Escala de fonte (prévia)", style = MaterialTheme.typography.titleMedium)
                     NousSelectField("Escala", listOf("system" to "Sistema", "1.0" to "100%", "1.3" to "130%", "2.0" to "200%"), scale, { scale = it })
                     Text("Direção", style = MaterialTheme.typography.titleMedium)
-                    NousSelectField("Direção", listOf("system" to "Sistema", "ltr" to "LTR", "rtl" to "RTL"), direction, { direction = it })
+                    NousSelectField("Direção", listOf("system" to "Sistema", "ltr" to "LTR", "rtl" to "RTL"), direction, { direction = it }, Modifier.testTag("library-direction"))
                     SpatialTactileSwitch("Reduzir movimento", null, reduceMotion, { reduceMotion = it })
                     SpatialTactileSwitch("Reduzir transparência", null, reduceTransparency, { reduceTransparency = it })
                     NousButton({ theme = "system"; scale = "system"; direction = "system"; reduceMotion = false; reduceTransparency = false },
@@ -306,7 +306,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
 
 @Composable
 private fun SampleNavItem(item: NousDestination, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
-    Column(modifier.heightIn(min = 64.dp).selectable(selected, role = Role.Tab, onClick = onSelect)
+    Column(modifier.heightIn(min = 64.dp).testTag("library-nav-" + item.id).selectable(selected, role = Role.Tab, onClick = onSelect)
         .padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.background(if (selected) NousColors.OliveSoft else NousColors.Canvas, NousShapes.control)

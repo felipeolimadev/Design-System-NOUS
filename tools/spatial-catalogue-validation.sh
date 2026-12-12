@@ -187,4 +187,7 @@ if [[ "$scope" == full || "$scope" == states ]]; then
     fi
   done
 fi
+if [[ "$scope" == full || "$scope" == accessibility ]]; then
+  python3 tools/library_adaptive_review.py "$runner" || status=1
+fi
 exit "$status"

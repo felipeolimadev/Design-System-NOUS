@@ -18,13 +18,15 @@
 
 > **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
 
-> **S1/S2 · R28 — CANDIDATE.** R26 LibraryJourneyTest verde, quatro PNGs completos; recorder falha em busca de texto apesar de nó visível na árvore. DFS nativa e evidência de entrada/retorno obrigatória; CI pendente.
+> **S1/S2 · R34 — CANDIDATE.** Matriz real de sete configurações com 28 capturas, busca/tema/estado/retorno, alvos não cortados e restauração obrigatória de configurações. CI pendente; launcher preservado.
+
+> **S1/S2 · R28 — HISTÓRICO.** R26 LibraryJourneyTest verde, quatro PNGs completos; recorder falha em busca de texto apesar de nó visível na árvore. DFS nativa e evidência de entrada/retorno obrigatória; CI pendente.
 
 > **S1/S2 · R26 — HISTÓRICO.** R24 falhou na abertura da gravação; captura escura cortada pelo IME. Teste nativo separado do relógio Compose, diagnóstico real e gate de altura de bitmap. Nova CI necessária; launcher preservado.
 
 > **S1/S2 · R24 — HISTÓRICO.** R22 compilou e percorreu busca, alternância, tema, recriação e retorno; falhou ao consultar a raiz Compose da activity anterior depois de abrir a gravação. Quatro PNGs recuperados; detalhe claro com IME ainda visível. R24 fecha teclado na navegação, elimina título duplicado e testa a gravação por lifecycle e árvore de acessibilidade reais. Nova CI necessária; launcher legado preservado.
 
-> **S3 · R32 — CANDIDATE.** Índice de laboratório, materiais reais, estudos A/B/C e acessibilidade sob demanda; oito novas capturas e percurso pendentes.
+> **S3 · R32 — FUNCTIONAL REVIEW.** SampleLaboratoryTest verde, 8 PNGs completos inspecionados; falha geral R32 pelo foco inicial do gravador, a corrigir. Índice de laboratório, materiais reais, estudos A/B/C e acessibilidade sob demanda; oito novas capturas e percurso pendentes.
 
 > **S3 · R29 — FUNCTIONAL REVIEW.** CI 48915650013 verde, 8 PNGs completos inspecionados; sem aceite visual/adaptativo. Três cenas neutras interativas, navegação e estados preservados; oito capturas exigidas pela instrumentação. Laboratório dedicado e validação visual/adaptativa pendentes.
 
