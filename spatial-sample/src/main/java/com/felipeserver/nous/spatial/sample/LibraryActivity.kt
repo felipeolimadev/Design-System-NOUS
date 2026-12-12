@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -275,24 +276,30 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                                 } else if (inputMode.inputMode != InputMode.Keyboard) pendingRowFocus = null
                                             }
                                         }
-                                        Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).focusRequester(rowFocus)
-                                            .clickable(role = Role.Button) {
+                                        val contact = remember { MutableInteractionSource() }
+                                        Box(Modifier.fillMaxWidth().heightIn(min = 72.dp).focusRequester(rowFocus)
+                                            .clickable(interactionSource = contact, indication = null, role = Role.Button) {
                                                 keyboardReturnId = entry.id.takeIf { inputMode.inputMode == InputMode.Keyboard }
                                                 pendingRowFocus = null
                                                 leaveSearch(); detailId = entry.id
                                             }
-                                            .testTag("library-entry-" + entry.id).padding(vertical = 10.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(when (entry.id) {
-                                                "G27" -> NousSymbols.More
-                                                "G30" -> NousSymbols.Adjust
-                                                "G32" -> NousSymbols.Check
-                                                else -> NousSymbols.Bookmark
-                                            }, null, Modifier.size(28.dp), tint = NousColors.Olive)
-                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text(entry.name, style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
-                                                Text(entry.purpose, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
-                                                if (alias != null) Text(alias, style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+                                            .testTag("library-entry-" + entry.id), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.matchParentSize().padding(vertical = 3.dp)
+                                                .sampleContactFace(contact, NousShapes.control))
+                                            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(when (entry.id) {
+                                                    "G27" -> NousSymbols.More
+                                                    "G30" -> NousSymbols.Adjust
+                                                    "G32" -> NousSymbols.Check
+                                                    else -> NousSymbols.Bookmark
+                                                }, null, Modifier.size(28.dp), tint = NousColors.Olive)
+                                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                    Text(entry.name, style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+                                                    Text(entry.purpose, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
+                                                    if (alias != null) Text(alias, style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+                                                }
                                             }
                                         }
                                         HorizontalDivider(color = NousColors.Border)
@@ -395,12 +402,17 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
 
 @Composable
 private fun SampleNavItem(item: NousDestination, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
-    Column(modifier.heightIn(min = 64.dp).testTag("library-nav-" + item.id).selectable(selected, role = Role.Tab, onClick = onSelect)
+    val contact = remember { MutableInteractionSource() }
+    Column(modifier.heightIn(min = 64.dp).testTag("library-nav-" + item.id)
+        .selectable(selected = selected, interactionSource = contact, indication = null,
+            role = Role.Tab, onClick = onSelect)
         .padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.background(if (selected) NousColors.OliveSoft else NousColors.Canvas, NousShapes.control)
-            .padding(horizontal = 14.dp, vertical = 6.dp)) {
-            Icon(item.icon, null, Modifier.size(24.dp), tint = if (selected) NousColors.Olive else NousColors.Secondary)
+        val shape = NousShapes.control
+        Box(Modifier.background(if (selected) NousColors.OliveSoft else NousColors.Canvas, shape)) {
+            Box(Modifier.matchParentSize().sampleContactFace(contact, shape))
+            Icon(item.icon, null, Modifier.padding(horizontal = 14.dp, vertical = 6.dp).size(24.dp),
+                tint = if (selected) NousColors.Olive else NousColors.Secondary)
         }
         Text(item.label, style = MaterialTheme.typography.labelMedium,
             color = if (selected) NousColors.Ink else NousColors.Secondary,

@@ -6,8 +6,8 @@ A ordem abaixo substitui filas anteriores conflitantes. Ler [o guia](../NOUS-Gui
 
 | ID | Estado | Entrega observável e dependência |
 |---|---|---|
-| V00 | WAITING_FOR_EXTERNAL_RESULT | [48982259580](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48982259580) instalou e resolveu LibraryActivity. O lançamento por shell falhou sem stdout/stderr e o MP4 não decodificou. R62 prepara APK sem fixtures, abre pelo ícone real para partida e retorno, confirma atividade retomada, preserva diagnóstico e exige decodificação completa. Pendente CI no novo SHA. |
-| V01 | PENDING | Contato sem retângulos em switch, estudo de segmentos, G07 e navegação. Provar margem clicável, cancelamento, foco e disabled. Regressão M02 |
+| V00 | WAITING_FOR_EXTERNAL_RESULT | [48982259580](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48982259580) instalou e resolveu LibraryActivity. O lançamento por shell falhou sem stdout/stderr e o MP4 não decodificou. R62 prepara APK sem fixtures, abre pelo ícone real para partida e retorno, confirma atividade retomada, preserva diagnóstico e exige decodificação completa. Revisão [48993188594](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48993188594) em execução na base aa3ba05. |
+| V01 | IN_PROGRESS | R63 recorta contato em G32, G07, estudo de segmentos, navegação e linhas da Biblioteca. Revisar a máscara de G32 em claro/escuro, estados intermediários do estudo e foco real. Comparar com M02 e validar teclado, TalkBack, RTL e redução. |
 | V02 | PENDING | Comparativo controlado de luz, encaixe e grão em botão e slider. Caminhos Full/Balanced/Minimal e opaco. Definir base interna reutilizável |
 | V03 | PENDING | Ações, segmentos, seletor, reset e menu. Demonstrar hierarquia e foco nos editores reais |
 | V04 | PENDING | Interruptor, slider, faixa e precisão. Verificar valor, movimento interrompido e estados com teclado |

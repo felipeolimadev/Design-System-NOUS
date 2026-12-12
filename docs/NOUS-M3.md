@@ -120,7 +120,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Trilho contínuo, separação leve e plano ativo de contraste local. Reservar espaço de marca sem deslocar a tipografia. Nenhum reflexo atravessa opções intermediárias.
 - **Interação.** Oferecer seleção única e múltipla com papéis distintos. Em largura insuficiente trocar para lista de rádio ou caixas. Preservar chaves na reordenação. Vincular o estudo M01 ao controle real antes de alegar paridade.
-- **Acabamento R61.** Uma cavidade e uma peça. Reservar largura da marca. A→C não pode destacar B. Comparar retorno rápido e fonte ampliada conforme V03.
+- **Acabamento R61.** Uma cavidade e uma peça. Reservar largura da marca. A→C não pode destacar B. Comparar retorno rápido e fonte ampliada conforme V03. A R63 limita a pressão à forma da opção e mantém o alvo e a ordem de seleção.
 - **Prova.** Alternar primeira e terceira, cancelar e reverter. A opção central intocada mantém pixels e semântica. Repetir com redução de movimento.
 
 ### G08 · [Split button](https://m3.material.io/components/split-button)
@@ -345,7 +345,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Conservar M02 aprovado. Corpo 54×32 dp, disco 26 dp, recuos lógicos 3/25 dp, alvo avulso 80×48 dp. Preservar marca, acabamento tonal de repouso e diferença entre indisponível ligado e desligado.
 - **Interação.** Linha de preferências em G26 usa o mesmo mecanismo. Estado vem do chamador. Uma resposta tátil por mudança habilitada, nenhuma ao cancelar. Não desviar da interação nativa para contornar um teste.
-- **Acabamento R61.** Uma peça física e um único sinal por posição. Provar o estado intermediário em vídeo e preservar M02 como comparação. Ver V01 e V04.
+- **Acabamento R61.** Uma peça física e um único sinal por posição. A R63 limita a resposta de contato ao disco e desenha o foco ao redor do trilho. Provar o estado intermediário em vídeo e preservar M02 como comparação. Ver V01 e V04.
 - **Prova.** Repetir o teste de Espaço da R19 nas três apresentações. Comparar repouso ligado e desligado, custom RTL a 200%, tema escuro e acionamento físico separado.
 
 ### G33 · [Tabs](https://m3.material.io/components/tabs/overview)

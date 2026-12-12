@@ -2,6 +2,8 @@ package com.felipeserver.nous.designsystem.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -13,6 +15,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.felipeserver.nous.designsystem.iconography.NousIcons
 import com.felipeserver.nous.designsystem.foundation.*
 
@@ -93,20 +96,27 @@ fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String
 
 @Composable
 private fun NousSegmentOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    // Reserve the mark even when idle so changing selection cannot reflow a label.
-    Surface(modifier, shape = NousShapes.compact,
-        color = if (selected) NousColors.Surface else Color.Transparent,
-        contentColor = if (selected) NousColors.Ink else NousColors.Secondary,
-        border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, NousColors.Olive) else null) {
-        Row(Modifier.heightIn(min = NousSpacing.touchTarget)
-            .selectable(selected, onClick = onClick, role = Role.RadioButton)
-            .padding(horizontal = NousSpacing.xs), horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(16.dp)) {
-                if (selected) Icon(NousIcons.Check, null, Modifier.fillMaxSize(), tint = NousColors.Olive)
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val contact = nousContactProgress(source)
+    val shape = NousShapes.compact
+    val focusFrame = if (focused) Modifier.zIndex(1f).nousFocusIndicator(shape, outside = true) else Modifier
+    Box(modifier.then(focusFrame).selectable(selected = selected,
+        interactionSource = source, indication = null, onClick = onClick, role = Role.RadioButton)) {
+        Surface(shape = shape,
+            color = if (selected) NousColors.Surface else Color.Transparent,
+            contentColor = if (selected) NousColors.Ink else NousColors.Secondary,
+            border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, NousColors.Olive) else null) {
+            Row(Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
+                .nousContactFace(shape, NousColors.Ink, contact).padding(horizontal = NousSpacing.xs),
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                // Reserve the mark so changing selection cannot reflow the label.
+                Box(Modifier.size(16.dp)) {
+                    if (selected) Icon(NousIcons.Check, null, Modifier.fillMaxSize(), tint = NousColors.Olive)
+                }
+                Spacer(Modifier.width(NousSpacing.xs))
+                Text(label, style = MaterialTheme.typography.labelLarge)
             }
-            Spacer(Modifier.width(NousSpacing.xs))
-            Text(label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

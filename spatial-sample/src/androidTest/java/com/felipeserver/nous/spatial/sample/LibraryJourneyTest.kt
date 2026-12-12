@@ -5,7 +5,9 @@ import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -79,6 +81,56 @@ class LibraryJourneyTest {
         throw AssertionError("Captured $name without full height $expectedHeight")
     }
 
+    private fun verifySwitchContact(theme: String, beginsOn: Boolean, available: SemanticsNodeInteraction) {
+        val control = ui.onNodeWithTag("library-switch").assertIsEnabled()
+            .assertWidthIsAtLeast(80.dp).assertHeightIsAtLeast(48.dp)
+        val density = ui.activity.resources.displayMetrics.density
+        val directory = File(instrumentation.targetContext.filesDir, "library-review")
+        check(directory.isDirectory || directory.mkdirs())
+        fun captureControl(phase: String): Bitmap = control.captureToImage().asAndroidBitmap().also { frame ->
+            File(directory, "$theme-switch-$phase.png").outputStream().use {
+                check(frame.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+        }
+        fun assertInitialState() {
+            if (beginsOn) control.assertIsOn() else control.assertIsOff()
+        }
+
+        assertInitialState()
+        val rest = captureControl("rest")
+        control.performTouchInput { down(Offset(2.dp.toPx(), centerY)) }
+        ui.mainClock.advanceTimeBy(200)
+        val press = captureControl("pressed")
+        assertInitialState()
+        // The mask includes a 3 dp allowance outside the track for rasterization and shadow.
+        val limitX = 30 * density
+        val limitY = 19 * density
+        var changedInside = 0
+        var changedOutside = 0
+        check(rest.width == press.width && rest.height == press.height)
+        for (y in 0 until rest.height) for (x in 0 until rest.width) {
+            if (rest.getPixel(x, y) == press.getPixel(x, y)) continue
+            if (kotlin.math.abs(x + .5f - rest.width / 2f) <= limitX &&
+                kotlin.math.abs(y + .5f - rest.height / 2f) <= limitY) changedInside++
+            else changedOutside++
+        }
+        control.performTouchInput { moveTo(Offset(-100.dp.toPx(), centerY)); up() }
+        ui.waitForIdle()
+        assertInitialState()
+        val cancelled = captureControl("cancelled")
+        check(changedInside > 0 && changedOutside == 0) {
+            "Switch contact changed $changedInside pixels inside and $changedOutside outside the face/shadow mask"
+        }
+        check(rest.sameAs(cancelled)) { "Cancelled contact left a visible difference" }
+        available.performClick()
+        control.assertIsNotEnabled().performTouchInput { click(Offset(2.dp.toPx(), centerY)) }
+        assertInitialState()
+        available.performClick()
+        control.assertIsEnabled().performTouchInput { click(Offset(2.dp.toPx(), centerY)) }
+        if (beginsOn) control.assertIsOff().performTouchInput { click(Offset(2.dp.toPx(), centerY)) }.assertIsOn()
+        else control.assertIsOn()
+    }
+
     @Test fun searchToggleThemeRecreateAndReturn() {
         assertEquals("chave selecao", librarySearchKey("CHAVE seleção"))
         theme("Claro")
@@ -87,14 +139,16 @@ class LibraryJourneyTest {
         val fullBitmapHeight = capture("light-library")
         ui.onNode(hasSetTextAction()).performTextInput("chave")
         ui.onNodeWithTag("library-entry-G32").assertIsDisplayed().performClick()
-        ui.onNodeWithTag("library-switch").assertIsOff().performClick().assertIsOn()
+        awaitImeClosed()
+        val available = ui.onNodeWithTag("library-switch-editor-enabled")
+        verifySwitchContact("light", beginsOn = false, available = available)
         ui.onNodeWithText("Estado atual: ligado").assertExists()
         awaitImeClosed()
         ui.waitUntil(10_000) { ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().size.height == fullHeight }
         capture("light-switch", fullBitmapHeight)
         theme("Escuro")
-        ui.onNodeWithTag("library-switch").assertIsOn()
         awaitImeClosed()
+        verifySwitchContact("dark", beginsOn = true, available = available)
         assertEquals(fullHeight, ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().size.height)
         capture("dark-switch", fullBitmapHeight)
         ui.activityRule.scenario.recreate()

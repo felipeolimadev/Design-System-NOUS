@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -342,9 +341,12 @@ private fun LivingSelectionStudy(variant: Int) {
                     choices.forEachIndexed { index, (id, label) ->
                         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .background(if (selected == index) NousColors.OliveSoft else NousColors.Surface, shape)
-                            .selectable(selected == index, role = Role.RadioButton, onClick = { selected = index })
-                            .testTag("p0-living-choice-$id").padding(8.dp), contentAlignment = Alignment.CenterStart) {
-                            Text(if (selected == index) "✓ $label" else label, color = NousColors.Ink)
+                            .selectable(selected = selected == index, interactionSource = sources[index],
+                                indication = null, role = Role.RadioButton, onClick = { selected = index })
+                            .testTag("p0-living-choice-$id"), contentAlignment = Alignment.CenterStart) {
+                            Box(Modifier.matchParentSize().sampleContactFace(sources[index], shape))
+                            Text(if (selected == index) "✓ $label" else label,
+                                Modifier.padding(8.dp), color = NousColors.Ink)
                         }
                     }
                 }
@@ -354,7 +356,7 @@ private fun LivingSelectionStudy(variant: Int) {
                         choices.forEachIndexed { index, (id, label) ->
                             Box(Modifier.weight(1f).heightIn(min = 48.dp)
                                 .selectable(selected = selected == index, interactionSource = sources[index],
-                                    indication = LocalIndication.current, role = Role.RadioButton,
+                                    indication = null, role = Role.RadioButton,
                                     onClick = { selected = index })
                                 .testTag("p0-living-choice-$id").padding(horizontal = 4.dp),
                                 contentAlignment = Alignment.Center) {
@@ -376,6 +378,8 @@ private fun LivingSelectionStudy(variant: Int) {
                                         }
                                     }
                                 }
+                                Box(Modifier.matchParentSize().padding(vertical = 4.dp)
+                                    .sampleContactFace(sources[index], shape))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(16.dp)) {
                                         if (selected == index) Icon(

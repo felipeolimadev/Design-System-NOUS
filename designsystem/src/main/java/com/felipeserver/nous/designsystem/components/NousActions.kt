@@ -42,23 +42,28 @@ internal object NousFocusIndicator {
     const val strokeDp = 2f
 }
 
-private fun Modifier.nousFocusIndicator(shape: Shape): Modifier = drawWithCache {
+internal fun Modifier.nousFocusIndicator(shape: Shape, outside: Boolean = false): Modifier = drawWithCache {
     val stroke = NousFocusIndicator.strokeDp.dp.toPx()
-    val inset = stroke
-    val innerSize = Size((size.width - inset * 2).coerceAtLeast(1f),
-        (size.height - inset * 2).coerceAtLeast(1f))
-    fun path(outline: Outline): Path = when (outline) {
-        is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
-        is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
-        is Outline.Generic -> outline.path
+    val outerInset = if (outside) -1.5f * stroke else 0f
+    val innerInset = outerInset + stroke
+    fun path(inset: Float): Path {
+        val bounds = Size((size.width - inset * 2).coerceAtLeast(1f),
+            (size.height - inset * 2).coerceAtLeast(1f))
+        return when (val outline = shape.createOutline(bounds, layoutDirection, this)) {
+            is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
+            is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
+            is Outline.Generic -> outline.path
+        }
     }
-    val outerPath = path(shape.createOutline(size, layoutDirection, this))
-    val innerPath = path(shape.createOutline(innerSize, layoutDirection, this))
+    val outerPath = path(outerInset)
+    val innerPath = path(innerInset)
+    val style = Stroke(stroke)
     onDrawBehind {
-        drawPath(outerPath, color = NousFocusIndicator.outer, style = Stroke(stroke))
-        drawContext.transform.translate(inset, inset)
-        drawPath(innerPath, color = NousFocusIndicator.inner, style = Stroke(stroke))
-        drawContext.transform.translate(-inset, -inset)
+        drawContext.transform.translate(outerInset, outerInset)
+        drawPath(outerPath, color = NousFocusIndicator.outer, style = style)
+        drawContext.transform.translate(stroke, stroke)
+        drawPath(innerPath, color = NousFocusIndicator.inner, style = style)
+        drawContext.transform.translate(-innerInset, -innerInset)
     }
 }
 

@@ -937,7 +937,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: Selection=First; Selection=Second; Selection=Third."
+          "next": "Validar toque dentro e fora da face, cancelamento, selecionado e desabilitado na R63."
         },
         "material_roles": {
           "status": "pending",
@@ -949,15 +949,15 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Conferir no Android e na Reference o contato na face com a área de toque completa."
         },
         "motion": {
           "status": "pending",
-          "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
+          "next": "Comparar quadros pressionado e cancelado, a troca tonal em movimento reduzido e o candidato M02."
         },
         "themes": {
           "status": "pending",
-          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Inspecionar capturas de ambos os temas no SHA atual."
+          "next": "Capturar e inspecionar repouso e pressão em tema claro e escuro no SHA da R63."
         },
         "layouts": {
           "status": "pending",
@@ -969,11 +969,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "Repetir foco por teclado, TalkBack e ativação no candidato R63."
         },
         "stability": {
           "status": "pending",
-          "next": "R1 · Trilho único e marca estável. Conferir foco, texto longo, RTL e seleção exclusiva. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "Vincular compilação Android e Wasm, resultado da prova de máscara e revisão da R63."
         },
         "pacing": {
           "status": "pending",
@@ -2392,7 +2392,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Disabled; State=Off; State=On."
+          "next": "Validar toque dentro e fora da face, cancelamento, selecionado e desabilitado na R63."
         },
         "material_roles": {
           "status": "pending",
@@ -2404,15 +2404,15 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Conferir no Android e na Reference o contato na face com a área de toque completa."
         },
         "motion": {
           "status": "pending",
-          "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
+          "next": "Comparar quadros pressionado e cancelado, a troca tonal em movimento reduzido e o candidato M02."
         },
         "themes": {
-          "status": "partial",
-          "next": "Preview aprovado em claro/escuro, RTL/200%; reproduzir no SHA canônico integrado. Preservar capturas históricas."
+          "status": "pending",
+          "next": "Capturar e inspecionar repouso e pressão em tema claro e escuro no SHA da R63."
         },
         "layouts": {
           "status": "pending",
@@ -2424,11 +2424,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "Repetir foco por teclado, TalkBack e ativação no candidato R63."
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "Vincular compilação Android e Wasm, resultado da prova de máscara e revisão da R63."
         },
         "pacing": {
           "status": "pending",
@@ -6214,7 +6214,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Disabled; State=Off; State=On."
+          "next": "Validar toque dentro e fora da face, cancelamento, selecionado e desabilitado na R63."
         },
         "material_roles": {
           "status": "pending",
@@ -6226,15 +6226,15 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Conferir no Android e na Reference o contato na face com a área de toque completa."
         },
         "motion": {
           "status": "pending",
-          "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
+          "next": "Comparar quadros pressionado e cancelado, a troca tonal em movimento reduzido e o candidato M02."
         },
         "themes": {
-          "status": "partial",
-          "next": "Preview aprovado em claro/escuro, RTL/200%; reproduzir no SHA canônico integrado. Preservar capturas históricas."
+          "status": "pending",
+          "next": "Capturar e inspecionar repouso e pressão em tema claro e escuro no SHA da R63."
         },
         "layouts": {
           "status": "pending",
@@ -6246,11 +6246,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "Repetir foco por teclado, TalkBack e ativação no candidato R63."
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "Vincular compilação Android e Wasm, resultado da prova de máscara e revisão da R63."
         },
         "pacing": {
           "status": "pending",
@@ -6766,7 +6766,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Disabled; State=Off; State=On."
+          "next": "Validar toque dentro e fora da face, cancelamento, selecionado e desabilitado na R63."
         },
         "material_roles": {
           "status": "pending",
@@ -6778,15 +6778,15 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Conferir no Android e na Reference o contato na face com a área de toque completa."
         },
         "motion": {
           "status": "pending",
-          "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
+          "next": "Comparar quadros pressionado e cancelado, a troca tonal em movimento reduzido e o candidato M02."
         },
         "themes": {
-          "status": "partial",
-          "next": "Preview aprovado em claro/escuro, RTL/200%; reproduzir no SHA canônico integrado. Preservar capturas históricas."
+          "status": "pending",
+          "next": "Capturar e inspecionar repouso e pressão em tema claro e escuro no SHA da R63."
         },
         "layouts": {
           "status": "pending",
@@ -6798,11 +6798,11 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "Repetir foco por teclado, TalkBack e ativação no candidato R63."
         },
         "stability": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Vincular resultados da CI no SHA testado e verificar regressões."
+          "next": "Vincular compilação Android e Wasm, resultado da prova de máscara e revisão da R63."
         },
         "pacing": {
           "status": "pending",

@@ -13,7 +13,7 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             prepare(out)
             generated = out / "com/felipeserver/nous/designsystem"
             for name in ("foundation/NousGeneratedTokens.kt", "foundation/NousColors.kt",
-                         "foundation/NousTheme.kt", "components/NousActions.kt"):
+                         "foundation/NousTheme.kt", "components/NousActions.kt", "components/NousContact.kt"):
                 self.assertEqual((SRC / name).read_text(), (generated / name).read_text())
             slider = (generated / "components/NousInstrumentSlice.kt").read_text()
             self.assertIn("Slider(value=value, onValueChange=onValueChange, valueRange=range, steps=steps,", slider)

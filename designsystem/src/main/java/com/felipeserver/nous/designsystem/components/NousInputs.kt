@@ -7,6 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -68,9 +70,13 @@ fun NousSearchBar(query: String, onQueryChange: (String) -> Unit, label: String,
         trailingIcon = clear,singleLine = true, shape = NousShapes.control,colors=nousFieldColors())
 }
 @Composable
-internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, tactile: Boolean = false) {
+internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: MutableInteractionSource,
+    tactile: Boolean = false) {
     val p = NousColors.current
     val reduced = LocalReduceMotion.current
+    val focused by source.collectIsFocusedAsState()
+    val contact = nousContactProgress(source, enabled)
+    val focusFrame = if (enabled && focused) Modifier.nousFocusIndicator(CircleShape, outside = true) else Modifier
     val defaultDuration = 180
     val width = 54.dp
     val height = 32.dp
@@ -91,7 +97,7 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, tactile: Boolea
     )
     val finish = remember(p, checked, enabled, tactile) { resolveNousSwitchFinish(p, checked, enabled, tactile) }
     val top = Color.Black.copy(alpha = if (tactile) .10f else .065f).compositeOver(track)
-    Box(Modifier.size(width, height)
+    Box(Modifier.size(width, height).then(focusFrame)
         .background(Brush.verticalGradient(listOf(top, track)), CircleShape)
         .border(1.dp, if (enabled) p.secondary else p.border, CircleShape)) {
         // CenterStart and offset(x) are both logical: do not negate x in RTL.
@@ -99,7 +105,8 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, tactile: Boolea
             shape = CircleShape, color = finish.thumb, contentColor = finish.glyph,
             border = finish.outline?.let { androidx.compose.foundation.BorderStroke(1.dp, it) },
             shadowElevation = if (enabled) 2.dp else 0.dp) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().nousContactFace(CircleShape, finish.glyph, contact),
+                contentAlignment = Alignment.Center) {
                 if (checked) Icon(NousSymbols.Check, null, Modifier.size(16.dp))
                 else Box(Modifier.size(if (tactile) 9.dp else 8.dp).border(1.dp, finish.ring, CircleShape))
             }
@@ -156,8 +163,13 @@ internal fun resolveNousSwitchFinish(
 
 @Composable
 fun NousSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Box(modifier.sizeIn(minWidth=80.dp,minHeight=48.dp).toggleable(checked,enabled=enabled,
-        role=Role.Switch,onValueChange=onCheckedChange),contentAlignment=Alignment.Center){NousSwitchTrack(checked,enabled)}
+    val source = remember { MutableInteractionSource() }
+    Box(modifier.sizeIn(minWidth = 80.dp, minHeight = 48.dp).toggleable(
+        value = checked, interactionSource = source, indication = null, enabled = enabled,
+        role = Role.Switch, onValueChange = onCheckedChange),
+        contentAlignment = Alignment.Center) {
+        NousSwitchTrack(checked, enabled, source)
+    }
 }
 @Composable
 fun NousCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {

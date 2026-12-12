@@ -214,7 +214,9 @@ if [[ "$scope" == full || "$scope" == states ]]; then
       status=1
     fi
   done
-  for name in light-library light-switch dark-library dark-switch; do
+  for name in light-library light-switch dark-library dark-switch \
+      light-switch-rest light-switch-pressed light-switch-cancelled \
+      dark-switch-rest dark-switch-pressed dark-switch-cancelled; do
     file="captures/library/$name.png"
     if adb exec-out run-as "$pkg" cat "files/library-review/$name.png" > "$file.partial" 2> "$file.stderr" &&
         python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$file.partial"; then

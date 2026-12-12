@@ -1,9 +1,11 @@
 package com.felipeserver.nous.designsystem.patterns
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,15 +41,17 @@ fun NousSettingsSwitch(title: String, description: String?, checked: Boolean, on
 @Composable
 internal fun SettingsToggle(title: String, description: String?, checked: Boolean,
     onCheckedChange: (Boolean) -> Unit, modifier: Modifier, enabled: Boolean, tactile: Boolean = false) {
+    val source = remember { MutableInteractionSource() }
     SettingsLine(title, description, modifier,
-        interaction = Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        interaction = Modifier.toggleable(value = checked, interactionSource = source,
+            indication = null, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
         titleStyle = if (tactile) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
         titleColor = if (!enabled) NousColors.Secondary else if (tactile) NousColors.Ink else LocalContentColor.current,
         minHeight = if (tactile) 48.dp else NousSpacing.touchTarget,
         verticalPadding = if (tactile) 6.dp else 0.dp,
         horizontalSpacing = if (tactile) 12.dp else NousSpacing.md,
         descriptionSpacing = if (tactile) 3.dp else 0.dp) {
-        NousSwitchTrack(checked, enabled, tactile)
+        NousSwitchTrack(checked, enabled, source, tactile)
     }
 }
 @Composable
