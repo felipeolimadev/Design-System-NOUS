@@ -196,6 +196,8 @@ Ocultar a marca apenas na prancha de análise, comparar em cinza, desligar trans
 
 ## 06 · Materiais, óptica e movimento
 
+Consultar [Identidade de movimento NOUS](docs/NOUS-M3.md#identidade-de-movimento-nous) junto da matriz G01–G37. Aplicar os três ritmos, as regras de continuidade, contato, luz e interrupção ao Sample, à Reference e aos componentes. Curvas, deformações e molas novas são estudos A/B, sem aprovação automática.
+
 | Material | Comportamento proposto | Reprovar se |
 |---|---|---|
 | Paper | Superfície opaca, fibra discreta, escala física uniforme | Mancha atrás de letras, repetição aparente, textura esticada ao redimensionar |
@@ -2384,6 +2386,8 @@ Assuma o NOUS Design System em experiment/organic-spatial. Leia AGENTS.md, docs/
 Execute agora G00 se ainda pendente, verificando os resultados mais recentes, teclado do switch e cartão na API 35 e execução incompleta na 29. Preserve o visual aprovado. Priorize a navegação S1–S3 do Sample e W1–W3 da Reference com uma taxonomia compartilhada. Mostre cedo um percurso completo de busca, teste e retorno ao mesmo ponto. Preserve gravação, rotas legadas e Wasm.
 
 Entregue todos os G01–G37 por ondas. Crie G03, G04, G08, G09, G10, G11, G14, G17, G21 e G25 onde ainda ausentes e complete os demais. Para cada um siga a ficha e a linha de movimento, material, shader, fallback e resposta tátil. Aplique Organic Spatial, tokens NOUS, acessibilidade e redução de efeitos. Consolide por função, preserve API/ABI e trate especializações como receitas. Exija prova antes de manter exceções.
+
+Para cada alteração interativa, leia “Identidade de movimento NOUS” em docs/NOUS-M3.md e a linha G correspondente. Compare o comportamento atual e o candidato nas cenas neutras. Verifique gesto interrompido, movimento reduzido, luz, resposta tátil e retorno ao contexto. Registre a decisão com vídeo, medidas e evidência disponível. Preserve os valores aprovados até validar os candidatos.
 
 Continue significa rever a última evidência, corrigir, validar e avançar autonomamente sem repetir trabalho. Se houver dependência externa, registre-a e siga a próxima frente independente. Implemente, teste, atualize documentação, TODO, handoff, maturidade comprovada e changelog. Um commit por rodada coerente. Mostre capturas reais em claro e escuro, vídeos para movimento, SHA, CI, pendências e próximo ID. Não crie branch, não altere main, consumidores ou releases e não declare aprovação sem evidência.
 ```

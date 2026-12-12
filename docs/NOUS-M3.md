@@ -363,6 +363,62 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 - **Interação.** Definir quem consome cada inset. Passar padding ao conteúdo uma vez. Compartilhar estado entre composições compacta e expandida. Preservar atalhos de compatibilidade e não assumir rotas.
 - **Prova.** Combinar G13, G15, G16, G18 e G31 com teclado e rotação. Verificar último item, foco, posição e ausência de espaço inferior duplicado.
 
+## Identidade de movimento NOUS
+
+**Contrato de direção para G01–G37, Sample e Reference.** O movimento deve revelar onde a ação começou, o que mudou e onde o usuário pode continuar. A assinatura visual é uma resposta curta no ponto de contato, seguida de uma mudança contínua de forma ou posição e um repouso preciso. Se o gesto já explica a mudança, encerrar ali. Um divisor não precisa de animação própria. Ler esta seção com a linha da ficha na matriz seguinte e com [Living Materials](LIVING-MATERIALS.md).
+
+### Três ritmos reconhecíveis
+
+| Perfil | Feedback / transição / expansão na base R29 | Decisão visual |
+|---|---|---|
+| Editorial | 120 / 220 / 320 ms | Manter o eixo da leitura. Abrir espaço a partir do título, revelar a nova linha dentro do recorte e manter a palavra que estava sob o olhar na mesma posição sempre que possível. |
+| Espacial | 140 / 240 / 360 ms | Uma ferramenta nasce da própria âncora. A superfície determina a profundidade e a direção. Ao voltar, o caminho leva à mesma origem. |
+| Tátil | 100 / 180 / 300 ms | A primeira resposta ocorre no contato. O valor acompanha o gesto e a peça assenta com precisão. Evitar inércia depois de atingir um número, passo ou limite. |
+
+Base em tokens/nous.tokens.json, primitive.spatialCandidate. Consultar a resolução efetiva em SpatialRolePolicy.kt, inclusive limites por perfil. NousMotion.kt fornece os tempos gerais, NousInteraction.kt diferencia papéis e já usa mola na expansão. O mesmo controle pode usar caminhos diferentes. Registrar o caminho real antes de comparar. Os tempos da matriz seguinte são faixas de estudo por gesto. Não somar os dois conjuntos, aplicar duas curvas ao mesmo progresso ou reescrever constantes globais. Testar novas propriedades no laboratório. Quando aceitas, centralizar na cadeia de tokens existente e regenerar derivados.
+
+### Curvas e física para comparar
+
+Comparar A, comportamento atual, e B, candidato abaixo, na mesma cena, alterando uma variável por vez. Todos os parâmetros novos são hipóteses visuais. Preservar o candidato aprovado de G32 como controle. Manter somente mudanças que tornem a resposta ou o destino mais claros.
+
+| Evento | Proposta B | Aplicação |
+|---|---|---|
+| Contato | Bézier (0,20 · 0 · 0 · 1), 90 ms | Reduzir relevo no primeiro quadro disponível. Soltar antes de terminar deve inverter a partir do valor atual. |
+| Revelação | Bézier (0,16 · 0,80 · 0,24 · 1) | Entrar rápido e acomodar o fim. Usar a duração de transição ou expansão do perfil. |
+| Saída autônoma | Bézier (0,40 · 0 · 0,80 · 0,40) | Remover um plano transitório sem origem visível. Havendo origem, priorizar a volta pelo caminho percorrido. |
+| Gesto direto | Progresso linear medido pela posição | Aplicar ao painel, página ou polegar enquanto o dedo controla a posição. Escolher o destino no fim do gesto. |
+| Assentamento preciso | Mola com massa normalizada 1, rigidez 900 e razão de amortecimento 1,0 | Comparar após soltar peças pequenas. Sem cruzar limites ou simular valor intermediário falso. |
+| Painel ancorado | Mola com massa normalizada 1, rigidez 400 e razão de amortecimento 1,0 | Aproveitar velocidade da soltura no eixo do painel. Comparar com a mola de expansão atual. |
+| Elasticidade local | Mola com massa normalizada 1, rigidez 700 e razão de amortecimento 0,86 | Somente no retorno da silhueta de um comando tátil. Se houver oscilação perceptível, usar amortecimento crítico ou remover o efeito. |
+
+Na tabela, vírgulas indicam decimais e os quatro termos são x1, y1, x2, y2. No Compose passar stiffness e dampingRatio à mola. A massa 1 é referência para comparar motores. Para uma simulação própria com massa m e rigidez k, usar amortecimento c = 2 × ζ × √(k × m). Não fixar duração de mola como se fosse tween. Comparar tempo até repouso, pico, distância e velocidade. Converter a velocidade para a unidade animada. Por exemplo, ao animar progresso de 0 a 1, dividir px/s pelo percurso assinado em px, tratando distância zero como estado final. Na web comparar o traçado real, inclusive interrupção, com o Android. Evitar motor paralelo quando o runtime compartilhado já resolver a transição.
+
+### Deformação, luz e contato
+
+- Em G02, G05 e G06 testar primeiro apenas o relevo. Se faltar resposta, comparar compressão de até 1,5% no fundo, limitada a 1 dp por borda. Manter texto, ícone, área clicável, semântica e anel de foco estáveis. Alvos vizinhos não se movem. Retirar compressão em movimento reduzido.
+- Em G30 testar pequena extensão do contorno na direção da velocidade, limitada a 1 dp. O centro funcional permanece sob o dedo. Desligar a extensão na parada, nos extremos e quando as pontas do intervalo coincidirem. G32 conserva o disco e as posições aprovadas.
+- Vincular luz e sombra ao mesmo progresso da geometria. No contato, encurtar a sombra e reduzir o realce da borda superior. Na soltura, restaurar ambos na mesma fase. Papel permanece imóvel, porcelana recebe relevo local e Frost reage ao fundo elegível. Não mover luz sobre texto, criar brilho autônomo ou animar a semente do ruído. Verificar contraste durante a transição e com shaders desativados.
+- Para uma ação, definir um único dono do retorno tátil. Pressão cancelada, gesto devolvido à origem e valor rejeitado pelo chamador não confirmam. Evitar pulso duplicado entre linha e controle, inclusive após recomposição. O toque confirma uma mudança real, sem aguardar o último frame.
+
+### Coreografia e continuidade
+
+Usar um progresso principal p de 0 a 1 por transição. As janelas abaixo são amostras para a comparação B. A semântica, o foco e a disponibilidade seguem o estado efetivo. Nenhum callback de negócio deve depender de um atraso visual.
+
+1. **Biblioteca → detalhe no Sample.** Ancorar pelo ID do componente. Preservar posição da lista. Entre 0 e 0,35 atenuar só o contexto que sai. Entre 0 e 1 alinhar o eixo do título ao destino. Entre 0,30 e 1 revelar o exemplo já medido. Se o texto mudar de linha, trocar os dois desenhos por opacidade, mantendo um único título acessível. Nunca esticar glifos ou transportar um controle vivo duplicado. Ao voltar, restaurar item, rolagem e foco. Sem origem disponível, transição local simples.
+2. **G04 e G27.** Medir a área útil antes de definir o pivô. Abrir a partir da borda mais próxima da âncora. Entre 0 e 0,65 formar o painel e entre 0,20 e 1 revelar as ações como grupo. Experimentar defasagem máxima de 40 ms no conjunto, sem multiplicá-la pelo número de itens. Em janelas distintas manter o painel sólido e usar alinhamento visual em vez de transferir a superfície.
+3. **G16 e G17.** Unificar posição, scrim e recorte no progresso de abertura. Inverter o arraste ou cancelar Voltar restaura a mesma posição sem reiniciar a entrada. Mudança de largura recalcula âncoras e preserva conteúdo, seleção e foco. O teclado não pode provocar uma segunda viagem do painel.
+4. **G07, G13, G28 e G33.** Tocar um destino distante atenua a marca de origem e revela a do destino localmente. Não acender vizinhos. Em páginas arrastadas o indicador pode acompanhar a fração real. Se houver mudança de direção, preservar posição e velocidade compatíveis. Não anunciar cada frame como nova seleção.
+5. **G20, G26 e G34.** Ao abrir detalhes, coordenar altura e seta. Ao exibir erro, reservar a altura necessária e revelar a mensagem junto do campo. Ao remover uma linha, transferir foco para a próxima válida e animar só o espaço liberado. Manter o ponto de leitura após alterações de fonte e conteúdo.
+6. **Reference.** Ao navegar entre grupos, preservar a coluna de leitura e mover somente a área relevante. Se houver carregamento de Wasm, reservar tamanho e expor o estado de carregamento. A conclusão do carregamento não deve repetir a animação de entrada. Respeitar prefers-reduced-motion inclusive dentro da demonstração.
+
+### Prova de identidade e aceite
+
+Usar as três cenas neutras do Sample introduzidas na R29 se ainda presentes. Em leitura observar a âncora do texto, em escolha observar a origem da ação e em precisão observar a coincidência entre dedo e valor. Priorizar validação das cenas existentes antes de construir outra galeria.
+
+- Para cada alteração registrar ID, perfil, propriedade, disparo, condição de término, caminho de cancelamento, parâmetros A/B e sinal preservado sem movimento. Observar início, 25%, 50%, 75% e repouso. Inverter a interação no início, no meio e perto do fim. Simular toque duplo rápido, perda de foco e saída da rota. Confirmar estado final, contagem de eventos, ausência de salto e estabilidade de elementos intocados.
+- Testar movimento reduzido e transparência reduzida separadamente e juntos. Em movimento reduzido ir diretamente ao estado final, mantendo nome, foco, contraste, resultado e indicação estática de atividade. Em transparência reduzida manter a resposta espacial permitida sobre base sólida.
+- Comparar vídeo em velocidade real e lenta, capturas de relógio lógico e medições de frame conforme o protocolo abaixo. Registrar dispositivos, SHA e limitações. Rejeitar se a versão B piorar precisão, leitura, latência ou estabilidade, mesmo que pareça mais elaborada. Se A e B forem indistinguíveis, preservar a solução mais simples. Não promover tokens, defaults ou maturidade com base nesta especificação.
+
 ## Movimento, materiais, shaders e resposta por ficha
 
 Estes contratos fazem parte do desenho de **cada** G. Ler a linha aplicável junto da ficha. Reutilizar NousMotion, NousInteraction, SpatialMotionPhase, política óptica e implementações existentes. Os intervalos são os estudos do guia, subordinados aos tokens e ao perfil. Pressão em 70–100 ms, soltura em 140–200, switch em 180–240, seleção em 200–260, menu em 260–340, abrir painel em 300–400, fechar em 220–300. Arraste acompanha o dedo sem interpolação adicional. Ao interromper, partir do valor atual. Não deixar animação governar o dado.

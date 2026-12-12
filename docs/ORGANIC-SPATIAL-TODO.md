@@ -1,5 +1,7 @@
 # NOUS Organic Spatial — TODO mestre do redesign
 
+> **Movimento transversal** — aplicar [Identidade de movimento NOUS](NOUS-M3.md#identidade-de-movimento-nous) na próxima alteração de interação de cada ficha G, Sample e Reference. Usar as cenas neutras como prova. Manter a prioridade da fila vigente e os resultados já validados.
+
 > **Execução noturna** — aplicar seção 02 do guia. Sem perguntas ou pausas entre rodadas executáveis. Registrar dependências sem assumir aceite e continuar em paralelo às esperas externas com tarefas independentes.
 
 > **G00 · R22 — REVALIDATED.** Matriz 48909924960 em d697bf8 verde nas APIs 29/31/35; comparação de goldens e instrumentação passaram. Sem afirmar causa raiz isolada. Preservar gates e acabamento.
