@@ -224,3 +224,4 @@
 - [organic-v05-destination-context-r74] [experiment/organic-spatial] **Design:** A navegação da Biblioteca usa uma barra contínua com indicação sob o ícone. Trocar de destino conserva a tela aberta em cada seção.
 - [organic-v05-recessed-search-r75] [experiment/organic-spatial] **Design:** A busca da Biblioteca ganha fundo de papel rebaixado, rótulo persistente e contorno de foco.
 - [organic-v00-journey-verified-r76] [experiment/organic-spatial] **Correções:** A revisão no emulador confirmou a abertura pelo ícone, o retorno do Android e a gravação completa do percurso pela Biblioteca.
+- [organic-v03-select-field-r77] [experiment/organic-spatial] **Design:** Os seletores mostram um rótulo persistente, o valor alinhado ao início e a seta de abertura.

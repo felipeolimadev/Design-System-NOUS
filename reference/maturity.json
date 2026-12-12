@@ -1414,19 +1414,19 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Conferir popup, foco de teclado, fechamento por escape e troca do valor no candidato R77."
         },
         "motion": {
           "status": "pending",
           "next": "Verificar continuidade, animações, reduced motion e haptics quando aplicáveis."
         },
         "themes": {
-          "status": "partial",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Há capturas históricas arquivadas; comparar com o SHA atual e revisar todos os estados aplicáveis."
+          "status": "pending",
+          "next": "Capturar seletor em repouso, foco e menu aberto nos dois temas."
         },
         "layouts": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
+          "next": "Testar rótulo e valor completos com RTL e fonte 200%."
         },
         "contrast": {
           "status": "pending",
@@ -1434,7 +1434,7 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "Verificar leitura do rótulo seguido do valor e a ação de expansão."
         },
         "stability": {
           "status": "pending",

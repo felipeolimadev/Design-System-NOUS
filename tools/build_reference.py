@@ -135,6 +135,7 @@ def build(out,sha,playground=None):
           "NousSettingsSwitch": "Use em uma lista de preferências. A linha inteira alterna o valor e o disco mostra o contato.",
           "SpatialTactileSwitch": "Use para uma preferência com confirmação tátil quando disponível. O disco mostra o contato e o chamador mantém o valor.",
           "NousSegmentedControl": "Use para uma escolha exclusiva entre poucas opções. O contato aparece no segmento tocado e a seleção só muda na ativação.",
+          "NousSelectField": "Use quando as opções precisam de mais espaço que um grupo de segmentos. O rótulo permanece visível junto ao valor; a seta abre o menu.",
           "NousCheckbox": "Use para seleção binária independente.",
           "NousSearchBar": "Use para filtrar o conteúdo visível. Mantenha um rótulo persistente e informe a ação de limpar.",
           "NousSearchField": "Use quando a consulta pode oferecer sugestões no mesmo plano. Preserve o campo focado quando os resultados mudarem.",

@@ -27,6 +27,9 @@ object NousSymbols {
     }
     val Add = symbol("NousAdd") { moveTo(12f, 4f); lineTo(12f, 20f); moveTo(4f, 12f); lineTo(20f, 12f) }
     val Close = symbol("NousClose") { moveTo(5.5f, 5.5f); lineTo(18.5f, 18.5f); moveTo(18.5f, 5.5f); lineTo(5.5f, 18.5f) }
+    val ChevronDown = symbol("NousChevronDown") {
+        moveTo(6.5f, 9.5f); lineTo(12f, 15f); lineTo(17.5f, 9.5f)
+    }
     val Check = symbol("NousCheck") { moveTo(4f, 12f); lineTo(9.5f, 17.5f); lineTo(20f, 7f) }
     val Lens = symbol("NousLens") {
         moveTo(12f, 3f); curveTo(17f, 3f, 21f, 7f, 21f, 12f); curveTo(21f, 17f, 17f, 21f, 12f, 21f)

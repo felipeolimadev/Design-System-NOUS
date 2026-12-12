@@ -10,6 +10,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.felipeserver.nous.designsystem.foundation.*
+import com.felipeserver.nous.designsystem.iconography.NousSymbols
 
 @Composable
 fun NousChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
@@ -19,12 +20,30 @@ fun NousChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
 fun NousSelectField(label: String, options: List<Pair<String, String>>, selectedId: String?,
     onSelect: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     var open by remember { mutableStateOf(false) }
+    LaunchedEffect(enabled) { if (!enabled) open = false }
+    val palette = NousColors.current
+    val selected = options.firstOrNull { it.first == selectedId }?.second
     Box(modifier) {
-        NousButton({ open = true }, Modifier.fillMaxWidth(), enabled, NousButtonStyle.Secondary) {
-            Text(options.firstOrNull { it.first == selectedId }?.second ?: label)
+        NousTactileAction(
+            onClick = { open = true }, modifier = Modifier.fillMaxWidth(), enabled = enabled,
+            base = palette.surface, foreground = palette.ink, shape = NousShapes.control,
+            outlined = true, raised = false,
+        ) {
+            Row(Modifier.fillMaxWidth().padding(vertical = NousSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(NousSpacing.sm)) {
+                Column(Modifier.weight(1f)) {
+                    Text(label, style = if (selected == null) MaterialTheme.typography.bodyMedium
+                        else MaterialTheme.typography.labelMedium)
+                    if (selected != null) Text(selected, style = MaterialTheme.typography.bodyMedium)
+                }
+                Icon(NousSymbols.ChevronDown, null, Modifier.size(20.dp))
+            }
         }
         NousDropdownMenu(open && enabled, { open = false }) {
-            options.forEach { (id, text) -> DropdownMenuItem(text = { Text(text) }, onClick = { open = false; onSelect(id) }) }
+            options.forEach { (id, text) ->
+                DropdownMenuItem(text = { Text(text) }, onClick = { open = false; onSelect(id) })
+            }
         }
     }
 }
