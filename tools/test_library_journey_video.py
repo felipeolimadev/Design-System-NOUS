@@ -25,4 +25,12 @@ class TaggedTest(unittest.TestCase):
         root=self.tree()
         root[0].set("bounds","[0,0][0,0]")
         with self.assertRaises(RuntimeError):m.tagged(root,"library-switch")
+class InstallOutputTest(unittest.TestCase):
+    def test_real_streamed_install(self):
+        self.assertTrue(m.install_succeeded("Performing Streamed Install\nSuccess\n"))
+        self.assertTrue(m.install_succeeded("Success\n"))
+    def test_failure_and_missing_success(self):
+        for value in ("", "Performing Streamed Install", "Failure [INSTALL_FAILED]", "Success\nFailure", "Error: failure\nSuccess"):
+            self.assertFalse(m.install_succeeded(value))
+
 if __name__=="__main__":unittest.main()

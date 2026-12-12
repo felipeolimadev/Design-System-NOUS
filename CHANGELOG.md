@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s3-streamed-install-r55] [experiment/organic-spatial] **Correções:** Reconhece a saída de sucesso da instalação por streaming do ADB sem aceitar falhas.
 - [organic-g25-divider-candidate-r54] [experiment/organic-spatial] **Novidades:** Introduz divisores decorativos candidatos e a ficha G25, mantendo o inventário legado.
 - [organic-ci-video-scope-r53] [experiment/organic-spatial] **Correções:** Restringe a preparação do FFmpeg aos escopos que gravam vídeo, sem depender de repositórios de terceiros.
 - [organic-s3-ax-session-r52] [experiment/organic-spatial] **Correções:** Prepara a sessão de exploração por toque para validar foco de acessibilidade e preserva o diagnóstico de configuração.

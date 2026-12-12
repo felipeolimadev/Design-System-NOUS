@@ -26,7 +26,9 @@
 
 > **S3 · R45 — FUNCTIONAL REVIEW.** CI 48924321019 verde, vídeo 113s e seis checkpoints; entrada explícita, sem leitor humano nem análise visual de frames. Vídeo nativo com dados limpos, checkpoints XML, tempo até busca, menu e gravador; entrada explícita, CI pendente. Rotação continua gate separado.
 
-> **S3 · R51 — CANDIDATE.** Instalação real sem -r e prova de interrupção Home/retorno, launcher legado confirmado pelo package manager. CI pendente.
+> **S3 · R55 — CANDIDATE.** R51 instalou APK, mas Python recusou prefixo Performing Streamed Install. Corrigida leitura de sucesso final, sem aceitar falha. Home/retorno ainda pendentes.
+
+> **S3 · R51 — HISTÓRICO.** Instalação real sem -r e prova de interrupção Home/retorno, launcher legado confirmado pelo package manager. CI pendente.
 
 > **S3 · R53 — CANDIDATE.** R52 não chegou ao Android: apt HTTP403 em fonte Microsoft não relacionada. FFmpeg restrito aos scopes de vídeo e fonte Ubuntu assinada; reexecutar AX.
 

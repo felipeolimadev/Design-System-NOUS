@@ -39,6 +39,11 @@ def tap_tag(tag, predicate=lambda n:True):
     video.adb("shell","input","tap",str(x),str(y))
     return n
 
+def install_succeeded(output):
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    return bool(lines and lines[-1] == "Success" and not any(line.startswith(("Failure", "Error")) for line in lines))
+
+
 def run():
     if video.adb("shell","getprop","ro.kernel.qemu")!="1":
         raise RuntimeError("Disposable emulator required")
@@ -46,7 +51,7 @@ def run():
     video.OUT.mkdir(parents=True,exist_ok=True)
     saved={key:video.adb("shell","settings","get","global",key) for key in video.SCALES}
     report={"entry":"explicit LibraryActivity; current launcher unchanged","rotation":"separate instrumented gate","checkpoints":[], "freshInstallEvidence":str(Path("captures/library-install/install.txt"))}
-    assert Path("captures/library-install/install.txt").read_text().strip()=="Success", "Fresh install gate required"
+    assert install_succeeded(Path("captures/library-install/install.txt").read_text()), "Fresh install gate required"
     try:
         for key in video.SCALES: video.adb("shell","settings","put","global",key,"1.0")
         video.adb("shell","am","force-stop",PKG)
