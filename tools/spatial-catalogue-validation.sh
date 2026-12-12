@@ -245,6 +245,26 @@ if [[ "$scope" == full || "$scope" == focus ]]; then
     fi
   done
 fi
+if [[ "$scope" == full || "$scope" == instruments ]]; then
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/library-slider
+  adb shell am instrument -w -r -e class "$pkg.LibrarySliderTest" "$runner" 2>&1 |
+    tee captures/library-slider/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library-slider/instrumentation.txt; then
+    status=1
+  fi
+  for name in light-slider light-precision dark-precision dark-range light-range-disabled dark-slider-reset; do
+    file="captures/library-slider/$name.png"
+    if adb exec-out run-as "$pkg" cat "files/slider-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(not Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))' "$file.partial"; then
+      mv "$file.partial" "$file"
+    else
+      echo "::error::Missing or invalid G30 capture: $name"
+      rm -f "$file.partial"
+      status=1
+    fi
+  done
+fi
 if [[ "$scope" == full || "$scope" == accessibility ]]; then
   python3 tools/library_adaptive_review.py "$runner" || status=1
 fi

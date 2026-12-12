@@ -54,6 +54,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Candidate entrance. Do not move MAIN/LAUNCHER before device/journey review. */
 class LibraryActivity : ComponentActivity() {
@@ -112,7 +113,12 @@ private data class LibraryDetailState(
     val checked: Boolean = false,
     val reset: Int = 0,
     val axisIndex: Int = 0,
-    val menuAction: String? = null
+    val menuAction: String? = null,
+    val sliderValue: Float = 40f,
+    val sliderLow: Float = 25f,
+    val sliderHigh: Float = 75f,
+    val sliderMax: Float = 100f,
+    val sliderSteps: Int = 0
 )
 
 private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDetailState>, Bundle>(
@@ -126,6 +132,11 @@ private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDet
                     putInt("reset", state.reset)
                     putInt("axisIndex", state.axisIndex)
                     putString("menuAction", state.menuAction)
+                    putFloat("sliderValue", state.sliderValue)
+                    putFloat("sliderLow", state.sliderLow)
+                    putFloat("sliderHigh", state.sliderHigh)
+                    putFloat("sliderMax", state.sliderMax)
+                    putInt("sliderSteps", state.sliderSteps)
                 })
             }
         }
@@ -140,7 +151,12 @@ private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDet
                         checked = state.getBoolean("checked", false),
                         reset = state.getInt("reset"),
                         axisIndex = state.getInt("axisIndex"),
-                        menuAction = state.getString("menuAction")
+                        menuAction = state.getString("menuAction"),
+                        sliderValue = state.getFloat("sliderValue", 40f),
+                        sliderLow = state.getFloat("sliderLow", 25f),
+                        sliderHigh = state.getFloat("sliderHigh", 75f),
+                        sliderMax = state.getFloat("sliderMax", 100f),
+                        sliderSteps = state.getInt("sliderSteps")
                     ))
                 }
             }
@@ -404,12 +420,20 @@ private fun SampleNavItem(item: NousDestination, selected: Boolean, modifier: Mo
     }
 }
 
+private fun snapSlider(value: Float, max: Float, steps: Int, variant: String): Float {
+    val bounded = value.coerceIn(0f, max)
+    if (variant != "SpatialPrecisionSlider" || steps == 0) return bounded
+    val intervals = steps + 1
+    return (bounded / max * intervals).roundToInt() * max / intervals
+}
+
 @Composable
 private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, dark: Boolean,
     margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
     val (variant, enabled, checked, reset, axisIndex, menuAction) = state
     var menuOpen by remember(variant, reset) { mutableStateOf(false) }
     val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
+    val liveSlider = entry.id == "G30"
     val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy
     val matching = specimens.filter { it.component == variant && it.dark == dark }
     val specimen = matching.getOrNull(axisIndex)
@@ -430,6 +454,23 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
                 }
                 "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
                 else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
+            } else if (liveSlider) {
+                val range = 0f..state.sliderMax
+                when (variant) {
+                    "NousRangeSlider" -> NousRangeSlider(state.sliderLow..state.sliderHigh,
+                        { value -> onChange { copy(sliderLow = value.start, sliderHigh = value.endInclusive) } },
+                        Modifier.fillMaxWidth().testTag("library-range-slider"), valueRange = range, enabled = enabled)
+                    "SpatialPrecisionSlider" -> SpatialPrecisionSlider(state.sliderValue,
+                        { value -> onChange { copy(sliderValue = value) } }, "Valor", enabled = enabled,
+                        modifier = Modifier.fillMaxWidth().testTag("library-precision-slider"),
+                        range = range, steps = state.sliderSteps, display = { it.roundToInt().toString() })
+                    else -> NousSlider(state.sliderValue, { value -> onChange { copy(sliderValue = value) } },
+                        Modifier.fillMaxWidth().testTag("library-slider").semantics { contentDescription = "Valor" },
+                        valueRange = range, enabled = enabled)
+                }
+                Text(if (variant == "NousRangeSlider") "Intervalo: " + state.sliderLow.roundToInt() + "–" + state.sliderHigh.roundToInt()
+                    else "Valor atual: " + state.sliderValue.roundToInt(),
+                    color = NousColors.Secondary, modifier = Modifier.testTag("library-slider-reading"))
             } else if (edgeMenu) {
                 // A real popup attached to the trailing edge, never an inline
                 // picture of a menu. The selected action belongs to the sample.
@@ -453,11 +494,29 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, 
             } else Text("Espécime indisponível neste tema.")
         }
         Text("Variante", style = MaterialTheme.typography.titleMedium)
-        NousSelectField("Variante", variants.map { it to it }, variant, { value -> onChange { copy(variant = value, axisIndex = 0) } }, Modifier.fillMaxWidth())
+        NousSelectField("Variante", variants.map { it to it }, variant, { value -> onChange { copy(variant = value, axisIndex = 0, sliderValue = snapSlider(sliderValue, sliderMax, sliderSteps, value)) } }, Modifier.fillMaxWidth())
         if (entry.id == "G32") {
             NousSettingsSwitch("Ligado", null, checked, { value -> onChange { copy(checked = value) } })
             NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } })
             Text(if (checked) "Estado atual: ligado" else "Estado atual: desligado", color = NousColors.Secondary)
+        } else if (liveSlider) {
+            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } })
+            NousSelectField("Faixa", listOf("100" to "0–100", "200" to "0–200"),
+                state.sliderMax.roundToInt().toString(), { key ->
+                    val max = key.toFloat()
+                    onChange {
+                        copy(sliderMax = max, sliderValue = snapSlider(sliderValue.coerceIn(0f, max), max, sliderSteps, variant),
+                            sliderLow = sliderLow.coerceIn(0f, max), sliderHigh = sliderHigh.coerceIn(0f, max))
+                    }
+                }, Modifier.fillMaxWidth().testTag("library-slider-range"))
+            if (variant == "SpatialPrecisionSlider") {
+                NousSelectField("Passos", listOf("0" to "Contínuo", "9" to "10 intervalos", "19" to "20 intervalos"),
+                    state.sliderSteps.toString(), { key ->
+                        val steps = key.toInt()
+                        onChange { copy(sliderSteps = steps, sliderValue = snapSlider(sliderValue, sliderMax, steps, variant)) }
+                    }, Modifier.fillMaxWidth().testTag("library-slider-steps"))
+            } else Text("Ajuste contínuo; passos discretos disponíveis na variante de precisão.",
+                color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall)
         } else if (!edgeMenu && matching.isNotEmpty()) {
             NousSelectField("Estado de referência", matching.mapIndexed { index, item -> index.toString() to item.label },
                 axisIndex.toString(), { value -> onChange { copy(axisIndex = value.toInt()) } }, Modifier.fillMaxWidth())
