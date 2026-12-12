@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
@@ -128,8 +130,9 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
             else if (reduced) snap() else tween(defaultDuration),
         label = "NOUS switch pigment"
     )
-    val position by animateDpAsState(
-        if (checked) width - thumbSize - inset else inset,
+    val travel = width - thumbSize - inset * 2
+    val position = animateDpAsState(
+        if (checked) inset + travel else inset,
         animationSpec = if (tactile) spatialMotionSpec(SpatialMotionPhase.Feedback)
             else if (reduced) snap() else tween(defaultDuration),
         label = "NOUS switch detent"
@@ -140,18 +143,28 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
         .background(Brush.verticalGradient(listOf(top, track)), CircleShape)
         .border(1.dp, if (enabled) p.secondary else p.border, CircleShape)) {
         // CenterStart and offset(x) are both logical: do not negate x in RTL.
-        Surface(Modifier.align(Alignment.CenterStart).offset(x = position).size(thumbSize),
+        Surface(Modifier.align(Alignment.CenterStart)
+            .offset { IntOffset(position.value.roundToPx(), 0) }.size(thumbSize),
             shape = CircleShape, color = finish.thumb, contentColor = finish.glyph,
             border = finish.outline?.let { androidx.compose.foundation.BorderStroke(1.dp, it) },
             shadowElevation = if (enabled) 2.dp else 0.dp) {
             Box(Modifier.fillMaxSize().nousContactFace(CircleShape, finish.glyph, contact),
                 contentAlignment = Alignment.Center) {
-                if (checked) Icon(NousSymbols.Check, null, Modifier.size(16.dp))
-                else Box(Modifier.size(if (tactile) 9.dp else 8.dp).border(1.dp, finish.ring, CircleShape))
+                Icon(NousSymbols.Check, null, Modifier.size(16.dp).graphicsLayer {
+                    alpha = nousSwitchGlyphAlpha((position.value - inset) / travel, checkedGlyph = true)
+                })
+                Box(Modifier.size(if (tactile) 9.dp else 8.dp).graphicsLayer {
+                    alpha = nousSwitchGlyphAlpha((position.value - inset) / travel, checkedGlyph = false)
+                }.border(1.dp, finish.ring, CircleShape))
             }
         }
     }
 }
+/** Read the signal from the physical detent. The two marks never overlap. */
+internal fun nousSwitchGlyphAlpha(position: Float, checkedGlyph: Boolean): Float =
+    if (checkedGlyph) ((position - .52f) / (.75f - .52f)).coerceIn(0f, 1f)
+    else ((.48f - position) / (.48f - .25f)).coerceIn(0f, 1f)
+
 /** Pure finish policy: disabled controls stay neutral, and active thumbs retain
  * a distinguishable edge even when custom palette colors nearly coincide.
  * Resolve against both ends of the actual resting gradient. */

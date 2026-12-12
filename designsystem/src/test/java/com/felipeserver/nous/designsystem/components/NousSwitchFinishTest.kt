@@ -13,6 +13,21 @@ class NousSwitchFinishTest {
         muted = Color(0xFF797979), olive = Color(0xFF767676),
         ink = Color(0xFF757575), secondary = Color(0xFF747474))
 
+    @Test fun switchMarksFollowTheirDetentsAndNeverOverlap() {
+        assertEquals(1f, nousSwitchGlyphAlpha(0f, checkedGlyph = false), 0f)
+        assertEquals(0f, nousSwitchGlyphAlpha(0f, checkedGlyph = true), 0f)
+        assertEquals(1f, nousSwitchGlyphAlpha(1f, checkedGlyph = true), 0f)
+        assertEquals(0f, nousSwitchGlyphAlpha(1f, checkedGlyph = false), 0f)
+        assertEquals(0f, nousSwitchGlyphAlpha(.5f, checkedGlyph = true), 0f)
+        assertEquals(0f, nousSwitchGlyphAlpha(.5f, checkedGlyph = false), 0f)
+        for (step in 0..100) {
+            val position = step / 100f
+            val before = nousSwitchGlyphAlpha(position, checkedGlyph = false)
+            val after = nousSwitchGlyphAlpha(position, checkedGlyph = true)
+            assertTrue("Overlapping marks at $position", before == 0f || after == 0f)
+        }
+    }
+
     @Test fun activeThumbEdgeAndCueRemainDistinctInOpaquePalettes() {
         for (p in listOf(NousLightPalette, NousDarkPalette, custom))
             for (checked in listOf(false, true))

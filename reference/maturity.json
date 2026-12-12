@@ -2408,7 +2408,7 @@
         },
         "motion": {
           "status": "pending",
-          "next": "Comparar quadros pressionado e cancelado, a troca tonal em movimento reduzido e o candidato M02."
+          "next": "Comparar o sinal intermediário da R82 em claro e escuro, com interrupção, RTL e redução, contra a geometria de M02."
         },
         "themes": {
           "status": "pending",
@@ -6230,7 +6230,7 @@
         },
         "motion": {
           "status": "pending",
-          "next": "Comparar quadros pressionado e cancelado, a troca tonal em movimento reduzido e o candidato M02."
+          "next": "Comparar o sinal intermediário da R82 em claro e escuro, com interrupção, RTL e redução, contra a geometria de M02."
         },
         "themes": {
           "status": "pending",
@@ -6782,7 +6782,7 @@
         },
         "motion": {
           "status": "pending",
-          "next": "Comparar quadros pressionado e cancelado, a troca tonal em movimento reduzido e o candidato M02."
+          "next": "Comparar o sinal intermediário da R82 em claro e escuro, com interrupção, RTL e redução, contra a geometria de M02."
         },
         "themes": {
           "status": "pending",

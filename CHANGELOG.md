@@ -229,3 +229,4 @@
 - [organic-v03-select-field-dp-r79] [experiment/organic-spatial] **Correções:** Corrige a compilação da seta do seletor na biblioteca Android e na Reference.
 - [organic-v01-segment-clock-r80] [experiment/organic-spatial] **Design:** O estudo de segmentos concentra o toque na cápsula. A versão tátil comprime a face, e a legenda é desenhada em uma camada independente.
 - [organic-v06-expanded-journey-r81] [experiment/organic-spatial] **Melhorias:** A revisão grava um segundo percurso para conferir os ajustes de Precisão, os dois vidros sobre o mesmo fundo e a redução de movimento.
+- [organic-v04-switch-detent-r82] [experiment/organic-spatial] **Design:** O sinal do interruptor acompanha o disco durante a transição; o anel sai antes de o check entrar.

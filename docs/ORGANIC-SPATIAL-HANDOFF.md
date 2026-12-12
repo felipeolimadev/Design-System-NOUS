@@ -445,3 +445,7 @@ Base 07d91be. O artefato 16625692913 da [R63](https://github.com/felipeolimadev/
 ## R81 · V06 · Gravar Precisão, materiais e redução
 
 Base e610d2f. Depois da prova V00, o mesmo APK segue para um segundo vídeo, com checkpoints e PNGs reais de ajuste e reset em Precisão e comparação Frost/Optical sob o mesmo texto rolável. O roteiro verifica a preferência de movimento na árvore Android antes de fechar ajustes e retomar a mesma amostra. Mantém `corePassed` para identificar êxito do primeiro vídeo mesmo se o percurso ampliado falhar. Os dois MP4s exigem decodificação integral. Os testes do roteiro verificam troca de materiais, preservação do fundo único e falha quando a preferência não foi aplicada. O novo vídeo, rotação durante uso e inspeção física continuam pendentes. Changelog organic-v06-expanded-journey-r81.
+
+## R82 · V04/G32 · Sinal ligado à posição do disco
+
+Base 951acfc. O disco continua no trilho M02 de 54 × 32 dp, com diâmetro de 26 dp, recuos de 3/25 dp e curvas existentes. A mesma posição anima seu deslocamento e a opacidade dos sinais. O anel desaparece entre 25% e 48% do curso e o check aparece entre 52% e 75%, sem sobreposição. Leitura da posição acontece no layout e na camada de desenho, com semântica imediata. Um teste puro verifica as extremidades e 101 frações. Os estados de repouso e o feedback háptico continuam candidatos à comparação visual com M02. Faltam quadros intermediários em claro/escuro, inversão, RTL e redução no SHA da rodada. Changelog organic-v04-switch-detent-r82.
