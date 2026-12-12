@@ -389,3 +389,11 @@ API 35 registrou o par de falhas já observado nas R17/R20. O cartão excedeu o 
 ## R69 · V03/S2 · Escolhas claras nos editores
 
 Base 66ddbc6. Os editores exibem nomes de uso para as variantes, usando o G07 real quando cabem e um seletor rotulado na largura estreita ou com fonte ampliada. Interruptor, faixa e divisor preservam as chaves existentes. A peça é o único controle do estado ligado. O ajuste de disponibilidade permanece independente. O slider Precisão usa a leitura do próprio espécime, e os nomes Kotlin ficam nos detalhes técnicos. Reset textual candidato, com a semântica anterior de restauração ainda em vigor. Provas migradas para segmentos e campo em estados adaptativos. Changelog organic-v03-editor-choices-r69.
+
+## R70 · V00 · Recuperar a primeira árvore Android
+
+Na [R65](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48994341227), o APK normal foi instalado, `.LibraryActivity` foi resolvida e o teste de contato passou em claro e escuro. A primeira leitura do Home falhou antes de tentar a gaveta. O diagnóstico capturou `cat: /sdcard/nous-motion-window.xml: No such file or directory` com código 0, e a rotina interpretou esse texto como XML. R70 limpa e lê a árvore em `/data/local/tmp`, admite até quatro solicitações frescas, exige uma raiz válida com nós e registra stdout/stderr, timeout e erro de leitura se falhar. A jornada independente continua no segundo AVD quando o APK normal e KVM estão prontos, mesmo se a atividade histórica falhar antes. O job conserva as falhas dos demais testes.
+
+G32: artefato 16624444703, base 93f4469, 210 × 126 px. Mudaram somente os pixels nos retângulos (42,29)–(110,97) no claro e (100,29)–(169,97) no escuro. O cancelamento restaurou a imagem byte a byte nos pixels. G32 por teclado e matrizes Android passaram na [R68](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48994941378). A [R66](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48994570943) confirmou foco real e retorno da Biblioteca em API 35. A cena do shader Full em API 35 preserva texto; o ganho de forma em B/C segue pequeno em tamanho de uso. O ensaio não promove acabamento.
+
+Testes dos gravadores passaram. Nova coleta completa, frames dos segmentos, TalkBack e medições físicas continuam pendentes. Changelog organic-v00-hierarchy-r70.

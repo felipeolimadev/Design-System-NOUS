@@ -1,5 +1,6 @@
 """Pure regression checks for selection validation; no emulator or network."""
 import importlib.util
+import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -9,6 +10,29 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location("review_video", Path(__file__).with_name("spatial-review-video.py"))
 video = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(video)
+
+
+class HierarchyTest(unittest.TestCase):
+    def test_shell_error_payload_is_retried_on_a_fresh_dump(self):
+        valid = '<hierarchy><node package="com.android.launcher3"/></hierarchy>'
+        unavailable = "cat: /data/local/tmp/nous-motion-window.xml: No such file or directory"
+        report = subprocess.CompletedProcess([], 0, "", "ERROR: null root node")
+        with patch.object(video, "adb", side_effect=["", unavailable, "", valid]) as adb, \
+             patch.object(video.subprocess, "run", return_value=report) as dumps, \
+             patch.object(video.time, "sleep"):
+            root = video.hierarchy()
+        self.assertEqual(root.find("node").get("package"), "com.android.launcher3")
+        self.assertEqual(dumps.call_count, 2)
+        self.assertEqual([c.args for c in adb.call_args_list].count(("shell", "rm", "-f", video.DUMP)), 2)
+
+    def test_diagnostics_keep_stderr_and_cat_output_when_all_dumps_fail(self):
+        report = subprocess.CompletedProcess([], 0, "", "ERROR: null root node")
+        with patch.object(video, "adb", side_effect=["", "cat: file missing"] * 4), \
+             patch.object(video.subprocess, "run", return_value=report) as dumps, \
+             patch.object(video.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, "ERROR: null root node.*cat: file missing"):
+                video.hierarchy()
+        self.assertEqual(dumps.call_count, 4)
 
 
 class SelectionReviewTest(unittest.TestCase):

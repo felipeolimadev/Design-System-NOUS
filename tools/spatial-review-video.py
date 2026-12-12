@@ -18,7 +18,7 @@ from spatial_recording_stop import stop_owned_recorder
 PKG = "com.felipeserver.nous.spatial.sample"
 OUT = Path("captures/videos")
 OUT.mkdir(parents=True, exist_ok=True)
-DUMP = "/sdcard/nous-motion-window.xml"
+DUMP = "/data/local/tmp/nous-motion-window.xml"
 SCALES = ("window_animation_scale", "transition_animation_scale", "animator_duration_scale")
 
 
@@ -28,13 +28,31 @@ def adb(*args, timeout=30, check=True):
 
 
 def hierarchy():
-    # UIAutomator waits for idle, but each tap is a real Android input event.
-    # Never reuse stale XML after a failed dump.
-    adb("shell", "rm", "-f", DUMP)
-    output = adb("shell", "uiautomator", "dump", DUMP, timeout=20)
-    if "ERROR" in output.upper():
-        raise RuntimeError(output)
-    return ET.fromstring(adb("exec-out", "cat", DUMP))
+    # The shell can exit successfully while UIAutomator reports a transient
+    # failure on stderr, or while exec-out cat returns an error as text.
+    failures = []
+    for attempt in range(4):
+        dump = None
+        raw = ""
+        try:
+            adb("shell", "rm", "-f", DUMP)
+            dump = subprocess.run(["adb", "shell", "uiautomator", "dump", DUMP],
+                                  capture_output=True, text=True, timeout=12, check=True)
+            raw = adb("exec-out", "cat", DUMP, timeout=8)
+            root = ET.fromstring(raw)
+            if root.tag != "hierarchy" or root.find("node") is None:
+                raise ValueError("UIAutomator did not return a hierarchy with nodes")
+            return root
+        except (subprocess.SubprocessError, ET.ParseError, ValueError) as exc:
+            detail = f"{type(exc).__name__}: {exc}"
+            if isinstance(exc, (subprocess.CalledProcessError, subprocess.TimeoutExpired)):
+                detail += f" stdout={exc.stdout!r} stderr={exc.stderr!r}"
+            elif dump is not None:
+                detail += f" dump stdout={dump.stdout!r} stderr={dump.stderr!r} xml-prefix={raw[:200]!r}"
+            failures.append(detail)
+            if attempt < 3:
+                time.sleep(.4)
+    raise RuntimeError("Android UI hierarchy unavailable after four fresh dumps: " + " | ".join(failures))
 
 
 def bounds(node):
