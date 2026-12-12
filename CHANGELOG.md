@@ -166,3 +166,4 @@
 - [organic-review-r1] [experiment/organic-spatial] **Design:** Seleção em trilho único, detalhes com seta e ações de expansão, controle de precisão desabilitável e transição local no laboratório. Validação visual pendente.
 - [m3-scope-v1] [experiment/organic-spatial] **Design:** Plano de consolidação do NOUS em 37 entradas de referência, com fichas de interação, movimento e materiais, revisão da validação Android e nova proposta de navegação para o Sample e o site.
 - [sol-night-v1] [experiment/organic-spatial] **Melhorias:** Orientações de trabalho autônomo para avançar entre rodadas, preservar decisões pendentes e retomar verificações sem interromper o proprietário.
+- [organic-g00-device-session-r20] [experiment/organic-spatial] **Correções:** Prepara a janela do emulador para teclado real e preserva diagnósticos e os dois gates de testes Android mesmo se a execução falhar; revalidação em dispositivo pendente.

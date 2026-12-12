@@ -2,6 +2,8 @@
 
 > **Execução noturna** — aplicar seção 02 do guia. Sem perguntas ou pausas entre rodadas executáveis. Registrar dependências sem assumir aceite e continuar em paralelo às esperas externas com tarefas independentes.
 
+> **G00 · R20 — WAITING_FOR_EXTERNAL_RESULT.** Runner de validação com preparo explícito de foco/energia e captura de diagnóstico antes/depois, ambos gates intactos; testes de shell com mocks passaram. Android 29/35 ainda não reparado nem revalidado. Consultar handoff R20 e avançar S1 independentemente.
+
 > **Fila vigente pós-R19 · [NOUS-M3](NOUS-M3.md)** — G00 aberto (Android 29 e 35). Em seguida S1–S3 e W1–W3 com G32 como percurso de prova e ondas G01–G37. Criar os dez destinos ausentes, completar os demais e aplicar a matriz de movimento e materiais. A fila é transversal às tarefas históricas. As 165 tarefas abaixo são a linha de base original, sem recontagem automática. Nenhuma entrega deste plano está marcada como concluída.
 
 > **Documento de execução, não uma declaração de conclusão.** Este é o backlog oficial proposto para a branch `experiment/organic-spatial`. Nenhuma tarefa de refinamento é considerada concluída só porque existe um protótipo. A aprovação do conceito autoriza explorar o redesign, não alterar a main, publicar uma versão estável ou migrar os aplicativos automaticamente.

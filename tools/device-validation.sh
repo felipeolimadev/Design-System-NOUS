@@ -2,10 +2,7 @@
 set -euo pipefail
 # AGP uninstalls library test packages after connectedDebugAndroidTest. Run the
 # actual instrumentation APK directly so files can be retrieved before cleanup.
-# Delete only generated test reports so missing execution cannot reuse stale XML.
-rm -rf designsystem/build/outputs/androidTest-results/connected
-gradle :designsystem:connectedDebugAndroidTest --stacktrace
-python3 tools/verify_device_test_report.py designsystem/build/outputs/androidTest-results/connected --out captures/device-test-report.json
+bash tools/run-device-contracts.sh
 gradle :designsystem:assembleDebugAndroidTest
 apk="$(find designsystem/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)"
 test -n "$apk"
