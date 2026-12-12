@@ -108,6 +108,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     var destination by rememberSaveable { mutableStateOf("library") }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var sceneId by rememberSaveable { mutableStateOf<String?>(null) }
+    var labId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var group by rememberSaveable { mutableStateOf("all") }
     var settings by rememberSaveable { mutableStateOf(false) }
@@ -132,8 +133,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
         NousDestination("lab", "Laboratório", NousSymbols.Adjust)
     )
     SideEffect { updateBars(dark) }
-    BackHandler(!settings && (selected != null || sceneId != null || destination != "library")) {
-        when { selected != null -> detailId = null; sceneId != null -> sceneId = null; else -> destination = "library" }
+    BackHandler(!settings && (selected != null || sceneId != null || labId != null || destination != "library")) {
+        when { selected != null -> detailId = null; sceneId != null -> sceneId = null; labId != null -> labId = null; else -> destination = "library" }
     }
     OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = dark,
         reduceTransparency = reduceTransparency, reduceMotion = reduceMotion) {
@@ -219,7 +220,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Column(Modifier.width(132.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) {
-                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null
+                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
                                 }
                             }
                         }
@@ -227,7 +228,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 4.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.weight(1f)) {
-                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null
+                                    leaveSearch(); destination = item.id; detailId = null; sceneId = null; labId = null
                                 }
                             }
                         }
@@ -237,8 +238,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                     Column(Modifier.fillMaxSize()) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 4.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (selected != null || sceneId != null) NousButton({ detailId = null; sceneId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
-                            Text(if (selected != null) "Componentes" else if (sceneId != null) "Exemplos" else "NOUS", Modifier.weight(1f),
+                            if (selected != null || sceneId != null || labId != null) NousButton({ detailId = null; sceneId = null; labId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
+                            Text(if (selected != null) "Componentes" else if (sceneId != null) "Exemplos" else if (labId != null) "Laboratório" else "NOUS", Modifier.weight(1f),
                                 color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
                             NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))
                         }
@@ -264,13 +265,14 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                         SampleScene(requireNotNull(sceneId), margin)
                                     }
                                 }
-                                else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
-                                    verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    Text("Laboratório", style = MaterialTheme.typography.headlineLarge)
-                                    Text("Materiais, movimento e acessibilidade", style = MaterialTheme.typography.titleMedium)
-                                    Text("O modo de gravação preserva a sequência e os espécimes legados.", color = NousColors.Secondary)
-                                    NousButton({ context.startActivity(Intent(context, ContinuousCatalogueActivity::class.java)) }, Modifier.fillMaxWidth().testTag("library-recorder")) { Text("Abrir gravação contínua") }
-                                    NousButton({ settings = true }, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Tema e acessibilidade") }
+                                else -> if (labId == null) {
+                                    SampleLabIndex(margin, { labId = it }, { settings = true }) {
+                                        context.startActivity(Intent(context, ContinuousCatalogueActivity::class.java))
+                                    }
+                                } else {
+                                    holder.SaveableStateProvider("lab-" + labId) {
+                                        SampleLaboratory(requireNotNull(labId), margin, { settings = true })
+                                    }
                                 }
                             }
                         }

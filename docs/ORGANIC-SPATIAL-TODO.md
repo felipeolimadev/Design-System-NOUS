@@ -22,6 +22,8 @@
 
 > **S1/S2 · R24 — HISTÓRICO.** R22 compilou e percorreu busca, alternância, tema, recriação e retorno; falhou ao consultar a raiz Compose da activity anterior depois de abrir a gravação. Quatro PNGs recuperados; detalhe claro com IME ainda visível. R24 fecha teclado na navegação, elimina título duplicado e testa a gravação por lifecycle e árvore de acessibilidade reais. Nova CI necessária; launcher legado preservado.
 
+> **S3 · R32 — CANDIDATE.** Índice de laboratório, materiais reais, estudos A/B/C e acessibilidade sob demanda; oito novas capturas e percurso pendentes.
+
 > **S3 · R29 — FUNCTIONAL REVIEW.** CI 48915650013 verde, 8 PNGs completos inspecionados; sem aceite visual/adaptativo. Três cenas neutras interativas, navegação e estados preservados; oito capturas exigidas pela instrumentação. Laboratório dedicado e validação visual/adaptativa pendentes.
 
 > **Fila vigente pós-R19 · [NOUS-M3](NOUS-M3.md)** — G00 revalidado em d697bf8 (causa raiz ainda não isolada). Em seguida S1–S3 e W1–W3 com G32 como percurso de prova e ondas G01–G37. Criar os dez destinos ausentes, completar os demais e aplicar a matriz de movimento e materiais. A fila é transversal às tarefas históricas. As 165 tarefas abaixo são a linha de base original, sem recontagem automática. Nenhuma entrega deste plano está marcada como concluída.
