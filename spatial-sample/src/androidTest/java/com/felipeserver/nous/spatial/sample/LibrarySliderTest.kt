@@ -54,6 +54,14 @@ class LibrarySliderTest {
         ui.onNode(hasText(next) and hasClickAction() and hasAnyAncestor(isPopup())).performClick()
         ui.waitForIdle()
     }
+    private fun selectVariant(current: String, next: String) {
+        val variant = hasAnyAncestor(hasTestTag("library-variant"))
+        val inline = ui.onAllNodes(hasText(next, substring = false) and variant and hasClickAction())
+        if (inline.fetchSemanticsNodes().size == 1) inline[0].performScrollTo().performClick()
+        else select(current, next)
+        ui.waitForIdle()
+    }
+
     private fun capture(name: String) {
         ui.onNodeWithTag("library-specimen").performScrollTo()
         ui.waitForIdle()
@@ -73,7 +81,7 @@ class LibrarySliderTest {
         assertValues(60f)
         capture("light-slider")
         select("0–100", "0–200")
-        select("NousSlider", "SpatialPrecisionSlider")
+        selectVariant("Simples", "Precisão")
         select("Contínuo", "10 intervalos")
         set(120f)
         assertValues(120f)
@@ -84,7 +92,7 @@ class LibrarySliderTest {
         assertValues(120f)
         assertPrecisionContract()
         capture("dark-precision")
-        select("SpatialPrecisionSlider", "NousRangeSlider")
+        selectVariant("Precisão", "Intervalo")
         assertValues(25f, 75f)
         val lower = ui.onAllNodes(progress).fetchSemanticsNodes().minBy {
             it.config[SemanticsProperties.ProgressBarRangeInfo].current

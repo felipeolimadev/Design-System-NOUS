@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -80,6 +81,18 @@ internal fun librarySearchKey(value: String): String =
     Normalizer.normalize(value, Normalizer.Form.NFD).replace(diacritics, "")
         .lowercase(Locale.ROOT).trim().replace(searchSpacing, " ")
 
+private val variantNames = mapOf(
+    "NousDivider" to "Horizontal",
+    "NousVerticalDivider" to "Vertical",
+    "NousDropdownMenu" to "Menu de ações",
+    "NousSlider" to "Simples",
+    "NousRangeSlider" to "Intervalo",
+    "SpatialPrecisionSlider" to "Precisão",
+    "NousSwitch" to "Simples",
+    "NousSettingsSwitch" to "Em lista",
+    "SpatialTactileSwitch" to "Tátil",
+)
+
 private data class LibraryGroup(val id: String, val name: String)
 private data class LibraryEntry(
     val id: String, val group: String, val name: String, val english: String,
@@ -87,7 +100,8 @@ private data class LibraryEntry(
 ) {
     val example = variants.first()
     val searchName = librarySearchKey(name)
-    val searchTerms = (listOf(name, english, purpose, id) + aliases + variants).map(::librarySearchKey)
+    val searchTerms = (listOf(name, english, purpose, id) + aliases + variants +
+        variants.map(variantNames::getValue)).map(::librarySearchKey)
 
     fun searchRank(query: String): Int? = when {
         query.isEmpty() || query == searchName -> 0
@@ -450,6 +464,7 @@ private fun LibraryDetail(entry: LibraryEntry,
     margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
     val (variant, enabled, checked, reset, menuAction) = state
     var menuOpen by remember(variant, reset) { mutableStateOf(false) }
+    var detailsOpen by rememberSaveable(entry.id) { mutableStateOf(false) }
     val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
     val liveSlider = entry.id == "G30"
     val liveDivider = entry.id == "G25"
@@ -463,7 +478,7 @@ private fun LibraryDetail(entry: LibraryEntry,
             if (entry.id == "G32") when (variant) {
                 "NousSwitch" -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NousSwitch(checked, { value -> onChange { copy(checked = value) } }, Modifier.testTag("library-switch").semantics { contentDescription = "Preferência" }, enabled = enabled)
-                    Text("Preferência")
+                    Text("Preferência", Modifier.clearAndSetSemantics { })
                 }
                 "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
                 else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { value -> onChange { copy(checked = value) } }, enabled = enabled)
@@ -475,7 +490,7 @@ private fun LibraryDetail(entry: LibraryEntry,
                         Modifier.fillMaxWidth().testTag("library-range-slider"), valueRange = range, enabled = enabled)
                     "SpatialPrecisionSlider" -> SpatialPrecisionSlider(state.sliderValue,
                         { value -> onChange { copy(sliderValue = value) } }, "Valor", enabled = enabled,
-                        modifier = Modifier.fillMaxWidth().testTag("library-precision-slider"),
+                        readingVisible = false, modifier = Modifier.fillMaxWidth().testTag("library-precision-slider"),
                         range = range, steps = state.sliderSteps, display = { it.roundToInt().toString() })
                     else -> NousSlider(state.sliderValue, { value -> onChange { copy(sliderValue = value) } },
                         Modifier.fillMaxWidth().testTag("library-slider").semantics { contentDescription = "Valor" },
@@ -501,8 +516,6 @@ private fun LibraryDetail(entry: LibraryEntry,
                     NousDivider(Modifier.testTag("divider-inner"), startInset = 24.dp, endInset = 24.dp)
                     Text("Arquivo", Modifier.padding(start = 24.dp))
                 }
-                Text("Candidato Android · 1 dp · sem interação", color = NousColors.Secondary,
-                    style = MaterialTheme.typography.labelSmall)
             } else if (edgeMenu) {
                 // A real popup attached to the trailing edge, never an inline
                 // picture of a menu. The selected action belongs to the sample.
@@ -523,15 +536,24 @@ private fun LibraryDetail(entry: LibraryEntry,
             }
         }
         if (variants.size > 1) {
-            Text("Variante", style = MaterialTheme.typography.titleMedium)
-            NousSelectField("Variante", variants.map { it to it }, variant, { value ->
+            val options = variants.map { it to variantNames.getValue(it) }
+            val select: (String) -> Unit = { value ->
                 onChange { copy(variant = value, sliderValue = snapSlider(sliderValue, sliderMax, sliderSteps, value)) }
-            }, Modifier.fillMaxWidth())
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth().testTag("library-variant")) {
+                if (maxWidth >= 88.dp * options.size && LocalDensity.current.fontScale <= 1.3f) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Variante", style = MaterialTheme.typography.labelLarge, color = NousColors.Secondary)
+                        NousSegmentedControl(options, variant, select)
+                    }
+                } else {
+                    NousSelectField("Variante", options, variant, select, Modifier.fillMaxWidth())
+                }
+            }
         }
         if (entry.id == "G32") {
-            NousSettingsSwitch("Ligado", null, checked, { value -> onChange { copy(checked = value) } }, Modifier.testTag("library-switch-editor-value"))
-            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } }, Modifier.testTag("library-switch-editor-enabled"))
-            Text(if (checked) "Estado atual: ligado" else "Estado atual: desligado", color = NousColors.Secondary)
+            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } },
+                Modifier.testTag("library-switch-editor-enabled"))
         } else if (liveSlider) {
             NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } })
             NousSelectField("Faixa", listOf("100" to "0–100", "200" to "0–200"),
@@ -552,8 +574,14 @@ private fun LibraryDetail(entry: LibraryEntry,
                 color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall)
         }
         NousButton({ menuOpen = false; onChange { LibraryDetailState(entry.example, reset = reset + 1) } },
-            Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Restaurar") }
-        Text("Implementação", style = MaterialTheme.typography.titleMedium)
-        variants.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary) }
+            style = NousButtonStyle.Text) { Text("Restaurar") }
+        NousButton({ detailsOpen = !detailsOpen }, Modifier.testTag("library-technical-details"),
+            style = NousButtonStyle.Text) {
+            Text(if (detailsOpen) "Recolher detalhes técnicos" else "Detalhes técnicos")
+        }
+        if (detailsOpen) {
+            Text(variant, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
+            if (liveDivider) Text("Espessura de 1 dp", style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
+        }
     }
 }

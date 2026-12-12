@@ -103,8 +103,13 @@ class LibraryDividerTest {
         settings("Claro")
         verifyHorizontal(false, true)
         capture("light-horizontal-rtl")
-        ui.onNode(hasText("NousDivider") and hasClickAction()).performScrollTo().performClick()
-        ui.onNode(hasText("NousVerticalDivider") and hasClickAction() and hasAnyAncestor(isPopup())).performClick()
+        val vertical = ui.onAllNodes(hasText("Vertical", substring = false) and hasClickAction()
+            and hasAnyAncestor(hasTestTag("library-variant")))
+        if (vertical.fetchSemanticsNodes().size == 1) vertical[0].performScrollTo().performClick()
+        else {
+            ui.onNode(hasText("Horizontal", substring = false) and hasClickAction()).performScrollTo().performClick()
+            ui.onNode(hasText("Vertical", substring = false) and hasClickAction() and hasAnyAncestor(isPopup())).performClick()
+        }
         verifyVertical(false)
         capture("light-vertical")
         settings("Escuro")

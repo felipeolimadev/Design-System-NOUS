@@ -143,7 +143,8 @@ class LibraryJourneyTest {
         awaitImeClosed()
         val available = ui.onNodeWithTag("library-switch-editor-enabled")
         verifySwitchContact("light", beginsOn = false, available = available)
-        ui.onNodeWithText("Estado atual: ligado").assertExists()
+        ui.onNodeWithTag("library-switch").assertIsOn()
+        ui.onNodeWithText("Estado atual: ligado").assertDoesNotExist()
         awaitImeClosed()
         ui.waitUntil(10_000) { ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().size.height == fullHeight }
         capture("light-switch", fullBitmapHeight)

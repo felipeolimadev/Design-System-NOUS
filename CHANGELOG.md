@@ -216,3 +216,4 @@
 - [organic-v05-library-thumbnails-r66] [experiment/organic-spatial] **Design:** A Biblioteca mostra miniaturas de Divisores, Menus, Controles deslizantes e Interruptores. A busca aceita nomes técnicos e dá prioridade a correspondências pelo nome.
 - [organic-v04-single-reading-r67] [experiment/organic-spatial] **Design:** A cena Precisão mostra um único valor no dial. O ajuste linear continua acessível, e os controles de ajuste fino informam o passo de cinco pontos.
 - [organic-v02-independent-evidence-r68] [experiment/organic-spatial] **Correções:** A revisão Android preserva capturas de materiais mesmo quando os testes de teclado falham, e exige foco real antes de injetar Espaço no interruptor.
+- [organic-v03-editor-choices-r69] [experiment/organic-spatial] **Design:** As fichas usam nomes de variantes em português, como Simples, Em lista e Tátil. A escolha aparece em segmentos quando há espaço, e as APIs ficam nos detalhes técnicos.
