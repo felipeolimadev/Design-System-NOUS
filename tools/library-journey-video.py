@@ -184,6 +184,75 @@ def launch_library(phase, expected_tag, predicate=lambda _: True):
         (video.OUT / f"{phase}.json").write_text(json.dumps(diagnostics, indent=2) + "\n")
 
 
+def verify_recording(name):
+    clip = video.OUT / (name + ".mp4")
+    # Output timestamps here belong to the null muxer only. Decode every
+    # input frame without changing the native variable-rate recording.
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-xerror", "-i", str(clip), "-map", "0:v:0",
+         "-vf", "setpts=N/(30*TB)", "-f", "null", "-"],
+        check=True,
+    )
+
+
+def save_checkpoint(label, checkpoints, prefix, origin, screenshot=False):
+    root = video.hierarchy()
+    video.check_foreground_anr(root)
+    checkpoints.append({"label": label, "elapsedSeconds": round(time.monotonic() - origin, 3)})
+    name = f"{prefix}-{len(checkpoints):02}"
+    (video.OUT / f"{name}.xml").write_text(video.ET.tostring(root, encoding="unicode"))
+    if screenshot:
+        png = subprocess.run(["adb", "exec-out", "screencap", "-p"],
+                             capture_output=True, check=True, timeout=12).stdout
+        if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise RuntimeError(f"{name}: Android did not return a PNG")
+        (video.OUT / f"{name}.png").write_bytes(png)
+
+
+def expanded_journey(report):
+    checkpoints = report["examplesAndMaterials"] = []
+    origin = time.monotonic()
+
+    def mark(label):
+        save_checkpoint(label, checkpoints, "expanded", origin, screenshot=True)
+
+    def journey(tap):
+        tap("Exemplos")
+        tap("Precisão", scroll=True)
+        observation("scene-precision-dial")
+        tap("Aumentar 5 pontos", scroll=True)
+        video.find("55 %")
+        mark("precision after one step")
+        tap("Restaurar intensidade", scroll=True)
+        video.find("50 %")
+        mark("precision reset")
+        tap("Laboratório")
+        tap("Materiais e shaders", scroll=True)
+        observation("lab-materials")
+        tap("Fundo", scroll=True)
+        tap("Texto rolável")
+        tap("Material", scroll=True)
+        tap("Vidro difuso")
+        observation("figma-material-10:4063")
+        mark("frost over text")
+        tap("Material", scroll="up")
+        tap("Vidro óptico")
+        observation("figma-material-10:4081")
+        mark("optical over the same text")
+        tap("Tema e acessibilidade")
+        tap("Reduzir movimento", scroll=True)
+        node, _ = video.find("Reduzir movimento", attempts=5)
+        if node.get("checked") != "true":
+            raise RuntimeError("Reduced motion did not become enabled")
+        tap("Concluir")
+        observation("figma-material-10:4081")
+        mark("optical scene restored with reduced motion")
+
+    name = "library-examples-and-materials"
+    video.record(name, journey)
+    verify_recording(name)
+
+
 def run():
     if video.adb("shell","getprop","ro.kernel.qemu")!="1":
         raise RuntimeError("Disposable emulator required")
@@ -200,9 +269,7 @@ def run():
         video.adb("shell", "input", "keyevent", "KEYCODE_HOME")
         origin=time.monotonic()
         def mark(label):
-            report["checkpoints"].append({"label":label,"elapsedSeconds":round(time.monotonic()-origin,3)})
-            (video.OUT/f"checkpoint-{len(report['checkpoints']):02}.xml").write_text(
-                video.ET.tostring(video.hierarchy(),encoding="unicode"))
+            save_checkpoint(label, report["checkpoints"], "checkpoint", origin)
         def journey(t):
             report["launchToVisibleSearchSeconds"] = launch_library("launch", "library-search")
             mark("clean data library")
@@ -255,15 +322,11 @@ def run():
             video.adb("shell","input","keyevent","KEYCODE_BACK")
             video.find("Movimento e interação",scroll=True)
             mark("returned to laboratory")
-        video.record("library-clean-data-journey",journey)
-        clip = video.OUT / "library-clean-data-journey.mp4"
-        # Output timestamps here belong to the null muxer only. Decode every
-        # input frame without changing the native variable-rate recording.
-        subprocess.run(
-            ["ffmpeg", "-v", "error", "-xerror", "-i", str(clip), "-map", "0:v:0",
-             "-vf", "setpts=N/(30*TB)", "-f", "null", "-"],
-            check=True,
-        )
+        core = "library-clean-data-journey"
+        video.record(core, journey)
+        verify_recording(core)
+        report["corePassed"] = True
+        expanded_journey(report)
         report["passed"]=True
     finally:
         errors=[]

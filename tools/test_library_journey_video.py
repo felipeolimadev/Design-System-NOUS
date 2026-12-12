@@ -102,4 +102,41 @@ class LauncherTest(unittest.TestCase):
             self.assertEqual(evidence["logcat"]["stderr"], "err")
 
 
+class ExpandedJourneyTest(unittest.TestCase):
+    def run_with_reduction(self, checked):
+        turns = []
+        report = {}
+        def record(name, journey):
+            self.assertEqual(name, "library-examples-and-materials")
+            journey(lambda label, **args: turns.append(label))
+        def find(label, **args):
+            return ET.Element("node", checked=checked), (50, 50)
+        with patch.object(m.video, "record", side_effect=record), \
+             patch.object(m.video, "find", side_effect=find), \
+             patch.object(m, "observation") as observe, \
+             patch.object(m, "save_checkpoint") as capture, \
+             patch.object(m, "verify_recording") as verify:
+            if checked == "true":
+                m.expanded_journey(report)
+                verify.assert_called_once_with("library-examples-and-materials")
+            else:
+                with self.assertRaisesRegex(RuntimeError, "Reduced motion did not become enabled"):
+                    m.expanded_journey(report)
+                verify.assert_not_called()
+        return turns, [call.args[0] for call in observe.call_args_list], capture.call_count
+
+    def test_compares_frost_and_optical_with_same_backdrop(self):
+        actions, observations, captures = self.run_with_reduction("true")
+        self.assertEqual(actions.count("Texto rolável"), 1)
+        self.assertLess(actions.index("Vidro difuso"), actions.index("Vidro óptico"))
+        self.assertEqual(observations[-2:], ["figma-material-10:4081"] * 2)
+        self.assertEqual(captures, 5)
+
+    def test_requires_actual_motion_preference_change(self):
+        actions, _, captures = self.run_with_reduction("false")
+        self.assertIn("Reduzir movimento", actions)
+        self.assertNotIn("Concluir", actions)
+        self.assertEqual(captures, 4)
+
+
 if __name__=="__main__":unittest.main()
