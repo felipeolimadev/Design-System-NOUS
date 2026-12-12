@@ -285,6 +285,30 @@ if [[ "$scope" == full || "$scope" == instruments ]]; then
     fi
   done
 fi
+if [[ "$scope" == full || "$scope" == instruments ]]; then
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/library-divider
+  adb shell am instrument -w -r -e class "$pkg.LibraryDividerTest" "$runner" 2>&1 |
+    tee captures/library-divider/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library-divider/instrumentation.txt; then
+    status=1
+  fi
+  for name in light-horizontal-ltr dark-horizontal-ltr dark-horizontal-rtl light-horizontal-rtl light-vertical dark-vertical; do
+    file="captures/library-divider/$name.png"
+    if adb exec-out run-as "$pkg" cat "files/divider-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(not Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))' "$file.partial"; then
+      mv "$file.partial" "$file"
+    else
+      rm -f "$file.partial"
+      echo "::error::Missing or invalid G25 candidate evidence: $name"
+      status=1
+    fi
+  done
+  if ! adb exec-out run-as "$pkg" cat files/divider-review/density.txt > captures/library-divider/density.txt ||
+      ! grep -Eq '^density=[0-9]+(\.[0-9]+)?$' captures/library-divider/density.txt; then
+    status=1
+  fi
+fi
 if [[ "$scope" == full || "$scope" == accessibility ]]; then
   adb shell am force-stop "$pkg"
   mkdir -p captures/library-ax

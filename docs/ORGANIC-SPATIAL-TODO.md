@@ -70,6 +70,8 @@
 
 > **S3 · R29 — FUNCTIONAL REVIEW.** CI 48915650013 verde, 8 PNGs completos inspecionados; sem aceite visual/adaptativo. Três cenas neutras interativas, navegação e estados preservados; oito capturas exigidas pela instrumentação. Laboratório dedicado e validação visual/adaptativa pendentes.
 
+> **G25 · R56 — CANDIDATE.** Gate de seis capturas, pigmento e espessura real, recuos RTL/LTR, vertical e ausência de ação/foco. CI pendente, 1x separado/Wasm/Figma/aceite pendentes.
+
 > **G25 · R54 — CANDIDATE.** Divisores Android, ficha Sample e Reference explícita; pendem instrumentação, capturas, RTL, densidades, Wasm, Figma e aceite.
 
 > **Fila vigente pós-R19 · [NOUS-M3](NOUS-M3.md)** — G00 revalidado em d697bf8 (causa raiz ainda não isolada). Em seguida S1–S3 e W1–W3 com G32 como percurso de prova e ondas G01–G37. Criar os dez destinos ausentes, completar os demais e aplicar a matriz de movimento e materiais. A fila é transversal às tarefas históricas. As 165 tarefas abaixo são a linha de base original, sem recontagem automática. Nenhuma entrega deste plano está marcada como concluída.

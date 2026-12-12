@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-g25-divider-pixel-gate-r56] [experiment/organic-spatial] **Melhorias:** Verifica geometria, pigmento e recuos lógicos dos divisores com capturas reais nos dois temas.
 - [organic-s3-streamed-install-r55] [experiment/organic-spatial] **Correções:** Reconhece a saída de sucesso da instalação por streaming do ADB sem aceitar falhas.
 - [organic-g25-divider-candidate-r54] [experiment/organic-spatial] **Novidades:** Introduz divisores decorativos candidatos e a ficha G25, mantendo o inventário legado.
 - [organic-ci-video-scope-r53] [experiment/organic-spatial] **Correções:** Restringe a preparação do FFmpeg aos escopos que gravam vídeo, sem depender de repositórios de terceiros.
