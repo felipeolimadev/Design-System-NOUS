@@ -1,52 +1,38 @@
 diff --git a/designsystem/src/androidTest/java/com/felipeserver/nous/designsystem/SwitchHapticContractTest.kt b/designsystem/src/androidTest/java/com/felipeserver/nous/designsystem/SwitchHapticContractTest.kt
 new file mode 100644
-index 0000000..36a1a8b
+index 0000000..36ca6c1
 --- /dev/null
 +++ b/designsystem/src/androidTest/java/com/felipeserver/nous/designsystem/SwitchHapticContractTest.kt
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,50 @@
 +package com.felipeserver.nous.designsystem
 +
-+import android.content.Context
-+import android.view.HapticFeedbackConstants
-+import android.view.View
 +import androidx.compose.foundation.layout.Column
 +import androidx.compose.runtime.*
 +import androidx.compose.ui.Modifier
-+import androidx.compose.ui.platform.LocalContext
-+import androidx.compose.ui.platform.LocalView
 +import androidx.compose.ui.platform.testTag
 +import androidx.compose.ui.test.*
 +import androidx.compose.ui.test.junit4.createComposeRule
 +import androidx.test.ext.junit.runners.AndroidJUnit4
 +import com.felipeserver.nous.designsystem.foundation.NousTheme
 +import com.felipeserver.nous.designsystem.spatial.SpatialTactileSwitch
++import com.felipeserver.nous.designsystem.spatial.LocalSpatialSwitchHaptic
++import com.felipeserver.nous.designsystem.motion.NousHaptic
 +import org.junit.Rule
 +import org.junit.Test
 +import org.junit.runner.RunWith
 +
-+/** Count the actual adapter requests, not physical vibration strength. */
++/** Count the real switch dispatch requests; keep the Android View and ripple intact. Not physical actuator evidence. */
 +@RunWith(AndroidJUnit4::class)
 +class SwitchHapticContractTest {
 +    @get:Rule val compose = createComposeRule()
 +
-+    private class RecordingView(context: Context) : View(context) {
-+        val pulses = mutableListOf<Int>()
-+        override fun performHapticFeedback(feedbackConstant: Int): Boolean {
-+            pulses.add(feedbackConstant)
-+            return true
-+        }
-+    }
-+
 +    @Test fun exactlyOnePulsePerValidChangeAndNoneOnCancelOrDisabled() {
-+        lateinit var recorder: RecordingView
++        val pulses = mutableListOf<NousHaptic>()
 +        var changes = 0
 +        compose.setContent {
 +            NousTheme(reduceTransparency = true) {
-+                val context = LocalContext.current
-+                val view = remember { RecordingView(context).apply { isHapticFeedbackEnabled = true } }
-+                SideEffect { recorder = view }
 +                var checked by remember { mutableStateOf(false) }
-+                CompositionLocalProvider(LocalView provides view) {
++                CompositionLocalProvider(LocalSpatialSwitchHaptic provides { pulses.add(it); Unit }) {
 +                    Column {
 +                        SpatialTactileSwitch("Ativo", null, checked, { changes++; checked = it }, Modifier.testTag("active"))
 +                        SpatialTactileSwitch("Indisponível", null, true, { error("Disabled switch changed") },
@@ -59,13 +45,13 @@ index 0000000..36a1a8b
 +        node.performTouchInput { click(center) }.assertIsOn()
 +        compose.runOnIdle {
 +            check(changes == 1)
-+            check(recorder.pulses == listOf(HapticFeedbackConstants.CLOCK_TICK))
++            check(pulses == listOf(NousHaptic.Selection))
 +        }
 +        node.performTouchInput { down(center); cancel() }.assertIsOn()
 +        compose.onNodeWithTag("disabled").assertIsNotEnabled().performTouchInput { click(center) }
-+        compose.runOnIdle { check(changes == 1 && recorder.pulses.size == 1) }
++        compose.runOnIdle { check(changes == 1 && pulses.size == 1) }
 +        node.performClick().assertIsOff()
-+        compose.runOnIdle { check(changes == 2 && recorder.pulses.size == 2) }
++        compose.runOnIdle { check(changes == 2 && pulses.size == 2) }
 +    }
 +}
 diff --git a/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousAdditionalControls.kt b/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousAdditionalControls.kt
@@ -266,10 +252,10 @@ index fe6f4da..7a1a364 100644
  }
  @Composable
 diff --git a/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt b/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt
-index f6c4796..44e1c3a 100644
+index f6c4796..e719e98 100644
 --- a/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt
 +++ b/designsystem/src/main/java/com/felipeserver/nous/designsystem/spatial/SpatialTactileSwitch.kt
-@@ -1,63 +1,20 @@
+@@ -1,63 +1,26 @@
  package com.felipeserver.nous.designsystem.spatial
  
 -import androidx.compose.animation.animateColorAsState
@@ -285,6 +271,7 @@ index f6c4796..44e1c3a 100644
  import androidx.compose.runtime.Composable
 -import androidx.compose.runtime.getValue
 -import androidx.compose.ui.Alignment
++import androidx.compose.runtime.staticCompositionLocalOf
  import androidx.compose.ui.Modifier
 -import androidx.compose.ui.graphics.Brush
 -import androidx.compose.ui.graphics.Color
@@ -300,12 +287,16 @@ index f6c4796..44e1c3a 100644
  
 -/** Single toggleable row with a physical track/thumb and a non-color state cue.
 - * Caller owns checked state. Existing NousSettingsSwitch remains unchanged. */
++/** Internal dispatch seam; normal callers always use the native adapter.
++ * Do not substitute LocalView, which also belongs to Compose accessibility and ripple. */
++internal val LocalSpatialSwitchHaptic = staticCompositionLocalOf<((NousHaptic) -> Unit)?> { null }
++
 +/** Shared physical switch with spatial motion and a single selection haptic. Caller owns state. */
  @Composable
  fun SpatialTactileSwitch(label: String, subtitle: String?, checked: Boolean,
      onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
 -    val p = NousColors.current
-     val haptic = rememberNousHaptics()
+-    val haptic = rememberNousHaptics()
 -    val track by animateColorAsState(if (checked) p.olive else p.muted,
 -        animationSpec = spatialMotionSpec(SpatialMotionPhase.Feedback), label = "Spatial switch track")
 -    val position by animateDpAsState(if (checked) 24.dp else 3.dp,
@@ -321,11 +312,7 @@ index f6c4796..44e1c3a 100644
 -            Text(label, style = MaterialTheme.typography.bodyMedium,
 -                color = if (enabled) p.ink else p.secondary)
 -            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = p.secondary) }
-+    SettingsToggle(label, subtitle, checked, { next ->
-+        if (enabled && next != checked) {
-+            haptic(NousHaptic.Selection)
-+            onCheckedChange(next)
-         }
+-        }
 -        Box(Modifier.size(54.dp, 32.dp)
 -            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .10f).compositeOver(track), track)),
 -                SpatialGeometry.capsule)
@@ -338,7 +325,13 @@ index f6c4796..44e1c3a 100644
 -                    else Box(Modifier.size(9.dp).border(1.dp, glyph, SpatialGeometry.capsule))
 -                }
 -            }
--        }
++    val platformHaptic = rememberNousHaptics()
++    val haptic = LocalSpatialSwitchHaptic.current ?: platformHaptic
++    SettingsToggle(label, subtitle, checked, { next ->
++        if (enabled && next != checked) {
++            haptic(NousHaptic.Selection)
++            onCheckedChange(next)
+         }
 -    }
 +    }, modifier, enabled, tactile = true)
  }

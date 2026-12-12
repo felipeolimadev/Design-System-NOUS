@@ -175,9 +175,12 @@ def selection_states(root):
         if len(nodes) != 1:
             raise RuntimeError(f"Expected one accessibility node for {label!r}; found {len(nodes)}")
         node = nodes[0]
-        if node.get("clickable") != "true" or node.get("enabled") != "true":
+        active = selection_is_active(node, label)
+        # Android's RadioButton accessibility delegate can omit ACTION_CLICK
+        # for the already checked option. Unselected options must remain actionable.
+        if node.get("enabled") != "true" or (not active and node.get("clickable") != "true"):
             raise RuntimeError(f"Selection node {label!r} is not actionable")
-        states[label] = selection_is_active(node, label)
+        states[label] = active
     return states
 
 

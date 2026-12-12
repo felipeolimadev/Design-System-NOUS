@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-m02-haptic-fixture-r14] [experiment/organic-spatial] **Correções:** Isola o despacho háptico no teste do candidato e reconhece corretamente opções já selecionadas no Android.
 - [organic-m02-isolated-ci-r13] [experiment/organic-spatial] **Melhorias:** Permite validar o candidato de consolidação em checkout descartável Android e Web, com proveniência distinta e sem alterar o código canônico.
 - [organic-m02-finish-policy-r12] [experiment/organic-spatial] **Correções:** Aperfeiçoa o candidato isolado de switch com política de contraste e testes de acabamento e retorno háptico.
 - [organic-m01-stable-draw-r11] [experiment/organic-spatial] **Correções:** Mantém desenho direto do indicador em células persistentes e distingue entrega da tecla de falhas de apresentação do cartão.

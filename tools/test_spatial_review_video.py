@@ -50,6 +50,17 @@ class SelectionReviewTest(unittest.TestCase):
         ET.SubElement(root, "node", {"package": video.PKG, "text": "Todos", "selected": "true"})
         self.assertEqual(video.selection_states(root), {"Todos": False, "Lidos": False, "Salvos": True})
 
+    def test_checked_radio_without_click_action_is_valid(self):
+        root = self.selection_tree()
+        root[0].attrib.update(checked="true", selected="false", clickable="false")
+        self.assertEqual(video.selection_states(root), {"Todos": True, "Lidos": False, "Salvos": False})
+
+    def test_unselected_radio_without_click_action_fails(self):
+        root = self.selection_tree()
+        root[1].attrib.update(checked="false", clickable="false")
+        with self.assertRaisesRegex(RuntimeError, "not actionable"):
+            video.selection_states(root)
+
     def test_missing_tag_is_not_inferred_from_label(self):
         root = self.selection_tree()
         root[0].attrib.pop("resource-id")
