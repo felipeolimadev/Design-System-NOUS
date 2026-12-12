@@ -55,7 +55,7 @@ internal data class CatalogueEntry(val family: String, val component: String, va
     val label: String get() = axes.filterKeys { it != "Theme" }.values.joinToString(" · ").ifBlank { "Default" }
 }
 
-private fun parseCatalogue(lines: List<String>): List<CatalogueEntry> = lines.filter { it.isNotBlank() }.map { line ->
+internal fun parseCatalogue(lines: List<String>): List<CatalogueEntry> = lines.filter { it.isNotBlank() }.map { line ->
     val parts = line.split('\t', limit = 4)
     require(parts.size == 4)
     val axes = parts[3].split(", ").associate { axis ->
@@ -146,7 +146,7 @@ private fun RecordingCatalogue(updateBars: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun CatalogueSpecimen(e: CatalogueEntry) {
+internal fun CatalogueSpecimen(e: CatalogueEntry) {
     val state = e.state
     val enabled = state != "Disabled"
     val options = listOf("first" to "Um", "second" to "Dois", "third" to "Três")

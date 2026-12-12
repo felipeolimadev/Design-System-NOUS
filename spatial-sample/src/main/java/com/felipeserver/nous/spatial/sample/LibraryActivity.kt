@@ -1,0 +1,358 @@
+package com.felipeserver.nous.spatial.sample
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import com.felipeserver.nous.designsystem.components.*
+import com.felipeserver.nous.designsystem.foundation.*
+import com.felipeserver.nous.designsystem.iconography.NousSymbols
+import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
+import com.felipeserver.nous.designsystem.spatial.*
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.Normalizer
+import java.util.Locale
+
+/** Candidate entrance. Do not move MAIN/LAUNCHER before device/journey review. */
+class LibraryActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            SampleLibrary { dark ->
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
+    }
+}
+
+private fun JSONArray.strings() = List(length()) { getString(it) }
+private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
+internal fun librarySearchKey(value: String): String =
+    Normalizer.normalize(value, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT).trim()
+
+private data class LibraryGroup(val id: String, val name: String)
+private data class LibraryEntry(
+    val id: String, val group: String, val name: String, val english: String,
+    val purpose: String, val aliases: List<String>, val legacy: List<String>, val example: String?
+) {
+    val terms = listOf(name, english, purpose, id) + aliases + legacy
+    fun matches(query: String) = librarySearchKey(query).split(Regex("\\s+")).all { word ->
+        terms.any { librarySearchKey(it).contains(word) }
+    }
+}
+private data class LibraryCatalogue(val groups: List<LibraryGroup>, val entries: List<LibraryEntry>)
+private fun readLibrary(raw: String): LibraryCatalogue {
+    val data = JSONObject(raw)
+    require(data.getInt("schema") == 1)
+    val groups = data.getJSONArray("groups").objects().map {
+        LibraryGroup(it.getString("id"), it.getString("name"))
+    }
+    val entries = data.getJSONArray("destinations").objects().map {
+        LibraryEntry(it.getString("id"), it.getString("group"), it.getString("name"), it.getString("english"),
+            it.getString("purpose"), it.getJSONArray("aliases").strings(), it.getJSONArray("legacy").strings(),
+            if (it.isNull("example")) null else it.getString("example"))
+    }
+    require(groups.size == 6 && groups.map { it.id }.distinct().size == 6)
+    require(entries.size == 37 && entries.map { it.id }.distinct().size == 37)
+    require(entries.all { entry -> groups.any { it.id == entry.group } })
+    return LibraryCatalogue(groups, entries)
+}
+
+@Composable
+private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val catalogue = remember(context) {
+        context.assets.open("component-destinations.json").bufferedReader().use { readLibrary(it.readText()) }
+    }
+    val specimens = remember(context) {
+        context.assets.open("figma-catalogue.tsv").bufferedReader().use { parseCatalogue(it.readLines()) }
+    }
+    var destination by rememberSaveable { mutableStateOf("library") }
+    var detailId by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableStateOf("all") }
+    var settings by rememberSaveable { mutableStateOf(false) }
+    var theme by rememberSaveable { mutableStateOf("system") }
+    var scale by rememberSaveable { mutableStateOf("system") }
+    var direction by rememberSaveable { mutableStateOf("system") }
+    var reduceMotion by rememberSaveable { mutableStateOf(false) }
+    var reduceTransparency by rememberSaveable { mutableStateOf(false) }
+    val dark = when (theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+    val systemDensity = LocalDensity.current
+    val systemDirection = LocalLayoutDirection.current
+    val listState = rememberLazyListState()
+    val holder = rememberSaveableStateHolder()
+    val scope = rememberCoroutineScope()
+    fun updateQuery(value: String) { query = value; scope.launch { listState.scrollToItem(0) } }
+    fun updateGroup(value: String) { group = value; scope.launch { listState.scrollToItem(0) } }
+    val selected = catalogue.entries.firstOrNull { it.id == detailId }
+    val filters = remember(catalogue) { listOf("all" to "Todas as categorias") + catalogue.groups.map { it.id to it.name } }
+    val destinations = listOf(
+        NousDestination("library", "Biblioteca", NousSymbols.Bookmark),
+        NousDestination("examples", "Exemplos", NousSymbols.Home),
+        NousDestination("lab", "Laboratório", NousSymbols.Adjust)
+    )
+    SideEffect { updateBars(dark) }
+    BackHandler(!settings && (selected != null || destination != "library")) {
+        if (selected != null) detailId = null else destination = "library"
+    }
+    OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = dark,
+        reduceTransparency = reduceTransparency, reduceMotion = reduceMotion) {
+        CompositionLocalProvider(
+            LocalDensity provides if (scale == "system") systemDensity else Density(systemDensity.density, scale.toFloat()),
+            LocalLayoutDirection provides when (direction) {
+                "rtl" -> LayoutDirection.Rtl
+                "ltr" -> LayoutDirection.Ltr
+                else -> systemDirection
+            }
+        ) {
+            BoxWithConstraints(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().imePadding().testTag("sample-library-root")) {
+                val rail = maxWidth >= 600.dp
+                val split = maxWidth >= 840.dp && LocalDensity.current.fontScale <= 1.3f
+                val margin = if (maxWidth < 360.dp) 16.dp else 20.dp
+                val visible = remember(catalogue, query, group) {
+                    catalogue.entries.filter { (group == "all" || it.group == group) && it.matches(query) }
+                }
+                val focusManager = LocalFocusManager.current
+                val library: @Composable () -> Unit = {
+                    Column(Modifier.fillMaxSize()) {
+                        Text("Biblioteca", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink,
+                            modifier = Modifier.padding(horizontal = margin, vertical = 8.dp))
+                        NousSearchBar(query, { updateQuery(it) }, "Buscar componentes", "Limpar busca",
+                            Modifier.fillMaxWidth().padding(horizontal = margin).testTag("library-search"))
+                        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth().testTag("library-list"),
+                            contentPadding = PaddingValues(horizontal = margin, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            item(key = "filters") {
+                                NousSelectField("Categoria", filters, group, { updateGroup(it) },
+                                    Modifier.fillMaxWidth().testTag("library-filter"))
+                            }
+                            if (visible.isEmpty()) item(key = "empty") {
+                                Column(Modifier.padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text("Nenhum componente encontrado", style = MaterialTheme.typography.titleMedium)
+                                    NousButton({ updateQuery(""); updateGroup("all") }, style = NousButtonStyle.Secondary) { Text("Restaurar filtros") }
+                                }
+                            }
+                            catalogue.groups.forEach { category ->
+                                val rows = visible.filter { it.group == category.id }
+                                if (rows.isNotEmpty()) {
+                                    item(key = "group-" + category.id) {
+                                        Text(category.name, style = MaterialTheme.typography.titleMedium,
+                                            color = NousColors.Secondary, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                                    }
+                                    items(rows, key = { it.id }) { entry ->
+                                        val alias = entry.terms.firstOrNull {
+                                            query.isNotBlank() && librarySearchKey(it).contains(librarySearchKey(query))
+                                        }?.takeUnless { it == entry.name || it == entry.purpose }
+                                        Row(Modifier.fillMaxWidth().heightIn(min = 72.dp)
+                                            .clickable(role = Role.Button) { focusManager.clearFocus(); detailId = entry.id }
+                                            .testTag("library-entry-" + entry.id).padding(vertical = 10.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(when (entry.group) {
+                                                "actions" -> NousSymbols.Add
+                                                "navigation" -> NousSymbols.Home
+                                                "selection" -> NousSymbols.Check
+                                                "text" -> NousSymbols.Search
+                                                "communication" -> NousSymbols.More
+                                                else -> NousSymbols.Bookmark
+                                            }, null, Modifier.size(28.dp), tint = NousColors.Olive)
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(entry.name, style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
+                                                Text(entry.purpose, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
+                                                if (alias != null) Text(alias, style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+                                                if (entry.example == null) Text("Em preparação", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+                                            }
+                                        }
+                                        HorizontalDivider(color = NousColors.Border)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                val nav: @Composable () -> Unit = {
+                    if (rail) {
+                        Column(Modifier.width(132.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
+                            destinations.forEach { item ->
+                                SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) {
+                                    destination = item.id; detailId = null
+                                }
+                            }
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 4.dp)) {
+                            destinations.forEach { item ->
+                                SampleNavItem(item, destination == item.id, Modifier.weight(1f)) {
+                                    destination = item.id; detailId = null
+                                }
+                            }
+                        }
+                    }
+                }
+                val page: @Composable () -> Unit = {
+                    Column(Modifier.fillMaxSize()) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = margin, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (selected != null) NousButton({ detailId = null }, style = NousButtonStyle.Text) { Text("Voltar") }
+                            Text(if (selected != null) selected.name else "NOUS", Modifier.weight(1f),
+                                color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
+                            NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))
+                        }
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            when (destination) {
+                                "library" -> if (selected == null) library() else {
+                                    val detail: @Composable () -> Unit = {
+                                        holder.SaveableStateProvider(selected.id) {
+                                            LibraryDetail(selected, specimens, dark, margin)
+                                        }
+                                    }
+                                    if (split) Row(Modifier.fillMaxSize()) {
+                                        Box(Modifier.weight(1f)) { library() }
+                                        Box(Modifier.weight(1f)) { detail() }
+                                    } else detail()
+                                }
+                                "examples" -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    Text("Exemplos", style = MaterialTheme.typography.headlineLarge)
+                                    Text("Estudos anteriores", style = MaterialTheme.typography.titleMedium)
+                                    Text("Explore as composições existentes de leitura, escolha e precisão. As novas cenas neutras estão em preparação.", color = NousColors.Secondary)
+                                    NousButton({ context.startActivity(Intent(context, MainActivity::class.java)) }, Modifier.fillMaxWidth()) { Text("Abrir estudos anteriores") }
+                                }
+                                else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    Text("Laboratório", style = MaterialTheme.typography.headlineLarge)
+                                    Text("Materiais, movimento e acessibilidade", style = MaterialTheme.typography.titleMedium)
+                                    Text("O modo de gravação preserva a sequência e os espécimes legados.", color = NousColors.Secondary)
+                                    NousButton({ context.startActivity(Intent(context, ContinuousCatalogueActivity::class.java)) }, Modifier.fillMaxWidth().testTag("library-recorder")) { Text("Abrir gravação contínua") }
+                                    NousButton({ settings = true }, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Tema e acessibilidade") }
+                                }
+                            }
+                        }
+                        if (!rail) { HorizontalDivider(color = NousColors.Border); nav() }
+                    }
+                }
+                if (rail) Row(Modifier.fillMaxSize()) {
+                    nav()
+                    VerticalDivider(color = NousColors.Border)
+                    Box(Modifier.weight(1f)) { page() }
+                } else page()
+                if (settings) SpatialActionSheet({ settings = false }, footer = {
+                    NousButton({ settings = false }, Modifier.fillMaxWidth()) { Text("Concluir") }
+                }) {
+                    Text("Tema e acessibilidade", style = MaterialTheme.typography.headlineSmall)
+                    Text("Tema", style = MaterialTheme.typography.titleMedium)
+                    NousRadioGroup(listOf("system" to "Sistema", "light" to "Claro", "dark" to "Escuro"), theme, { theme = it })
+                    Text("Escala de fonte (prévia)", style = MaterialTheme.typography.titleMedium)
+                    NousSelectField("Escala", listOf("system" to "Sistema", "1.0" to "100%", "1.3" to "130%", "2.0" to "200%"), scale, { scale = it })
+                    Text("Direção", style = MaterialTheme.typography.titleMedium)
+                    NousSelectField("Direção", listOf("system" to "Sistema", "ltr" to "LTR", "rtl" to "RTL"), direction, { direction = it })
+                    SpatialTactileSwitch("Reduzir movimento", null, reduceMotion, { reduceMotion = it })
+                    SpatialTactileSwitch("Reduzir transparência", null, reduceTransparency, { reduceTransparency = it })
+                    NousButton({ theme = "system"; scale = "system"; direction = "system"; reduceMotion = false; reduceTransparency = false },
+                        Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Restaurar ajustes") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SampleNavItem(item: NousDestination, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+    Column(modifier.heightIn(min = 64.dp).selectable(selected, role = Role.Tab, onClick = onSelect)
+        .padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.background(if (selected) NousColors.OliveSoft else NousColors.Canvas, NousShapes.control)
+            .padding(horizontal = 14.dp, vertical = 6.dp)) {
+            Icon(item.icon, null, Modifier.size(24.dp), tint = if (selected) NousColors.Olive else NousColors.Secondary)
+        }
+        Text(item.label, style = MaterialTheme.typography.labelMedium,
+            color = if (selected) NousColors.Ink else NousColors.Secondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+@Composable
+private fun LibraryDetail(entry: LibraryEntry, specimens: List<CatalogueEntry>, dark: Boolean, margin: androidx.compose.ui.unit.Dp) {
+    var variant by rememberSaveable { mutableStateOf(entry.example.orEmpty()) }
+    var enabled by rememberSaveable { mutableStateOf(true) }
+    var checked by rememberSaveable { mutableStateOf(false) }
+    var reset by rememberSaveable { mutableIntStateOf(0) }
+    val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy
+    val matching = specimens.filter { it.component == variant && it.dark == dark }
+    var axisIndex by rememberSaveable(variant) { mutableIntStateOf(0) }
+    val specimen = matching.getOrNull(axisIndex)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("library-detail-" + entry.id),
+        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(entry.name, style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
+        Text(entry.purpose, style = MaterialTheme.typography.bodyLarge, color = NousColors.Secondary)
+        if (entry.example == null) {
+            Text("Componente em preparação. Nenhuma demonstração disponível.", style = MaterialTheme.typography.bodyMedium)
+            return@Column
+        }
+        Column(Modifier.fillMaxWidth().background(NousColors.Surface, NousShapes.card).padding(16.dp).testTag("library-specimen"),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (entry.id == "G32") when (variant) {
+                "NousSwitch" -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NousSwitch(checked, { checked = it }, Modifier.testTag("library-switch"), enabled = enabled)
+                    Text("Preferência")
+                }
+                "NousSettingsSwitch" -> NousSettingsSwitch("Preferência", "Alternância em lista", checked, { checked = it }, enabled = enabled)
+                else -> SpatialTactileSwitch("Preferência", "Resposta tátil", checked, { checked = it }, enabled = enabled)
+            } else if (specimen != null) {
+                key(specimen.id, reset) { CatalogueSpecimen(specimen) }
+                Text("Espécime legado · não representa a ficha consolidada", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
+            } else Text("Espécime indisponível neste tema.")
+        }
+        Text("Variante", style = MaterialTheme.typography.titleMedium)
+        NousSelectField("Variante", variants.map { it to it }, variant, { variant = it }, Modifier.fillMaxWidth())
+        if (entry.id == "G32") {
+            NousSettingsSwitch("Ligado", null, checked, { checked = it })
+            NousSettingsSwitch("Habilitado", null, enabled, { enabled = it })
+            Text(if (checked) "Estado atual: ligado" else "Estado atual: desligado", color = NousColors.Secondary)
+        } else if (matching.isNotEmpty()) {
+            NousSelectField("Estado de referência", matching.mapIndexed { index, item -> index.toString() to item.label },
+                axisIndex.toString(), { axisIndex = it.toInt() }, Modifier.fillMaxWidth())
+        }
+        NousButton({ checked = false; enabled = true; variant = entry.example.orEmpty(); axisIndex = 0; reset++ },
+            Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Restaurar") }
+        Text("Uso", style = MaterialTheme.typography.titleMedium)
+        Text(entry.purpose)
+        Text("Implementação", style = MaterialTheme.typography.titleMedium)
+        variants.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary) }
+    }
+}

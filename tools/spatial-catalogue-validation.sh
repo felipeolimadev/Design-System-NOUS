@@ -101,4 +101,25 @@ for theme in light dark; do
     fi
   done
 done
+# The navigable candidate is exercised separately; never mix these images with
+# the legacy catalogue's pinned capture inventory.
+if [[ "$scope" == full || "$scope" == states ]]; then
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/library
+  adb shell am instrument -w -r -e class "$pkg.LibraryJourneyTest" "$runner" 2>&1 |
+    tee captures/library/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library/instrumentation.txt; then
+    status=1
+  fi
+  for name in light-library light-switch dark-library dark-switch; do
+    file="captures/library/$name.png"
+    if adb exec-out run-as "$pkg" cat "files/library-review/$name.png" > "$file.partial" 2> "$file.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$file.partial"; then
+      mv "$file.partial" "$file"
+    else
+      echo "::error::Missing or invalid library capture: $name"
+      status=1
+    fi
+  done
+fi
 exit "$status"
