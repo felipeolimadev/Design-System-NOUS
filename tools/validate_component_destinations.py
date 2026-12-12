@@ -112,6 +112,14 @@ def build_index(manifest, tsv, web_components, plan, *, live=False):
             if item["legacy"] or candidate != allowed_candidates.get(id_) or any(api in inventory for api in candidate):
                 raise ValueError(f"Invalid candidate API mapping: {id_}")
             candidates[id_] = candidate
+        labels = item.get("variant_labels", {})
+        linked_specimens = {"NousSettingsSwitch"} if id_ == "G32" else set()
+        known = set(item["legacy"]) | set(candidate) | linked_specimens
+        if not isinstance(labels, dict) or set(labels) - known or any(
+                not isinstance(label, str) or not normalized(label) for label in labels.values()):
+            raise ValueError(f"Invalid variant labels: {id_}")
+        if len({normalized(label) for label in labels.values()}) != len(labels):
+            raise ValueError(f"Duplicate variant label: {id_}")
         for term in [item["name"], item["english"], *item["aliases"], *item["legacy"], *candidate]:
             claim_alias(term, id_)
         for api in item["legacy"]:

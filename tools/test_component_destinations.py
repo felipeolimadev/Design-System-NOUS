@@ -4,6 +4,7 @@ import json
 import unittest
 
 from validate_component_destinations import ASSETS, ROOT, build_index, normalized
+from reference_catalogue import detail
 
 
 class DestinationContractTest(unittest.TestCase):
@@ -52,6 +53,18 @@ class DestinationContractTest(unittest.TestCase):
         switch = next(d for d in index["destinations"] if d["id"] == "G32")
         for term in ("Chave", "Interruptor", "Switch", "NousSwitch", "SpatialTactileSwitch"):
             self.assertIn(normalized(term), switch["search_terms"])
+
+    def test_reference_uses_plain_language_names_and_preserves_variant_keys(self):
+        index = self.build(live=True)
+        switch = next(d for d in index["destinations"] if d["id"] == "G32")
+        html = detail(index, switch, "../design.html")
+        for api, label in switch["variant_labels"].items():
+            selected = " selected" if api == switch["example"] else ""
+            self.assertIn(f'<option value="{api}"{selected}>{label}</option>', html)
+        manifest = deepcopy(self.manifest)
+        manifest["destinations"][31]["variant_labels"]["UnrelatedApi"] = "Outro"
+        with self.assertRaisesRegex(ValueError, "Invalid variant labels"):
+            self.build(manifest)
 
     def test_rejects_duplicate_or_missing_destination(self):
         for mutate in (lambda m: m["destinations"].pop(),

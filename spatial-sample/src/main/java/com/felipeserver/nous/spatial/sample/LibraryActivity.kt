@@ -90,27 +90,16 @@ private val liveEditorVariants = mapOf(
     "G32" to listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch"),
 )
 
-private val variantNames = mapOf(
-    "NousDivider" to "Horizontal",
-    "NousVerticalDivider" to "Vertical",
-    "NousDropdownMenu" to "Menu de ações",
-    "NousSlider" to "Simples",
-    "NousRangeSlider" to "Intervalo",
-    "SpatialPrecisionSlider" to "Precisão",
-    "NousSwitch" to "Simples",
-    "NousSettingsSwitch" to "Em lista",
-    "SpatialTactileSwitch" to "Tátil",
-)
-
 private data class LibraryGroup(val id: String, val name: String)
 private data class LibraryEntry(
     val id: String, val group: String, val name: String, val english: String,
-    val purpose: String, val aliases: List<String>, val variants: List<String>
+    val purpose: String, val aliases: List<String>, val variants: List<String>,
+    val labels: Map<String, String>,
 ) {
     val example = variants.first()
     val searchName = librarySearchKey(name)
     val searchTerms = (listOf(name, english, purpose, id) + aliases + variants +
-        variants.map(variantNames::getValue)).map(::librarySearchKey)
+        labels.values).map(::librarySearchKey)
 
     fun searchRank(query: String): Int? = when {
         query.isEmpty() || query == searchName -> 0
@@ -138,9 +127,10 @@ private fun readLibrary(raw: String): LibraryCatalogue {
     val entries = data.getJSONArray("destinations").objects().mapNotNull {
         val id = it.getString("id")
         val variants = liveEditorVariants[id] ?: return@mapNotNull null
+        val labels = it.getJSONObject("variant_labels")
         LibraryEntry(id, it.getString("group"), it.getString("name"), it.getString("english"),
             it.getString("purpose"), it.getJSONArray("aliases").strings() +
-                it.getJSONArray("legacy").strings(), variants)
+                it.getJSONArray("legacy").strings(), variants, variants.associateWith(labels::getString))
     }
     require(entries.size == liveEditorVariants.size && entries.map { it.id }.toSet() == liveEditorVariants.keys)
     require(entries.all { entry -> groups.any { it.id == entry.group } })
@@ -563,7 +553,7 @@ private fun LibraryDetail(entry: LibraryEntry,
             }
         }
         if (variants.size > 1) {
-            val options = variants.map { it to variantNames.getValue(it) }
+            val options = variants.map { it to entry.labels.getValue(it) }
             val select: (String) -> Unit = { value ->
                 onChange { copy(variant = value) }
             }

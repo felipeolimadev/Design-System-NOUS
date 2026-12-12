@@ -405,3 +405,9 @@ Base 8050303. Cada variante guarda seus ajustes por chave estável, inclusive ap
 ## R72 · V06/S3 · Página e escolha nas cenas neutras
 
 Base c5e88c3. Leitura conserva o papel Fine Grain e o trecho existente, reserva espaço para a marca ao lado do título e usa a ação textual dentro da página para marcar e desfazer. Escolha aplica os avisos em uma lista única com seleção exclusiva, sinal na margem e indicação Em uso na opção aplicada. Desfazer recupera a opção anterior. A regressão comprova escolha em edição, aplicação, desfazer e persistência da marca ao navegar. Capturas Android, posição de leitura com texto maior e RTL seguem pendentes nesta revisão. Changelog organic-v06-neutral-scenes-r72.
+
+## R73 · V07/W2 · A mesma variante no Sample e na Reference
+
+Base 18068a4. O índice compartilhado concentra rótulos dos quatro editores ativos. O Sample usa os mesmos rótulos que a ficha web e a Reference conserva as chaves Kotlin, parâmetros de URL, aliases e runtime. A ficha G32 explica o contato e liga à matriz R68. A geração estática passou, com 71 rotas legadas. Teste do contrato garante rótulo humano e opção de URL para G32, e rejeita nomes de API alheios ao destino. A validação Wasm e a implantação dependem da automação já autorizada.
+
+Foi possível inspecionar a página de candidatos no Figma e localizar os mestres de interruptor e segmentos. O plano Starter atingiu a cota de chamadas de edição, de modo que a sincronização fica pendente. Changelog organic-v07-shared-variant-labels-r73.
