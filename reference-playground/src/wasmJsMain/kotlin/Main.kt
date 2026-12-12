@@ -22,20 +22,35 @@ import com.felipeserver.nous.designsystem.materials.*
 import com.felipeserver.nous.designsystem.spatial.*
 import kotlinx.browser.document
 import kotlinx.browser.window
+import org.w3c.dom.events.Event
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun main() {
     val query = window.location.search.removePrefix("?").split("&").associate { it.substringBefore("=") to it.substringAfter("=", "") }
     val component = query["component"]
     ComposeViewport(document.getElementById("app")!!) {
-        if (query["lab"] == "g32" && component != null && component in switchLabVariants) SwitchLab(component, query["theme"] == "dark")
-        else if (component != null && component in supported) Preview(component, query["theme"] == "dark", procedural = query["procedural"] != "off")
-        else Catalogue(query["theme"] == "dark")
+        val systemReducedMotion = rememberBrowserReducedMotion()
+        if (query["lab"] == "g32" && component != null && component in switchLabVariants) SwitchLab(component, query["theme"] == "dark", systemReducedMotion)
+        else if (component != null && component in supported) Preview(component, query["theme"] == "dark", procedural = query["procedural"] != "off", systemReducedMotion = systemReducedMotion)
+        else Catalogue(query["theme"] == "dark", systemReducedMotion)
         SideEffect { document.getElementById("fallback")?.remove() }
     }
 }
+/** Browser preference is resolved by matchMedia in the HTML shell. Listen only
+ * to change events, without a polling loop or modifying Compose state from JS. */
 @Composable
-private fun Preview(component: String, dark: Boolean, modifier: Modifier = Modifier.fillMaxSize(), procedural: Boolean = true) {
+private fun rememberBrowserReducedMotion(): Boolean {
+    fun read() = document.documentElement?.getAttribute("data-nous-system-reduced-motion") == "true"
+    var reduced by remember { mutableStateOf(read()) }
+    DisposableEffect(Unit) {
+        val listener: (Event) -> Unit = { reduced = read() }
+        window.addEventListener("nous-motion-preference", listener)
+        onDispose { window.removeEventListener("nous-motion-preference", listener) }
+    }
+    return reduced
+}
+@Composable
+private fun Preview(component: String, dark: Boolean, modifier: Modifier = Modifier.fillMaxSize(), procedural: Boolean = true, systemReducedMotion: Boolean = false) {
     var optical by remember { mutableStateOf(false) }
     val body: @Composable () -> Unit = {
         CompositionLocalProvider(
@@ -52,20 +67,20 @@ private fun Preview(component: String, dark: Boolean, modifier: Modifier = Modif
         }
     }
     if(component.startsWith("Spatial") || component=="NousOpticalSurface")
-        OrganicSpatialTheme(NousProductProfile.Editorial,SpatialDirection.Spatial,darkTheme=dark,reduceTransparency=!optical,content=body)
-    else NousTheme(darkTheme=dark,reduceTransparency=!optical,content=body)
+        OrganicSpatialTheme(NousProductProfile.Editorial,SpatialDirection.Spatial,darkTheme=dark,reduceTransparency=!optical,reduceMotion=systemReducedMotion,content=body)
+    else NousTheme(darkTheme=dark,reduceTransparency=!optical,reduceMotion=systemReducedMotion,content=body)
 }
 
 @Composable
-private fun Catalogue(initialDark: Boolean) {
+private fun Catalogue(initialDark: Boolean, systemReducedMotion: Boolean) {
     var dark by remember { mutableStateOf(initialDark) }
     var component by remember { mutableStateOf(supported.first()) }
-    NousTheme(darkTheme = dark) {
+    NousTheme(darkTheme = dark, reduceMotion = systemReducedMotion) {
         Column(Modifier.fillMaxSize().background(NousColors.Canvas).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("NOUS · laboratório", style=MaterialTheme.typography.headlineMedium)
             NousButton({ dark = !dark }) { Text(if(dark) "Tema claro" else "Tema escuro") }
             NousButton({ component = supported[(supported.indexOf(component)+1)%supported.size] },style=NousButtonStyle.Secondary) { Text("Componente: $component") }
-            key(component,dark) { Preview(component,dark,Modifier.weight(1f).fillMaxWidth()) }
+            key(component,dark) { Preview(component,dark,Modifier.weight(1f).fillMaxWidth(), systemReducedMotion = systemReducedMotion) }
         }
     }
 }

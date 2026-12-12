@@ -12,6 +12,7 @@ on:
       - 'tools/test_reference_switch_lab.py'
       - 'tools/test_reference_runtime_failure.py'
       - 'tools/test_reference_zoom.py'
+      - 'tools/test_reference_keyboard.py'
       - 'designsystem/src/main/java/**'
       - 'designsystem/src/main/res/**'
       - 'designsystem/build.gradle.kts'
@@ -78,6 +79,9 @@ jobs:
         run: python3 tools/test_reference_runtime_failure.py _reference _shader-evidence/runtime-failure
       - name: Verify real G32 switch laboratory
         run: python3 tools/test_reference_switch_lab.py _reference _shader-evidence/switch-lab
+      - name: Verify keyboard and system motion preference
+        if: ${{ !cancelled() && steps.reference_build.outcome == 'success' }}
+        run: python3 tools/test_reference_keyboard.py _reference _shader-evidence/keyboard
       - name: Verify native browser zoom and reflow
         if: ${{ !cancelled() && steps.reference_build.outcome == 'success' }}
         run: python3 tools/test_reference_zoom.py _reference _shader-evidence/zoom

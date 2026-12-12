@@ -6,6 +6,8 @@
 
 > **G00 · R22 — REVALIDATED.** Matriz 48909924960 em d697bf8 verde nas APIs 29/31/35; comparação de goldens e instrumentação passaram. Sem afirmar causa raiz isolada. Preservar gates e acabamento.
 
+> **W3 · R39 — CANDIDATE.** Auditoria Chromium confirma Space no G32, AX apresenta botões sem checked; live region somente leitura e preferência real de movimento; nova CI pendente, leitor de tela humano não certificado.
+
 > **W3 · R37 — FUNCTIONAL REVIEW.** CI 48919291314 verde com zoom nativo e oito capturas; leitor de tela/teclado Compose ainda pendentes. QA com zoom nativo de aba Chromium 200%, reflow e foco nos dois temas; CI pendente.
 
 > **W3 · R30 — CANDIDATE.** Shell de runtime diferencia falha, timeout e carregamento; retry acessível e teste de recuperação real. Validação do novo Wasm pendente.
