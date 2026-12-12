@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s3-native-ax-actions-r50] [experiment/organic-spatial] **Melhorias:** Exercita as ações do provedor nativo de acessibilidade da biblioteca e verifica estados e rótulos do interruptor.
 - [organic-s1-lazy-legacy-r49] [experiment/organic-spatial] **Desempenho:** Carrega as referências legadas somente ao abrir uma ficha que as utiliza, fora da thread de interface.
 - [organic-s2-slider-float-r48] [experiment/organic-spatial] **Correções:** Valida precisão numérica dos sliders com tolerância mínima de ponto flutuante e confirma faixa e passos discretos.
 - [organic-s2-slider-editor-r47] [experiment/organic-spatial] **Melhorias:** Adiciona editor real de valor e intervalo à ficha G30, com faixa, passos da precisão e restauração.

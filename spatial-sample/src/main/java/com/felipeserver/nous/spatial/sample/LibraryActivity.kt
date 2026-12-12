@@ -537,8 +537,8 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: Lazy<List<CatalogueEnt
         Text("Variante", style = MaterialTheme.typography.titleMedium)
         NousSelectField("Variante", variants.map { it to it }, variant, { value -> onChange { copy(variant = value, axisIndex = 0, sliderValue = snapSlider(sliderValue, sliderMax, sliderSteps, value)) } }, Modifier.fillMaxWidth())
         if (entry.id == "G32") {
-            NousSettingsSwitch("Ligado", null, checked, { value -> onChange { copy(checked = value) } })
-            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } })
+            NousSettingsSwitch("Ligado", null, checked, { value -> onChange { copy(checked = value) } }, Modifier.testTag("library-switch-editor-value"))
+            NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } }, Modifier.testTag("library-switch-editor-enabled"))
             Text(if (checked) "Estado atual: ligado" else "Estado atual: desligado", color = NousColors.Secondary)
         } else if (liveSlider) {
             NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } })

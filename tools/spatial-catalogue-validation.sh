@@ -286,6 +286,30 @@ if [[ "$scope" == full || "$scope" == instruments ]]; then
   done
 fi
 if [[ "$scope" == full || "$scope" == accessibility ]]; then
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/library-ax
+  adb shell input keyevent KEYCODE_WAKEUP || status=1
+  adb shell wm dismiss-keyguard || status=1
+  adb shell am instrument -w -r -e class "$pkg.LibraryAccessibilityTest" "$runner" 2>&1 |
+    tee captures/library-ax/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library-ax/instrumentation.txt; then
+    status=1
+  fi
+  for name in search-focused switch-on switch-disabled search-returned failure; do
+    for ext in png txt; do
+      file="captures/library-ax/$name.$ext"
+      if adb exec-out run-as "$pkg" cat "files/library-ax-review/$name.$ext" > "$file.partial" 2>"$file.stderr" &&
+          python3 -c 'import sys; from pathlib import Path; b=Path(sys.argv[1]).read_bytes(); sys.exit(not b.startswith(b"\x89PNG\r\n\x1a\n" if sys.argv[2]=="png" else b"package="))' "$file.partial" "$ext"; then
+        mv "$file.partial" "$file"
+      else
+        rm -f "$file.partial"
+        if [[ "$name" != failure ]]; then
+          echo "::error::Missing native accessibility evidence: $name.$ext"
+          status=1
+        fi
+      fi
+    done
+  done
   python3 tools/library_adaptive_review.py "$runner" || status=1
 fi
 exit "$status"
