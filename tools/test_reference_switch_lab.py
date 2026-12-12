@@ -34,6 +34,7 @@ try:
                         page.screenshot(path=str(out/f"{width}-{variant}-{theme}-initial.png"))
                     def state(value):
                         expect(page.locator("html")).to_have_attribute("data-nous-g32-state",value,timeout=10000)
+                        assert page.evaluate("sessionStorage.getItem('nous-g32-switch-lab')") == value, "Persisted state diverges from Compose"
                     def tap(name):
                         attr = "data-nous-g32-"+name
                         page.wait_for_function("(a)=>document.documentElement.hasAttribute(a)",arg=attr)

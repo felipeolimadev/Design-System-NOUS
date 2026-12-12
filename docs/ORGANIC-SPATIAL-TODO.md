@@ -10,7 +10,9 @@
 
 > **W3 · R25 — CANDIDATE.** Chromium estático e CI 48913365698 com Wasm e shaders passaram nas cinco larguras. Regressão Chromium da navegação funcional em cinco larguras, foco modal, aliases, histórico, último item e overflow. Ver handoff R25. Runtime, zoom real, leitor, revisão visual e publicação ainda pendentes.
 
-> **W2 · R31 — CANDIDATE.** CI db6c607 compilou Wasm, falhou no primeiro toque G32. Diagnóstico de hit-test, frame e coordenadas; preservação de distribuição mesmo em falha. Nova prova pendente.
+> **W2 · R33 — CANDIDATE.** Evidência R31 mostra UI ligada após toque, atributo desatualizado. Leitura de snapshot em composição e verificação de sessionStorage; CI pendente. Shaders 10/10 por tema e fallback passaram.
+
+> **W2 · R31 — HISTÓRICO.** CI db6c607 compilou Wasm, falhou no primeiro toque G32. Diagnóstico de hit-test, frame e coordenadas; preservação de distribuição mesmo em falha. Nova prova pendente.
 
 > **W2 · R27 — HISTÓRICO.** Editor G32 real no runtime Compose, com controles independentes, RTL, movimento, persistência e reset; gate de cliques reais e capturas pendente da CI. R27 falhou na resolução de KMP 2.4.21 antes de compilar.
 

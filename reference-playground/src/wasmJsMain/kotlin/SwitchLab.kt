@@ -41,8 +41,11 @@ internal fun SwitchLab(component: String, dark: Boolean) {
     var enabled by remember { mutableStateOf(initial.getOrNull(1) != "false") }
     var rtl by remember { mutableStateOf(initial.getOrNull(2) == "true") }
     var reduced by remember { mutableStateOf(initial.getOrNull(3) == "true") }
+    // Read the snapshot in composition, not inside SideEffect. Otherwise a
+    // child scope may recompose without invalidating this scope, leaving
+    // persisted state and browser diagnostics stale even as the UI updates.
+    val state = listOf(checked, enabled, rtl, reduced).joinToString(",")
     SideEffect {
-        val state = listOf(checked, enabled, rtl, reduced).joinToString(",")
         runCatching { window.sessionStorage.setItem(storageKey, state) }
         document.documentElement?.setAttribute("data-nous-g32-state", state)
         document.documentElement?.setAttribute("data-nous-g32-variant", component)

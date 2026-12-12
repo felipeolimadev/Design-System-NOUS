@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-w2-snapshot-sync-r33] [experiment/organic-spatial] **Correções:** Sincroniza a persistência e a telemetria G32 com o snapshot observado do Compose.
 - [organic-s3-lab-routes-r32] [experiment/organic-spatial] **Melhorias:** Organiza materiais, movimento e acessibilidade em rotas do laboratório, reutilizando os renderizadores e estudos existentes.
 - [organic-w2-pointer-evidence-r31] [experiment/organic-spatial] **Correções:** Diagnostica coordenadas e entrega de ponteiro no laboratório G32 e conserva a distribuição candidata para reprodução sem publicar.
 - [organic-w3-runtime-recovery-r30] [experiment/organic-spatial] **Correções:** Evita carregamento indefinido do runtime Web, oferece recuperação por teclado e distingue indisponibilidade de demonstração real.
