@@ -50,7 +50,7 @@ def run():
     video.OUT=Path("captures/library-video")
     video.OUT.mkdir(parents=True,exist_ok=True)
     saved={key:video.adb("shell","settings","get","global",key) for key in video.SCALES}
-    report={"entry":"explicit LibraryActivity; current launcher unchanged","rotation":"separate instrumented gate","checkpoints":[], "freshInstallEvidence":str(Path("captures/library-install/install.txt"))}
+    report={"entry":"LibraryActivity via launcher intent","rotation":"separate instrumented gate","checkpoints":[], "freshInstallEvidence":str(Path("captures/library-install/install.txt"))}
     assert install_succeeded(Path("captures/library-install/install.txt").read_text()), "Fresh install gate required"
     try:
         for key in video.SCALES: video.adb("shell","settings","put","global",key,"1.0")
@@ -65,7 +65,7 @@ def run():
         def launch_library():
             # Match the task-root intent when bringing the app forward after Home.
             return video.adb("shell","am","start","-W","-a","android.intent.action.MAIN",
-                "-f","0x10200000","-n",PKG+"/.LibraryActivity")
+                "-f","0x10200000","-c","android.intent.category.LAUNCHER","-p",PKG)
         def journey(t):
             start=time.monotonic()
             launch=launch_library()
@@ -119,11 +119,11 @@ def run():
             t("Voltar")
             observation("library-search",lambda n:"g27" in n.get("text","").lower())
             t("Laboratório")
-            t("Abrir gravação contínua",scroll=True)
-            video.find("NOUS / CATÁLOGO",attempts=8)
-            mark("continuous recorder")
+            t("Materiais e shaders",scroll=True)
+            video.find("Materiais · R3.3",attempts=8)
+            mark("materials lab")
             video.adb("shell","input","keyevent","KEYCODE_BACK")
-            video.find("Abrir gravação contínua",scroll=True)
+            video.find("Movimento e interação",scroll=True)
             mark("returned to laboratory")
         video.record("library-clean-data-journey",journey)
         report["passed"]=True

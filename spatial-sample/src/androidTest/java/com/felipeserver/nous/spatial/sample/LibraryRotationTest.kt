@@ -103,7 +103,7 @@ class LibraryRotationTest {
         }
     }
 
-    @Test fun installedPackageHasOneLauncherAndExplicitReviewRoutes() {
+    @Test fun installedPackageOpensOnlyTheLibrary() {
         val context = instrumentation.targetContext
         val manager = context.packageManager
         val pkg = context.packageName
@@ -111,14 +111,7 @@ class LibraryRotationTest {
         @Suppress("DEPRECATION")
         val entries = manager.queryIntentActivities(launcher, 0)
         assertEquals("Exactly one launcher activity", 1, entries.size)
-        // Current pre-migration contract. Change this expectation only when
-        // the manifest migration and its clean-launch gate are approved.
-        assertEquals(ContinuousCatalogueActivity::class.java.name, entries.single().activityInfo.name)
-        for (type in listOf(LibraryActivity::class.java, ContinuousCatalogueActivity::class.java, MainActivity::class.java)) {
-            @Suppress("DEPRECATION")
-            val info = manager.resolveActivity(Intent(context, type), 0)
-            assertEquals(type.name, info?.activityInfo?.name)
-            assertTrue("Explicit review route must remain accessible", info?.activityInfo?.exported == true)
-        }
+        assertEquals(LibraryActivity::class.java.name, entries.single().activityInfo.name)
+        assertTrue(entries.single().activityInfo.exported)
     }
 }

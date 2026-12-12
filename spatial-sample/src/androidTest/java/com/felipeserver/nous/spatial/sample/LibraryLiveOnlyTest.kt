@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import java.io.File
 
 @RunWith(AndroidJUnit4::class)
-class LibraryLegacyLoadingTest {
+class LibraryLiveOnlyTest {
     @get:Rule val ui = createAndroidComposeRule<LibraryActivity>()
 
     private fun open(id: String) {
@@ -27,41 +27,31 @@ class LibraryLegacyLoadingTest {
         ui.waitForIdle()
         SystemClock.sleep(450)
         val bitmap = ui.onNodeWithTag("sample-library-root").captureToImage().asAndroidBitmap()
-        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "legacy-loading-review").apply { mkdirs() }
+        val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "live-only-review").apply { mkdirs() }
         try { File(dir, "$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) } }
         finally { bitmap.recycle() }
     }
 
-    private fun awaitLegacy() {
-        ui.waitUntil(15_000) {
-            ui.onAllNodesWithTag("library-legacy-ready").fetchSemanticsNodes().size == 1
+    @Test fun onlyLiveEditorsAppearInBothThemes() {
+        for (id in listOf("G02", "G03")) {
+            ui.onNode(hasSetTextAction()).performTextReplacement(id)
+            ui.onNodeWithText("Nenhum componente encontrado").assertExists()
+            ui.onNodeWithTag("library-entry-" + id).assertDoesNotExist()
         }
-        ui.onNodeWithTag("library-legacy-error").assertDoesNotExist()
-        ui.onNodeWithTag("library-legacy-loading").assertDoesNotExist()
-    }
-
-    @Test fun liveMissingAndLegacyRoutesRemainDistinct() {
         open("G32")
         ui.onNodeWithTag("library-switch").assertIsDisplayed()
-        ui.onNodeWithTag("library-legacy-ready").assertDoesNotExist()
-        ui.onNodeWithTag("library-legacy-loading").assertDoesNotExist()
-        back()
-        open("G03")
-        ui.onNodeWithText("Componente em preparação. Nenhuma demonstração disponível.").assertExists()
-        ui.onNodeWithTag("library-legacy-loading").assertDoesNotExist()
-        back()
-        open("G02")
-        awaitLegacy()
-        capture("legacy-system")
+        capture("live-system")
         ui.onNodeWithTag("library-settings").performClick()
         ui.onNodeWithText("Escuro", substring = false).performScrollTo().performClick()
         ui.onNodeWithText("Concluir", substring = false).performClick()
-        awaitLegacy()
-        capture("legacy-dark")
-        back()
-        open("G32")
         ui.onNodeWithTag("library-switch").assertIsDisplayed()
-        ui.onNodeWithTag("library-legacy-ready").assertDoesNotExist()
-        ui.onNodeWithTag("library-legacy-loading").assertDoesNotExist()
+        capture("live-dark")
+        back()
+        for (id in listOf("G25", "G27", "G30")) {
+            open(id)
+            ui.onNodeWithTag("library-specimen").assertIsDisplayed()
+            ui.onNodeWithTag("library-legacy-ready").assertDoesNotExist()
+            back()
+        }
     }
 }

@@ -94,7 +94,7 @@ jobs:
       - name: Test dual-edge focus contrast
         run: gradle :designsystem:testDebugUnitTest --tests com.felipeserver.nous.designsystem.components.NousFocusIndicatorTest --tests com.felipeserver.nous.designsystem.spatial.SpatialGeometryTest --tests com.felipeserver.nous.designsystem.foundation.NousContrastTest --stacktrace
       - name: Build actual sample and instrumentation APKs
-        run: gradle :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
+        run: gradle -PnousReviewFixtures=true :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

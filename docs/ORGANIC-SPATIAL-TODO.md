@@ -1,5 +1,7 @@
 # NOUS Organic Spatial — TODO mestre do redesign
 
+> **Sample · decisão de 12/12/2026 (R59).** A nova Biblioteca é a única entrada do APK distribuído. Exibir apenas fichas com demonstrações próprias, incluindo novas famílias à medida que o editor real estiver pronto. A gravação contínua, os estudos de apps e os exemplos legados ficam fora dessa interface e do APK normal. Essa decisão substitui as rotas históricas descritas abaixo. Manter as provas antigas em build isolada de revisão.
+
 > **Movimento transversal** — aplicar [Identidade de movimento NOUS](NOUS-M3.md#identidade-de-movimento-nous) na próxima alteração de interação de cada ficha G, Sample e Reference. Usar as cenas neutras como prova. Manter a prioridade da fila vigente e os resultados já validados.
 
 > **Execução noturna** — aplicar seção 02 do guia. Sem perguntas ou pausas entre rodadas executáveis. Registrar dependências sem assumir aceite e continuar em paralelo às esperas externas com tarefas independentes.

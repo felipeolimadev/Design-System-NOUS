@@ -25,7 +25,7 @@ import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
 import com.felipeserver.nous.designsystem.spatial.*
 
 @Composable
-internal fun SampleLabIndex(margin: Dp, onOpen: (String) -> Unit, onSettings: () -> Unit, onRecorder: () -> Unit) {
+internal fun SampleLabIndex(margin: Dp, onOpen: (String) -> Unit, onSettings: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("lab-index"),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Laboratório", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
@@ -52,9 +52,6 @@ internal fun SampleLabIndex(margin: Dp, onOpen: (String) -> Unit, onSettings: ()
             }
             HorizontalDivider(color = NousColors.Border)
         }
-        Text("Registro de evidência", style = MaterialTheme.typography.titleMedium)
-        Text("A gravação preserva os IDs, estados e ordem do catálogo anterior.", color = NousColors.Secondary)
-        NousButton(onRecorder, Modifier.fillMaxWidth().testTag("library-recorder")) { Text("Abrir gravação contínua") }
         NousButton(onSettings, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Tema e acessibilidade") }
     }
 }

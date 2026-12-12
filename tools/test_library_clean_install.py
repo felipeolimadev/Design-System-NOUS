@@ -22,7 +22,7 @@ case "$*" in
   "shell pm path "*) if [[ $(cat "$INSTALLED") == 1 ]]; then echo package:/data/app/sample.apk; fi;;
   "uninstall "*) if [[ "$FAIL_UNINSTALL" == 1 ]]; then exit 1; fi; echo 0 > "$INSTALLED"; echo Success;;
   "install "*) echo 1 > "$INSTALLED"; echo Success;;
-  "shell cmd package resolve-activity "*) if [[ "$BAD_LAUNCHER" == 1 ]]; then echo com.felipeserver.nous.spatial.sample/.LibraryActivity; else echo com.felipeserver.nous.spatial.sample/.ContinuousCatalogueActivity; fi;;
+  "shell cmd package resolve-activity "*) if [[ "$BAD_LAUNCHER" == 1 ]]; then echo com.felipeserver.nous.spatial.sample/.ContinuousCatalogueActivity; else echo com.felipeserver.nous.spatial.sample/.LibraryActivity; fi;;
   *) exit 2;;
 esac
 """)

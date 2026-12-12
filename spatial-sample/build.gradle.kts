@@ -32,6 +32,17 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures { compose = true }
+
+    // Historical activities exist only in the emulator review APK.
+    if (providers.gradleProperty("nousReviewFixtures").orNull == "true") {
+        sourceSets.getByName("debug") {
+            java.srcDir("src/review/java")
+            manifest.srcFile("src/review/AndroidManifest.xml")
+        }
+        sourceSets.getByName("androidTest").java.srcDir("src/reviewTest/java")
+    } else {
+        androidResources.ignoreAssetsPatterns.add("figma-catalogue.tsv")
+    }
 }
 dependencies {
     implementation(project(":designsystem"))

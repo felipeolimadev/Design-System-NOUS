@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /** Independent real-clock journey: no Compose test clock or root registry crosses
- * activities. A native tap must open the recorder; native Back must return. */
+ * activities. Check the in-app lab and real Back dispatch. */
 @RunWith(AndroidJUnit4::class)
 class RecorderJourneyTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
@@ -92,19 +92,19 @@ class RecorderJourneyTest {
         }
     }
 
-    @Test fun nativeRecorderRoundTrip() {
+    @Test fun nativeLaboratoryRoundTrip() {
         ActivityScenario.launch(LibraryActivity::class.java).use {
             try {
                 await("Library focused") { activities().contains("LibraryActivity:focus=true") }
                 tap("Laboratório")
-                tap("Abrir gravação contínua")
-                await("Recorder focused with real title") {
-                    activities().contains("ContinuousCatalogueActivity:focus=true") && visibleText("NOUS / CATÁLOGO") != null
+                tap("Materiais e shaders")
+                await("Materials visible") {
+                    activities().contains("LibraryActivity:focus=true") && visibleText("Materiais · R3.3") != null
                 }
                 diagnostic("recorder-entered")
                 instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 await("Library restored to Lab") {
-                    activities().contains("LibraryActivity:focus=true") && visibleText("Abrir gravação contínua") != null
+                    activities().contains("LibraryActivity:focus=true") && visibleText("Movimento e interação") != null
                 }
                 diagnostic("recorder-returned")
             } catch (failure: Throwable) {

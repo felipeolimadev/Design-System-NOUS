@@ -28,7 +28,7 @@ private val scenes = listOf(
 )
 
 @Composable
-internal fun SampleSceneIndex(margin: Dp, onOpen: (String) -> Unit, onLegacy: () -> Unit) {
+internal fun SampleSceneIndex(margin: Dp, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Exemplos", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
@@ -51,11 +51,6 @@ internal fun SampleSceneIndex(margin: Dp, onOpen: (String) -> Unit, onLegacy: ()
             }
             HorizontalDivider(color = NousColors.Border)
         }
-        Spacer(Modifier.height(12.dp))
-        Text("Estudos anteriores", style = MaterialTheme.typography.titleMedium, color = NousColors.Secondary)
-        Text("Hub, Orbit, Folio e Lens permanecem como referências históricas.", color = NousColors.Secondary,
-            style = MaterialTheme.typography.bodyMedium)
-        NousButton(onLegacy, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Abrir estudos anteriores") }
     }
 }
 

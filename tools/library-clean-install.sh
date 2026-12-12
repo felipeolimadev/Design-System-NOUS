@@ -19,7 +19,6 @@ adb install "$app" | tee captures/library-install/install.txt
 grep -q '^Success' captures/library-install/install.txt
 adb shell pm path "$pkg" | tee captures/library-install/installed-package.txt
 grep -q '^package:' captures/library-install/installed-package.txt
-# Package manager's real launcher resolution; do not imply the library is
-# currently the launcher. The default must remain unchanged until migration.
+# Require the actual package launcher to resolve to the interactive library.
 adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$pkg" | tee captures/library-install/launcher.txt
-grep -Eq 'com\.felipeserver\.nous\.spatial\.sample/(\.ContinuousCatalogueActivity|com\.felipeserver\.nous\.spatial\.sample\.ContinuousCatalogueActivity)$' captures/library-install/launcher.txt
+grep -Eq 'com\.felipeserver\.nous\.spatial\.sample/(\.LibraryActivity|com\.felipeserver\.nous\.spatial\.sample\.LibraryActivity)$' captures/library-install/launcher.txt

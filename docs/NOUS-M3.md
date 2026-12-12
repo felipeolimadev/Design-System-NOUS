@@ -1,5 +1,7 @@
 # NOUS · Catálogo essencial e direção de arte
 
+> **Sample · decisão de 12/12/2026 (R59).** A nova Biblioteca é a única entrada do APK distribuído. Exibir apenas fichas com demonstrações próprias, incluindo novas famílias à medida que o editor real estiver pronto. A gravação contínua, os estudos de apps e os exemplos legados ficam fora dessa interface e do APK normal. Essa decisão substitui as rotas históricas descritas abaixo. Manter as provas antigas em build isolada de revisão.
+
 **Decisão de escopo de 11/12/2026 · experiment/organic-spatial · base auditada [5b496c4](https://github.com/felipeolimadev/Design-System-NOUS/commit/5b496c44a73620954aa83919ed82d4283ab2801c)**
 
 Este plano rege a seleção de componentes, as fichas de desenho e a fila depois da R19. Substitui nessa matéria as missões e o prompt antigos do [guia](../NOUS-Guia-GPT-Sol.md). Permanecem a filosofia, o processo, os critérios de qualidade, a disciplina de evidências e a [biblioteca antes dos aplicativos](DESIGN-SYSTEM-FIRST.md). Tudo abaixo é alvo de trabalho salvo quando indicado como evidência. O plano não aprova novos visuais.

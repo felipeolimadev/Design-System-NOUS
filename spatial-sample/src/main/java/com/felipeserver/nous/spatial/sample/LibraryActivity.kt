@@ -1,6 +1,5 @@
 package com.felipeserver.nous.spatial.sample
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -50,9 +49,6 @@ import com.felipeserver.nous.designsystem.iconography.NousSymbols
 import com.felipeserver.nous.designsystem.patterns.NousSettingsSwitch
 import com.felipeserver.nous.designsystem.spatial.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.Normalizer
@@ -83,11 +79,10 @@ internal fun librarySearchKey(value: String): String =
 private data class LibraryGroup(val id: String, val name: String)
 private data class LibraryEntry(
     val id: String, val group: String, val name: String, val english: String,
-    val purpose: String, val aliases: List<String>, val legacy: List<String>, val legacyExample: String?,
-    val candidates: List<String> = emptyList()
+    val purpose: String, val aliases: List<String>, val variants: List<String>
 ) {
-    val example = legacyExample ?: candidates.firstOrNull()
-    val terms = listOf(name, english, purpose, id) + aliases + legacy + candidates
+    val example = variants.first()
+    val terms = listOf(name, english, purpose, id) + aliases + variants
     fun matches(query: String) = librarySearchKey(query).split(Regex("\\s+")).all { word ->
         terms.any { librarySearchKey(it).contains(word) }
     }
@@ -99,16 +94,23 @@ private fun readLibrary(raw: String): LibraryCatalogue {
     val groups = data.getJSONArray("groups").objects().map {
         LibraryGroup(it.getString("id"), it.getString("name"))
     }
-    val entries = data.getJSONArray("destinations").objects().map {
-        LibraryEntry(it.getString("id"), it.getString("group"), it.getString("name"), it.getString("english"),
-            it.getString("purpose"), it.getJSONArray("aliases").strings(), it.getJSONArray("legacy").strings(),
-            if (it.isNull("example")) null else it.getString("example"),
-            it.optJSONArray("candidate_apis")?.strings().orEmpty())
+    // Only list families with a dedicated live editor. The shared web index
+    // also includes planned components and historical aliases.
+    val editors = mapOf(
+        "G25" to listOf("NousDivider", "NousVerticalDivider"),
+        "G27" to listOf("NousDropdownMenu"),
+        "G30" to listOf("NousSlider", "NousRangeSlider", "SpatialPrecisionSlider"),
+        "G32" to listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch")
+    )
+    val entries = data.getJSONArray("destinations").objects().mapNotNull {
+        val id = it.getString("id")
+        val variants = editors[id] ?: return@mapNotNull null
+        LibraryEntry(id, it.getString("group"), it.getString("name"), it.getString("english"),
+            it.getString("purpose"), it.getJSONArray("aliases").strings(), variants)
     }
-    require(groups.size == 6 && groups.map { it.id }.distinct().size == 6)
-    require(entries.size == 37 && entries.map { it.id }.distinct().size == 37)
+    require(entries.size == editors.size && entries.map { it.id }.toSet() == editors.keys)
     require(entries.all { entry -> groups.any { it.id == entry.group } })
-    return LibraryCatalogue(groups, entries)
+    return LibraryCatalogue(groups.filter { group -> entries.any { it.group == group.id } }, entries)
 }
 
 /** Caller-owned editor state, keyed by the functional destination rather
@@ -118,7 +120,6 @@ private data class LibraryDetailState(
     val enabled: Boolean = true,
     val checked: Boolean = false,
     val reset: Int = 0,
-    val axisIndex: Int = 0,
     val menuAction: String? = null,
     val sliderValue: Float = 40f,
     val sliderLow: Float = 25f,
@@ -136,7 +137,6 @@ private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDet
                     putBoolean("enabled", state.enabled)
                     putBoolean("checked", state.checked)
                     putInt("reset", state.reset)
-                    putInt("axisIndex", state.axisIndex)
                     putString("menuAction", state.menuAction)
                     putFloat("sliderValue", state.sliderValue)
                     putFloat("sliderLow", state.sliderLow)
@@ -156,7 +156,6 @@ private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDet
                         enabled = state.getBoolean("enabled", true),
                         checked = state.getBoolean("checked", false),
                         reset = state.getInt("reset"),
-                        axisIndex = state.getInt("axisIndex"),
                         menuAction = state.getString("menuAction"),
                         sliderValue = state.getFloat("sliderValue", 40f),
                         sliderLow = state.getFloat("sliderLow", 25f),
@@ -177,14 +176,6 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     val catalogue = remember(context) {
         context.assets.open("component-destinations.json").bufferedReader().use { readLibrary(it.readText()) }
     }
-    val appContext = context.applicationContext
-    // The list and modern live editors do not need the 342 legacy variants.
-    // Cache only successful parses and perform the first read off the UI thread.
-    val specimens = remember(appContext) {
-        lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-            appContext.assets.open("figma-catalogue.tsv").bufferedReader().use { parseCatalogue(it.readLines()) }
-        }
-    }
     var destination by rememberSaveable { mutableStateOf("library") }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var keyboardReturnId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -193,7 +184,6 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     var sceneId by rememberSaveable { mutableStateOf<String?>(null) }
     var labId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    var group by rememberSaveable { mutableStateOf("all") }
     var settings by rememberSaveable { mutableStateOf(false) }
     var theme by rememberSaveable { mutableStateOf("system") }
     var scale by rememberSaveable { mutableStateOf("system") }
@@ -210,9 +200,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     }
     val scope = rememberCoroutineScope()
     fun updateQuery(value: String) { query = value; scope.launch { listState.scrollToItem(0) } }
-    fun updateGroup(value: String) { group = value; scope.launch { listState.scrollToItem(0) } }
     val selected = catalogue.entries.firstOrNull { it.id == detailId }
-    val filters = remember(catalogue) { listOf("all" to "Todas as categorias") + catalogue.groups.map { it.id to it.name } }
     val destinations = listOf(
         NousDestination("library", "Biblioteca", NousSymbols.Bookmark),
         NousDestination("examples", "Exemplos", NousSymbols.Home),
@@ -242,8 +230,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                 val rail = maxWidth >= 600.dp
                 val split = maxWidth >= 840.dp && LocalDensity.current.fontScale <= 1.3f
                 val margin = if (maxWidth < 360.dp) 16.dp else 20.dp
-                val visible = remember(catalogue, query, group) {
-                    catalogue.entries.filter { (group == "all" || it.group == group) && it.matches(query) }
+                val visible = remember(catalogue, query) {
+                    catalogue.entries.filter { it.matches(query) }
                 }
                 val focusManager = LocalFocusManager.current
                 val keyboard = LocalSoftwareKeyboardController.current
@@ -260,14 +248,10 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                         LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth().testTag("library-list"),
                             contentPadding = PaddingValues(horizontal = margin, vertical = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            item(key = "filters") {
-                                NousSelectField("Categoria", filters, group, { updateGroup(it) },
-                                    Modifier.fillMaxWidth().testTag("library-filter"))
-                            }
                             if (visible.isEmpty()) item(key = "empty") {
                                 Column(Modifier.padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Text("Nenhum componente encontrado", style = MaterialTheme.typography.titleMedium)
-                                    NousButton({ updateQuery(""); updateGroup("all") }, style = NousButtonStyle.Secondary) { Text("Restaurar filtros") }
+                                    NousButton({ updateQuery("") }, style = NousButtonStyle.Secondary) { Text("Limpar pesquisa") }
                                 }
                             }
                             catalogue.groups.forEach { category ->
@@ -299,20 +283,16 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                             }
                                             .testTag("library-entry-" + entry.id).padding(vertical = 10.dp),
                                             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(when (entry.group) {
-                                                "actions" -> NousSymbols.Add
-                                                "navigation" -> NousSymbols.Home
-                                                "selection" -> NousSymbols.Check
-                                                "text" -> NousSymbols.Search
-                                                "communication" -> NousSymbols.More
+                                            Icon(when (entry.id) {
+                                                "G27" -> NousSymbols.More
+                                                "G30" -> NousSymbols.Adjust
+                                                "G32" -> NousSymbols.Check
                                                 else -> NousSymbols.Bookmark
                                             }, null, Modifier.size(28.dp), tint = NousColors.Olive)
                                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Text(entry.name, style = MaterialTheme.typography.titleMedium, color = NousColors.Ink)
                                                 Text(entry.purpose, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary)
                                                 if (alias != null) Text(alias, style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
-                                                if (entry.example == null) Text("Em preparação", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
-                                                else if (entry.candidates.isNotEmpty()) Text("Candidato", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
                                             }
                                         }
                                         HorizontalDivider(color = NousColors.Border)
@@ -357,8 +337,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                 "library" -> if (selected == null) library() else {
                                     val detail: @Composable () -> Unit = {
                                         holder.SaveableStateProvider(selected.id) {
-                                            val fallback = LibraryDetailState(selected.example.orEmpty())
-                                            LibraryDetail(selected, specimens, dark, margin,
+                                            val fallback = LibraryDetailState(selected.example)
+                                            LibraryDetail(selected, margin,
                                                 detailStates[selected.id] ?: fallback) { update ->
                                                 detailStates[selected.id] = (detailStates[selected.id] ?: fallback).update()
                                             }
@@ -370,18 +350,14 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                     } else detail()
                                 }
                                 "examples" -> if (sceneId == null) {
-                                    SampleSceneIndex(margin, { sceneId = it }) {
-                                        context.startActivity(Intent(context, MainActivity::class.java))
-                                    }
+                                    SampleSceneIndex(margin) { sceneId = it }
                                 } else {
                                     holder.SaveableStateProvider("scene-" + sceneId) {
                                         SampleScene(requireNotNull(sceneId), margin)
                                     }
                                 }
                                 else -> if (labId == null) {
-                                    SampleLabIndex(margin, { labId = it }, { settings = true }) {
-                                        context.startActivity(Intent(context, ContinuousCatalogueActivity::class.java))
-                                    }
+                                    SampleLabIndex(margin, { labId = it }, { settings = true })
                                 } else {
                                     holder.SaveableStateProvider("lab-" + labId) {
                                         SampleLaboratory(requireNotNull(labId), margin, { settings = true })
@@ -440,46 +416,18 @@ private fun snapSlider(value: Float, max: Float, steps: Int, variant: String): F
 }
 
 @Composable
-private fun LibraryDetail(entry: LibraryEntry, specimens: Lazy<List<CatalogueEntry>>, dark: Boolean,
+private fun LibraryDetail(entry: LibraryEntry,
     margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
-    val (variant, enabled, checked, reset, axisIndex, menuAction) = state
+    val (variant, enabled, checked, reset, menuAction) = state
     var menuOpen by remember(variant, reset) { mutableStateOf(false) }
     val edgeMenu = entry.id == "G27" && variant == "NousDropdownMenu"
     val liveSlider = entry.id == "G30"
-    val liveDivider = entry.id == "G25" && entry.candidates.isNotEmpty()
-    val variants = if (entry.id == "G32") listOf("NousSwitch", "NousSettingsSwitch", "SpatialTactileSwitch") else entry.legacy + entry.candidates
-    val needsLegacy = entry.example != null && entry.id != "G32" && !liveSlider && !edgeMenu && !liveDivider
-    var loadAttempt by remember { mutableIntStateOf(0) }
-    val legacyResult by produceState<Result<List<CatalogueEntry>>?>(
-        initialValue = if (needsLegacy && specimens.isInitialized()) Result.success(specimens.value) else null,
-        specimens, needsLegacy, loadAttempt
-    ) {
-        if (!needsLegacy) {
-            value = null
-        } else {
-            value = null
-            value = try {
-                Result.success(withContext(Dispatchers.IO) { specimens.value })
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                Result.failure(failure)
-            }
-        }
-    }
-    val matching = remember(legacyResult, variant, dark, needsLegacy) {
-        if (needsLegacy) legacyResult?.getOrNull().orEmpty().filter { it.component == variant && it.dark == dark }
-        else emptyList()
-    }
-    val specimen = matching.getOrNull(axisIndex)
+    val liveDivider = entry.id == "G25"
+    val variants = entry.variants
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("library-detail-" + entry.id),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(entry.name, style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
         Text(entry.purpose, style = MaterialTheme.typography.bodyLarge, color = NousColors.Secondary)
-        if (entry.example == null) {
-            Text("Componente em preparação. Nenhuma demonstração disponível.", style = MaterialTheme.typography.bodyMedium)
-            return@Column
-        }
         Column(Modifier.fillMaxWidth().background(NousColors.Surface, NousShapes.card).padding(16.dp).testTag("library-specimen"),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (entry.id == "G32") when (variant) {
@@ -542,24 +490,14 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: Lazy<List<CatalogueEnt
                 }
                 Text(menuAction?.let { "Última ação: " + it } ?: "Nenhuma ação selecionada",
                     color = NousColors.Secondary, modifier = Modifier.testTag("library-menu-feedback"))
-            } else if (legacyResult == null) {
-                Row(Modifier.fillMaxWidth().testTag("library-legacy-loading"),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    NousProgress(Modifier.size(24.dp))
-                    Text("Carregando referência…", color = NousColors.Secondary)
-                }
-            } else if (legacyResult?.isFailure == true) {
-                Text("Não foi possível carregar a referência.", modifier = Modifier.testTag("library-legacy-error"))
-                NousButton({ loadAttempt++ }, style = NousButtonStyle.Secondary) { Text("Tentar novamente") }
-            } else if (specimen != null) {
-                Box(Modifier.fillMaxWidth().testTag("library-legacy-ready")) {
-                    key(specimen.id, reset) { CatalogueSpecimen(specimen) }
-                }
-                Text("Espécime legado · não representa a ficha consolidada", style = MaterialTheme.typography.labelSmall, color = NousColors.Secondary)
-            } else Text("Espécime indisponível neste tema.")
+            }
         }
-        Text("Variante", style = MaterialTheme.typography.titleMedium)
-        NousSelectField("Variante", variants.map { it to it }, variant, { value -> onChange { copy(variant = value, axisIndex = 0, sliderValue = snapSlider(sliderValue, sliderMax, sliderSteps, value)) } }, Modifier.fillMaxWidth())
+        if (variants.size > 1) {
+            Text("Variante", style = MaterialTheme.typography.titleMedium)
+            NousSelectField("Variante", variants.map { it to it }, variant, { value ->
+                onChange { copy(variant = value, sliderValue = snapSlider(sliderValue, sliderMax, sliderSteps, value)) }
+            }, Modifier.fillMaxWidth())
+        }
         if (entry.id == "G32") {
             NousSettingsSwitch("Ligado", null, checked, { value -> onChange { copy(checked = value) } }, Modifier.testTag("library-switch-editor-value"))
             NousSettingsSwitch("Habilitado", null, enabled, { value -> onChange { copy(enabled = value) } }, Modifier.testTag("library-switch-editor-enabled"))
@@ -582,14 +520,9 @@ private fun LibraryDetail(entry: LibraryEntry, specimens: Lazy<List<CatalogueEnt
                     }, Modifier.fillMaxWidth().testTag("library-slider-steps"))
             } else Text("Ajuste contínuo; passos discretos disponíveis na variante de precisão.",
                 color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall)
-        } else if (!edgeMenu && matching.isNotEmpty()) {
-            NousSelectField("Estado de referência", matching.mapIndexed { index, item -> index.toString() to item.label },
-                axisIndex.toString(), { value -> onChange { copy(axisIndex = value.toInt()) } }, Modifier.fillMaxWidth())
         }
-        NousButton({ menuOpen = false; onChange { LibraryDetailState(entry.example.orEmpty(), reset = reset + 1) } },
+        NousButton({ menuOpen = false; onChange { LibraryDetailState(entry.example, reset = reset + 1) } },
             Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Restaurar") }
-        Text("Uso", style = MaterialTheme.typography.titleMedium)
-        Text(entry.purpose)
         Text("Implementação", style = MaterialTheme.typography.titleMedium)
         variants.forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = NousColors.Secondary) }
     }

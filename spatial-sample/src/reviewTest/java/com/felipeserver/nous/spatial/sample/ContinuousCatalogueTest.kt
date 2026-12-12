@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** Tests the real launcher, not the historical MainActivity gallery.
+/** Tests the opt-in review catalogue, separate from the app launcher.
  * Forced Pressed/Focused fixtures are visual references, not actual focus/input evidence. */
 @RunWith(AndroidJUnit4::class)
 class ContinuousCatalogueTest {

@@ -6,7 +6,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "spatial-sample/src/main/assets/figma-catalogue.tsv"
-RENDERER = ROOT / "spatial-sample/src/main/java/com/felipeserver/nous/spatial/sample/ContinuousCatalogueActivity.kt"
+RENDERER = ROOT / "spatial-sample/src/review/java/com/felipeserver/nous/spatial/sample/ContinuousCatalogueActivity.kt"
 
 
 def validate(manifest, renderer, expected=(342, 71, 19)):

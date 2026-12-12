@@ -267,19 +267,19 @@ if [[ "$scope" == full || "$scope" == instruments ]]; then
 fi
 if [[ "$scope" == full || "$scope" == instruments ]]; then
   adb shell am force-stop "$pkg"
-  mkdir -p captures/library-legacy-loading
-  adb shell am instrument -w -r -e class "$pkg.LibraryLegacyLoadingTest" "$runner" 2>&1 |
-    tee captures/library-legacy-loading/instrumentation.txt || status=1
-  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library-legacy-loading/instrumentation.txt; then
+  mkdir -p captures/library-live-only
+  adb shell am instrument -w -r -e class "$pkg.LibraryLiveOnlyTest" "$runner" 2>&1 |
+    tee captures/library-live-only/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(1 test\)[[:space:]]*$' captures/library-live-only/instrumentation.txt; then
     status=1
   fi
-  for name in legacy-system legacy-dark; do
-    file="captures/library-legacy-loading/$name.png"
-    if adb exec-out run-as "$pkg" cat "files/legacy-loading-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
+  for name in live-system live-dark; do
+    file="captures/library-live-only/$name.png"
+    if adb exec-out run-as "$pkg" cat "files/live-only-review/$name.png" > "$file.partial" 2>"$file.stderr" &&
         python3 -c 'import sys; from pathlib import Path; sys.exit(not Path(sys.argv[1]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))' "$file.partial"; then
       mv "$file.partial" "$file"
     else
-      echo "::error::Missing or invalid legacy loading capture: $name"
+      echo "::error::Missing or invalid live editor capture: $name"
       rm -f "$file.partial"
       status=1
     fi
