@@ -30,7 +30,7 @@ esac
             trace=root/"trace"
             env=dict(os.environ,PATH=str(root)+":"+os.environ["PATH"],TRACE=str(trace),INSTALLED=str(root/"installed"),
               EMULATOR=emulator,BAD_LAUNCHER=bad_launcher,FAIL_UNINSTALL=uninstall_fails)
-            result=subprocess.run(["bash",str(SCRIPT)],cwd=root,env=env,capture_output=True)
+            result=subprocess.run(["bash",str(SCRIPT),str(apk)],cwd=root,env=env,capture_output=True)
             return result.returncode,trace.read_text().splitlines()
     def test_refuses_physical_device(self):
         rc,trace=self.run_case(emulator="0")

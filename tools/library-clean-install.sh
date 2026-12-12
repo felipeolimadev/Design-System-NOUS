@@ -5,7 +5,7 @@ set -euo pipefail
 pkg=com.felipeserver.nous.spatial.sample
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]] || { echo "Disposable emulator required" >&2; exit 1; }
 mkdir -p captures/library-install
-app="$(find spatial-sample/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+app="${1:?Usage: library-clean-install.sh /path/to/candidate.apk}"
 test -s "$app"
 sha256sum "$app" > captures/library-install/apk.sha256
 if adb shell pm path "$pkg" | grep -q '^package:'; then
@@ -20,5 +20,5 @@ grep -q '^Success' captures/library-install/install.txt
 adb shell pm path "$pkg" | tee captures/library-install/installed-package.txt
 grep -q '^package:' captures/library-install/installed-package.txt
 # Require the actual package launcher to resolve to the interactive library.
-adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$pkg" | tee captures/library-install/launcher.txt
+adb shell cmd package resolve-activity --brief --user current -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$pkg" | tee captures/library-install/launcher.txt
 grep -Eq 'com\.felipeserver\.nous\.spatial\.sample/(\.LibraryActivity|com\.felipeserver\.nous\.spatial\.sample\.LibraryActivity)$' captures/library-install/launcher.txt

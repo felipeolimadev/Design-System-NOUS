@@ -93,6 +93,11 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_figma_token_handoff.py'
       - name: Test dual-edge focus contrast
         run: gradle :designsystem:testDebugUnitTest --tests com.felipeserver.nous.designsystem.components.NousFocusIndicatorTest --tests com.felipeserver.nous.designsystem.spatial.SpatialGeometryTest --tests com.felipeserver.nous.designsystem.foundation.NousContrastTest --stacktrace
+      - name: Build the ordinary Spatial Sample APK for the clean journey
+        if: inputs.scope == 'states' || inputs.scope == 'full'
+        run: |
+          gradle :spatial-sample:assembleDebug --stacktrace
+          install -Dm644 spatial-sample/build/outputs/apk/debug/spatial-sample-debug.apk build/clean-journey/spatial-sample-debug.apk
       - name: Build actual sample and instrumentation APKs
         run: gradle -PnousReviewFixtures=true :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Enable KVM
@@ -120,7 +125,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
-          script: bash tools/library-clean-install.sh && python3 tools/library-journey-video.py
+          script: bash tools/library-clean-install.sh build/clean-journey/spatial-sample-debug.apk && python3 tools/library-journey-video.py
       - name: Record real-time motion on a fresh emulator
         if: success() && inputs.scope == 'full'
         uses: reactivecircus/android-emulator-runner@v2

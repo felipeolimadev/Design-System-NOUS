@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Real input and screenrecord of the clean-data library candidate.
-Explicit entry, not a claim about the current launcher. Rotation is verified
-separately by LibraryRotationTest; recording remains in portrait.
+Entry and return use the installed app icon on the emulator launcher.
+Rotation is verified separately by LibraryRotationTest.
 """
 import importlib.util
 import json
+import re
+import subprocess
 import time
 from pathlib import Path
 
@@ -12,6 +14,7 @@ spec=importlib.util.spec_from_file_location("spatial_video",Path(__file__).with_
 video=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(video)
 PKG=video.PKG
+APP_LABEL = "NOUS Spatial Sample"
 
 def tagged(root,tag):
     matches=[n for n in root.iter("node") if n.get("package")==PKG and n.get("resource-id") in (tag,PKG+":id/"+tag)]
@@ -44,35 +47,119 @@ def install_succeeded(output):
     return bool(lines and lines[-1] == "Success" and not any(line.startswith(("Failure", "Error")) for line in lines))
 
 
+def launcher_nodes(package):
+    for _ in range(8):
+        root = video.hierarchy()
+        video.check_foreground_anr(root)
+        nodes = [n for n in root.iter("node") if n.get("package") == package]
+        if nodes:
+            return nodes
+        time.sleep(.25)
+    raise RuntimeError(f"Home launcher {package} did not become visible")
+
+
+def icon_center(nodes):
+    for node in nodes:
+        if node.get("enabled") != "true" or not any(
+            video.normalized(node.get(attr, "")) == APP_LABEL for attr in ("text", "content-desc")
+        ):
+            continue
+        left, top, right, bottom = video.bounds(node)
+        if right > left and bottom > top:
+            return (left + right) // 2, (top + bottom) // 2
+    return None
+
+
+def launch_library(phase, expected_tag, predicate=lambda _: True):
+    diagnostics = {}
+    try:
+        home = video.adb("shell", "cmd", "package", "resolve-activity", "--brief",
+                         "--user", "current", "-a", "android.intent.action.MAIN",
+                         "-c", "android.intent.category.HOME")
+        diagnostics["homeResolution"] = home
+        component = home.splitlines()[-1] if home else ""
+        if "/" not in component:
+            raise RuntimeError(f"Cannot resolve current user's Home: {home}")
+        package = component.split("/", 1)[0]
+        nodes = launcher_nodes(package)
+        point = icon_center(nodes)
+        if point is None:
+            left, top, right, bottom = max(
+                map(video.bounds, nodes),
+                key=lambda rect: (rect[2] - rect[0]) * (rect[3] - rect[1]),
+            )
+            if right <= left or bottom <= top:
+                raise RuntimeError("Home launcher had no usable bounds")
+            x = str((left + right) // 2)
+            start = str(top + (bottom - top) * 86 // 100)
+            end = str(top + (bottom - top) * 30 // 100)
+            video.adb("shell", "input", "swipe", x, start, x, end, "350")
+            for _ in range(8):
+                point = icon_center(launcher_nodes(package))
+                if point is not None:
+                    break
+                time.sleep(.25)
+        if point is None:
+            raise RuntimeError(f"{APP_LABEL!r} missing from launcher {package}")
+        (video.OUT / f"{phase}-icon.xml").write_text(video.adb("exec-out", "cat", video.DUMP))
+        diagnostics["iconCenterPx"] = point
+        start = time.monotonic()
+        video.adb("shell", "input", "tap", *map(str, point))
+        observation(expected_tag, predicate)
+        elapsed = round(time.monotonic() - start, 3)
+        activities = video.adb("shell", "dumpsys", "activity", "activities")
+        (video.OUT / f"{phase}-activities.txt").write_text(activities)
+        if not re.search(
+            rf"(?m)^.*(?:topResumedActivity|mResumedActivity)[:=][^\n]*{re.escape(PKG)}/"
+            rf"(?:{re.escape(PKG)})?\.LibraryActivity(?:\s|[}}])", activities
+        ):
+            raise RuntimeError("LibraryActivity is not the resumed Android activity")
+        return elapsed
+    except Exception as exc:
+        diagnostics["error"] = str(exc)
+        if isinstance(exc, subprocess.CalledProcessError):
+            diagnostics["failedCommand"] = exc.cmd
+            diagnostics["exitCode"] = exc.returncode
+            diagnostics["stdout"] = exc.stdout
+            diagnostics["stderr"] = exc.stderr
+        for name, args in {
+            "user": ("shell", "am", "get-current-user"),
+            "window": ("shell", "dumpsys", "window", "windows"),
+            "activities": ("shell", "dumpsys", "activity", "activities"),
+            "logcat": ("logcat", "-d", "-t", "150", "-s", "ActivityTaskManager", "AndroidRuntime", "ActivityManager"),
+            "hierarchy": ("exec-out", "cat", video.DUMP),
+        }.items():
+            try:
+                result = subprocess.run(["adb", *args], capture_output=True, text=True, timeout=10)
+                diagnostics[name] = {"exitCode": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
+            except (OSError, subprocess.SubprocessError) as error:
+                diagnostics[name] = {"error": str(error)}
+        raise
+    finally:
+        (video.OUT / f"{phase}.json").write_text(json.dumps(diagnostics, indent=2) + "\n")
+
+
 def run():
     if video.adb("shell","getprop","ro.kernel.qemu")!="1":
         raise RuntimeError("Disposable emulator required")
     video.OUT=Path("captures/library-video")
     video.OUT.mkdir(parents=True,exist_ok=True)
     saved={key:video.adb("shell","settings","get","global",key) for key in video.SCALES}
-    report={"entry":"LibraryActivity via launcher intent","rotation":"separate instrumented gate","checkpoints":[], "freshInstallEvidence":str(Path("captures/library-install/install.txt"))}
+    report={"entry":"LibraryActivity via the emulator launcher icon","rotation":"separate instrumented gate","checkpoints":[], "freshInstallEvidence":str(Path("captures/library-install/install.txt"))}
     assert install_succeeded(Path("captures/library-install/install.txt").read_text()), "Fresh install gate required"
     try:
         for key in video.SCALES: video.adb("shell","settings","put","global",key,"1.0")
         video.adb("shell","am","force-stop",PKG)
         video.adb("shell","input","keyevent","KEYCODE_WAKEUP")
         video.adb("shell","wm","dismiss-keyguard")
+        video.adb("shell", "input", "keyevent", "KEYCODE_HOME")
         origin=time.monotonic()
         def mark(label):
             report["checkpoints"].append({"label":label,"elapsedSeconds":round(time.monotonic()-origin,3)})
             (video.OUT/f"checkpoint-{len(report['checkpoints']):02}.xml").write_text(
                 video.ET.tostring(video.hierarchy(),encoding="unicode"))
-        def launch_library():
-            # Match the task-root intent when bringing the app forward after Home.
-            return video.adb("shell","am","start","-W","-a","android.intent.action.MAIN",
-                "-f","0x10200000","-c","android.intent.category.LAUNCHER","-p",PKG)
         def journey(t):
-            start=time.monotonic()
-            launch=launch_library()
-            (video.OUT/"launch.txt").write_text(launch)
-            assert "Status: ok" in launch,launch
-            observation("library-search")
-            report["launchToVisibleSearchSeconds"]=round(time.monotonic()-start,3)
+            report["launchToVisibleSearchSeconds"] = launch_library("launch", "library-search")
             mark("clean data library")
             t("Tema e acessibilidade")
             t("Claro",scroll=True)
@@ -91,9 +178,7 @@ def run():
             video.check_foreground_anr(home)
             assert not any(n.get("package")==PKG for n in home.iter("node")), "Home did not interrupt foreground"
             (video.OUT/"interrupted-home.xml").write_text(video.ET.tostring(home,encoding="unicode"))
-            resume=launch_library()
-            (video.OUT/"resume.txt").write_text(resume)
-            observation("library-switch",lambda n:n.get("checked")=="true")
+            launch_library("resume", "library-switch", lambda n: n.get("checked") == "true")
             mark("switch preserved after Home")
             t("Tema e acessibilidade")
             t("Escuro",scroll=True)
@@ -126,6 +211,11 @@ def run():
             video.find("Movimento e interação",scroll=True)
             mark("returned to laboratory")
         video.record("library-clean-data-journey",journey)
+        clip = video.OUT / "library-clean-data-journey.mp4"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-xerror", "-i", str(clip), "-map", "0:v:0", "-f", "null", "-"],
+            check=True,
+        )
         report["passed"]=True
     finally:
         errors=[]

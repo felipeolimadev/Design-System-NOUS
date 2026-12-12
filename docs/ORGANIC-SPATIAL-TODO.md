@@ -6,7 +6,7 @@ A ordem abaixo substitui filas anteriores conflitantes. Ler [o guia](../NOUS-Gui
 
 | ID | Estado | Entrega observável e dependência |
 |---|---|---|
-| V00 | PENDING | Verificar o resultado mais recente da jornada limpa. Em [48982259580](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48982259580) instalação e resolução passaram, am start falhou no gravador. Capturar stdout, stderr, logcat e activity visível. Conferir pacote, perfil e intent. Provar partida pelo launcher, percurso completo e vídeo decodificável. Não mascarar falha com lançamento direto ou reativação do legado. Avançar V01 durante espera |
+| V00 | WAITING_FOR_EXTERNAL_RESULT | [48982259580](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48982259580) instalou e resolveu LibraryActivity. O lançamento por shell falhou sem stdout/stderr e o MP4 não decodificou. R62 prepara APK sem fixtures, abre pelo ícone real para partida e retorno, confirma atividade retomada, preserva diagnóstico e exige decodificação completa. Pendente CI no novo SHA. |
 | V01 | PENDING | Contato sem retângulos em switch, estudo de segmentos, G07 e navegação. Provar margem clicável, cancelamento, foco e disabled. Regressão M02 |
 | V02 | PENDING | Comparativo controlado de luz, encaixe e grão em botão e slider. Caminhos Full/Balanced/Minimal e opaco. Definir base interna reutilizável |
 | V03 | PENDING | Ações, segmentos, seletor, reset e menu. Demonstrar hierarquia e foco nos editores reais |
