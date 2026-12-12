@@ -229,6 +229,7 @@ def expanded_journey(report):
         tap("Laboratório")
         tap("Materiais e shaders", scroll=True)
         observation("lab-materials")
+        tap("Condições da amostra", scroll=True)
         tap("Fundo", scroll=True)
         tap("Texto rolável")
         tap("Material", scroll=True)

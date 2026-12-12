@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.felipeserver.nous.designsystem.components.NousButton
 import com.felipeserver.nous.designsystem.components.NousButtonStyle
+import com.felipeserver.nous.designsystem.components.NousExpandableCard
 import com.felipeserver.nous.designsystem.components.NousSelectField
 import com.felipeserver.nous.designsystem.foundation.NousColors
 import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
@@ -108,7 +109,10 @@ private val specimens = listOf(
 internal fun MaterialReferenceLab(historical: Boolean = false) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     var quality by rememberSaveable { mutableStateOf(ReferenceQuality.Full.name) }
-    var backdrop by rememberSaveable { mutableStateOf(ReferenceBackdrop.Figma.name) }
+    var backdrop by rememberSaveable { mutableStateOf(
+        if (historical) ReferenceBackdrop.Figma.name else ReferenceBackdrop.Reading.name,
+    ) }
+    var conditions by rememberSaveable { mutableStateOf(false) }
     var diagnostics by rememberSaveable { mutableStateOf(false) }
     val spec = specimens[index.coerceIn(specimens.indices)]
     val q = ReferenceQuality.valueOf(quality)
@@ -129,8 +133,15 @@ internal fun MaterialReferenceLab(historical: Boolean = false) {
                 index = specimens.indexOfFirst { it.material == spec.material && it.finish == finish }
             })
         }
-        NousSelectField("Qualidade", ReferenceQuality.entries.map { it.name to it.label }, quality, { quality = it })
-        NousSelectField("Fundo", ReferenceBackdrop.entries.map { it.name to it.label }, backdrop, { backdrop = it })
+        val conditionFields: @Composable () -> Unit = {
+            NousSelectField("Qualidade", ReferenceQuality.entries.map { it.name to it.label },
+                quality, { quality = it })
+            NousSelectField("Fundo", ReferenceBackdrop.entries.map { it.name to it.label },
+                backdrop, { backdrop = it })
+        }
+        if (historical) conditionFields()
+        else NousExpandableCard("Condições da amostra", conditions, { conditions = it },
+            Modifier.fillMaxWidth()) { conditionFields() }
         NousButton({ diagnostics = !diagnostics }, style = NousButtonStyle.Text) {
             Text(if (diagnostics) "Recolher diagnóstico" else "Detalhes técnicos")
         }

@@ -475,3 +475,8 @@ A [R79](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/490131
 ## R87 · V01/V04 · Preparar a janela para a prova de teclado
 
 A [R82](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49013771364) passou nas APIs 29 e 31. Na API 35, o XML do artefato 16633434090 mostra os testes de pressão/háptica e as três apresentações do interruptor com claro, escuro, RTL e fonte 200% passando. Cartão expansível e interruptor falharam em RequestFocus, antes de Enter ou Espaço. Antes de pedir foco, a instrumentação agora espera a janela receber foco e a coloca em modo de teclado. O teste continua enviando os códigos reais e verificando uma única resposta por ação e foco mantido. A preparação do ambiente não substitui a verificação de navegação da Biblioteca.
+
+
+## R88 · V06 · Peça sobre uma página
+
+O diagnóstico de imagem da R79 mostra o Laboratório aberto pelo caminho novo e quatro campos com o mesmo peso. O exemplar agora abre no texto rolável. Mantém família e acabamento ao alcance e concentra qualidade e fundo em Condições da amostra, usando a divulgação nativa do cartão compartilhado. As escolhas continuam lembradas durante a sessão e o teste verifica o pigmento opaco após fechar o cartão. O host de revisão histórica conserva o fundo de referência para comparar versões. A gravação ampliada abre as condições antes de escolher o mesmo fundo para os dois vidros.

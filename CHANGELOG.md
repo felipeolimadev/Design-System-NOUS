@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v06-page-material-preview-r88] [experiment/organic-spatial] **Melhorias:** Abre o material sobre uma página rolável e reúne qualidade e fundo nas condições da amostra.
 - [organic-v01-native-keyboard-focus-r87] [experiment/organic-spatial] **Correções:** Prepara o modo de teclado antes da prova nativa do cartão e das três apresentações do interruptor.
 - [organic-v06-material-route-proof-r86] [experiment/organic-spatial] **Correções:** Verifica os destinos acessíveis da jornada real do Laboratório após a troca do título histórico pelo editorial.
 - [organic-v02-instrument-border-r85] [experiment/organic-spatial] **Experimento:** Ajusta a espessura do contorno nas duas peças do estudo de acabamento e mantém as cores e os caminhos de qualidade.
