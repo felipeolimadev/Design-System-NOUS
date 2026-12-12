@@ -103,10 +103,17 @@ index e03910d..5d063a8 100644
          }
          trailing()
 diff --git a/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt b/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt
-index 9afc593..7f0793e 100644
+index 9afc593..bee2cd9 100644
 --- a/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt
 +++ b/designsystem/src/main/java/com/felipeserver/nous/designsystem/components/NousInputs.kt
-@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.dp
+@@ -21,12 +21,16 @@ import androidx.compose.ui.graphics.Brush
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.StrokeCap
+ import androidx.compose.ui.graphics.compositeOver
++import androidx.compose.ui.graphics.lerp
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.unit.LayoutDirection
+ import androidx.compose.ui.unit.dp
  import com.felipeserver.nous.designsystem.foundation.*
  import com.felipeserver.nous.designsystem.iconography.NousIcons
  import com.felipeserver.nous.designsystem.iconography.NousSymbols
@@ -116,7 +123,7 @@ index 9afc593..7f0793e 100644
  
  /** Enabled fields need a functional outline; disabled and decorative roles remain separate. */
  internal fun nousUnfocusedFieldBorder(palette: NousPalette, forced: Boolean): Color =
-@@ -64,26 +67,76 @@ fun NousSearchBar(query: String, onQueryChange: (String) -> Unit, label: String,
+@@ -64,26 +68,92 @@ fun NousSearchBar(query: String, onQueryChange: (String) -> Unit, label: String,
          trailingIcon = clear,singleLine = true, shape = NousShapes.control,colors=nousFieldColors())
  }
  @Composable
@@ -157,7 +164,7 @@ index 9afc593..7f0793e 100644
 +            else if (reduced) snap() else tween(defaultDuration),
 +        label = "NOUS switch detent"
 +    )
-+    val finish = resolveNousSwitchFinish(p, checked, enabled, tactile)
++    val finish = remember(p, checked, enabled, tactile) { resolveNousSwitchFinish(p, checked, enabled, tactile) }
 +    val top = Color.Black.copy(alpha = if (tactile) .10f else .065f).compositeOver(track)
 +    Box(Modifier.size(width, height)
 +        .background(Brush.verticalGradient(listOf(top, track)), CircleShape)
@@ -189,8 +196,24 @@ index 9afc593..7f0793e 100644
 +    fun againstTrack(color: Color) = minOf(
 +        SpatialFinishPolicy.contrast(color, target), SpatialFinishPolicy.contrast(color, top))
 +    val candidates = listOf(p.canvas, p.surface, p.ink, Color.Black, Color.White)
++    // Prefer a material-toned disk over another concentric outline.
++    // Sample the shortest progression toward a contrasting palette anchor.
++    fun offThumb(): Color {
++        if (againstTrack(p.surface) >= 3.2f) return p.surface
++        val anchors = listOf(p.ink, p.secondary, Color.Black, Color.White)
++            .filter { againstTrack(it) >= 3.2f }
++        for (step in 1..100) {
++            val fraction = step / 100f
++            for (anchor in anchors) {
++                val tone = lerp(p.surface, anchor, fraction)
++                if (againstTrack(tone) >= 3.2f) return tone
++            }
++        }
++        return p.surface
++    }
 +    val thumb = when {
-+        !enabled || !checked -> p.surface
++        !enabled -> p.surface
++        !checked -> offThumb()
 +        else -> candidates.firstOrNull { againstTrack(it) >= 3f }
 +            ?: candidates.maxBy { againstTrack(it) }
 +    }
@@ -337,10 +360,10 @@ index f6c4796..e719e98 100644
  }
 diff --git a/designsystem/src/test/java/com/felipeserver/nous/designsystem/components/NousSwitchFinishTest.kt b/designsystem/src/test/java/com/felipeserver/nous/designsystem/components/NousSwitchFinishTest.kt
 new file mode 100644
-index 0000000..933482d
+index 0000000..a2e86f3
 --- /dev/null
 +++ b/designsystem/src/test/java/com/felipeserver/nous/designsystem/components/NousSwitchFinishTest.kt
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,54 @@
 +package com.felipeserver.nous.designsystem.components
 +
 +import androidx.compose.ui.graphics.Color
@@ -369,6 +392,18 @@ index 0000000..933482d
 +                    assertTrue("check", SpatialFinishPolicy.contrast(f.glyph, f.thumb) >= 3f)
 +                    assertTrue("ring", SpatialFinishPolicy.contrast(f.ring, f.thumb) >= 3f)
 +                }
++    }
++
++    @Test fun offThumbUsesPigmentRatherThanConcentricOutline() {
++        for (p in listOf(NousLightPalette, NousDarkPalette, custom))
++            for (tactile in listOf(false, true)) {
++                val f = resolveNousSwitchFinish(p, false, true, tactile)
++                val top = Color.Black.copy(alpha = if (tactile) .10f else .065f).compositeOver(p.muted)
++                assertNull("resting OFF disk must not need an extra ring", f.outline)
++                for (bg in listOf(top, p.muted))
++                    assertTrue(SpatialFinishPolicy.contrast(f.thumb, bg) >= 3.2f)
++                assertTrue(SpatialFinishPolicy.contrast(f.ring, f.thumb) >= 3f)
++            }
 +    }
 +
 +    @Test fun disabledThumbRemainsNeutralWithRecognizableCue() {
