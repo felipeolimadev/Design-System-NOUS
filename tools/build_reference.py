@@ -6,6 +6,7 @@ from pathlib import Path
 import markdown
 from reference_maturity import read_records, summarize, DIMENSIONS
 from validate_component_destinations import read_index as read_destination_index
+import reference_catalogue as functional
 
 ROOT=Path(__file__).resolve().parents[1]
 REPO="https://github.com/felipeolimadev/Design-System-NOUS"
@@ -82,17 +83,15 @@ def build(out,sha,playground=None):
         if not (playground/"index.html").is_file() or not any(playground.rglob("*.wasm")):
             raise ValueError("Expected compiled WebAssembly distribution")
         shutil.copytree(playground,out/"runtime",dirs_exist_ok=True)
-    groups = [("Começar",("index","foundations")),("Biblioteca",("materials","components","playground","motion","patterns")),("Construir",("accessibility","develop","quality","whats-new"))]
+    destination_index=read_destination_index(live=live)
     labels = {slug:label for slug,label,_ in SECTIONS}
     families=defaultdict(list)
     for name,rows in data.items(): families[rows[0][0]].append(name)
     rail_groups=[
         ("index","Início","home",("index",)),
-        ("foundations","Fundamentos","book",("foundations","accessibility")),
-        ("materials","Estilos","palette",("materials","motion","patterns")),
         ("components","Componentes","layers",("components","playground")),
-        ("develop","Desenvolver","code",("develop","quality")),
-        ("whats-new","Novidades","history",("whats-new",))
+        ("foundations","Fundamentos","book",("foundations","materials","motion","patterns","accessibility")),
+        ("develop","Desenvolver","code",("develop","quality","whats-new"))
     ]
     paths={
         "home":"M3 10 12 3l9 7v10h-6v-6H9v6H3z",
@@ -108,7 +107,7 @@ def build(out,sha,playground=None):
     def page(key,title,body,prefix="",section=None):
         active=section or key
         group=next(item for item in rail_groups if active in item[3])
-        rail='<nav class="nav-rail" aria-label="Navegação principal"><a class="rail-link rail-search" href="'+prefix+'components.html#search" aria-label="Buscar componentes">'+icon("search")+'<span>Buscar</span></a>'
+        rail='<nav class="nav-rail" aria-label="Navegação principal">'
         for slug,label,glyph,items in rail_groups:
             current=active in items
             rail+='<a class="rail-link" '+('aria-current="true" ' if current else '')+'href="'+prefix+slug+'.html" '+('data-active-rail aria-controls="navigation" aria-expanded="false" ' if current and len(items)>1 else '')+'><span class="rail-icon">'+icon(glyph)+'</span><span>'+ESC(label)+'</span></a>'
@@ -117,21 +116,14 @@ def build(out,sha,playground=None):
         nav+=''.join('<a '+('aria-current="page" ' if slug==active and section is None else '')+'href="'+prefix+slug+'.html">'+ESC("Visão geral" if slug==group[0] else labels[slug])+'</a>' for slug in group[3])
         if active=="components":
             selected=key.split("/")[-1]
-            nav+='<div class="component-tree"><div class="eyebrow">Biblioteca</div>'+''.join('<details '+('open' if selected in names else '')+'><summary>'+ESC(family.split(" — ",1)[-1])+'</summary>'+''.join('<a '+('aria-current="page" ' if name==selected else '')+'href="'+prefix+'components/'+name+'.html">'+ESC(name)+'</a>' for name in sorted(names))+'</details>' for family,names in sorted(families.items()))+'</div>'
-        doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ESC(title)+' · NOUS Reference</title><link rel="stylesheet" href="'+prefix+'assets/style.css"><script defer src="'+prefix+'assets/site.js"></script></head><body><a class="skip" href="#content">Pular para conteúdo</a><header><a class="brand" href="'+prefix+'index.html">NOUS <small>DESIGN SYSTEM</small></a><div><button id="menu" aria-expanded="false" aria-controls="navigation">Menu</button><button id="theme" aria-pressed="false">Tema</button><a href="'+REPO+'">GitHub</a></div></header><div class="shell">'+rail+'<nav id="navigation" aria-label="Navegação contextual" inert>'+nav+'</nav><button id="drawer-scrim" aria-label="Fechar menu" hidden></button><main id="content">'+body+'<footer>NOUS Organic Spatial · referência experimental, não aprovação de release estável. <a href="'+REPO+'/commit/'+sha+'">Fonte '+sha[:12]+'</a></footer></main></div></body></html>'
+            nav+=functional.tree(destination_index,selected,prefix)
+        doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+ESC(title)+' · NOUS Reference</title><link rel="stylesheet" href="'+prefix+'assets/style.css"><script defer src="'+prefix+'assets/site.js"></script></head><body><a class="skip" href="#content">Pular para conteúdo</a><header><a class="brand" href="'+prefix+'index.html">NOUS <small>DESIGN SYSTEM</small></a><div><a class="header-search" href="'+prefix+'components.html#search" aria-label="Buscar componentes">'+icon("search")+'</a><button id="menu" aria-expanded="false" aria-controls="navigation">Menu</button><button id="theme" aria-pressed="false">Tema</button></div></header><div class="shell">'+rail+'<nav id="navigation" aria-label="Navegação contextual" inert>'+nav+'</nav><button id="drawer-scrim" aria-label="Fechar menu" hidden></button><main id="content">'+body+'<footer>NOUS Organic Spatial · experimental. <a href="'+REPO+'/commit/'+sha+'">Fonte '+sha[:12]+'</a> · <a href="'+REPO+'">GitHub</a></footer></main></div></body></html>'
         path=out/(key+".html");path.parent.mkdir(parents=True,exist_ok=True);path.write_text(doc,encoding="utf-8")
     stats=f'<div class="grid"><div class="tile"><div class="metric">{len(data)}</div>Componentes</div><div class="tile"><div class="metric">{sum(map(len,data.values()))}</div>Variantes Figma</div><div class="tile"><div class="metric">{len(LIVE_COMPONENTS) if live else 0}</div>Demonstrações Web</div></div>'
-    page("index","Visão geral",'<section class="hero"><div class="eyebrow">Organic Spatial · Design reference</div><h1>Conteúdo em primeiro plano. Interação com presença.</h1><p class="intro">Um sistema Android editorial, tátil e espacial. Materiais intencionais, controles precisos e composição adaptativa.</p><div class="hero-actions"><a class="button" href="components.html">Explorar componentes</a><a class="button secondary-button" href="playground.html">Laboratório web</a></div></section>'+stats+'<h2>Explore o sistema</h2><div class="grid">'+''.join('<a class="tile" href="'+k+'.html"><h3>'+ESC(t)+'</h3></a>' for k,t,_ in SECTIONS[1:])+'</div><p class="notice">Todos os componentes são candidatos experimentais. As demonstrações usam Kotlin compilado para WebAssembly. Evidências Android permanecem no repositório e CI. Componentes não portados são identificados.</p>')
-    families=defaultdict(list)
-    for name,rows in data.items(): families[rows[0][0]].append(name)
-    blocks=[]
-    for family,names in sorted(families.items()):
-        tiles=[]
-        for name in names:
-            count=len(by[name])
-            tiles.append(f'<a class="tile" data-component="{ESC(name+" "+family+" "+PURPOSE[name])}" data-live="{int(live and name in LIVE_COMPONENTS)}" data-maturity="{scores[name]["percent"]}" href="components/{name}.html"><h3>{ESC(name)}</h3><p>{ESC(PURPOSE[name])}</p><p class="meta">{len(data[name])} variantes · {"Web interativo" if live and name in LIVE_COMPONENTS else "Web pendente"}</p><div class="maturity-mini"><span>Requisitos verificados</span><strong>{scores[name]["percent"]}%</strong></div><progress aria-label="Completude NOUS" max="100" value="{scores[name]["percent"]}"></progress></a>')
-        blocks.append(f'<section data-family><h2>{ESC(family)}</h2><div class="grid">{"".join(tiles)}</div></section>')
-    page("components","Componentes",'<div class="eyebrow">Biblioteca de componentes</div><h1>Componentes</h1><p class="intro">Controles, superfícies e padrões reutilizáveis, organizados por finalidade.</p><label for="search">Buscar por nome, uso ou família</label><input id="search" type="search" placeholder="Ex.: slider, painel, navegação"><p id="result-count" class="meta" aria-live="polite"></p><label class="filter-label"><input id="live-only" type="checkbox"> Somente demonstrações interativas</label><p class="meta">Completude = critérios NOUS comprovados, não estimativa de qualidade nem cobertura WebAssembly. Auditoria inicial conservadora.</p><label for="maturity-order">Ordenar por maturidade</label> <select id="maturity-order"><option value="family">Famílias</option><option value="asc">Menor completude primeiro</option><option value="desc">Maior completude primeiro</option></select><div id="maturity-results" class="grid" hidden></div>'+"".join(blocks))
+    page("index","Início",functional.home(destination_index,live))
+    page("components","Componentes",functional.catalogue(destination_index))
+    for item in destination_index["destinations"]:
+        page("destinations/"+item["id"],item["name"],functional.detail(destination_index,item,href("docs/NOUS-M3.md",sha)),"../","components")
     for name,rows in data.items():
         family=rows[0][0]
         available=live and name in LIVE_COMPONENTS
@@ -156,6 +148,12 @@ def build(out,sha,playground=None):
           "NousGlassSurface":"Regular e Thin podem usar óptica; Dense e Solid são opacos."
         }.get(name,"Medidas específicas ainda em revisão; consulte as variantes e a API abaixo.")
         intro=f'<div class="component-hero"><div class="breadcrumb"><a href="../components.html">Componentes</a> / {ESC(family.split(" — ",1)[-1])}</div><h1>{ESC(name)}</h1><p class="intro">{ESC(PURPOSE[name])}</p><div class="resource-row"><span class="status-pill">Experimental</span><a href="{FIGMA+rows[0][1].replace(":","-")}">Figma</a><a href="{href(sources[name][0][0],sha)}">Kotlin</a><a href="../quality.html">Validação</a></div></div>'
+        owner=next((d for d in destination_index["destinations"] if name in d["legacy"]),None)
+        if owner is None:
+            auxiliary=next((a for a in destination_index["auxiliary"] if a["api"]==name),None)
+            owner=next((d for d in destination_index["destinations"] if auxiliary and d["id"]==auxiliary["destination"]),None)
+        if owner:
+            intro+='<p class="meta"><a href="'+functional.route(owner,"../")+'?variant='+ESC(name)+'">Abrir ficha funcional: '+ESC(owner["name"])+'</a></p>'
         tabs=[("overview","Visão geral"),("specs","Especificações"),("guidelines","Diretrizes"),("accessibility","Acessibilidade"),("maturity","Maturidade")]
         score=scores[name]
         indicator=f'<a class="maturity-inline" href="#maturity" aria-label="Maturidade NOUS: {score["percent"]}%, {score["verified"]} de {score["applicable"]} critérios comprovados"><span class="maturity-inline-label">Completude</span><strong>{score["percent"]}%</strong><progress aria-hidden="true" max="100" value="{score["percent"]}"></progress></a>'
@@ -233,7 +231,6 @@ def build(out,sha,playground=None):
             path=str(Path("docs")/d)
             body+='<section class="doc"><p class="meta"><a href="'+href(str((ROOT/path).resolve().relative_to(ROOT)),sha)+'">Documento de origem · '+ESC(d)+'</a></p>'+render_doc(path)+'</section>'
         page(key,title,body)
-    destination_index=read_destination_index(live=live)
     (out/"component-destinations.json").write_text(json.dumps({"sha":sha,**destination_index},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (out/".nojekyll").touch()
     (out/"catalogue.json").write_text(json.dumps({"sha":sha,"components":len(data),"variants":sum(map(len,data.values())),"captured_components":len([k for k,v in by.items() if v]),"captures":len(evid),"live_components":list(LIVE_COMPONENTS) if live else [],"maturity":scores},indent=2))

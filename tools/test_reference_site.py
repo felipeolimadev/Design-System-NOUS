@@ -18,6 +18,22 @@ assert len({v["node"] for s in specimens for v in s["figma_variants"]})==342
 assert all((root/s["route"]).is_file() for s in specimens)
 assert {s["api"] for s in specimens if s["web_available"]}==set(meta["live_components"])
 assert all((root/a["documentation"]).is_file() for a in destination_index["auxiliary"])
+destinations=list((root/"destinations").glob("*.html"))
+assert {p.stem for p in destinations}=={d["id"] for d in destination_index["destinations"]}
+catalogue=(root/"components.html").read_text()
+assert catalogue.count('data-destination="')==37
+assert catalogue.count('data-destination-group')==6
+home=(root/"index.html").read_text()
+assert '<h1>NOUS Design System</h1>' in home and 'class="metric"' not in home
+assert home.count('class="functional-group"')==6
+assert home.count('class="rail-link"')==4
+for d in destination_index["destinations"]:
+    source=(root/"destinations"/(d["id"]+".html")).read_text()
+    assert 'id="details"' in source and 'id="accessibility"' in source
+    assert ('id="destination-preview"' in source)==(d["example"] in meta["live_components"])
+    for s in d["specimens"]:
+        assert "../"+s["route"] in source
+assert 'NousSettingsSwitch' in (root/"destinations/G32.html").read_text()
 assert all(0<=v["percent"]<=100 and v["verified"]<=v["applicable"] for v in meta["maturity"].values())
 class Links(HTMLParser):
     def __init__(self): super().__init__(); self.links=[]; self.frames=[]; self.images=[]; self.tabs=set(); self.maturity=[]

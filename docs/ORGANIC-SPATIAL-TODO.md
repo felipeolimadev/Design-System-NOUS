@@ -4,6 +4,8 @@
 
 > **G00 · R22 — REVALIDATED.** Matriz 48909924960 em d697bf8 verde nas APIs 29/31/35; comparação de goldens e instrumentação passaram. Sem afirmar causa raiz isolada. Preservar gates e acabamento.
 
+> **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
+
 > **S1/S2 · R22 — CANDIDATE.** Biblioteca Android isolada, busca/categorias, detalhe real G32, preferências e acesso explícito aos percursos anteriores. Validação Android e revisão visual pendentes; launcher legado preservado. W1 continua aberto. Ver handoff R22.
 
 > **Fila vigente pós-R19 · [NOUS-M3](NOUS-M3.md)** — G00 revalidado em d697bf8 (causa raiz ainda não isolada). Em seguida S1–S3 e W1–W3 com G32 como percurso de prova e ondas G01–G37. Criar os dez destinos ausentes, completar os demais e aplicar a matriz de movimento e materiais. A fila é transversal às tarefas históricas. As 165 tarefas abaixo são a linha de base original, sem recontagem automática. Nenhuma entrega deste plano está marcada como concluída.

@@ -20,6 +20,10 @@ on:
       - 'spatial-sample/src/main/assets/figma-catalogue.tsv'
       - 'spatial-sample/src/main/java/**'
       - 'tools/build_reference.py'
+      - 'tools/reference_catalogue.py'
+      - 'tools/validate_component_destinations.py'
+      - 'tools/test_component_destinations.py'
+      - 'spatial-sample/src/main/assets/component-destinations.json'
       - '.github/workflows/reference-web.yml'
   workflow_dispatch:
 permissions:
