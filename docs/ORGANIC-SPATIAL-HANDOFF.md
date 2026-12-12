@@ -419,3 +419,9 @@ Base dbf7148. A barra e o rail usam um plano contínuo e um filete de 1 px. A op
 ## R75 · V05/G29 · Busca sobre papel rebaixado
 
 Base 4df92b5. `NousSearchBar`, o Sample e `NousSearchField` reutilizam o campo Compose com rótulo persistente, contorno funcional e foco externo. O gradiente opaco é cacheado por paleta. A luz inferior e o escurecimento superior ficam atrás do texto nativo. Sem alteração de assinatura ou da política de `NousTextField`. Reference e maturidade registram a revisão. Validação de foco, limpeza, IME, contraste renderizado e Web ainda pendentes no candidato. Changelog organic-v05-recessed-search-r75.
+
+## R76 · V00 · Jornada confirmada no emulador
+
+A [R70](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49011204149) passou no API 35 com o SHA 80503038bd8c8f78e162521c1cc26a9a0d8ad5b5. O artefato 16632303574 registra a instalação limpa do APK regular, ícone real do Home e LibraryActivity retomada na abertura e no retorno. O MP4 tem 131,18 s, 720 × 1600, 19 ações e 7 checkpoints. O checksum coincide com o manifesto do gravador, o arquivo decodificou por inteiro e as escalas Android foram restauradas. A jornada cobre claro/escuro, interruptor e retorno do sistema, ação de menu, laboratório de materiais e volta. O roteiro ampliado de S3 com cancelamento, ajustes de Precisão, comparação óptica, texto ampliado e rotação continua em V06.
+
+O [API 35 da R71](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49011429981), artefato 16632915956, comprovou o reset de Intervalo sem mexer nos valores previamente ajustados de Simples e Precisão. Capturas de Precisão em claro/escuro e Intervalo antes/depois foram inspecionadas. Changelog organic-v00-journey-verified-r76.
