@@ -14,3 +14,8 @@ The CI is configured to upload a debug APK and reports; artifacts only exist aft
 ## Independent Maven smoke build
 
 The `smoke-consumer` is a standalone Gradle build (`gradle -p smoke-consumer assembleDebug -PnousSmokeVersion=<published-version> --refresh-dependencies`). It has its own `gradle.properties`, because the parent project's JVM settings are not inherited. Use a 3 GiB Gradle heap and at most two workers to avoid D8 heap exhaustion on CI. Keep the authenticated POM provenance check and independent consumer build as required development publication gates. Device/emulator validation is a separate workflow; it is not required to assemble consumer APKs, but device/visual evidence remains necessary for stable release approval.
+
+
+### Jornada do Spatial Sample da R61
+
+O escopo manual `journey` de `spatial-visual-review.yml` instala o APK normal com dados limpos no API 35. O gravador abre o ícone real e recolhe os dois trajetos da R61 com XML nativo, checkpoints, metadados e prova de decodificação integral. Em `states` e `full`, a mesma jornada roda mesmo se outro teste falhar. O vídeo documenta navegação e continuidade visual no emulador. Desempenho físico e provas de foco, rasterização exata e nível de material têm etapas próprias.

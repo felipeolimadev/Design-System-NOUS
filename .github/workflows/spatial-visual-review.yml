@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: "Review full sample, instruments, native overlays, or component states"
+        description: "Review the sample, components, or clean installation journey"
         type: choice
         options:
           - full
@@ -13,6 +13,7 @@ on:
           - focus
           - accessibility
           - contact
+          - journey
         default: full
 permissions:
   contents: read
@@ -59,7 +60,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_p0_mineral_candidates.py'
           python3 tools/generate_mineral_specimens.py --check
           python3 -m unittest discover -s tools -p 'test_p0_decoded_motion.py'
-          if [[ "${{ inputs.scope }}" == full || "${{ inputs.scope }}" == states ]]; then
+          if [[ "${{ inputs.scope }}" == full || "${{ inputs.scope }}" == states || "${{ inputs.scope }}" == journey ]]; then
             if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
               # Use the runner's signed Ubuntu archive only. Unrelated vendor
               # repositories must not prevent installing the video tools.
@@ -94,14 +95,16 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_font_scale_restoration.py'
           python3 -m unittest discover -s tools -p 'test_figma_token_handoff.py'
       - name: Test dual-edge focus contrast
+        if: inputs.scope != 'journey'
         run: gradle :designsystem:testDebugUnitTest --tests com.felipeserver.nous.designsystem.components.NousFocusIndicatorTest --tests com.felipeserver.nous.designsystem.spatial.SpatialGeometryTest --tests com.felipeserver.nous.designsystem.foundation.NousContrastTest --stacktrace
       - name: Build the ordinary Spatial Sample APK for the clean journey
         id: clean-journey-apk
-        if: inputs.scope == 'states' || inputs.scope == 'full'
+        if: inputs.scope == 'states' || inputs.scope == 'full' || inputs.scope == 'journey'
         run: |
           gradle :spatial-sample:assembleDebug --stacktrace
           install -Dm644 spatial-sample/build/outputs/apk/debug/spatial-sample-debug.apk build/clean-journey/spatial-sample-debug.apk
       - name: Build actual sample and instrumentation APKs
+        if: inputs.scope != 'journey'
         run: gradle -PnousReviewFixtures=true :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
       - name: Enable KVM
         id: enable-kvm
@@ -110,6 +113,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Exercise sample on Android and capture screenshots
+        if: inputs.scope != 'journey'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -174,13 +178,13 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_p0_neutral_review.py'
           python3 tools/p0_neutral_review.py captures captures/neutral-family-review.json --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --api ${{ matrix.api }} --schema optical-four
       - name: Verify catalogue capture integrity
-        if: always() && inputs.scope != 'contact'
+        if: always() && inputs.scope != 'contact' && inputs.scope != 'journey'
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/visual_diff.py "visual-baselines/catalogue-api-${{ matrix.api }}" captures/catalogue catalogue-diffs
           python3 -m unittest discover -s tools -p 'test_catalogue_review_evidence.py'
       - name: Prepare paired catalogue evidence
-        if: always() && inputs.scope != 'contact'
+        if: always() && inputs.scope != 'contact' && inputs.scope != 'journey'
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/catalogue_review_evidence.py captures/catalogue captures/catalogue-evidence --scope "${{ inputs.scope }}" --sha "$GITHUB_SHA" --api "${{ matrix.api }}"

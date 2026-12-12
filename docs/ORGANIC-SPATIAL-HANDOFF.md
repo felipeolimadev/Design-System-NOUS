@@ -480,3 +480,8 @@ A [R82](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/490137
 ## R88 · V06 · Peça sobre uma página
 
 O diagnóstico de imagem da R79 mostra o Laboratório aberto pelo caminho novo e quatro campos com o mesmo peso. O exemplar agora abre no texto rolável. Mantém família e acabamento ao alcance e concentra qualidade e fundo em Condições da amostra, usando a divulgação nativa do cartão compartilhado. As escolhas continuam lembradas durante a sessão e o teste verifica o pigmento opaco após fechar o cartão. O host de revisão histórica conserva o fundo de referência para comparar versões. A gravação ampliada abre as condições antes de escolher o mesmo fundo para os dois vidros.
+
+
+## R89 · V06 · Gravar a jornada em um escopo próprio
+
+O escopo journey compila o APK normal e roda somente a instalação limpa e a gravação no API 35. Reaproveita o roteiro, os diagnósticos, a decodificação completa e a restauração das preferências de animação já usados em states e full. Os gates de instrumentação, contraste e auditoria RGB continuam nesses escopos. A separação evita compilar um APK de testes quando a rodada exige somente a navegação pública gravada.
