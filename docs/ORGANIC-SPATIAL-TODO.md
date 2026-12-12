@@ -26,9 +26,11 @@
 
 > **S3 · R45 — FUNCTIONAL REVIEW.** CI 48924321019 verde, vídeo 113s e seis checkpoints; entrada explícita, sem leitor humano nem análise visual de frames. Vídeo nativo com dados limpos, checkpoints XML, tempo até busca, menu e gravador; entrada explícita, CI pendente. Rotação continua gate separado.
 
+> **S3 · R51 — CANDIDATE.** Instalação real sem -r e prova de interrupção Home/retorno, launcher legado confirmado pelo package manager. CI pendente.
+
 > **S3 · R50 — CANDIDATE.** Ações e foco do provedor nativo de acessibilidade, quatro PNGs/árvores exigidos. CI pendente; TalkBack humano separado.
 
-> **S1/S2 · R49 — CANDIDATE.** Leitura do TSV legado fora da abertura e somente sob demanda, loading/erro/retorno; teste real e duas capturas pendentes.
+> **S1/S2 · R49 — FUNCTIONAL REVIEW.** CI 48926838408 verde, G02 claro/escuro, G30 revalidado; ganho de startup não medido. Leitura do TSV legado fora da abertura e somente sob demanda, loading/erro/retorno; teste real e duas capturas pendentes.
 
 > **S2 · R48 — FUNCTIONAL REVIEW.** CI 48926109953 verde, G30 1/1 e seis PNGs íntegros. R47 falhou somente na comparação Float 120.00001; delta .0005, contagem e faixa/steps/texto exigidos. Nova CI necessária.
 

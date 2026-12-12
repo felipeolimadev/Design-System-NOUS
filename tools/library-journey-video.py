@@ -45,11 +45,11 @@ def run():
     video.OUT=Path("captures/library-video")
     video.OUT.mkdir(parents=True,exist_ok=True)
     saved={key:video.adb("shell","settings","get","global",key) for key in video.SCALES}
-    report={"entry":"explicit LibraryActivity; current launcher unchanged","rotation":"separate instrumented gate","checkpoints":[]}
+    report={"entry":"explicit LibraryActivity; current launcher unchanged","rotation":"separate instrumented gate","checkpoints":[], "freshInstallEvidence":str(Path("captures/library-install/install.txt"))}
+    assert Path("captures/library-install/install.txt").read_text().strip()=="Success", "Fresh install gate required"
     try:
         for key in video.SCALES: video.adb("shell","settings","put","global",key,"1.0")
         video.adb("shell","am","force-stop",PKG)
-        assert video.adb("shell","pm","clear",PKG)=="Success"
         video.adb("shell","input","keyevent","KEYCODE_WAKEUP")
         video.adb("shell","wm","dismiss-keyguard")
         origin=time.monotonic()
@@ -57,9 +57,13 @@ def run():
             report["checkpoints"].append({"label":label,"elapsedSeconds":round(time.monotonic()-origin,3)})
             (video.OUT/f"checkpoint-{len(report['checkpoints']):02}.xml").write_text(
                 video.ET.tostring(video.hierarchy(),encoding="unicode"))
+        def launch_library():
+            # Match the task-root intent when bringing the app forward after Home.
+            return video.adb("shell","am","start","-W","-a","android.intent.action.MAIN",
+                "-f","0x10200000","-n",PKG+"/.LibraryActivity")
         def journey(t):
             start=time.monotonic()
-            launch=video.adb("shell","am","start","-W","-n",PKG+"/.LibraryActivity")
+            launch=launch_library()
             (video.OUT/"launch.txt").write_text(launch)
             assert "Status: ok" in launch,launch
             observation("library-search")
@@ -77,6 +81,15 @@ def run():
             t("Preferência")
             observation("library-switch",lambda n:n.get("checked")=="true")
             mark("switch on")
+            video.adb("shell","input","keyevent","KEYCODE_HOME")
+            home=video.hierarchy()
+            video.check_foreground_anr(home)
+            assert not any(n.get("package")==PKG for n in home.iter("node")), "Home did not interrupt foreground"
+            (video.OUT/"interrupted-home.xml").write_text(video.ET.tostring(home,encoding="unicode"))
+            resume=launch_library()
+            (video.OUT/"resume.txt").write_text(resume)
+            observation("library-switch",lambda n:n.get("checked")=="true")
+            mark("switch preserved after Home")
             t("Tema e acessibilidade")
             t("Escuro",scroll=True)
             t("Concluir")

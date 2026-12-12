@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s3-clean-install-interruption-r51] [experiment/organic-spatial] **Melhorias:** Exige instalação limpa do APK e verifica a preservação da ficha após interrupção pelo Home.
 - [organic-s3-native-ax-actions-r50] [experiment/organic-spatial] **Melhorias:** Exercita as ações do provedor nativo de acessibilidade da biblioteca e verifica estados e rótulos do interruptor.
 - [organic-s1-lazy-legacy-r49] [experiment/organic-spatial] **Desempenho:** Carrega as referências legadas somente ao abrir uma ficha que as utiliza, fora da thread de interface.
 - [organic-s2-slider-float-r48] [experiment/organic-spatial] **Correções:** Valida precisão numérica dos sliders com tolerância mínima de ponto flutuante e confirma faixa e passos discretos.
