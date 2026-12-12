@@ -1,0 +1,74 @@
+package com.felipeserver.nous.designsystem.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
+import com.felipeserver.nous.designsystem.spatial.SpatialProceduralMaterials
+
+internal enum class NousControlFinish { Current, Directional, Satin }
+internal enum class NousControlQuality { Full, Balanced, Minimal }
+
+internal data class NousControlStudy(val finish: NousControlFinish, val quality: NousControlQuality)
+internal val LocalNousControlStudy = staticCompositionLocalOf {
+    NousControlStudy(NousControlFinish.Current, NousControlQuality.Full)
+}
+
+@Composable
+internal fun Modifier.nousStudyFace(
+    study: NousControlStudy, shape: Shape, dark: Boolean, base: Color, content: Color,
+): Modifier {
+    if (study.finish == NousControlFinish.Current) return this
+    val hardware = LocalView.current.isHardwareAccelerated
+    val satin = study.finish == NousControlFinish.Satin
+    return drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val shader = if (satin && study.quality == NousControlQuality.Full && hardware &&
+            size.width * size.height in 1f..150_000f) {
+            SpatialProceduralMaterials.create(SpatialMaterial.Porcelain, "Satin",
+                dark, base, content, content, density, size.width / density, size.height / density)
+        } else null
+        val body = when {
+            shader != null -> ShaderBrush(shader)
+            satin && study.quality != NousControlQuality.Minimal -> Brush.verticalGradient(
+                0f to Color.White.copy(alpha = if (dark) .015f else .03f).compositeOver(base),
+                .37f to base,
+                1f to Color.Black.copy(alpha = .02f).compositeOver(base),
+            )
+            else -> null
+        }
+        // One physical pixel immediately inside the existing functional outline.
+        // Keep the light in screen coordinates even in RTL.
+        val rimInset = 1.dp.toPx() + .5f
+        val rimSize = Size((size.width - rimInset * 2).coerceAtLeast(0f),
+            (size.height - rimInset * 2).coerceAtLeast(0f))
+        val rimOutline = if (!rimSize.isEmpty()) shape.createOutline(rimSize, layoutDirection, this) else null
+        val rim = Brush.linearGradient(
+            0f to Color.White.copy(alpha = if (dark) .06f else .12f),
+            .56f to Color.Transparent,
+            1f to Color.Transparent,
+            start = Offset.Zero,
+            end = Offset(size.height * .45f, size.height * .89f),
+        )
+        val stroke = Stroke(1f)
+        onDrawBehind {
+            if (body != null) drawOutline(outline, body)
+            if (rimOutline != null) translate(rimInset, rimInset) {
+                drawOutline(rimOutline, rim, style = stroke)
+            }
+        }
+    }
+}

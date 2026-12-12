@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -84,6 +85,8 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
     val inset by animateDpAsState(if(focus) 4.dp else if(press) 2.dp else 0.dp,
         animationSpec = if(reduced) snap() else tween(140), label="NOUS button inset")
     val transparent = base == Color.Transparent
+    val study = LocalNousControlStudy.current.takeIf { enabled && outlined && raised && !transparent }
+    val underStudy = study != null && study.finish != NousControlFinish.Current
     val bg = when {
         !enabled && !transparent -> p.muted
         !enabled -> Color.Transparent
@@ -91,7 +94,8 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
         else -> base
     }
     val ink = if(!enabled) p.secondary else foreground
-    val depth by animateDpAsState(if(!enabled || !raised || transparent || press) 0.dp else 2.dp,
+    val depth by animateDpAsState(
+        if (!enabled || !raised || transparent || press) 0.dp else if (underStudy) 1.dp else 2.dp,
         animationSpec = if(reduced) snap() else tween(140), label="NOUS button depth")
     Box(modifier.heightIn(min=height).then(if(focus) Modifier.nousFocusIndicator(shape) else Modifier)
         .clickable(interactionSource=source, indication=null, enabled=usable, role=Role.Button, onClick=onClick),
@@ -103,8 +107,10 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
                 listOf((if(press) Color.Black.copy(alpha=.07f) else Color.White.copy(alpha=.055f)).compositeOver(bg),
                     bg, (if(press) Color.White.copy(alpha=.025f) else Color.Black.copy(alpha=.045f)).compositeOver(bg)))
                 else Brush.verticalGradient(listOf(bg,bg))
+            val face = if (underStudy) Modifier.nousStudyFace(checkNotNull(study), shape,
+                p.canvas.luminance() < .5f, bg, ink) else Modifier.background(lighting)
             Row(Modifier.heightIn(min=(height-inset*2).coerceAtLeast(32.dp))
-                .background(lighting).padding(horizontal=if(compact) 0.dp else 18.dp),
+                .then(face).padding(horizontal=if(compact) 0.dp else 18.dp),
                 horizontalArrangement=Arrangement.Center, verticalAlignment=Alignment.CenterVertically) {
                 ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
             }

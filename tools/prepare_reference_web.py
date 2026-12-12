@@ -16,6 +16,12 @@ def prepare(out):
     for name in ("foundation/NousGeneratedTokens.kt", "foundation/NousColors.kt",
                  "foundation/NousTheme.kt", "components/NousActions.kt", "components/NousContact.kt"):
         write(name, (SRC / name).read_text())
+    control_study = (SRC / "components/NousControlStudy.kt").read_text()
+    control_study = replace_once(control_study, "import androidx.compose.ui.platform.LocalView",
+        "import com.felipeserver.nous.designsystem.spatial.LocalWebProceduralEnabled")
+    control_study = replace_once(control_study, "LocalView.current.isHardwareAccelerated",
+        "LocalWebProceduralEnabled.current")
+    write("components/NousControlStudy.kt", control_study)
     # Platform-neutral families are copied verbatim from the same checkout.
     for name in ("foundation/NousAdaptive.kt", "foundation/NousSemantic.kt",
                  "components/NousAdditionalControls.kt", "components/NousStatusComponents.kt",

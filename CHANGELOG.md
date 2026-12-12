@@ -211,3 +211,4 @@
 - [organic-finish-r61] [experiment/organic-spatial] **Design:** Atualiza o guia de execução e o plano da Biblioteca com critérios de relevo, texturas, shaders, animações, acessibilidade e validação. Esta rodada altera apenas a documentação.
 - [organic-v00-launcher-proof-r62] [experiment/organic-spatial] **Correções:** A jornada gravada passa a instalar o APK normal e a abrir o Sample pelo ícone do Android. A revisão guarda o diagnóstico de falhas e exige que o vídeo possa ser decodificado por inteiro.
 - [organic-v01-contact-r63] [experiment/organic-spatial] **Design:** Interruptores, segmentos e destinos da Biblioteca concentram o feedback de toque na peça visível. A margem clicável do interruptor e a seleção pelo teclado continuam disponíveis.
+- [organic-v02-finish-study-r64] [experiment/organic-spatial] **Design:** Acrescenta um ensaio do relevo e do acetinado no botão secundário e no slider, com três caminhos de qualidade para comparação.

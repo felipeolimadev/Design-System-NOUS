@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -193,9 +194,14 @@ internal fun Modifier.nousInstrumentState(enabled: Boolean): Modifier =
 @Composable
 internal fun NousInstrumentThumb(enabled: Boolean) {
     val p = NousColors.current
+    val study = LocalNousControlStudy.current
+    val underStudy = enabled && study.finish != NousControlFinish.Current
     Surface(Modifier.size(20.dp), shape = CircleShape, color = p.surface,
         border = androidx.compose.foundation.BorderStroke(1.dp, p.olive),
-        shadowElevation = if (enabled) 2.dp else 0.dp) {}
+        shadowElevation = if (!enabled) 0.dp else if (underStudy) 1.dp else 2.dp) {
+        if (underStudy) Box(Modifier.fillMaxSize().nousStudyFace(study, CircleShape,
+            p.canvas.luminance() < .5f, p.surface, p.ink))
+    }
 }
 
 /** Fractions are logical start-to-end, including in RTL. */

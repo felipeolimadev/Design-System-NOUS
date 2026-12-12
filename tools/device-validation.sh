@@ -46,4 +46,22 @@ for theme in light dark rtl-custom; do
     fi
   done
 done
+# Compare the real secondary action and slider before choosing a control finish.
+mkdir -p captures/contact
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.ControlFinishStudyTest "$runner" |
+  tee captures/contact/instrumentation.txt
+grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/contact/instrumentation.txt
+for theme in light dark font200; do
+  for finish in current directional satin-full satin-balanced satin-minimal; do
+    name="contact-$theme-$finish"
+    tmp="captures/contact/$name.png.partial"
+    if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/contact/$name-export.stderr" &&
+      python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+      mv "$tmp" "captures/contact/$name.png"
+    else
+      echo "::error::Invalid or missing control finish screenshot: $name"
+      status=1
+    fi
+  done
+done
 exit "$status"

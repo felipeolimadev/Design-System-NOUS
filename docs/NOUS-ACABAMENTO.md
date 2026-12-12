@@ -120,6 +120,8 @@ Registrar duas máscaras nos testes. A primeira contém a peça e sombra autoriz
 
 Aplicar primeiro em uma ação secundária e no manipulador do slider dentro da mesma cena. Desenhar A com base atual, B com borda direcional e contato, C acrescentando acabamento Satin. Comparar claro, escuro, Minimal, texto 200% e custo. Escolher a solução mais simples que preserve profundidade. Extrair para implementação interna compartilhada apenas após comparar os dois usos. Manter separadas semântica, geometria e pintura. Não criar uma classe pública por material.
 
+A R64 mantém os defaults e usa um estudo interno dos controles reais. Em B, o ensaio usa uma borda interna de 1 px de luz no alto à esquerda e elevação nativa de 1 dp. Em C, Full acrescenta o shader Satin canônico quando elegível, Balanced usa um gradiente (+3/−2 pontos no claro e +1,5/−2 no escuro), e Minimal usa a cor base com a borda e o contato. Full sem backend cai no gradiente. As três condições são opacas. O alvo, o rótulo, o estado e a fonte de luz permanecem comparáveis. Provas e decisão ainda pendentes.
+
 ### V03 · Ações e escolhas
 
 - **G02/G06** em `NousActions.kt`. Primário mineral opaco de alta legibilidade. Secundário acetinado com sombra curta. Terciário em tinta. Uma ação dominante por contexto. Usar largura de conteúdo quando possível. Reservar tamanho em processamento e bloquear repetição. Ícone 20–24 dp em alvo 48. O texto nunca encolhe ao pressionar.

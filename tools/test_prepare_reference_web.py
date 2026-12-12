@@ -15,6 +15,14 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             for name in ("foundation/NousGeneratedTokens.kt", "foundation/NousColors.kt",
                          "foundation/NousTheme.kt", "components/NousActions.kt", "components/NousContact.kt"):
                 self.assertEqual((SRC / name).read_text(), (generated / name).read_text())
+            original_study = (SRC / "components/NousControlStudy.kt").read_text()
+            web_study = (generated / "components/NousControlStudy.kt").read_text()
+            self.assertEqual(
+                original_study.replace("import androidx.compose.ui.platform.LocalView",
+                    "import com.felipeserver.nous.designsystem.spatial.LocalWebProceduralEnabled")
+                    .replace("LocalView.current.isHardwareAccelerated", "LocalWebProceduralEnabled.current"),
+                web_study,
+            )
             slider = (generated / "components/NousInstrumentSlice.kt").read_text()
             self.assertIn("Slider(value=value, onValueChange=onValueChange, valueRange=range, steps=steps,", slider)
             self.assertNotIn("trackRange=range", slider)

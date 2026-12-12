@@ -46,11 +46,11 @@
         },
         "material_roles": {
           "status": "pending",
-          "next": "Auditar material por função, acabamento, profundidade e contraste."
+          "next": "Comparar A/B/C da R64 em botão secundário e slider. Reavaliar as demais apresentações depois da escolha do acabamento."
         },
         "fallback": {
           "status": "pending",
-          "next": "Testar fundo, transparência reduzida, ausência de host e plataformas aplicáveis; justificar N/A quando cabível."
+          "next": "Conferir Full, Balanced e Minimal com o mesmo controle e em ambos os temas. Aceite e medição física pendentes."
         },
         "behavior": {
           "status": "pending",
@@ -2623,11 +2623,11 @@
         },
         "material_roles": {
           "status": "pending",
-          "next": "Auditar material por função, acabamento, profundidade e contraste."
+          "next": "Comparar A/B/C da R64 em botão secundário e slider. Reavaliar as demais apresentações depois da escolha do acabamento."
         },
         "fallback": {
           "status": "pending",
-          "next": "Testar fundo, transparência reduzida, ausência de host e plataformas aplicáveis; justificar N/A quando cabível."
+          "next": "Conferir Full, Balanced e Minimal com o mesmo controle e em ambos os temas. Aceite e medição física pendentes."
         },
         "behavior": {
           "status": "pending",
@@ -2744,11 +2744,11 @@
         },
         "material_roles": {
           "status": "pending",
-          "next": "Auditar material por função, acabamento, profundidade e contraste."
+          "next": "Comparar A/B/C da R64 em botão secundário e slider. Reavaliar as demais apresentações depois da escolha do acabamento."
         },
         "fallback": {
           "status": "pending",
-          "next": "Testar fundo, transparência reduzida, ausência de host e plataformas aplicáveis; justificar N/A quando cabível."
+          "next": "Conferir Full, Balanced e Minimal com o mesmo controle e em ambos os temas. Aceite e medição física pendentes."
         },
         "behavior": {
           "status": "pending",
@@ -5060,11 +5060,11 @@
         },
         "material_roles": {
           "status": "pending",
-          "next": "Auditar material por função, acabamento, profundidade e contraste."
+          "next": "Comparar A/B/C da R64 em botão secundário e slider. Reavaliar as demais apresentações depois da escolha do acabamento."
         },
         "fallback": {
           "status": "pending",
-          "next": "Testar fundo, transparência reduzida, ausência de host e plataformas aplicáveis; justificar N/A quando cabível."
+          "next": "Conferir Full, Balanced e Minimal com o mesmo controle e em ambos os temas. Aceite e medição física pendentes."
         },
         "behavior": {
           "status": "pending",
