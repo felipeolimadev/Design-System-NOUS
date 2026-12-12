@@ -379,3 +379,9 @@ Base 93f4469. Enquanto V00, V01 e V02 aguardam Android, a Biblioteca passa a exi
 ## R67 · V04 · Uma leitura em Precisão
 
 Base 797539b. O dial mantém o disco e as divisões e passa a exibir a única leitura da cena. O ajuste linear mantém estado, passos e nome acessível via colaboração de duas entradas sobre o mesmo valor. A sobrecarga `readingVisible` é opt-in e conserva as assinaturas anteriores. Os botões do dial usam o componente secundário, têm alvo mínimo de 48 dp e podem empilhar. A apresentação de Precisão usa rótulos de cinco pontos e reset textual que fica indisponível no valor inicial. A prova usa estado real em 55, 95, 100 e 50. Passaram 236 testes Python e a geração estática da Reference. A validação visual, teclado e custo ainda pendentes. Changelog organic-v04-single-reading-r67.
+
+## R68 · V01/V02 · Guardar as provas independentes
+
+Base bb4f7b6. Em [48994105620](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48994105620), API 29 e 31 passaram. API 29 executou 20 testes e gerou 15 PNGs de materiais (artefato 16624767621), incluindo fonte 200%. A comparação em tamanho de uso mostrou pouca diferença entre B e a base. C trouxe variação tonal discreta. Nessas APIs, Completa usa fallback, portanto a comparação com Satin procedural e a medição física continuam pendentes.
+
+API 35 registrou o par de falhas já observado nas R17/R20. O cartão excedeu o prazo para foco da janela e a tecla Espaço não mudou o interruptor com foco Compose. O teste agora aguarda a janela antes de injetar Espaço, com a mesma asserção e sem repetir a tecla. A coleta mantém falha no status final e continua os grupos independentes de capturas quando os contratos do dispositivo falham. Não promove maturidade. Changelog organic-v02-independent-evidence-r68.

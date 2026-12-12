@@ -2,7 +2,9 @@
 set -euo pipefail
 # AGP uninstalls library test packages after connectedDebugAndroidTest. Run the
 # actual instrumentation APK directly so files can be retrieved before cleanup.
-bash tools/run-device-contracts.sh
+status=0
+# Keep the contract result while collecting independent platform evidence.
+bash tools/run-device-contracts.sh || status=1
 gradle :designsystem:assembleDebugAndroidTest
 apk="$(find designsystem/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)"
 test -n "$apk"
@@ -14,9 +16,9 @@ target="$(printf '%s\n' "$entry" | sed -n 's/^instrumentation:[^ ]* (target=\([^
 test -n "$runner"
 test -n "$target"
 mkdir -p captures
-adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.VisualFixtureTest "$runner" | tee captures/instrumentation.txt
-grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/instrumentation.txt
-status=0
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.VisualFixtureTest "$runner" |
+  tee captures/instrumentation.txt || status=1
+grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/instrumentation.txt || status=1
 for name in editorial-light editorial-dark; do
   tmp="captures/$name.png.partial"
   # Internal app-private storage works with run-as on debuggable targets.
@@ -31,8 +33,9 @@ for name in editorial-light editorial-dark; do
 done
 # Native M02 comparison stays separate from historical editorial goldens.
 mkdir -p captures/switches
-adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.SwitchVisualFixtureTest "$runner" | tee captures/switches/instrumentation.txt
-grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/switches/instrumentation.txt
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.SwitchVisualFixtureTest "$runner" |
+  tee captures/switches/instrumentation.txt || status=1
+grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/switches/instrumentation.txt || status=1
 for theme in light dark rtl-custom; do
   for id in standalone settings tactile; do
     name="switch-$theme-$id"
@@ -49,8 +52,8 @@ done
 # Compare the real secondary action and slider before choosing a control finish.
 mkdir -p captures/contact
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.ControlFinishStudyTest "$runner" |
-  tee captures/contact/instrumentation.txt
-grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/contact/instrumentation.txt
+  tee captures/contact/instrumentation.txt || status=1
+grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/contact/instrumentation.txt || status=1
 for theme in light dark font200; do
   for finish in current directional satin-full satin-balanced satin-minimal; do
     name="contact-$theme-$finish"

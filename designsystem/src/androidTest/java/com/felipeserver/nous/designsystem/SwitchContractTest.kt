@@ -71,6 +71,11 @@ class SwitchContractTest {
             val node = compose.onNodeWithTag(id).assertIsDisplayed().assertIsOff()
             node.performSemanticsAction(SemanticsActions.RequestFocus) { request -> check(request()) }
             node.assertIsFocused()
+            // A semantics node can own Compose focus before its activity can receive real keys.
+            compose.waitUntil(5_000) {
+                compose.runOnIdle { compose.activity.window.decorView.hasWindowFocus() }
+            }
+            instrumentation.waitForIdleSync()
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_SPACE)
             compose.waitForIdle()
             node.assertIsOn().assertIsFocused()
