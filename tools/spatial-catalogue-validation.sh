@@ -176,6 +176,26 @@ if [[ "$scope" == full || "$scope" == states ]]; then
       fi
     done
   done
+  adb shell am force-stop "$pkg"
+  mkdir -p captures/rotation
+  adb shell am instrument -w -r -e class "$pkg.LibraryRotationTest" "$runner" 2>&1 |
+    tee captures/rotation/instrumentation.txt || status=1
+  if ! grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/rotation/instrumentation.txt; then
+    status=1
+  fi
+  for name in portrait-before landscape-detail portrait-return; do
+    for extension in png txt; do
+      file="captures/rotation/$name.$extension"
+      if adb exec-out run-as "$pkg" cat "files/rotation-review/$name.$extension" > "$file.partial" 2>"$file.stderr" &&
+          python3 -c 'import sys; from pathlib import Path; b=Path(sys.argv[1]).read_bytes(); sys.exit(not b.startswith(b"\x89PNG\r\n\x1a\n" if sys.argv[2]=="png" else b"orientation="))' "$file.partial" "$extension"; then
+        mv "$file.partial" "$file"
+      else
+        echo "::error::Missing or invalid rotation evidence: $name.$extension"
+        rm -f "$file.partial"
+        status=1
+      fi
+    done
+  done
   for name in light-library light-switch dark-library dark-switch; do
     file="captures/library/$name.png"
     if adb exec-out run-as "$pkg" cat "files/library-review/$name.png" > "$file.partial" 2> "$file.stderr" &&

@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-s1-rotation-contract-r41] [experiment/organic-spatial] **Melhorias:** Verifica mudança real de orientação durante o detalhe e contrato instalado de launcher único e rotas explícitas.
 - [organic-s1-matrix-isolation-r40] [experiment/organic-spatial] **Correções:** Isola configuração de paisagem e estabiliza a activity e o teclado antes da prova de layout.
 - [organic-w3-system-motion-access-r39] [experiment/organic-spatial] **Melhorias:** Respeita redução de movimento do navegador nas demonstrações Compose e anuncia o estado do laboratório G32 sem duplicar controles.
 - [organic-s1-adaptive-settle-r38] [experiment/organic-spatial] **Correções:** Preserva espaço para busca em altura curta e estabiliza teclado, rotação e configuração real antes dos testes adaptativos.

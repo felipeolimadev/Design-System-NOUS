@@ -6,7 +6,7 @@
 
 > **G00 · R22 — REVALIDATED.** Matriz 48909924960 em d697bf8 verde nas APIs 29/31/35; comparação de goldens e instrumentação passaram. Sem afirmar causa raiz isolada. Preservar gates e acabamento.
 
-> **W3 · R39 — CANDIDATE.** Auditoria Chromium confirma Space no G32, AX apresenta botões sem checked; live region somente leitura e preferência real de movimento; nova CI pendente, leitor de tela humano não certificado.
+> **W3 · R39 — FUNCTIONAL REVIEW.** CI 48920604072 verde (Space, live region e preferência dinâmica), leitor de tela humano não certificado. Auditoria Chromium confirma Space no G32, AX apresenta botões sem checked; live region somente leitura e preferência real de movimento; nova CI pendente, leitor de tela humano não certificado.
 
 > **W3 · R37 — FUNCTIONAL REVIEW.** CI 48919291314 verde com zoom nativo e oito capturas; leitor de tela/teclado Compose ainda pendentes. QA com zoom nativo de aba Chromium 200%, reflow e foco nos dois temas; CI pendente.
 
@@ -23,6 +23,8 @@
 > **W1/W2 · R23 — CANDIDATE.** Quatro destinos primários, início editorial, catálogo de 37 destinos e fichas funcionais derivadas do contrato; preservadas rotas legadas, maturidade e runtime. Validação Chromium, revisão visual, controles G32 especializados e W3 pendentes.
 
 > **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
+
+> **S1/S2 · R41 — CANDIDATE.** Auditoria de intents/manifestos e teste real de orientação durante detalhe; gate de launcher único e rotas explícitas. CI pendente; launcher ainda legado.
 
 > **S1/S2 · R40 — CANDIDATE.** R38 4/7, falhas IME 320 e orientação. Display largo natural por último, aguarda configuração da activity, fecha IME pelo controlador. CI pendente; não equivale a rotação durante uso.
 
