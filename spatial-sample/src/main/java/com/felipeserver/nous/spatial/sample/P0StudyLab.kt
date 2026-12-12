@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.CornerRadius
@@ -352,9 +353,15 @@ private fun LivingSelectionStudy(variant: Int) {
                                             null, Modifier.fillMaxSize(), tint = NousColors.Olive)
                                     }
                                     Spacer(Modifier.width(4.dp))
-                                    // Record static glyphs independently of the face below them.
-                                    Text(label, Modifier.graphicsLayer(), color = NousColors.Ink,
-                                        style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                    // Rasterize only the label into a local layer. Selection and
+                                    // contact repaint the face below it without blending onto glyphs.
+                                    Text(
+                                        label,
+                                        Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen),
+                                        color = NousColors.Ink,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    )
                                     // Reserve the same optical space after the text as before it.
                                     // The check belongs to the selected cell, not to the label's center.
                                     Spacer(Modifier.width(4.dp))

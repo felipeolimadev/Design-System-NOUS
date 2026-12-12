@@ -453,3 +453,10 @@ Base 951acfc. O disco continua no trilho M02 de 54 × 32 dp, com diâmetro de 26
 ## R83 · V05 · Símbolos dos destinos do Sample
 
 Base 0ced6df. Biblioteca usa livro aberto, Exemplos usa composição de páginas e Laboratório usa um instrumento. Ajustes preserva o símbolo de controles. As novas formas reutilizam o grid 24 × 24 e o traço 1,8 do conjunto NOUS. As legendas e a seleção acessível permanecem. O guard estático audita limites e identidade de cada glifo, incluindo a seta de R77. Falta reconhecer as três formas em uso nas capturas do Android, em claro/escuro e escala ampliada. Changelog organic-v05-destination-symbols-r83.
+
+
+## R84 · V01 · Composição local das legendas
+
+A [R80](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49013335543) executou a instrumentação nas APIs 29 e 35, mas falhou nas comparações RGB exatas. Inspeção do artefato 16633043976 (API 29): Lidos difere em 189 pixels, exclusivamente nos glifos, com máximo de 2/255 por canal. Os deltas são idênticos nas fases early, middle e settled de A, B e C. Pressão e cancelamento de A foram confinados à face e voltaram ao repouso exato. B e C passaram a apresentar deltas distintos sob pressão. A auditoria de interrupção completa tem 14 fases e duas diferenças, ambas em Lidos durante forward; todos os retornos ficam exatos. Nenhuma tolerância foi alterada.
+
+A camada do tamanho da legenda usa composição isolada. O texto continua nativo, mede e fornece semântica como antes. A mossa e o indicador mantêm suas próprias camadas. Validar se a composição resolve o delta nos dois backends Android, comparar nitidez em ambas as paletas e medir custo antes de considerar a técnica em um componente compartilhado.
