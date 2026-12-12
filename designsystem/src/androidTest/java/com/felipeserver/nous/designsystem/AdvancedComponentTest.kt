@@ -102,7 +102,6 @@ class AdvancedComponentTest {
         // Only the header is actionable; the chevron is decorative.
         compose.onAllNodes(hasClickAction(), useUnmergedTree = true).assertCountEquals(1)
         originalTouchMode = compose.prepareKeyboardWindow(instrumentation)
-        compose.awaitKeyboardMode()
         heading.performSemanticsAction(SemanticsActions.RequestFocus) { request -> check(request()) }
         heading.assertIsFocused()
         compose.awaitKeyboardMode()

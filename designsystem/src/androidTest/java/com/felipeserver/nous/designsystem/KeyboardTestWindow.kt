@@ -1,6 +1,7 @@
 package com.felipeserver.nous.designsystem
 
 import android.app.Instrumentation
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -13,7 +14,8 @@ internal fun AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, Com
     .prepareKeyboardWindow(instrumentation: Instrumentation): Boolean {
     waitUntil(5_000) { runOnIdle { activity.window.decorView.hasWindowFocus() } }
     val wasInTouchMode = runOnIdle { activity.window.decorView.isInTouchMode }
-    instrumentation.setInTouchMode(false)
+    instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_TAB)
+    awaitKeyboardMode()
     return wasInTouchMode
 }
 

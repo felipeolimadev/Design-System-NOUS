@@ -505,3 +505,10 @@ Na captura do Laboratório da R79, todos os campos tinham borda de alto contrast
 ## R93 · V05 · Preservar o nome da ficha ao rolar
 
 A barra exibe o nome da ficha sozinho quando a abertura editorial sai da área visível. O limite usa a altura medida do título e o recuo da página, acompanhando fonte e largura. Nesse ponto o cabeçalho editorial deixa de ser anunciado e a barra assume a semântica de cabeçalho. A rolagem continua dentro do mesmo estado salvo. O teste G30 sobe, desce e sobe a 200%, exige o nome uma única vez na árvore e recolhe a nova captura escura.
+
+
+## R94 · V01 · Diagnóstico do display e entrada de teclado
+
+Na [R90](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49015108056), artefato 16634556079 API35, o display nativo e o recorte do Compose repetem os mesmos 213 pixels diferentes, limite de 3/255 e caixa [108,52,192,76] no glifo. O retângulo do display permanece 392,1003,296,126 nas quatro fases. Após cancelar, os dois métodos retornam ao repouso exato. A diferença está no quadro renderizado no emulador. Sua causa e os gates exatos permanecem em aberto.
+
+Na [R87](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014767122), API31, a troca programática de modo não se refletiu na janela, e ambos os testes pararam antes de pressionar Enter ou Espaço. API35 encontrou HTTP 429 no Maven antes da instrumentação. Nesta revisão, aguardar a janela em foco e então emitir Tab nativo. Só pedir foco quando a janela estiver em modo de teclado. Manter Enter/Espaço nativos e checar ações únicas.

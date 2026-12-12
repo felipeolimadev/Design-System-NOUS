@@ -65,7 +65,6 @@ class SwitchContractTest {
             }
         }
         originalTouchMode = compose.prepareKeyboardWindow(instrumentation)
-        compose.awaitKeyboardMode()
         ids.forEachIndexed { i, id ->
             val node = compose.onNodeWithTag(id).assertIsDisplayed().assertIsOff()
             node.performSemanticsAction(SemanticsActions.RequestFocus) { request -> check(request()) }

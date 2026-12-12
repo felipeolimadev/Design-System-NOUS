@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v01-native-tab-window-r94] [experiment/organic-spatial] **Correções:** Aguarda foco de janela antes de Tab e registra a comparação entre renderização nativa e recorte Compose.
 - [organic-v05-detail-condensed-title-r93] [experiment/organic-spatial] **Melhorias:** Transfere o nome da ficha para a barra quando o título editorial sai da tela.
 - [organic-v03-select-recess-menu-origin-r92] [experiment/organic-spatial] **Melhorias:** Dá um plano próprio ao campo Select e acrescenta folga de origem e tratamento de Escape ao menu.
 - [organic-v07-control-reference-r91] [experiment/organic-spatial] **Documentação:** Atualiza as fichas G30 e G32 com as provas e o comportamento atual dos controles.
