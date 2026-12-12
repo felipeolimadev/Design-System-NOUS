@@ -310,6 +310,17 @@ if [[ "$scope" == full || "$scope" == accessibility ]]; then
       fi
     done
   done
+  for phase in before requested ready restored; do
+    file="captures/library-ax/service-$phase.txt"
+    if adb exec-out run-as "$pkg" cat "files/library-ax-review/service-$phase.txt" > "$file.partial" 2>"$file.stderr" &&
+        grep -q '^package=' "$file.partial"; then
+      mv "$file.partial" "$file"
+    else
+      rm -f "$file.partial"
+      echo "::error::Missing native accessibility session evidence: $phase"
+      status=1
+    fi
+  done
   python3 tools/library_adaptive_review.py "$runner" || status=1
 fi
 exit "$status"

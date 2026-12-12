@@ -1,6 +1,9 @@
 package com.felipeserver.nous.spatial.sample
 
 import android.graphics.Bitmap
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.Context
+import android.view.accessibility.AccessibilityManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -99,7 +102,42 @@ class LibraryAccessibilityTest {
         finally { bitmap.recycle() }
     }
 
+    private fun serviceSnapshot(stage: String) {
+        val manager = instrumentation.targetContext.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        val info = automation.serviceInfo
+        File(out, "service-$stage.txt").writeText(
+            "package=$pkg\nflags=${info.flags}\ncapabilities=${info.capabilities}\n" +
+                "accessibilityEnabled=${manager.isEnabled}\ntouchExplorationEnabled=${manager.isTouchExplorationEnabled}\n")
+    }
+
     @Test fun nativeAccessibilityActionsExposeAndChangeActualState() {
+        val manager = instrumentation.targetContext.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        val info = automation.serviceInfo
+        val originalFlags = info.flags
+        serviceSnapshot("before")
+        try {
+            // Compose can refuse accessibility focus while touch exploration
+            // is off, even when ACTION_ACCESSIBILITY_FOCUS is advertised.
+            // Request the mode from the existing automation session only.
+            info.flags = originalFlags or AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE or
+                AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+            automation.serviceInfo = info
+            serviceSnapshot("requested")
+            await("touch exploration enabled by automation session") {
+                manager.isEnabled && manager.isTouchExplorationEnabled
+            }
+            serviceSnapshot("ready")
+            exerciseJourney()
+        } finally {
+            val restore = automation.serviceInfo
+            restore.flags = originalFlags
+            automation.serviceInfo = restore
+            await("automation service flags restored") { automation.serviceInfo.flags == originalFlags }
+            serviceSnapshot("restored")
+        }
+    }
+
+    private fun exerciseJourney() {
         ActivityScenario.launch(LibraryActivity::class.java).use {
             try {
                 await("library window focused") {

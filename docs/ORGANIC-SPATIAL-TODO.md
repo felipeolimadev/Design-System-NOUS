@@ -28,7 +28,9 @@
 
 > **S3 · R51 — CANDIDATE.** Instalação real sem -r e prova de interrupção Home/retorno, launcher legado confirmado pelo package manager. CI pendente.
 
-> **S3 · R50 — CANDIDATE.** Ações e foco do provedor nativo de acessibilidade, quatro PNGs/árvores exigidos. CI pendente; TalkBack humano separado.
+> **S3 · R52 — CANDIDATE.** R50 matriz 7/7, foco AX recusado na primeira ação. Solicita exploração por toque na sessão temporária, exige configuração efetiva e restaura flags; nova CI necessária.
+
+> **S3 · R50 — HISTÓRICO.** Ações e foco do provedor nativo de acessibilidade, quatro PNGs/árvores exigidos. CI pendente; TalkBack humano separado.
 
 > **S1/S2 · R49 — FUNCTIONAL REVIEW.** CI 48926838408 verde, G02 claro/escuro, G30 revalidado; ganho de startup não medido. Leitura do TSV legado fora da abertura e somente sob demanda, loading/erro/retorno; teste real e duas capturas pendentes.
 
