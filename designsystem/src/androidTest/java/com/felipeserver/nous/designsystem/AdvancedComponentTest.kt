@@ -101,15 +101,11 @@ class AdvancedComponentTest {
         check(layouts.single().lineCount > 1)
         // Only the header is actionable; the chevron is decorative.
         compose.onAllNodes(hasClickAction(), useUnmergedTree = true).assertCountEquals(1)
-        originalTouchMode = compose.runOnIdle { compose.activity.window.decorView.isInTouchMode }
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_TAB)
-        instrumentation.waitForIdleSync()
+        originalTouchMode = compose.prepareKeyboardWindow(instrumentation)
+        compose.awaitKeyboardMode()
         heading.performSemanticsAction(SemanticsActions.RequestFocus) { request -> check(request()) }
         heading.assertIsFocused()
-        compose.waitUntil(5_000) {
-            compose.runOnIdle { compose.activity.window.decorView.hasWindowFocus() }
-        }
-        instrumentation.waitForIdleSync()
+        compose.awaitKeyboardMode()
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
         compose.waitForIdle()
         compose.runOnIdle {

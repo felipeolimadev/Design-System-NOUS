@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v01-native-keyboard-focus-r87] [experiment/organic-spatial] **Correções:** Prepara o modo de teclado antes da prova nativa do cartão e das três apresentações do interruptor.
 - [organic-v06-material-route-proof-r86] [experiment/organic-spatial] **Correções:** Verifica os destinos acessíveis da jornada real do Laboratório após a troca do título histórico pelo editorial.
 - [organic-v02-instrument-border-r85] [experiment/organic-spatial] **Experimento:** Ajusta a espessura do contorno nas duas peças do estudo de acabamento e mantém as cores e os caminhos de qualidade.
 - [organic-v01-segment-glyph-layer-r84] [experiment/organic-spatial] **Experimento:** Isola a composição das legendas do seletor de estudos e registra a diferença de rasterização residual da revisão Android.
