@@ -62,8 +62,8 @@ class LibrarySliderTest {
         ui.waitForIdle()
     }
 
-    private fun capture(name: String) {
-        ui.onNodeWithTag("library-specimen").performScrollTo()
+    private fun capture(name: String, scrollToSpecimen: Boolean = true) {
+        if (scrollToSpecimen) ui.onNodeWithTag("library-specimen").performScrollTo()
         ui.waitForIdle()
         SystemClock.sleep(450)
         val bitmap = ui.onNodeWithTag("sample-library-root").captureToImage().asAndroidBitmap()
@@ -119,5 +119,25 @@ class LibrarySliderTest {
         assertPrecisionContract()
         selectVariant("Precisão", "Simples")
         assertValues(60f)
+
+        ui.onNodeWithTag("library-settings").performClick()
+        select("Escala", "200%")
+        ui.onNodeWithText("Concluir", substring = false).performScrollTo().performClick()
+        val detail = ui.onNodeWithTag("library-detail-G30")
+        val toolbar = ui.onNodeWithTag("library-toolbar-title")
+        fun scrollTitle(amount: Float) {
+            detail.performSemanticsAction(SemanticsActions.ScrollBy) { check(it(0f, amount)) }
+            ui.waitForIdle()
+        }
+        scrollTitle(-2000f)
+        toolbar.assertTextContains("Componentes")
+        ui.onAllNodes(hasText("Controles deslizantes", substring = false)).assertCountEquals(1)
+        scrollTitle(2000f)
+        toolbar.assertIsDisplayed().assertTextContains("Controles deslizantes")
+        ui.onAllNodes(hasText("Controles deslizantes", substring = false)).assertCountEquals(1)
+        capture("dark-title-condensed", scrollToSpecimen = false)
+        scrollTitle(-2000f)
+        toolbar.assertTextContains("Componentes")
+        ui.onAllNodes(hasText("Controles deslizantes", substring = false)).assertCountEquals(1)
     }
 }

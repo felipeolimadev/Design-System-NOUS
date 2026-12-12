@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,9 +42,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -246,6 +249,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     val scope = rememberCoroutineScope()
     fun updateQuery(value: String) { query = value; scope.launch { listState.scrollToItem(0) } }
     val selected = catalogue.entries.firstOrNull { destination == "library" && it.id == detailId }
+    var condensedDetail by remember(selected?.id) { mutableStateOf(false) }
     val activeScene = sceneId.takeIf { destination == "examples" }
     val activeLab = labId.takeIf { destination == "lab" }
     val destinations = listOf(
@@ -392,8 +396,20 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (atDestinationDetail) NousButton(::backWithinDestination,
                                 style = NousButtonStyle.Text) { Text("Voltar") }
-                            Text(if (selected != null) "Componentes" else if (activeScene != null) "Exemplos" else if (activeLab != null) "Laboratório" else if (destination == "library" && compactHeight) "Biblioteca" else "NOUS", Modifier.weight(1f),
-                                color = NousColors.Ink, style = MaterialTheme.typography.titleMedium)
+                            val detailInToolbar = selected != null && condensedDetail
+                            val toolbarTitle = when {
+                                detailInToolbar -> checkNotNull(selected).name
+                                selected != null -> "Componentes"
+                                activeScene != null -> "Exemplos"
+                                activeLab != null -> "Laboratório"
+                                destination == "library" && compactHeight -> "Biblioteca"
+                                else -> "NOUS"
+                            }
+                            Text(toolbarTitle,
+                                Modifier.weight(1f).testTag("library-toolbar-title")
+                                    .then(if (detailInToolbar) Modifier.semantics { heading() } else Modifier),
+                                color = NousColors.Ink, style = MaterialTheme.typography.titleMedium,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
                             NousIconButton(NousSymbols.Adjust, "Tema e acessibilidade", { settings = true }, Modifier.testTag("library-settings"))
                         }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -404,7 +420,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                                             val fallback = LibraryDetailState(selected.example)
                                             fun current() = detailStates[selected.id]
                                                 ?.takeIf { it.variant in selected.variants } ?: fallback
-                                            LibraryDetail(selected, margin, current()) { update ->
+                                            LibraryDetail(selected, margin, current(),
+                                                onCondensedTitle = { condensedDetail = it }) { update ->
                                                 detailStates[selected.id] = current().update()
                                             }
                                         }
@@ -499,7 +516,8 @@ private fun snapSlider(value: Float, max: Float, steps: Int, variant: String): F
 
 @Composable
 private fun LibraryDetail(entry: LibraryEntry,
-    margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
+    margin: androidx.compose.ui.unit.Dp, state: LibraryDetailState,
+    onCondensedTitle: (Boolean) -> Unit, onChange: (LibraryDetailState.() -> LibraryDetailState) -> Unit) {
     val variant = state.variant
     val initial = LibraryVariantState()
     val current = state.editors[variant] ?: initial
@@ -514,9 +532,19 @@ private fun LibraryDetail(entry: LibraryEntry,
     val liveSlider = entry.id == "G30"
     val liveDivider = entry.id == "G25"
     val variants = entry.variants
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("library-detail-" + entry.id),
+    val scroll = rememberScrollState()
+    val titleInset = with(LocalDensity.current) { margin.roundToPx() }
+    var titleHeight by remember { mutableIntStateOf(0) }
+    val condensed by remember(scroll, titleInset) {
+        derivedStateOf { titleHeight > 0 && scroll.value >= titleHeight + titleInset }
+    }
+    LaunchedEffect(condensed) { onCondensedTitle(condensed) }
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(margin).testTag("library-detail-" + entry.id),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(entry.name, style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
+        Text(entry.name,
+            Modifier.onSizeChanged { titleHeight = it.height }
+                .then(if (condensed) Modifier.clearAndSetSemantics { } else Modifier.semantics { heading() }),
+            style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
         Text(entry.purpose, style = MaterialTheme.typography.bodyLarge, color = NousColors.Secondary)
         Column(Modifier.fillMaxWidth().background(NousColors.Surface, NousShapes.card).padding(16.dp).testTag("library-specimen"),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {

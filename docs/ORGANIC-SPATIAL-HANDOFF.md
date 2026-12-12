@@ -500,3 +500,8 @@ A [R85](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/490143
 ## R92 · V03 · Distinguir o campo de uma ação
 
 Na captura do Laboratório da R79, todos os campos tinham borda de alto contraste e o mesmo peso. O seletor compartilhado passa a usar o plano opaco rebaixado, rótulo secundário e valor em tinta. Mantém a seta, o papel de botão, o estado desabilitado e o foco do mecanismo compartilhado. O menu acrescenta folga de 4 dp, com a janela reutilizando o cálculo de limites, rolagem e orientação da biblioteca Compose. Escape no conteúdo solicita o mesmo fechamento usado por Voltar. A ficha G27 da Reference acompanha e preserva o exemplo runtime. Verificar em claro/escuro, 200%, RTL e entrada de teclado nativa antes de fechar V03.
+
+
+## R93 · V05 · Preservar o nome da ficha ao rolar
+
+A barra exibe o nome da ficha sozinho quando a abertura editorial sai da área visível. O limite usa a altura medida do título e o recuo da página, acompanhando fonte e largura. Nesse ponto o cabeçalho editorial deixa de ser anunciado e a barra assume a semântica de cabeçalho. A rolagem continua dentro do mesmo estado salvo. O teste G30 sobe, desce e sobe a 200%, exige o nome uma única vez na árvore e recolhe a nova captura escura.
