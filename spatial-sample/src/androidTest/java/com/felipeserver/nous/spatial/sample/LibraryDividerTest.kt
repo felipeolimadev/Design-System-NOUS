@@ -26,8 +26,9 @@ class LibraryDividerTest {
     @get:Rule val ui = createAndroidComposeRule<LibraryActivity>()
 
     private val density get() = ui.activity.resources.displayMetrics.density
+    private val requestedDensity get() = InstrumentationRegistry.getArguments().getString("dividerDensity")
     private val out get() = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
-        "divider-review").apply { mkdirs() }
+        if (requestedDensity == "1.0") "divider-review-1x" else "divider-review").apply { mkdirs() }
 
     private fun verifyNode(tag: String, vertical: Boolean = false): SemanticsNodeInteraction {
         val item = ui.onNodeWithTag(tag).assertIsDisplayed()
@@ -87,6 +88,7 @@ class LibraryDividerTest {
         finally { bitmap.recycle() }
     }
     @Test fun dividerPixelGeometryDirectionThemesAndReset() {
+        requestedDensity?.let { assertEquals("Actual display density", it.toFloat(), density, .001f) }
         settings("Claro", false)
         ui.onNode(hasSetTextAction()).performTextReplacement("NousDivider")
         ui.onNodeWithTag("library-entry-G25").assertIsDisplayed().performClick()

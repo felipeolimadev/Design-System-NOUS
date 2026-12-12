@@ -308,6 +308,8 @@ if [[ "$scope" == full || "$scope" == instruments ]]; then
       ! grep -Eq '^density=[0-9]+(\.[0-9]+)?$' captures/library-divider/density.txt; then
     status=1
   fi
+  # Separate mdpi proof; keep the default-density images and restore AVD settings.
+  python3 tools/library_divider_density_review.py "$runner" || status=1
 fi
 if [[ "$scope" == full || "$scope" == accessibility ]]; then
   adb shell am force-stop "$pkg"
