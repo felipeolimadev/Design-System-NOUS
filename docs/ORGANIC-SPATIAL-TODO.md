@@ -4,6 +4,8 @@
 
 > **G00 · R22 — REVALIDATED.** Matriz 48909924960 em d697bf8 verde nas APIs 29/31/35; comparação de goldens e instrumentação passaram. Sem afirmar causa raiz isolada. Preservar gates e acabamento.
 
+> **W3 · R30 — CANDIDATE.** Shell de runtime diferencia falha, timeout e carregamento; retry acessível e teste de recuperação real. Validação do novo Wasm pendente.
+
 > **W3 · R25 — CANDIDATE.** Chromium estático e CI 48913365698 com Wasm e shaders passaram nas cinco larguras. Regressão Chromium da navegação funcional em cinco larguras, foco modal, aliases, histórico, último item e overflow. Ver handoff R25. Runtime, zoom real, leitor, revisão visual e publicação ainda pendentes.
 
 > **W2 · R27 — CANDIDATE.** Editor G32 real no runtime Compose, com controles independentes, RTL, movimento, persistência e reset; gate de cliques reais e capturas pendente da CI. R27 falhou na resolução de KMP 2.4.21 antes de compilar.

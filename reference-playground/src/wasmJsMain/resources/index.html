@@ -1,1 +1,56 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOUS · Compose</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f4f1e9}html[data-theme=dark]{background:#20231e;color:#f0ebdd}#app{position:absolute;inset:0}#fallback{position:absolute;inset:0;display:grid;place-items:center;padding:18px;font:14px system-ui;z-index:2;background:inherit;pointer-events:none}</style></head><body><div id="app"></div><div id="fallback" role="status">Carregando componente Compose…</div><script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get("theme")==="dark"?"dark":"light";(()=>{const original=navigator.languages||[],valid=original.flatMap(x=>{try{return [Intl.getCanonicalLocales(x)[0]]}catch{return []}}).filter(Boolean);if(valid.length!==original.length||!valid.length){const languages=valid.length?valid:[document.documentElement.lang||"pt-BR"];Object.defineProperty(navigator,"languages",{get:()=>languages});Object.defineProperty(navigator,"language",{get:()=>languages[0]})}})();</script><script src="nous-playground.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOUS · Compose</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+html{background:#f4f1e9;color:#20231e}
+html[data-theme=dark]{background:#20231e;color:#f0ebdd}
+body{background:inherit;color:inherit}
+#app{position:absolute;inset:0}
+#fallback{position:absolute;inset:0;display:grid;place-items:center;padding:18px;box-sizing:border-box;z-index:2;background:inherit;font:1rem/1.5 system-ui;text-align:center;pointer-events:none}
+#fallback[data-state=failed]{pointer-events:auto;overflow:auto}
+#fallback-content{max-width:32rem;margin:auto}
+#fallback p{margin:0 0 12px}
+#fallback button{min-height:48px;max-width:100%;padding:8px 16px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:12px;font:inherit;cursor:pointer}
+#fallback button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fallback" data-state="loading">
+ <div id="fallback-content">
+  <p id="fallback-status" role="status" aria-live="polite">Carregando componente Compose…</p>
+  <button id="fallback-retry" type="button" hidden>Tentar novamente</button>
+ </div>
+</div>
+<script>
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get("theme")==="dark"?"dark":"light";(()=>{const original=navigator.languages||[],valid=original.flatMap(x=>{try{return [Intl.getCanonicalLocales(x)[0]]}catch{return []}}).filter(Boolean);if(valid.length!==original.length||!valid.length){const languages=valid.length?valid:[document.documentElement.lang||"pt-BR"];Object.defineProperty(navigator,"languages",{get:()=>languages});Object.defineProperty(navigator,"language",{get:()=>languages[0]})}})();
+(()=>{
+ const fallback=document.getElementById("fallback");
+ const status=document.getElementById("fallback-status");
+ const retry=document.getElementById("fallback-retry");
+ const fail=()=>{
+   if(!fallback.isConnected||fallback.dataset.state==="failed")return;
+   fallback.dataset.state="failed";
+   status.textContent="Não foi possível iniciar a demonstração Compose. Você pode tentar novamente. A documentação continua disponível.";
+   retry.hidden=false;
+ };
+ const deadline=setTimeout(fail,30000);
+ const observer=new MutationObserver(()=>{
+   if(!fallback.isConnected){clearTimeout(deadline);observer.disconnect()}
+ });
+ observer.observe(document.body,{childList:true});
+ window.addEventListener("error",event=>{
+   if(event.target?.id==="nous-runtime-script"||event instanceof ErrorEvent)fail();
+ },true);
+ window.addEventListener("unhandledrejection",fail);
+ retry.addEventListener("click",()=>location.reload());
+})();
+</script>
+<script id="nous-runtime-script" src="nous-playground.js"></script>
+</body>
+</html>
