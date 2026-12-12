@@ -1,5 +1,7 @@
 # Component contribution guide
 
+**R61 · Antes de abrir uma nova API**, aplicar [o acabamento](NOUS-ACABAMENTO.md) e localizar a ficha em [NOUS-M3](NOUS-M3.md). Demonstrar o problema na tela real, listar o comportamento compartilhado e testar no componente e na composição. Incluir máscara de toque, foco, fallback, interrupção e custo na revisão conforme aplicabilidade. Para mudanças visuais produzir candidato isolado. Registrar aceite humano pendente e prosseguir com as demais entregas autorizadas.
+
 > **Regra vigente para a escolha de componentes.** Aplicar [NOUS-M3](NOUS-M3.md) antes das regras gerais abaixo. Uma necessidade reutilizável fora dos 37 destinos começa como composição. Exigir evidência e aprovação antes de adicionar uma exceção pública.
 
 > **Escopo vigente (2026-12-11):** [Design System First](DESIGN-SYSTEM-FIRST.md). Desenvolver biblioteca e fixtures neutras antes do redesign de aplicativos. Referências a telas e refinamentos de Hub/Orbit/Folio/Lens abaixo são histórico de estudos e regressões; não executar trabalho específico de produto até P8-01 e nova autorização do proprietário.

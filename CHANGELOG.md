@@ -208,3 +208,4 @@
 - [motion-language-v1] [experiment/organic-spatial] **Design:** Diretrizes de movimento do NOUS para os componentes, Sample e Reference, com estudos de curvas, molas, iluminação e critérios para movimentos interrompidos e reduzidos.
 - [sample-live-only-r59] [experiment/organic-spatial] **Design:** O Spatial Sample abre diretamente na nova Biblioteca com Divisores, Menus, Controles deslizantes e Interruptores. Removidas as telas antigas, a gravação contínua e as fichas sem demonstração própria do aplicativo distribuído.
 - [review-kotlin-roots-r60] [experiment/organic-spatial] **Correções:** Registro das fontes Kotlin do catálogo histórico na revisão isolada do emulador. O APK distribuído permanece com a nova Biblioteca.
+- [organic-finish-r61] [experiment/organic-spatial] **Design:** Atualiza o guia de execução e o plano da Biblioteca com critérios de relevo, texturas, shaders, animações, acessibilidade e validação. Esta rodada altera apenas a documentação.

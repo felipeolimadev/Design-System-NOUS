@@ -1,5 +1,25 @@
 # NOUS Organic Spatial — TODO mestre do redesign
 
+## Fila ativa · R61 · 12/12/2026
+
+A ordem abaixo substitui filas anteriores conflitantes. Ler [o guia](../NOUS-Guia-GPT-Sol.md), [receitas V01–V05 e critérios](NOUS-ACABAMENTO.md), [Sample](SPATIAL-SAMPLE.md) e a ficha [G](NOUS-M3.md) da rodada. Estado inicial de planejamento. Ao retomar, atualizar esta tabela com o SHA da prova ou pendência. Uma linha pode exigir várias rodadas coerentes.
+
+| ID | Estado | Entrega observável e dependência |
+|---|---|---|
+| V00 | PENDING | Verificar o resultado mais recente da jornada limpa. Em [48982259580](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48982259580) instalação e resolução passaram, am start falhou no gravador. Capturar stdout, stderr, logcat e activity visível. Conferir pacote, perfil e intent. Provar partida pelo launcher, percurso completo e vídeo decodificável. Não mascarar falha com lançamento direto ou reativação do legado. Avançar V01 durante espera |
+| V01 | PENDING | Contato sem retângulos em switch, estudo de segmentos, G07 e navegação. Provar margem clicável, cancelamento, foco e disabled. Regressão M02 |
+| V02 | PENDING | Comparativo controlado de luz, encaixe e grão em botão e slider. Caminhos Full/Balanced/Minimal e opaco. Definir base interna reutilizável |
+| V03 | PENDING | Ações, segmentos, seletor, reset e menu. Demonstrar hierarquia e foco nos editores reais |
+| V04 | PENDING | Interruptor, slider, faixa e precisão. Verificar valor, movimento interrompido e estados com teclado |
+| V05 | PENDING | Busca, navegação adaptativa, divisores e Biblioteca. Retorno ao item após rolagem, busca e troca de destino |
+| V06 | PENDING | Implementar S1–S3 em SPATIAL-SAMPLE, atualizar Exemplos e Laboratório. Completar jornada, texto grande, RTL e redução. Provar a identidade comum entre as três cenas |
+| V07 | PENDING | Comparar cenas e desempenho, corrigir regressões. Consolidar Material, movimento, Figma e Reference W1–W3 no escopo alterado. Atualizações de cada componente continuam obrigatórias na própria rodada |
+| V08 | PENDING | Completar lacunas G01–G37 pela sequência NOUS-M3. Expor só editores reais. Auditar cobertura e compatibilidade. Registrar aceites externos pendentes sem tocar nos consumidores |
+
+**Passagem para V08.** Antes de multiplicar o padrão, exigir implementação funcional dos caminhos V01–V06, inspeção de claro/escuro e ausência de regressão crítica conhecida na peça reutilizada. Se uma dependência externa impedir a prova, trabalhar em testes, contratos, acessibilidade, documentação e migrações independentes. Manter bloqueio localizado e candidato isolado.
+
+## Registros anteriores e demais obrigações compatíveis
+
 > **R60** — Sample 163.1 publicado. Sete casos da nova interface verdes na API 35 (48981497115). Revalidar o catálogo isolado após correção de descoberta Kotlin. Nenhuma promoção visual.
 > **Sample · decisão de 12/12/2026 (R59).** A nova Biblioteca é a única entrada do APK distribuído. Exibir apenas fichas com demonstrações próprias, incluindo novas famílias à medida que o editor real estiver pronto. A gravação contínua, os estudos de apps e os exemplos legados ficam fora dessa interface e do APK normal. Essa decisão substitui as rotas históricas descritas abaixo. Manter as provas antigas em build isolada de revisão.
 

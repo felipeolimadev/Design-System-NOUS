@@ -1,10 +1,6 @@
 # NOUS · Catálogo essencial e direção de arte
 
-> **Sample · decisão de 12/12/2026 (R59).** A nova Biblioteca é a única entrada do APK distribuído. Exibir apenas fichas com demonstrações próprias, incluindo novas famílias à medida que o editor real estiver pronto. A gravação contínua, os estudos de apps e os exemplos legados ficam fora dessa interface e do APK normal. Essa decisão substitui as rotas históricas descritas abaixo. Manter as provas antigas em build isolada de revisão.
-
-**Decisão de escopo de 11/12/2026 · experiment/organic-spatial · base auditada [5b496c4](https://github.com/felipeolimadev/Design-System-NOUS/commit/5b496c44a73620954aa83919ed82d4283ab2801c)**
-
-Este plano rege a seleção de componentes, as fichas de desenho e a fila depois da R19. Substitui nessa matéria as missões e o prompt antigos do [guia](../NOUS-Guia-GPT-Sol.md). Permanecem a filosofia, o processo, os critérios de qualidade, a disciplina de evidências e a [biblioteca antes dos aplicativos](DESIGN-SYSTEM-FIRST.md). Tudo abaixo é alvo de trabalho salvo quando indicado como evidência. O plano não aprova novos visuais.
+**R61 · 12/12/2026.** O índice Material/Compose organiza funções. O desenho segue a [direção NOUS](NOUS-ACABAMENTO.md). Usar sempre a ficha, sua linha de movimento e a receita visual correspondente. Para a ordem vale a [fila V](ORGANIC-SPATIAL-TODO.md). O [guia](../NOUS-Guia-GPT-Sol.md) rege execução, evidência e entrega. Textos de levantamento registram a base de 11/12. Conferir o código atual antes de implementar.
 
 ## Escopo verificável
 
@@ -24,24 +20,19 @@ Use como índice de funções os [36 cartões do Material 3](https://m3.material
 
 **Linha de base.** 71 nomes no TSV, 342 variantes em 19 agrupamentos históricos. 58 nomes têm destino primário nas fichas. Os outros 13 estão classificados abaixo. O levantamento cobre o catálogo, sem presumir que tema, helpers, sobrecargas, modelos ou funções experimentais fora dele sejam componentes. O nome legado indica de onde extrair comportamento, sem garantir equivalência. Dez entradas pedem criação e 27 têm base para revisar, compor ou completar. Nenhuma recebe aceite automático.
 
-## Revisão do Sol e primeira rodada
+## Consolidação depois da prova visual
 
-Intervalo [após a transferência até R19](https://github.com/felipeolimadev/Design-System-NOUS/compare/c1c2e77...5b496c4), 17 commits, 34 arquivos. A contribuição mais útil foi separar o desenho do switch, seus contextos e as provas de comportamento. O ponto fraco foi o tempo concentrado em instrumentação sem fechar o percurso completo de teclado e sem mostrar a biblioteca em composições comparáveis. Cada rodada de diagnóstico deve agora terminar com uma decisão verificável ou uma hipótese descartada e uma entrega independente quando possível.
+G00 foi revalidado na R22. Manter esses testes. Verificar a falha específica de gravação em V00. As fichas marcadas Criar registram a origem do inventário. Consultar a implementação e o índice gerado para não duplicar um destino já entregue.
 
-- **R2–R6.** Preservar os testes de isolamento de pixels e os diagnósticos do gravador. Separar falha de vídeo, relógio lógico e renderização do produto. Teste sintético valida o auditor. Julgar o componente com execução nativa.
-- **R8–R11.** Manter ajustes de alinhamento, IDs, foco e leitura. O estado semântico correto é necessário, mas o teste de ativação ainda falha. Não mover a solução do laboratório para o seletor público sem reproduzir a transição.
-- **R12–R15.** O preview isolado protegeu a biblioteca. O auditor de interrupção registrou retorno exato nas seis restaurações, mas 217 pixels mudaram na opção intermediária em forward e a diferença de pressão B/C atingiu apenas 1/255. Não elevar tolerância para aprovar. Observar Press, Release, Cancel, escala, layout e tempo do frame separadamente. Se a diferença for imperceptível, preferir a variante mais simples após decisão visual.
-- **R16–R19.** [Aceite do candidato](reviews/M02-switch-preview.md) e integração experimental válidos. A [matriz de preview](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48905070443) não valida a árvore integrada. O [candidato web R19](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48906478902) passou. A [matriz Android R19](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48906492276) falhou. Não reaplicar o apêndice D nem restaurar o workflow de patch.
-- **Revisão visual.** Nas capturas settings de preview API 29 e canônicas API 31, o disco e a marca distinguem os estados sem precisar de texto adicional. Preservar esse acerto. No escuro, o estado indisponível recua muito em relação ao ligado. Medir separadamente marca, disco, trilha e legenda antes de alterar pigmentos. Em RTL 200% os blocos de preferência se aproximam e o interruptor fica distante do início da leitura. Comparar centralização atual e alinhamento ao bloco de título, testar 12–16 dp entre preferências e descrição abaixo em largura extrema. No espécime editorial API 31, duas ações de larguras diferentes empilhadas, selo solto e seletor largo disputam o mesmo painel. Conservar o espécime técnico e criar ao lado uma composição neutra com título, conteúdo, uma decisão e uma ação dominante. Não avaliar uma tela de produto por uma fixture.
+Em V08 fazer uma passagem por lacunas, incluindo as famílias usadas como referência nas etapas V. Para cada ID registrar API existente, variante ausente, estado acessível, desenho, animação, fallback, editor Android, página web e prova. Pular o que estiver validado no mesmo contrato.
 
-### Fila vinculante
+1. Ações G02, G06, G05, G01, G07, G03, G04, G08.
+2. Conteúdo e escolha G26, G25, G20, G22, G28, G32, G30, G23, G19.
+3. Estrutura G37, G13, G14, G15, G18, G33, G35.
+4. Entrada e sobreposição G34, G29, G27, G16, G17, G24, G09, G10.
+5. Comunicação e mídia G11, G12, G21, G31, G36.
 
-1. **G00 · Recuperar a validação canônica.** Conferir o HEAD, o handoff e resultados posteriores. Na [API 35](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48906492276/job/150410629367), 2 falhas em 17 testes instrumentados. Em SwitchContractTest.keyboardSpaceTogglesEachPresentationOnce o nó standalone tinha foco, papel Switch e estado Off depois do Espaço. Em AdvancedComponentTest.expandableCardKeyboardRtlAndLongTitle houve timeout de 5 s. Reproduzir isolado e em conjunto, registrar modo de entrada, foco antes e depois, key down/up, contagem de callbacks, valor do chamador e árvore após idle. Comparar com API 31 (17/17 e três unitários). Corrigir a origem comum se comprovada. Não substituir teclado por clique semântico, aumentar timeout às cegas ou interceptar Espaço duas vezes.
-2. Na [API 29](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48906492276/job/150410629872) o XML tem 5 testes instrumentados e o log indica broken pipe ao desinstalar. Verificar sequência da interrupção, processo do emulador, estado adb e relatórios antes de atribuir causa. Exigir conjunto completo, inclusive casos hápticos. Validar 29/31/35 no código resultante. Separar validação física, TalkBack real e paridade Figma. Manter M01 em aberto enquanto houver divergência e indicar explicitamente o que bloqueia G07.
-3. **G01–G08 · Ações.** Primeiro unificar a base de G02, G06 e G05. Depois completar grupos e segmentação e entregar as variantes G03, G04 e G08. Um objetivo coerente por rodada. Antecipar G25 como primeira lacuna independente se houver espera externa. Manter P0 transversal e preparar candidatos enquanto se aguarda aprovação.
-4. **G26, G20, G22, G28, G32, G30, G23, G19.** Compor uma lista de preferências e outra de leitura. Provar uma única interação por linha, comparar densidade, remover duplicação de desenho e verificar a receita de precisão.
-5. **G37, G13–G18, G33, G35.** Mesmo conjunto de destinos e ações em janelas compactas e largas. Demonstrar mudança de modo com estado preservado. **G34, G29, G27, G24, G09, G10.** Campo, busca, sobreposição e seletores partilham restauração de foco e tratamento do teclado.
-6. **G11, G12, G21, G31, G36.** Fechar comunicação, mídia e movimento. Auditar todos os 37 destinos em Figma, Android e Reference. Consolidar exemplos e migrar documentação antes de propor qualquer remoção. O restante do TODO continua válido para fundações e qualidade. Reinterpretar entregas ultraespecíficas pelas fichas. Respeitar dependências P0–P8 e autorização de promoção.
+Provar a primeira família de cada grupo em composição antes de replicar. Manter [Design System First](DESIGN-SYSTEM-FIRST.md). Nenhum aceite visual automático.
 
 ## O que sai da vitrine de componentes
 
@@ -75,6 +66,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Agrupar ações relacionadas em fileira solta com 8 dp ou conectada com 2 dp. Nas conectadas, arredondar os extremos pelo grupo e suavizar as junções internas. Manter altura e linha de base comuns.
 - **Interação.** Separar ação momentânea de seleção persistente. Redistribuir largura só se o texto couber. Com fonte grande, quebrar o grupo solto e oferecer lista equivalente no conectado.
+- **Acabamento R61.** Uma base Satin para o grupo conectado. Pressão afunda apenas a região acionada. Manter a junta de 2 dp estável durante reversão.
 - **Prova.** Pressionar o centro com três rótulos desiguais. Os vizinhos não podem perder letras, alvo nem foco.
 
 ### G02 · [Buttons](https://m3.material.io/components/buttons/overview)
@@ -83,6 +75,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Usar um motor tátil com intenções independentes do acabamento. Oferecer preenchido oliva, tonal, contorno, texto e elevado. Destrutivo usa papel semântico de perigo e verbo explícito. Começar em 48 dp, recuo 20 e 8 entre símbolo e texto.
 - **Interação.** Reservar a largura do rótulo durante o progresso, bloquear reenvio e anunciar ocupado. Pressão reduz relevo. Cancele ao sair. Suportar conteúdo e rótulo simples na mesma base.
+- **Acabamento R61.** Mineral no primário, Satin no secundário, tinta no terciário. Testar queda de contato em 90 ms e soltura em 180 ms. Ver V03.
 - **Prova.** Comparar ação curta, tradução longa, carregamento e falha. Testar toque duplo, teclado e retorno ao repouso sem salto.
 
 ### G03 · [Extended FAB](https://m3.material.io/components/extended-fab/overview)
@@ -91,6 +84,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Ampliar o FAB com verbo curto, ícone opcional e 12 dp de intervalo. Altura inicial 56 dp. Manter o mesmo eixo do ícone ao recolher, ancorado ao fim lógico.
 - **Interação.** Expandir em repouso e recolher por rolagem somente quando houver símbolo inequívoco. Sem ícone, conservar texto. Preservar nome acessível e ação durante a transição.
+- **Acabamento R61.** Uma face mineral, luz ancorada ao canto do ícone. Revelar a legenda por recorte em 240 ms. Conferir se a textura conserva a escala.
 - **Prova.** Inverter a rolagem no meio e abrir teclado em RTL. Não duplicar nó, perder foco ou cobrir a última linha.
 
 ### G04 · [FAB menu](https://m3.material.io/components/fab-menu/overview)
@@ -99,6 +93,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Usar o FAB como origem de uma coluna de ações curtas, cada qual com verbo e símbolo. Alinhar as terminações e deixar 8 dp entre alvos. Fundo local opaco quando a cena competir.
 - **Interação.** Transformar o acionador em fechar. Calcular espaço acima e abaixo, usar menu rolável quando faltar altura. Voltar, Escape e toque externo fecham e devolvem foco.
+- **Acabamento R61.** Superfície sólida elevada com uma sombra comum. Revelar a partir da ação principal. Dispensar no meio da entrada sem deixar ações invisíveis focáveis.
 - **Prova.** Testar cinco ações em paisagem. A última precisa estar alcançável. Um toque seleciona uma vez e não atravessa o fundo.
 
 ### G05 · [FAB](https://m3.material.io/components/floating-action-button/overview)
@@ -107,6 +102,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Ícone de peso óptico centralizado sobre corpo mineral sólido. Ensaiar tamanhos visuais 40, 56 e 96 dp com alvo mínimo preservado. Elevação curta apenas sobre conteúdo.
 - **Interação.** Uma ação dominante por contexto. Considerar barras, navegação por gestos, teclado e snackbar. Usar resposta de contato do botão sem alterar o ponto de toque.
+- **Acabamento R61.** Face Glazed pigmentada com o reflexo fora do símbolo. Usar uma única área elevada por cena. Ao cruzar a barra inferior, manter separação tonal.
 - **Prova.** Verificar ícone assimétrico, nome falado, oclusão de conteúdo ao fim da lista e contraste em fotografia.
 
 ### G06 · [Icon buttons](https://m3.material.io/components/icon-buttons/overview)
@@ -115,6 +111,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Usar glifo de 24 dp num alvo de 48. Corrigir centro óptico de setas e triângulos. Disponibilizar padrão, preenchido, tonal e contornado, com área de seleção estável.
 - **Interação.** Distinguir comando e alternância. Estado persistente usa mudança de desenho e semântica. Fornecer descrição localizada e dica por foco prolongado. Espelhar apenas ícones direcionais.
+- **Acabamento R61.** O ícone mantém o eixo. Pressão ilumina o suporte local, seleção deixa uma marca fixa. Preservar contraste do pictograma em ambos os estados.
 - **Prova.** Testar salvar/remover com foco e seleção simultâneos. Leitor anuncia nome e estado uma vez.
 
 ### G07 · [Segmented buttons](https://m3.material.io/components/segmented-buttons/overview)
@@ -123,6 +120,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Trilho contínuo, separação leve e plano ativo de contraste local. Reservar espaço de marca sem deslocar a tipografia. Nenhum reflexo atravessa opções intermediárias.
 - **Interação.** Oferecer seleção única e múltipla com papéis distintos. Em largura insuficiente trocar para lista de rádio ou caixas. Preservar chaves na reordenação. Vincular o estudo M01 ao controle real antes de alegar paridade.
+- **Acabamento R61.** Uma cavidade e uma peça. Reservar largura da marca. A→C não pode destacar B. Comparar retorno rápido e fonte ampliada conforme V03.
 - **Prova.** Alternar primeira e terceira, cancelar e reverter. A opção central intocada mantém pixels e semântica. Repetir com redução de movimento.
 
 ### G08 · [Split button](https://m3.material.io/components/split-button)
@@ -131,6 +129,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Duas zonas contíguas de uma ação composta. Verbo na área flexível, seta numa área mínima de 48 dp, separador curto contrastante. Mesma altura e cor de base.
 - **Interação.** A área principal executa. A seta abre alternativas ancoradas e anuncia expansão. Dois focos independentes. Permitir indisponibilidade de uma parte sem falsificar a outra.
+- **Acabamento R61.** Luz contínua na face dividida e junta interna fina. Pressionar a seta preserva o relevo da ação principal. Alinhar o menu à metade acionada.
 - **Prova.** Em RTL e fonte 200%, abrir o menu não executa o verbo. Escape retorna à seta e o rótulo permanece completo.
 
 ### G09 · [Date pickers](https://m3.material.io/components/date-pickers/overview)
@@ -139,6 +138,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Construir calendário único, intervalo e entrada digitável. Cabeçalho editorial com data, dias em algarismos tabulares, hoje com contorno, seleção preenchida e faixa tonal contínua entre extremos.
 - **Interação.** Respeitar localidade, primeiro dia da semana, datas indisponíveis e limites. Usar seleção provisória até confirmar. Quando sete alvos não couberem, oferecer entrada equivalente sem sobreposição e rever largura do painel.
+- **Acabamento R61.** Papel plano para a grade, mineral nos extremos do intervalo, tinta leve contínua entre eles. Trocar mês sem deformar numerais ou perder o dia em foco.
 - **Prova.** Testar 29/02, virada de ano, fim anterior ao início, fuso com mudança de dia, restauração e cancelamento sem mutar valor.
 
 ### G10 · [Time pickers](https://m3.material.io/components/time-pickers/overview)
@@ -147,6 +147,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Exibir horas e minutos com largura constante e separador discreto. Evidenciar unidade ativa por forma e texto. Oferecer mostrador e digitação, modo 12 ou 24 horas e período quando aplicável.
 - **Interação.** Usar mecanismo temporal da plataforma quando compatível. Alternar modo sem perder a hora. Validar entradas no contexto. Disponibilizar ajuste sem arraste e confirmar apenas valor válido.
+- **Acabamento R61.** Mostrador fosco com índice de precisão e numerais estáveis. No teclado usar rebaixo simples. Testar virada de hora e alternância de formato sem giro decorativo.
 - **Prova.** Testar meia-noite, meio-dia, 23h59, minuto inválido e teclado em paisagem. Fechar sem confirmar preserva o original.
 
 ### G11 · [Loading indicator](https://m3.material.io/components/loading-indicator/overview)
@@ -155,6 +156,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Indicador indeterminado compacto em pigmento único. Alternar contornos minerais de massa óptica semelhante dentro de caixa fixa. Versão contida somente sobre fundo complexo.
 - **Interação.** Usar quando não se conhece a fração. Não empilhar com progresso circular. Sob movimento reduzido manter marca estável e descrição de atividade. Encerrar animação ao sair de cena.
+- **Acabamento R61.** Animar uma única marca de tinta enquanto houver espera real. Desligar o relógio fora da tela. Em redução manter o rótulo de processamento com sinal estático.
 - **Prova.** Simular resposta instantânea, demora e erro. Evitar clarão, repetição de anúncio e deslocamento do texto vizinho.
 
 ### G12 · [Progress indicators](https://m3.material.io/components/progress-indicators/overview)
@@ -163,6 +165,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Expandir o circular atual para linear e circular, determinados e indeterminados. Trilha tonal, progresso oliva, terminais discretos e largura previsível. Reservar espaço para percentual opcional.
 - **Interação.** Representar o dado real entre zero e um. Separar desconhecido de zero. Não fabricar avanço. Expor faixa e valor. Em movimento reduzido mostrar diretamente o valor atualizado.
+- **Acabamento R61.** Trilho raso e avanço em pigmento uniforme. O limite do preenchimento representa a medida. Testar 0, 1, 99 e 100% sem inflar progresso pela ponta redonda.
 - **Prova.** Exercitar zero, metade, completo, reinício, pausa e troca de indeterminado para determinado. Conferir direção linear em RTL.
 
 ### G13 · [Navigation bar](https://m3.material.io/components/navigation-bar/overview)
@@ -171,6 +174,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Uma faixa de destinos com ícones de 24 dp e rótulos alinhados. Ativo por forma local e peso tipográfico. Dock é apresentação flutuante da mesma navegação. Vidro só com conteúdo em movimento abaixo.
 - **Interação.** Manter uma única barra de destinos, seleção por ID e descrições inequívocas. Ao faltar espaço migrar para rail ou drawer conforme área real. Nunca ocultar nomes essenciais.
+- **Acabamento R61.** Barra contínua com encaixe sob o ícone. Ensaiar Frost apenas sobre rolagem real. Não simular seleção das abas atravessadas. Ver V05.
 - **Prova.** Testar cinco destinos longos, badge, fonte grande e gesto inferior. Seleção atual continua visível e nenhum destino duplica.
 
 ### G14 · [Navigation drawer](https://m3.material.io/components/navigation-drawer/overview)
@@ -179,6 +183,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Painel de início lógico com título opcional, grupos separados por respiro e linhas de 56 dp expansíveis. Seleção com faixa tonal e marcador interno. Variante modal ou persistente.
 - **Interação.** Modal contém foco, tem fundo atenuado e fecha por Voltar. Persistente compartilha espaço sem bloquear conteúdo. Manter rolagem e destino ao redimensionar.
+- **Acabamento R61.** Plano de papel com sombra na borda livre em modo modal. Em modo persistente remover sombra e scrim. Verificar mesma seleção ao mudar largura.
 - **Prova.** Abrir pelo teclado, selecionar item distante e alternar largura. Verificar retorno de foco, espelhamento e ausência de fundo interativo no modal.
 
 ### G15 · [Navigation rail](https://m3.material.io/components/navigation-rail/overview)
@@ -187,6 +192,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Extrair a coluna existente. Ensaiar 80–104 dp recolhida e expansão para rótulos extensos. Alinhar ícones e marcador com a barra. Separar ação de criação do conjunto de destinos.
 - **Interação.** Compartilhar modelo de destinos e estado com barra e gaveta. Trocar o maxLines rígido por adaptação que preserve nomes. Permitir rolagem vertical em janela baixa.
+- **Acabamento R61.** Compartilhar marca ativa da barra. Revelar legenda ao expandir sem deslocar o eixo dos ícones. Permitir chegar ao último destino em janela baixa.
 - **Prova.** Redimensionar ao redor de 600 dp com fonte 130% e 200%. Verificar último item, ID, foco e destino em janela dividida.
 
 ### G16 · [Bottom sheets](https://m3.material.io/components/bottom-sheets/overview)
@@ -195,6 +201,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Uma base inferior com cantos superiores de painel, pega discreta e título alinhado à lista. Suportar padrão e modal, ações por conteúdo e alturas por pontos de parada.
 - **Interação.** Ancorar conforme altura útil e teclado. Coordenar arraste com rolagem interna. Oferecer expandir, recolher e fechar sem gesto. Anunciar mudança de estado e restaurar foco.
+- **Acabamento R61.** Porcelana sólida sobre sombra única. Durante arrasto a sombra encurta junto à superfície de apoio. Manter puxador estável e área do IME livre.
 - **Prova.** Testar conteúdo curto e extenso, rotação durante expansão e Voltar com teclado. Uma intenção não pode fechar duas camadas.
 
 ### G17 · [Side sheets](https://m3.material.io/components/side-sheets/overview)
@@ -203,6 +210,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Painel auxiliar junto à borda lógica, com divisor interno, título, fechar e conteúdo rolável. Começar em 320–400 dp quando houver espaço. Reservar largura útil ao conteúdo principal.
 - **Interação.** Compartilhar regras modais com a folha inferior. Em modo padrão manter contexto interativo. Quando a janela estreitar, converter para inferior mantendo edição, posição e seleção.
+- **Acabamento R61.** Superfície lateral sólida com luz fixa e sombra na junta interna. Ao virar painel permanente, retirar scrim e preservar a linha em edição.
 - **Prova.** Alternar de tablet para telefone com campo preenchido e teclado aberto. Conferir fechamento, foco e borda em RTL.
 
 ### G18 · [App bars](https://m3.material.io/components/app-bars/overview)
@@ -211,6 +219,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Dar ao título o eixo do conteúdo, ação de retorno no início e utilitários no fim. Oferecer compacta, média, grande e faixa inferior de ações quando pertinente. Cabeçalho de conteúdo estático fica como composição.
 - **Interação.** Ao recolher, cruzar título editorial e funcional no mesmo eixo com uma só leitura assistiva. Alternar plano apenas se houver sobreposição. Preservar inset superior e ações essenciais.
+- **Acabamento R61.** Começar no mesmo papel do conteúdo. Ao rolar, condensar o título e revelar separação inferior progressiva. Em redução, trocar título sem translação.
 - **Prova.** Rolar lentamente e inverter no meio. Testar duas linhas com recorte de câmera e fonte 200%. Título não colide com voltar nem aparece duas vezes.
 
 ### G19 · [Badges](https://m3.material.io/components/badges/overview)
@@ -219,6 +228,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Manter status textual como composição e acrescentar ponto e contador ancorados no canto superior lógico do ícone. Começar em 6 e 16 dp. Usar contorno de separação quando o fundo exigir.
 - **Interação.** Zero pode ocultar conforme contrato. Limitar visualmente a contagem, preservar valor real para o leitor. Associar ao destino sem criar alvo próprio. Reservar espaço sem mexer na grade.
+- **Acabamento R61.** Pigmento plano com recorte de separação quando sobre ícone. Não usar shader, sombra ou pulso. Reservar crescimento de 9 para 10 e 99+.
 - **Prova.** Comparar 0, 1, 99 e 1000 em RTL. Nada recortado e apenas um anúncio. Cor nunca é o único sinal de urgência.
 
 ### G20 · [Cards](https://m3.material.io/components/cards/overview)
@@ -227,6 +237,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Base com variantes preenchida, contornada e elevada. Ensaiar raio 16 e respiro 16 dp, mídia recortada pelo mesmo contorno. Expandir, escolher e exibir mídia entram por composição. Não empilhar cartões para criar hierarquia.
 - **Interação.** Separar ação global de controles internos. Título expansível com seta, estado e ações assistivas. Cabeçalho controla expansão, conteúdo recolhido sai do foco. Opção única segue rádio.
+- **Acabamento R61.** Usar mudança de papel para agrupar e relevo apenas se manipulável. Ao abrir, manter a origem e recortar a imagem separadamente do texto.
 - **Prova.** Reproduzir R19 com título longo em RTL a 280 dp, Enter e Espaço. Verificar contador único, foco mantido e corpo acessível só quando aberto.
 
 ### G21 · [Carousel](https://m3.material.io/components/carousel/overview)
@@ -235,6 +246,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Construir vistas com vários itens, destaque, página cheia e vertical quando aplicável. Uma máscara por item, ritmo de 8–12 dp, fração seguinte visível no modo exploratório. Reservar proporção da mídia.
 - **Interação.** Usar snapping coerente com o item focal, chave estável, posição restaurável e alternativa anterior/próximo. Proibir avanço automático por padrão. Evitar cortar texto essencial na máscara.
+- **Acabamento R61.** Estabelecer distância pela oclusão da próxima página. Textura presa a cada item. Ao interromper, conservar o item mais visível e evitar autoplay decorativo.
 - **Prova.** Com um, dois e muitos itens, testar primeiro e último, RTL, itens removidos e teclado. Confirmar posição falada e ausência de foco em trechos ocultos.
 
 ### G22 · [Checkbox](https://m3.material.io/components/checkbox/overview)
@@ -243,6 +255,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Quadrado com cantos controlados, marca firme, traço horizontal para estado parcial e borda neutra no vazio. Corpo 20–24 dp. Usar área da linha como alvo quando rótulo e controle forem equivalentes.
 - **Interação.** Suportar binário e triestado, valor externo. Não simular grupo de rádio. Anunciar parcial, selecionado ou indisponível. A marca surge localmente sem saltar o rótulo.
+- **Acabamento R61.** Pequeno encaixe de borda firme. Preencher e desenhar marca em uma transição tátil. Testar indeterminado→marcado e restauração sem salto de linha.
 - **Prova.** Alternar pai e filhos, pressionar texto, cancelar e usar Espaço. Só um evento por gesto, inclusive quando o texto quebra.
 
 ### G23 · [Chips](https://m3.material.io/components/chips/overview)
@@ -251,6 +264,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Criar assistente, filtro, entrada removível e sugestão na mesma família. Altura visual inicial 32 dp com alvo externo separado. Símbolo 18 dp, rótulo curto, pigmento local e marca nos filtros.
 - **Interação.** Filtro mantém seleção. Sugestão dispara ação. Remoção tem foco e nome próprios. Cápsula puramente informativa vira texto ou badge. Para muitos itens usar quebra ou rolagem acessível.
+- **Acabamento R61.** Baixo relevo apenas na seleção. Reservar posição do sinal. Remoção fecha o espaço após transferir foco. Evitar uma sombra projetada por chip.
 - **Prova.** Remover item central e último por teclado. Conferir próximo foco, alvos sem interseção, rótulo extenso e seleção múltipla.
 
 ### G24 · [Dialogs](https://m3.material.io/components/dialogs/overview)
@@ -259,6 +273,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Painel opaco de leitura com recuo inicial de 24 dp. Título direto, consequência no corpo e ações no fim lógico. Alerta simples, conteúdo livre e tela cheia quando necessário. Explicação de permissão vira exemplo.
 - **Interação.** Restaurar foco ao fechar, impedir interação de fundo, rolar o corpo e empilhar ações extensas. Evitar foco inicial destrutivo. Aplicativo decide permissões e persistência.
+- **Acabamento R61.** Porcelana opaca sobre escurecimento único. Abrir pela origem se conhecida. Durante saída manter ordem e bloqueio modal até transferência segura de foco.
 - **Prova.** Abrir com teclado, cancelar por Voltar e testar mensagens longas com teclado virtual. Confirmar uma vez. Verificar que a ação segura sempre é alcançável.
 
 ### G25 · [Divider](https://m3.material.io/components/divider/overview)
@@ -267,6 +282,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Linha horizontal ou vertical de 1 dp com pigmento de separação do tema. Opções inteira, recuada no início do texto e interna. Preferir espaço quando já houver contraste de plano.
 - **Interação.** Implementar uma primitiva leve sem clique, foco, sombra ou anúncio. Usar recuos lógicos. Medir a vertical sem exigir altura ilimitada do pai.
+- **Acabamento R61.** Separação por tinta sem brilho ou elevação. Conferir nitidez a densidade fracionária e estabilidade do recuo em rolagem.
 - **Prova.** Verificar 1x e densidade fracionária em temas opostos e RTL. Não duplicar linha entre grupos nem criar traço nas extremidades da lista.
 
 ### G26 · [Lists](https://m3.material.io/components/lists/overview)
@@ -275,6 +291,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Usar trilhos de início, texto e fim. Linhas de uma, duas e três linhas começam em 56, 72 e 88 dp e crescem com o conteúdo. Alinhar descrições ao título. Grupo usa título e ritmo, sem caixa obrigatória.
 - **Interação.** Linha com switch usa uma ação compartilhada. Ação secundária independente mantém foco próprio. Suportar lista virtualizada por chave. Nada de dados de configuração dentro da API.
+- **Acabamento R61.** Página contínua e uma margem para sinal ou miniatura. Reordenar por chave, conservar a linha em foco. Nenhuma camada óptica por item.
 - **Prova.** Combinar imagem, título longo, descrição e interruptor a 320 dp. Se faltar largura, deslocar acessório para outra linha. Testar reordenação e rolagem.
 
 ### G27 · [Menus](https://m3.material.io/components/menus/overview)
@@ -283,6 +300,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Alinhar à âncora, fundo sólido, coluna reservada para marca, texto e atalho opcional. Usar grupos e separadores com economia. Select é campo com menu. Transformação da âncora é acabamento opcional.
 - **Interação.** Reposicionar no espaço útil antes de recortar. Limitar altura e permitir rolagem. Setas percorrem opções, Enter confirma e Escape retorna à origem. Manter seleção e destaque de foco distintos.
+- **Acabamento R61.** Menu sólido, pivô na borda útil mais próxima e sombra sem corte. Testar âncora na última linha com teclado aberto. Ver V03.
 - **Prova.** Abrir nos quatro cantos, com teclado, RTL, janela baixa e vinte opções. A última deve estar acessível. Clique externo não ativa opção.
 
 ### G28 · [Radio button](https://m3.material.io/components/radio-button/overview)
@@ -291,6 +309,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Extrair controle circular de 20–24 dp e usar o grupo para organizar linhas de escolha exclusiva. Centro sólido no selecionado, aro preservado e rótulos sobre a mesma linha de base.
 - **Interação.** A linha é o único alvo quando contém só o rótulo. Expor grupo e escolha única. Tocar o já selecionado não desmarca nem repete háptica. Permitir estado inicial vazio.
+- **Acabamento R61.** Cavidade circular com ponto mineral central. Recolher e revelar localmente mantendo o centro fixo. Nunca transportar o ponto por outras opções.
 - **Prova.** Testar troca, repetição, opção indisponível, foco por teclado e nomes duplicados com IDs distintos.
 
 ### G29 · [Search](https://m3.material.io/components/search/overview)
@@ -299,6 +318,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Um campo de busca com lupa no início e limpar no fim, altura inicial de 56 dp. Ao expandir, conservar eixo do texto e colocar resultados sob ele. Paleta de comandos vira exemplo de busca com ações.
 - **Interação.** Separar consulta, expansão e resultados. Exibir estados inicial, pesquisando, lista vazia e erro. Tratar Voltar progressivamente. Não incluir motor de consulta ou atalhos globais na biblioteca.
+- **Acabamento R61.** Busca rebaixada, rótulo estável e resultados sobre papel. Transferir foco sem deslocar a primeira sugestão ao atualizar a lista. Ver V05.
 - **Prova.** Usar consulta acentuada, limpar, reabrir e navegar por teclado. Resposta antiga não substitui a atual na amostra. Selecionar não dispara duas buscas.
 
 ### G30 · [Sliders](https://m3.material.io/components/sliders/overview)
@@ -307,6 +327,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Unificar trilha, marcações e polegares para contínuo, passos, intervalo e precisão. Valor tabular e unidade fora da área do dedo. Espessura expressa estado sem mudar o eixo do valor.
 - **Interação.** Valor e limites externos, formatação comum ao desenho e fala. Garantir ajuste por teclado e acessibilidade. Separar cada ponta de intervalo. Só emitir háptica em passo real quando habilitada.
+- **Acabamento R61.** Disco Satin sobre trilho negativo. Luz superior imóvel, pressão só na peça. Arrasto direto até as duas extremidades e retorno sem ultrapassagem. Ver V04.
 - **Prova.** Testar extremos, pontas coincidentes, inversão RTL, passo decimal, cancelamento e disabled. Comparar o número exibido e o anunciado nas sobrecargas.
 
 ### G31 · [Snackbar](https://m3.material.io/components/snackbar/overview)
@@ -315,6 +336,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Faixa opaca invertida de cantos médios acima da navegação. Mensagem curta com ação verbal em contraste. Quebrar a ação para nova linha quando necessário. Reservar distância do FAB.
 - **Interação.** Fila com uma mensagem por vez, duração sensível às preferências assistivas e ação idempotente. Anunciar sem roubar foco. Persistência importante precisa de mensagem no conteúdo.
+- **Acabamento R61.** Superfície opaca de tinta elevada acima da navegação. Entrar por curto deslocamento vertical. Não cobrir o comando que permite desfazer.
 - **Prova.** Empilhar duas mensagens, acionar Desfazer e abrir o teclado. Verificar ordem, nenhum toque duplicado e ausência de sobreposição.
 
 ### G32 · [Switch](https://m3.material.io/components/switch/overview)
@@ -323,6 +345,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Conservar M02 aprovado. Corpo 54×32 dp, disco 26 dp, recuos lógicos 3/25 dp, alvo avulso 80×48 dp. Preservar marca, acabamento tonal de repouso e diferença entre indisponível ligado e desligado.
 - **Interação.** Linha de preferências em G26 usa o mesmo mecanismo. Estado vem do chamador. Uma resposta tátil por mudança habilitada, nenhuma ao cancelar. Não desviar da interação nativa para contornar um teste.
+- **Acabamento R61.** Uma peça física e um único sinal por posição. Provar o estado intermediário em vídeo e preservar M02 como comparação. Ver V01 e V04.
 - **Prova.** Repetir o teste de Espaço da R19 nas três apresentações. Comparar repouso ligado e desligado, custom RTL a 200%, tema escuro e acionamento físico separado.
 
 ### G33 · [Tabs](https://m3.material.io/components/tabs/overview)
@@ -331,6 +354,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Usar abas primárias e secundárias, fixas ou roláveis. Indicador curto alinhado à legenda ou linha de base ampla no segundo nível. Sem cápsula elevada para cada aba.
 - **Interação.** Navegar entre painéis irmãos com ID estável. Sincronizar indicador e gesto da página apenas quando houver paginação. Manter aba atual visível. Distinguir foco de seleção.
+- **Acabamento R61.** Sublinhado de tinta junto à linha de base. Seguir a fração real ao arrastar. Em salto distante apagar e acender localmente sem percorrer rótulos.
 - **Prova.** Testar seis títulos extensos, clique distante, inversão de gesto e processo restaurado. Conferir ordem e posição da aba em RTL.
 
 ### G34 · [Text fields](https://m3.material.io/components/text-fields/overview)
@@ -339,6 +363,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Base preenchida e contornada com rótulo persistente, apoio, erro e contador. Começar em 56 dp para uma linha. Prefixo, sufixo e ícones opcionais. Compositor é exemplo multilinha com ação adjacente.
 - **Interação.** Preservar seleção, composição do teclado e cursor. Senha com revelação explícita e nome atualizado. Erro tem mensagem associada. Não perder edição ao alterar densidade. Campo de seleção liga a G27.
+- **Acabamento R61.** Papel rebaixado, foco externo nítido. Revelar erro abaixo sem animar o valor digitado. Preservar cursor e composição IME durante a troca.
 - **Prova.** Colar texto longo, acentuar, navegar por foco, revelar senha sintética e desfazer. Mensagem em duas linhas não cobre a próxima entrada. Não registrar conteúdo sensível.
 
 ### G35 · [Toolbars](https://m3.material.io/components/toolbars/overview)
@@ -347,6 +372,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Trilho horizontal ou vertical de ferramentas. Variações fixa, suspensa, contextual e dividida compartilham modelo de ações, agrupamento e prioridade. Usar vidro só com fundo relevante e alternativa opaca.
 - **Interação.** Manter ação prioritária visível e colocar excedentes em menu. ID estável em vez de índice no núcleo, com adaptador legado. Modo de seleção informa contagem e oferece saída. Não duplicar navegação.
+- **Acabamento R61.** Plano contínuo, Frost somente com fundo elegível no mesmo host. Trocar grupo contextual preservando posição de fechar e foco lógico.
 - **Prova.** Reduzir largura de seis ações até duas visíveis. Executar uma pelo excedente, reordenar e sair. Conferir mesma identidade e retorno de foco.
 
 ### G36 · [Tooltips](https://m3.material.io/components/tooltips/overview)
@@ -355,6 +381,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Plano compacto sólido, ponteiro opcional alinhado à âncora. Versão simples explica o gesto e versão rica comporta título, corpo e ação. Margem útil de 8 dp nas bordas.
 - **Interação.** Exibir por foco, ponteiro e pressão longa conforme dispositivo. Não substituir nome acessível. Fechar com Escape. Manter a rica acessível enquanto houver foco interno.
+- **Acabamento R61.** Fundo de tinta opaco e texto curto. Revelar junto à âncora sem cobri-la. Desaparecer ao perder contexto, com alternativa ao toque longo.
 - **Prova.** Testar âncora na borda, fonte grande e ação interna. A dica não fica fora da tela nem dispara o comando de origem.
 
 ### G37 · [Scaffold](https://developer.android.com/develop/ui/compose/components/scaffold?hl=pt-br)
@@ -363,6 +390,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 
 - **Desenho.** Estrutura invisível de conteúdo, topo, base, ferramenta flutuante, snackbar e painéis. Um cálculo de área segura, sem superfície decorativa obrigatória. Usar largura disponível, dobradiça e escala do texto.
 - **Interação.** Definir quem consome cada inset. Passar padding ao conteúdo uma vez. Compartilhar estado entre composições compacta e expandida. Preservar atalhos de compatibilidade e não assumir rotas.
+- **Acabamento R61.** Definir uma única página e fonte de fundo. Distribuir insets uma vez por borda. Comparar rotação com IME aberto, sem pulo ou recaptura da barra.
 - **Prova.** Combinar G13, G15, G16, G18 e G31 com teclado e rotação. Verificar último item, foco, posição e ausência de espaço inferior duplicado.
 
 ## Identidade de movimento NOUS
@@ -467,39 +495,17 @@ Estes contratos fazem parte do desenho de **cada** G. Ler a linha aplicável jun
 
 **Implementação óptica.** Separar pigmento procedural opaco de vidro com amostragem de fundo. Ver NousOpticalPolicy.kt, SpatialReferenceOptical.kt, materiais procedurais e reference-playground/src/wasmJsMain/kotlin/WebShaderBackend.kt. Usar o caminho Android RuntimeShader/AGSL somente quando suportado, testar API 29 sem ele, 31 com capacidades reais e 35 com caminho completo se disponível. Validar capacidades e preferências separadamente. Web usa RuntimeEffect/Skia onde disponível. Não assumir paridade com Haze ou GPU física. Ausência de host, fundo desconhecido, baixo contraste, transparência reduzida ou janela separada pedem vidro substituído por sólido. Redução de transparência não obriga desligar pigmento opaco estático. Em erro de compilação, ausência de suporte ou custo excessivo usar cor base. Sem novos shaders ornamentais por controle.
 
-Compilar programa fora do frame, reaproveitar efeito imutável, invalidar pincel por tamanho, densidade, paleta e acabamento. Atualizar uniforms sem alocar bitmaps por frame. Textura presa ao objeto, escala em dp, sRGB consistente e alfa correto. Verificar ruído cintilante, degraus de gradiente, halo, recorte de borda e leitura em repouso e rolagem. Testar qualidade Full, Balanced e Opaque, tema escuro, economia e fallback forçado. Registrar backend efetivo. Comparar tempo de frame p50/p95/p99, frames atrasados e alocações com e sem efeito na mesma cena e dispositivo. Orçamentos de referência de 16,67 ms a 60 Hz e 8,33 ms a 120 Hz. Não imputar 120 Hz a emulador sem medição.
+Compilar programa fora do frame, reaproveitar efeito imutável, invalidar pincel por tamanho, densidade, paleta e acabamento. Atualizar uniforms sem alocar bitmaps por frame. Textura presa ao objeto, escala em dp, sRGB consistente e alfa correto. Verificar ruído cintilante, degraus de gradiente, halo, recorte de borda e leitura em repouso e rolagem. Testar Full, Balanced e Minimal no laboratório e o caminho Opaque da política óptica, tema escuro, economia e fallback forçado. Registrar backend efetivo. Comparar tempo de frame p50/p95/p99, frames atrasados e alocações com e sem efeito na mesma cena e dispositivo. Orçamentos de referência de 16,67 ms a 60 Hz e 8,33 ms a 120 Hz. Não imputar 120 Hz a emulador sem medição.
 
 **Prova de movimento.** Gravar repouso, toque, meio da transição, término, interrupção, segundo toque e reversão, com relógio lógico e vídeo real para mudanças de movimento. Conferir contraste entre planos em frames intermediários. Respeitar animações do sistema, redução de movimento, preferência háptica e ausência de atuador. Nenhuma vibração em foco, erro de validação passivo, mudança programática ou estado desabilitado. Teste de dispatch não valida sensação física. Rodar verificações pertinentes de tools/spatial-shader-validation.sh, test_reference_shaders.py, testes de política óptica e ProceduralMaterialShaderTest conforme ambiente e mudanças.
 
 ## S · Spatial Sample primeiro
 
-**Diagnóstico de navegação.** O launcher no AndroidManifest.xml abre ContinuousCatalogueActivity.kt, pensado para gravar a sequência inteira. A MainActivity.kt contém uma segunda experiência com seletor de aplicativos, estudos e configurações. A primeira pede que o visitante role 342 referências. A segunda mistura navegação do laboratório com navegação de produtos. Preservar esses percursos para regressão e tornar a escolha de componente o caminho natural. Base desta avaliação é o manifesto, o código e os espécimes de CI. Validar o percurso completo em execução antes de concluir.
-
-### S1 · Um ponto de entrada
-
-- Abrir em **Biblioteca**. Uma barra inferior com três destinos, Biblioteca, Exemplos e Laboratório. Em largura ampla usar rail, nunca rail e barra simultâneos. Ajustes de tema e acessibilidade ficam no topo, com nome acessível. Sem onboarding obrigatório, seletor de produto, estatísticas técnicas ou botão flutuante sobre a lista.
-- Criar um único dono do estado de navegação. Verificar intents, testes de jornada, scripts de gravação e manifestos debug antes de mover o filtro MAIN/LAUNCHER para a experiência navegável. Preservar as duas activities acessíveis pelos caminhos necessários, um ícone apenas. Garantir entrada explícita no modo contínuo para a automação. Atualizar e testar chamadas antigas no mesmo conjunto. Não mudar assinatura ou identidade do app.
-- Em 360 dp, margens de 20 dp, título editorial “Biblioteca”, busca “Buscar componentes”, um conjunto curto de filtros por função e lista agrupada com nomes humanos. Linhas de 64–80 dp com pequena amostra estática no início, nome e utilidade de até duas linhas. Reduzir margem a 16 dp em 320. Alturas flexíveis. Evitar controles interativos dentro de linhas de navegação. Mostrar conteúdo útil já no primeiro quadro.
-- Mesmos seis grupos do Compose no site e no app. Ações inclui grupos, FABs, split e ferramentas. Comunicação inclui loading. Contenção inclui folhas laterais. Demais conforme tabela. Não exibir 37 itens em um carrossel horizontal. Permitir chegar a qualquer grupo sem arrastar às cegas. Em tablet, lista e detalhe lado a lado quando ambos forem legíveis.
-- Busca local sem acentos, por nome em português, inglês, classe atual, nome legado e sinônimos como chave, interruptor e switch. Uma resposta por destino com indicação discreta do apelido encontrado. Exibir limpar e “Nenhum componente encontrado” com ação de restaurar filtros. Não perder consulta ao abrir um item.
-
-### S2 · Testar um componente
-
-- Toque na linha abre o detalhe. Topo contém voltar, nome e ajustes. Primeiro bloco mostra o controle Android verdadeiro em escala natural sobre fundo neutro com espaço para o gesto. Abaixo, variantes úteis, estado atual e “Restaurar”. Tipos indisponíveis são identificados. Não simular sucesso com um desenho.
-- Mostrar opções relevantes àquela ficha. No Switch, ligado e habilitado são independentes. No Slider, valor, passos e faixa. No Menu, âncora perto da borda e abertura real. No Shader, visualizar camada de origem, acabamento, backend e fallback dentro do laboratório. Ocultar configurações de engenharia na consulta normal.
-- Usar folha de ajustes para sistema/claro/escuro, escala 100/130/200%, RTL, movimento, transparência e retorno ao sistema. Exibir alterações ativas e opção de zerar. Não aplicar simulação de fonte por cima da escala real sem calcular o resultado. Mudar tema conserva foco, valor e rota.
-- Voltar fecha primeiro teclado ou sobreposição conforme contexto, depois detalhe e por fim retorna ao destino anterior. Restaurar consulta, filtro, posição e item focado. Navegação de componentes demonstrados permanece confinada ao exemplo. Para uma barra de navegação ou scaffold em tela inteira ocultar a barra do Sample enquanto durar a demonstração e manter saída inequívoca.
-- Movimento lista → detalhe com continuidade do título e transição curta, sem zoom do aplicativo. O gesto de retorno deve ser reversível. A redução de movimento troca o conteúdo diretamente. Evitar animação longa de cada item ao voltar.
-
-### S3 · Exploração, evidência e aceite
-
-- **Exemplos** abre três cenas neutras de leitura, escolha e precisão. Cada uma cabe numa linha com miniatura e objetivo. Os estudos Hub, Orbit, Folio e Lens ficam em “Estudos anteriores”, sem edição dos apps. **Laboratório** reúne materiais e shaders, movimento e interação, acessibilidade e gravação contínua. Estudos internos e telemetria de diagnóstico obedecem ao escopo debug existente.
-- Preservar gravação determinística, IDs de teste, ordem legada, acesso direto, tema e paridade do TSV. Substituir textos numéricos fixos por contagem real quando a migração for aprovada. Diferenciar prévia inline de abertura real. Não carregar todo o laboratório na primeira composição. Usar chaves estáveis, estado salvo de navegação e listas preguiçosas.
-- Teste obrigatório desde instalação limpa. Localizar Switch por “chave”, abrir, alternar, mudar tema, girar, voltar à busca intacta, limpar, abrir menu no canto, retornar, iniciar e sair da gravação. Meta de até dois toques de navegação para um componente visível ou seu grupo e item, excluindo digitação e rolagem. Confirmar a mesma rota com TalkBack, teclado e Voltar. Verificar 320/360/600/840 dp, paisagem, fonte grande, interrupção pelo sistema e restauração. Registrar vídeo curto do percurso, tempo até primeira interação e capturas claro/escuro das telas alteradas.
+A especificação canônica S1–S3 está em [SPATIAL-SAMPLE](SPATIAL-SAMPLE.md). LibraryActivity é a única entrada do APK normal. O agente deve conferir a atividade e o compositor efetivamente chamados. Remover atalhos obsoletos da documentação de uso. Manter aliases, provas legadas isoladas e exemplos neutros.
 
 ## W · Redesign da NOUS Reference
 
-Auditoria do [HTML publicado](https://felipeolimadev.github.io/Design-System-NOUS/index.html), marca de fonte 5b496c44a736, gerador e estilos. A abertura repete navegação, dois botões, três totais, dez atalhos e aviso técnico. O valor mais útil, experimentar um componente, fica depois de decisões demais. Preservar busca, distinção entre Wasm e Android, temas, links de origem e evidência. Conferir renderização e teclado no navegador antes e depois de implementar.
+Referência histórica da auditoria do [HTML publicado](https://felipeolimadev.github.io/Design-System-NOUS/index.html), marca de fonte 5b496c44a736, gerador e estilos. A abertura repete navegação, dois botões, três totais, dez atalhos e aviso técnico. O valor mais útil, experimentar um componente, fica depois de decisões demais. Preservar busca, distinção entre Wasm e Android, temas, links de origem e evidência. Conferir renderização e teclado no navegador antes e depois de implementar.
 
 ### W1 · Estrutura e primeira dobra
 

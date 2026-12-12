@@ -343,3 +343,9 @@ Decisão do proprietário em 12/12/2026 sobre a base 0451605. LibraryActivity é
 ## R60 · Corrigir descoberta Kotlin da revisão isolada
 
 71564a7 · Android validation 48981424384 passou e publicou Sample 163.1. APK 506c2cfc5f86cfff0260c226e29f869fa3f4548ba0c6d68da43aabe899e8c17d conferido contra a publicação. LibraryActivity é o launcher único. DEX sem MainActivity, ContinuousCatalogueActivity, P0TaskCompositionsKt. Sem TSV legado no APK. API 35 48981497115 executou os sete casos da interface nova com sucesso (capturas do artefato 16620730065 em claro/escuro). Revisão geral falhou em ClassNotFoundException no ContinuousCatalogueTest. Com Kotlin integrado, registrar as raízes Kotlin de revisão em AndroidSourceSet.kotlin. Mudança limitada ao opt-in de revisão. Revalidar states, sem alterar a publicação.
+
+## R61 · 12/12/2026 · Redireção após o Sample 163.1
+
+Base 5b619aa. Apenas documentação. [Guia](../NOUS-Guia-GPT-Sol.md), [acabamento](NOUS-ACABAMENTO.md) e [fila V](ORGANIC-SPATIAL-TODO.md) governam a próxima execução. Preservar a implementação M02, as fichas G e a entrada única. Sem mudança de API, maturidade, build ou aceite nesta rodada.
+
+No [job 150657622747](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48982259580/job/150657622747) a etapa de testes Android e capturas passou. No segundo emulador a instalação e resolução de .LibraryActivity passaram. O adb shell am start -W com MAIN e LAUNCHER retornou 1 na jornada de dados limpos. O trecho de erro não demonstra a causa. Conferir tools/library-clean-install.sh, tools/library-journey-video.py e tools/spatial-review-video.py, guardar a saída original do subprocesso e conferir a janela real antes de repetir. Próximo V00 e V01. O defeito de pressão do laboratório passa por P0StudyLab.kt, inclusive LocalIndication.current. Verificar separadamente o componente público.

@@ -1,5 +1,7 @@
 # NOUS Living Materials — integração experimental
 
+**R61.** Usar [Forma, luz e movimento](NOUS-ACABAMENTO.md) para as decisões vigentes, hipóteses de calibração e testes. Os estudos abaixo fornecem contexto de engenharia. Não transpor valores históricos para os controles sem comparação e não recriar o motor.
+
 > **Escopo vigente (2026-12-11):** [Design System First](DESIGN-SYSTEM-FIRST.md). Desenvolver biblioteca e fixtures neutras antes do redesign de aplicativos. Referências a telas e refinamentos de Hub/Orbit/Folio/Lens abaixo são histórico de estudos e regressões; não executar trabalho específico de produto até P8-01 e nova autorização do proprietário.
 
 Estado: proposta autorizada para integração ao roadmap Organic Spatial e estudo P0, não aprovação visual definitiva. Base: `8b27f1375884de481635ff3004c2221bdd89028d`. Branch: `experiment/organic-spatial`. Fonte de verdade: [TODO mestre](ORGANIC-SPATIAL-TODO.md), [gramática de família](P0-FAMILY-IDENTITY.md) e código existente. Este documento complementa os sete princípios, não cria uma quarta direção visual, nem reabre P0-03.
