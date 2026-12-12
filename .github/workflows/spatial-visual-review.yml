@@ -49,6 +49,7 @@ jobs:
         run: |
           python3 -m py_compile tools/spatial-review.py tools/spatial-review-video.py tools/p0_motion_quality.py tools/p0_decoded_motion.py
           python3 -m unittest discover -s tools -p 'test_spatial_review_video.py'
+          python3 -m unittest discover -s tools -p 'test_library_journey_video.py'
           python3 -m unittest discover -s tools -p 'test_spatial_recording_stop.py'
           python3 -m unittest discover -s tools -p 'test_p0_quality.py'
           python3 -m unittest discover -s tools -p 'test_p0_material_contrast.py'
@@ -101,6 +102,17 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash tools/spatial-review-dispatch.sh "${{ inputs.scope == 'full' && 'full-captures' || inputs.scope }}"
+      - name: Record clean-data library journey on a fresh emulator
+        if: success() && (inputs.scope == 'states' || inputs.scope == 'full')
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: bash tools/spatial-motion-setup.sh && python3 tools/library-journey-video.py
       - name: Record real-time motion on a fresh emulator
         if: success() && inputs.scope == 'full'
         uses: reactivecircus/android-emulator-runner@v2

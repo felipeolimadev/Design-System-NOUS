@@ -24,11 +24,13 @@
 
 > **S1/S3 · R35 — CANDIDATE.** Preparação de foco do gravador e diagnóstico de janela/power/input, sem retry e com ambos os gates. Revalidar após R32.
 
+> **S3 · R45 — CANDIDATE.** Vídeo nativo com dados limpos, checkpoints XML, tempo até busca, menu e gravador; entrada explícita, CI pendente. Rotação continua gate separado.
+
 > **S2 · R44 — CANDIDATE.** R41 perdeu estado do switch ao girar para split; estado do editor hoisted por destino na raiz e Saver explícito, gate intacto. Nova CI necessária.
 
-> **S2/S3 · R43 — CANDIDATE.** G27 popup real na borda, seleção/tema/reset e Back nativo; quatro capturas exigidas, CI pendente.
+> **S2/S3 · R43 — FUNCTIONAL REVIEW.** G27 1/1 verde e quatro PNGs; execução geral falhou no gate rotação antes de R44. G27 popup real na borda, seleção/tema/reset e Back nativo; quatro capturas exigidas, CI pendente.
 
-> **S1/S2 · R42 — CANDIDATE.** R40 matriz 6/7; orientação correta, divergência de expectativa de split em 840dp. Corrige expectativa conforme regra vigente e aguarda entrega efetiva de font_scale nos testes legados; nova CI necessária.
+> **S1/S2 · R42 — FUNCTIONAL REVIEW.** CI 48922406240 verde, matriz 7/7, restauração e capturas completas. R40 matriz 6/7; orientação correta, divergência de expectativa de split em 840dp. Corrige expectativa conforme regra vigente e aguarda entrega efetiva de font_scale nos testes legados; nova CI necessária.
 
 > **S1/S2 · R41 — HISTÓRICO.** Contrato do launcher passou, rotação perdeu estado do G32; corrigir na R44. Auditoria de intents/manifestos e teste real de orientação durante detalhe; gate de launcher único e rotas explícitas. CI pendente; launcher ainda legado.
 

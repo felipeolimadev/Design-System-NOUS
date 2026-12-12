@@ -34,6 +34,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -142,6 +144,7 @@ private val LibraryDetailStatesSaver = Saver<SnapshotStateMap<String, LibraryDet
     }
 )
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
     val context = LocalContext.current
@@ -195,7 +198,7 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                 else -> systemDirection
             }
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().imePadding().testTag("sample-library-root")) {
+            BoxWithConstraints(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().imePadding().testTag("sample-library-root").semantics { testTagsAsResourceId = true }) {
                 val compactHeight = maxHeight < 360.dp
                 val rail = maxWidth >= 600.dp
                 val split = maxWidth >= 840.dp && LocalDensity.current.fontScale <= 1.3f
