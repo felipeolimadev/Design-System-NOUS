@@ -137,6 +137,8 @@ def build(out,sha,playground=None):
           "NousSegmentedControl": "Use para uma escolha exclusiva entre poucas opções. O contato aparece no segmento tocado e a seleção só muda na ativação.",
           "NousCheckbox": "Use para seleção binária independente.",
           "NousSlider": "Use para ajustar um valor contínuo dentro de limites conhecidos.",
+          "SpatialPrecisionDial": "Use quando a leitura central e os passos finos fazem parte da tarefa. Nomeie os botões com direção e tamanho do passo.",
+          "SpatialPrecisionSlider": "Quando outro mostrador da cena já exibe o valor, configure readingVisible = false para ocultar a leitura visual do slider. A leitura acessível continua disponível.",
           "NousGlassHost": "Coloque o conteúdo amostrado no fundo e controles flutuantes fora da fonte.",
           "NousGlassSurface": "Reserve a óptica para controles flutuantes; preserve superfícies sólidas para conteúdo."
         }.get(name,"Diretrizes específicas em revisão; consulte a API canônica e a política de contribuição.")

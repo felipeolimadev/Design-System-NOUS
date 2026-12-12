@@ -4780,7 +4780,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Default; State=Maximum; State=Minimum."
+          "next": "Revalidar o estado compartilhado entre mostrador e ajuste linear, inclusive 0, 95 e 100 no candidato R67."
         },
         "material_roles": {
           "status": "pending",
@@ -4792,7 +4792,7 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Comparar passo do gesto, teclado e SetProgress na cena Precisão do Sample."
         },
         "motion": {
           "status": "pending",
@@ -4804,7 +4804,7 @@
         },
         "layouts": {
           "status": "pending",
-          "next": "Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
+          "next": "Conferir empilhamento dos ajustes em compacto e escuro/claro com fonte a 200%."
         },
         "contrast": {
           "status": "pending",
@@ -4812,7 +4812,7 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "Conferir leitura acessível com leitura visual única, rótulo do passo e estado desabilitado nos limites."
         },
         "stability": {
           "status": "pending",
@@ -5056,7 +5056,7 @@
         },
         "states": {
           "status": "pending",
-          "next": "Executar todas as variantes aplicáveis, testar callbacks, disabled/error/loading e compatibilidade. Referências registradas: State=Default; State=Disabled."
+          "next": "Revalidar o estado compartilhado entre mostrador e ajuste linear, inclusive 0, 95 e 100 no candidato R67."
         },
         "material_roles": {
           "status": "pending",
@@ -5068,7 +5068,7 @@
         },
         "behavior": {
           "status": "pending",
-          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Verificar interação real, navegação, toque, teclado e callbacks aplicáveis."
+          "next": "Comparar passo do gesto, teclado e SetProgress na cena Precisão do Sample."
         },
         "motion": {
           "status": "pending",
@@ -5080,7 +5080,7 @@
         },
         "layouts": {
           "status": "pending",
-          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Revalidar após migração das métricas tipográficas compartilhadas (sem alteração intencional de valores); Testar larguras, landscape, RTL, insets e escala tipográfica 200%."
+          "next": "Conferir empilhamento dos ajustes em compacto e escuro/claro com fonte a 200%."
         },
         "contrast": {
           "status": "pending",
@@ -5088,7 +5088,7 @@
         },
         "semantics": {
           "status": "pending",
-          "next": "R1 · Nova sobrecarga com enabled. Verificar compatibilidade, bloqueio do gesto e valor acessível. Validar descrições, foco, ordem, estados e ações com tecnologias assistivas."
+          "next": "Conferir leitura acessível com leitura visual única, rótulo do passo e estado desabilitado nos limites."
         },
         "stability": {
           "status": "pending",

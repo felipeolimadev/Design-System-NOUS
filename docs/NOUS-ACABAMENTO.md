@@ -135,6 +135,8 @@ A R64 mantém os defaults e usa um estudo interno dos controles reais. Em B, o e
 - **G32** em `NousInputs.kt` e `SpatialTactileSwitch.kt`. Preservar disco, silhueta e posições M02. Vincular pigmento, sombra e símbolo à mesma fração. Na proposta de teste reduzir símbolo antigo entre 0,25 e 0,48, revelar o novo entre 0,52 e 0,75. Evitar check completo quando o disco ainda está no extremo desligado. Com redução, trocar imediatamente. Comparar com aprovado sem substituir referência até aceite.
 - **Precisão** em `SampleScenes.kt`. Preservar o mostrador, as divisões e a textura. Uma leitura central com numerais tabulares. Ponteiro e trilho compartilham o mesmo estado. Não repetir percentual acima e abaixo. Oferecer ajuste fino com menos/mais de 48 dp e descrições do passo. Testar retorno de 95 para 50, limites, dedos fora do arco e mudança de orientação. Sem giro da iluminação.
 
+Na R67, a cena Precisão mostra o valor apenas no mostrador. O ajuste linear continua acessível, e os botões informam o passo de cinco pontos e se acomodam em mais de uma linha. O candidato conserva o disco e as divisões da referência.
+
 ### V05 · Busca, página e navegação
 
 - **G29/G34** em `NousInputs.kt`. Fundo rebaixado de papel com luz inferior. Lupa alinhada ao texto. Ao focar, reforçar contraste e anel externo, mostrar limpar se houver valor. Preservar edição, seleção, IME, atalhos e foco. Testar consulta sem acento, vazio, nenhum resultado, limpar e Voltar. Erro possui mensagem e sinal além de cor.

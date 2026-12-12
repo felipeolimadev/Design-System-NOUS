@@ -375,3 +375,7 @@ A gravação agora aciona Todos os apps via tecla Android, usa gesto calculado a
 ## R66 · V05/S1 · Vitrine compacta da Biblioteca
 
 Base 93f4469. Enquanto V00, V01 e V02 aguardam Android, a Biblioteca passa a exibir quatro miniaturas de uso em lista direta. Mostra nome e ação de cada família. Busca normalizada prioriza nome, correspondência completa e prefixos, com aliases técnicos ainda pesquisáveis. Filetes de 1 px começam na coluna do texto e o índice canônico continua disponível para quando mais editores forem integrados. Mantidos marcadores e ações de foco do percurso. Atualizadas as asserções de busca e descrição da ficha. Passaram 236 testes Python e o contrato dos destinos. Pendente a prova clara/escura e fonte ampliada na build da rodada. Changelog organic-v05-library-thumbnails-r66.
+
+## R67 · V04 · Uma leitura em Precisão
+
+Base 797539b. O dial mantém o disco e as divisões e passa a exibir a única leitura da cena. O ajuste linear mantém estado, passos e nome acessível via colaboração de duas entradas sobre o mesmo valor. A sobrecarga `readingVisible` é opt-in e conserva as assinaturas anteriores. Os botões do dial usam o componente secundário, têm alvo mínimo de 48 dp e podem empilhar. A apresentação de Precisão usa rótulos de cinco pontos e reset textual que fica indisponível no valor inicial. A prova usa estado real em 55, 95, 100 e 50. Passaram 236 testes Python e a geração estática da Reference. A validação visual, teclado e custo ainda pendentes. Changelog organic-v04-single-reading-r67.

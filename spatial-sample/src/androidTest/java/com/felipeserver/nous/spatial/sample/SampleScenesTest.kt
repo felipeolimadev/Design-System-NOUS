@@ -2,6 +2,7 @@ package com.felipeserver.nous.spatial.sample
 
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -37,6 +38,12 @@ class SampleScenesTest {
 
     private fun back() = ui.onNodeWithText("Voltar", substring = false).performClick()
 
+    private fun assertPrecisionReading(value: String) {
+        ui.onAllNodesWithText(value, substring = false, useUnmergedTree = true).assertCountEquals(1)
+        ui.onNode(hasText(value) and hasAnyAncestor(hasTestTag("scene-precision-dial")),
+            useUnmergedTree = true).assertExists()
+    }
+
     @Test fun neutralScenesAndTheme() {
         theme("Claro")
         ui.onNodeWithText("Exemplos", substring = false).performClick()
@@ -60,13 +67,20 @@ class SampleScenesTest {
         capture("light-choice")
         back()
         open("precision")
-        ui.onNodeWithText("Aumentar", substring = false).performClick()
-        ui.onNode(hasText("55 %") and hasAnyAncestor(hasTestTag("scene-precision-value")), useUnmergedTree = true).assertExists()
+        val increase = ui.onNodeWithText("Aumentar 5 pontos", substring = false)
+        val slider = ui.onNode(hasAnyAncestor(hasTestTag("scene-precision-slider")) and
+            SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress), useUnmergedTree = true)
+        increase.performClick()
+        assertPrecisionReading("55 %")
         capture("light-precision")
         theme("Escuro")
+        slider.performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { check(it(95f)) }
+        assertPrecisionReading("95 %")
+        increase.performScrollTo().performClick().assertIsNotEnabled()
+        assertPrecisionReading("100 %")
         capture("dark-precision")
-        ui.onNodeWithTag("scene-precision-reset").performScrollTo().performClick()
-        ui.onNode(hasText("50 %") and hasAnyAncestor(hasTestTag("scene-precision-value")), useUnmergedTree = true).assertExists()
+        ui.onNodeWithTag("scene-precision-reset").performScrollTo().performClick().assertIsNotEnabled()
+        assertPrecisionReading("50 %")
         back()
         open("reading")
         ui.onNodeWithText("Página marcada").assertExists()

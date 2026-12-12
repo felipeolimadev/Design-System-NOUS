@@ -118,17 +118,19 @@ private fun ChoiceScene() {
 @Composable
 private fun PrecisionScene() {
     var value by rememberSaveable { mutableFloatStateOf(50f) }
+    val range = 0f..100f
+    val step = 5f
     val format: (Float) -> String = { it.toInt().toString() + " %" }
     SpatialSurface(SpatialMaterial.Porcelain, SpatialLayer.Content, Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SpatialMetadata("Intensidade", format(value), Modifier.testTag("scene-precision-value"))
-            SpatialPrecisionDial(value, { value = it }, 0f..100f, 5f, "Ajuste fino", "Diminuir", "Aumentar",
-                Modifier.fillMaxWidth(), display = format)
+        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            SpatialPrecisionDial(value, { value = it }, range, step, "Intensidade",
+                "Diminuir 5 pontos", "Aumentar 5 pontos",
+                Modifier.fillMaxWidth().testTag("scene-precision-dial"), display = format)
         }
     }
-    SpatialPrecisionSlider(value, { value = it }, "Ajuste linear", Modifier.fillMaxWidth().testTag("scene-precision-slider"),
-        range = 0f..100f, steps = 19, display = format)
-    NousButton({ value = 50f }, Modifier.fillMaxWidth().testTag("scene-precision-reset"),
-        style = NousButtonStyle.Secondary) { Text("Restaurar intensidade") }
+    SpatialPrecisionSlider(value, { value = it }, "Ajuste linear", enabled = true, readingVisible = false,
+        modifier = Modifier.fillMaxWidth().testTag("scene-precision-slider"),
+        range = range, steps = 19, display = format)
+    NousButton({ value = 50f }, Modifier.testTag("scene-precision-reset"),
+        style = NousButtonStyle.Text, enabled = value != 50f) { Text("Restaurar intensidade") }
 }

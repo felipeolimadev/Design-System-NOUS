@@ -60,6 +60,7 @@ object SpatialDialMath {
     }
 }
 /** Drag on the dial, or use accessible slider/step buttons. Caller owns value. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: ClosedFloatingPointRange<Float>,
     step: Float, label: String, lessLabel: String, moreLabel: String, modifier: Modifier = Modifier,
@@ -131,9 +132,14 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 Text(display(value), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton({ changeWithFeedback(SpatialDialMath.adjacent(value, range, step, false)) }, enabled = value > range.start, modifier = Modifier.heightIn(min = 48.dp)) { Text(lessLabel) }
-            OutlinedButton({ changeWithFeedback(SpatialDialMath.adjacent(value, range, step, true)) }, enabled = value < range.endInclusive, modifier = Modifier.heightIn(min = 48.dp)) { Text(moreLabel) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            NousButton({ changeWithFeedback(SpatialDialMath.adjacent(value, range, step, false)) },
+                modifier = Modifier.widthIn(min = NousSpacing.touchTarget), enabled = value > range.start,
+                style = NousButtonStyle.Secondary) { Text(lessLabel) }
+            NousButton({ changeWithFeedback(SpatialDialMath.adjacent(value, range, step, true)) },
+                modifier = Modifier.widthIn(min = NousSpacing.touchTarget), enabled = value < range.endInclusive,
+                style = NousButtonStyle.Secondary) { Text(moreLabel) }
         }
     }
 }
@@ -219,12 +225,21 @@ fun SpatialPrecisionSlider(value: Float, onValueChange: (Float) -> Unit, label: 
 @Composable
 fun SpatialPrecisionSlider(value: Float, onValueChange: (Float) -> Unit, label: String, enabled: Boolean,
     modifier: Modifier = Modifier, range: ClosedFloatingPointRange<Float> = 0f..1f, steps: Int = 0,
+    display: (Float) -> String = { it.toString() }) =
+    SpatialPrecisionSlider(value, onValueChange, label, enabled, readingVisible = true,
+        modifier = modifier, range = range, steps = steps, display = display)
+
+/** Hide the repeated reading when another instrument already displays the same value. */
+@Composable
+fun SpatialPrecisionSlider(value: Float, onValueChange: (Float) -> Unit, label: String, enabled: Boolean,
+    readingVisible: Boolean, modifier: Modifier = Modifier, range: ClosedFloatingPointRange<Float> = 0f..1f, steps: Int = 0,
     display: (Float) -> String = { it.toString() }) {
     val reading = display(value)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            Text(reading, style = MaterialTheme.typography.labelMedium.copy(fontFamily = NousFonts.Technical))
+            if (readingVisible) Text(reading,
+                style = MaterialTheme.typography.labelMedium.copy(fontFamily = NousFonts.Technical))
         }
         NousInstrumentSlider(value, onValueChange, range=range, steps=steps, graduations=true,
             enabled = enabled, modifier = Modifier.semantics { contentDescription = label; stateDescription = reading })

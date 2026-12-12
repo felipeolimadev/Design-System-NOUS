@@ -214,3 +214,4 @@
 - [organic-v02-finish-study-r64] [experiment/organic-spatial] **Design:** Acrescenta um ensaio do relevo e do acetinado no botão secundário e no slider, com três caminhos de qualidade para comparação.
 - [organic-v00-drawer-r65] [experiment/organic-spatial] **Correções:** O gravador localiza o ícone do Sample na gaveta de aplicativos do emulador e preserva o vídeo original para conferência.
 - [organic-v05-library-thumbnails-r66] [experiment/organic-spatial] **Design:** A Biblioteca mostra miniaturas de Divisores, Menus, Controles deslizantes e Interruptores. A busca aceita nomes técnicos e dá prioridade a correspondências pelo nome.
+- [organic-v04-single-reading-r67] [experiment/organic-spatial] **Design:** A cena Precisão mostra um único valor no dial. O ajuste linear continua acessível, e os controles de ajuste fino informam o passo de cinco pontos.
