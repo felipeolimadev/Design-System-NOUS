@@ -92,24 +92,31 @@ def launcher_icon(package, diagnostics):
     nodes = launcher_nodes(package)
     point = icon_center(nodes)
     if point is None and not drawer_visible(nodes):
-        # Pixel Launcher intercepted the old gesture in the hotseat. Start in
-        # workspace above that container and its search field.
-        workspace = next((node for node in nodes if node.get("resource-id") == package + ":id/workspace"), None)
-        if workspace is None:
-            raise RuntimeError(f"Workspace unavailable after ALL_APPS on {package}")
-        left, top, right, bottom = video.bounds(workspace)
-        hotseat = next((node for node in nodes if node.get("resource-id") == package + ":id/hotseat"), None)
-        if hotseat is not None:
-            bottom = min(bottom, video.bounds(hotseat)[1])
-        if right <= left or bottom <= top:
-            raise RuntimeError("Home launcher had no usable workspace bounds")
-        x = str((left + right) // 2)
-        start = str(top + (bottom - top) * 94 // 100)
-        end = str(top + (bottom - top) * 24 // 100)
         diagnostics["drawerAttempt"] += ", workspace swipe"
-        video.adb("shell", "input", "swipe", x, start, x, end, "240")
-        nodes = launcher_nodes(package)
-        point = icon_center(nodes)
+        for duration in ("160", "110"):
+            # A delayed emulator may open Pixel Launcher's workspace context
+            # menu after a swipe. Close that observed menu before trying again.
+            if any(node.get("resource-id") == package + ":id/popup_container" for node in nodes):
+                diagnostics["drawerAttempt"] += ", dismissed launcher popup"
+                video.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                nodes = launcher_nodes(package)
+            workspace = next((node for node in nodes if node.get("resource-id") == package + ":id/workspace"), None)
+            if workspace is None:
+                raise RuntimeError(f"Workspace unavailable after ALL_APPS on {package}")
+            left, top, right, bottom = video.bounds(workspace)
+            hotseat = next((node for node in nodes if node.get("resource-id") == package + ":id/hotseat"), None)
+            if hotseat is not None:
+                bottom = min(bottom, video.bounds(hotseat)[1])
+            if right <= left or bottom <= top:
+                raise RuntimeError("Home launcher had no usable workspace bounds")
+            x = str((left + right) // 2)
+            start = str(top + (bottom - top) * 94 // 100)
+            end = str(top + (bottom - top) * 24 // 100)
+            video.adb("shell", "input", "swipe", x, start, x, end, duration)
+            nodes = launcher_nodes(package)
+            point = icon_center(nodes)
+            if point is not None or drawer_visible(nodes):
+                break
     if point is None:
         # The last APK may be in a lower row. Only scroll a real app list.
         for _ in range(3):

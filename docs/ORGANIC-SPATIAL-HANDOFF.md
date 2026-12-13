@@ -546,3 +546,8 @@ A jornada G27 abre o popup por Enter na âncora, confirma o foco da primeira aç
 ## R100 · V05 · Proteger rótulos da barra na fonte ampliada
 
 A captura escura da R95 confirmou o título G30 inteiro a 200%, mas o último caractere de Laboratório quebrou sozinho na barra inferior. A navegação mede os textos com o estilo de maior largura, conserva as três colunas iguais quando há espaço e redistribui quando uma legenda precisa de mais espaço. A barra permite rolagem ao faltar largura total. O rail cresce com os rótulos. A matriz adaptativa agora verifica rótulo de uma linha, sem overflow e com alvo de 48 dp ou mais.
+
+
+## R101 · V00/V06 · Recuperar o menu contextual do launcher
+
+A [R96](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49098422288) compilou e instalou o APK, mas a captura parou ainda no launcher. O XML do artefato 16669448195 aponta o menu contextual Wallpaper & style, Widgets e Home settings. Reduzimos a duração do gesto no espaço de trabalho e, se o popup real aparecer, fechamos com Voltar antes de uma única nova tentativa. O teste simula esse XML e exige toque no ícone real. O resultado da óptica ainda depende da nova captura.

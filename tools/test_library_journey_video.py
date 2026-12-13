@@ -80,8 +80,25 @@ class LauncherTest(unittest.TestCase):
         with patch.object(m.video, "hierarchy", side_effect=[self.home, self.home, self.drawer]), \
              patch.object(m.video, "adb") as adb:
             self.assertEqual(m.launcher_icon(self.home_package, diagnostics), (60, 50))
-        adb.assert_any_call("shell", "input", "swipe", "540", "1760", "540", "449", "240")
+        adb.assert_any_call("shell", "input", "swipe", "540", "1760", "540", "449", "160")
         self.assertEqual(diagnostics["iconSource"], "all apps")
+
+    def test_pixel_workspace_popup_is_dismissed_before_the_shorter_swipe(self):
+        popup = ET.fromstring(
+            f'<hierarchy><node package="{self.home_package}" '
+            f'resource-id="{self.home_package}:id/popup_container" bounds="[470,1250][1040,1675]" /></hierarchy>'
+        )
+        stages = [self.home, self.home, popup, self.home, self.drawer]
+        diagnostics = {}
+        with patch.object(m.video, "hierarchy", side_effect=stages), patch.object(m.video, "adb") as adb:
+            self.assertEqual(m.launcher_icon(self.home_package, diagnostics), (60, 50))
+        self.assertEqual([call.args for call in adb.call_args_list], [
+            ("shell", "input", "keyevent", "KEYCODE_ALL_APPS"),
+            ("shell", "input", "swipe", "540", "1760", "540", "449", "160"),
+            ("shell", "input", "keyevent", "KEYCODE_BACK"),
+            ("shell", "input", "swipe", "540", "1760", "540", "449", "110"),
+        ])
+        self.assertIn("dismissed launcher popup", diagnostics["drawerAttempt"])
 
     def test_only_real_all_apps_list_can_scroll(self):
         initial_drawer = ET.fromstring(

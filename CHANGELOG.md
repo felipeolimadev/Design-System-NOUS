@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v00-launcher-popup-recovery-r101] [experiment/organic-spatial] **Correções:** Recupera a abertura da gaveta quando o launcher exibe seu menu contextual.
 - [organic-v05-nav-label-fit-r100] [experiment/organic-spatial] **Correções:** Mantém inteiros os nomes da navegação em fonte ampliada.
 - [organic-v03-popup-keyboard-return-r99] [experiment/organic-spatial] **Melhorias:** Exercita Enter, Escape e o retorno de foco no menu real da Biblioteca.
 - [organic-v04-control-motion-frames-r98] [experiment/organic-spatial] **Melhorias:** Captura os quadros de reversão do interruptor e do indicador compartilhado G07.
