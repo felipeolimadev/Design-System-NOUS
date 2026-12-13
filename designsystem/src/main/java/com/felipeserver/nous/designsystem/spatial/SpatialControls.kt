@@ -1,6 +1,5 @@
 package com.felipeserver.nous.designsystem.spatial
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*

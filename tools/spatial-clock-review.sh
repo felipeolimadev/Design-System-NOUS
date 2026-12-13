@@ -68,5 +68,10 @@ for phase in before early settled cancelled-selected; do
       status=1
     fi
   done
+  name="variant-0-$phase-label-layout.txt"
+  if ! adb exec-out run-as "$pkg" cat "files/clock-motion/$name" > "captures/clock-motion/$name" || ! grep -q '^glyphs=' "captures/clock-motion/$name"; then
+    echo "::error::Missing native label geometry: $name"
+    status=1
+  fi
 done
 exit "$status"

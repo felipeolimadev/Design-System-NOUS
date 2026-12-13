@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v01-segment-label-geometry-r114] [experiment/organic-spatial] **Melhorias:** Guarda a posição e os limites dos glifos ao comparar a animação de segmentos.
 - [organic-v04-switch-resting-rim-r113] [experiment/organic-spatial] **Correções:** Restaura a ordem de pintura do interruptor em repouso e suaviza o contorno transitório.
 - [organic-v01-device-window-readiness-r112] [experiment/organic-spatial] **Correções:** Aguarda uma janela real no emulador e trata o ANR do launcher antes dos contratos Android.
 - [organic-v06-frost-reading-veil-r111] [experiment/organic-spatial] **Experimento:** Atenua o texto do fundo no espécime difuso usando o véu já desenhado.

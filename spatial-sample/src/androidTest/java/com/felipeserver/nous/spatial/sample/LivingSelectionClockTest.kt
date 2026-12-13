@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.ViewConfiguration
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
@@ -58,6 +60,15 @@ class LivingSelectionClockTest {
 
     private fun captureDisplayOption(option: SemanticsNodeInteraction, label: String, directory: File) {
         val bounds = option.fetchSemanticsNode().boundsInWindow
+        val text = ui.onNode(hasText("Lidos", substring = false) and
+            hasAnyAncestor(hasTestTag("p0-living-choice-read")), useUnmergedTree = true)
+        val node = text.fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> check(read(layouts)) }
+        val layout = layouts.single()
+        val glyphs = layout.layoutInput.text.indices.map(layout::getBoundingBox)
+        File(directory, "variant-0-$label-label-layout.txt").writeText(
+            "window=${node.boundsInWindow}\nsize=${layout.size}\nbaseline=${layout.firstBaseline}\nglyphs=$glyphs\n")
         val origin = ui.runOnIdle {
             val window = IntArray(2).also(ui.activity.window.decorView::getLocationInWindow)
             val display = IntArray(2).also(ui.activity.window.decorView::getLocationOnScreen)

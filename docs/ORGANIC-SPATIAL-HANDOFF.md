@@ -615,3 +615,8 @@ Na [R107](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/4910
 ## R113 · V04 · Recuperar o contorno M02 no repouso
 
 Os pontos de tinta centrais da R107 foram preservados. O API35 detectou diferenças de até 23/255 no repouso desligado e 37/255 no ligado, principalmente no antialias da borda do disco. O contorno funcional intermediário também chamou atenção antes do disco. A revisão restaura a pintura unitária do gradiente no repouso e desenha o disco antes de recortar o conteúdo, na mesma ordem do Surface anterior. Entre detentes, mantém o contorno de contraste em 1,25 pixel físico. Comparar os extremos com o artefato 16669603957 e revisar a reversão nos três APIs.
+
+
+## R114 · V01 · Distinguir posição de rasterização em Lidos
+
+R90 confirmou o delta dentro dos glifos tanto no display quanto no Compose. A revisão agora guarda, junto a cada quadro nativo, a caixa de texto na janela, a linha de base e os limites locais de cada glifo. Comparar as quatro fases para distinguir uma alteração de layout de uma mudança de rasterização. O contrato RGB continua comparando os PNGs originais sem tolerância.
