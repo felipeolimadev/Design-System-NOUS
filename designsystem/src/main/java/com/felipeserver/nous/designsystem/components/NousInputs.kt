@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -143,28 +144,46 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
     Box(Modifier.size(width, height).then(focusFrame)
         .drawWithCache {
             val outline = CircleShape.createOutline(size, layoutDirection, this)
-            val lighting = Brush.verticalGradient(listOf(paint.shade, Color.Transparent))
+            val movingLight = Brush.verticalGradient(listOf(paint.shade, Color.Transparent))
+            fun restingLight(position: Float): Brush {
+                val pigment = paint.track(position)
+                return Brush.verticalGradient(listOf(paint.shade.compositeOver(pigment), pigment))
+            }
+            val offLight = restingLight(0f)
+            val onLight = restingLight(1f)
             onDrawBehind {
-                drawOutline(outline, paint.track(progress.value))
-                drawOutline(outline, lighting)
+                val at = progress.value
+                when {
+                    at == 0f -> drawOutline(outline, offLight)
+                    at == 1f -> drawOutline(outline, onLight)
+                    else -> {
+                        drawOutline(outline, paint.track(at))
+                        drawOutline(outline, movingLight)
+                    }
+                }
             }
         }
         .border(1.dp, if (enabled) p.secondary else p.border, CircleShape)) {
         // CenterStart and offset(x) are both logical: do not negate x in RTL.
         Box(Modifier.align(Alignment.CenterStart)
             .offset { IntOffset(position.value.roundToPx(), 0) }.size(thumbSize)
-            .shadow(if (enabled) 2.dp else 0.dp, CircleShape, clip = true)
+            .shadow(if (enabled) 2.dp else 0.dp, CircleShape, clip = false)
             .drawWithCache {
                 val outline = CircleShape.createOutline(size, layoutDirection, this)
-                val stroke = Stroke(1.dp.toPx())
-                val rimRadius = (size.minDimension - stroke.width).coerceAtLeast(0f) / 2f
+                val restingEdge = Stroke(1.dp.toPx())
+                val movingEdge = Stroke(1.25f)
+                val radius = size.minDimension / 2
                 onDrawBehind {
                     val at = progress.value
                     val face = paint.face(at)
                     drawOutline(outline, face)
-                    paint.edge(at, face)?.let { drawCircle(it, radius = rimRadius, style = stroke) }
+                    paint.edge(at, face)?.let {
+                        val stroke = if (at == 0f || at == 1f) restingEdge else movingEdge
+                        drawCircle(it, radius = (radius - stroke.width / 2).coerceAtLeast(0f), style = stroke)
+                    }
                 }
             }
+            .clip(CircleShape)
             .nousContactFace(CircleShape, if (checked) checkInk else ringInk, contact),
             contentAlignment = Alignment.Center) {
             Icon(NousSymbols.Check, null, Modifier.size(16.dp).graphicsLayer {
@@ -215,6 +234,7 @@ internal class NousSwitchMotionPaint(private val palette: NousPalette, private v
         val alpha = ((3.35f - contrast(pigment)) / .35f).coerceIn(0f, 1f)
         if (alpha == 0f) return null
         val ink = when {
+            contrast(palette.secondary) >= 3f -> palette.secondary
             contrast(palette.ink) >= 3f -> palette.ink
             contrast(Color.Black) > contrast(Color.White) -> Color.Black
             else -> Color.White

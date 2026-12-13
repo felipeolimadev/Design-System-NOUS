@@ -610,3 +610,8 @@ No artefato 16669853462 da R104, a mesma página apresenta letras reconhecíveis
 ## R112 · V01/V04 · Retirar interferência do launcher dos testes nativos
 
 Na [R107](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49100326926), os quadros de movimento passaram em API29/31/35. A suíte agregada API35 parou nos testes de teclado quando um ANR do Pixel Launcher mantinha a janela em foco, conforme capturas de energia e entrada no artefato 16670643169. A API31 encontrou HTTP 429 no Maven antes da suíte agregada. A revisão de dispositivo agora condiciona Wakeup ao estado de energia, distingue o ANR do HOME e garante uma janela pronta antes de iniciar. O reinício é limitado ao launcher do emulador de teste e só ocorre com ANR desse processo observado. O relatório completo continua obrigatório.
+
+
+## R113 · V04 · Recuperar o contorno M02 no repouso
+
+Os pontos de tinta centrais da R107 foram preservados. O API35 detectou diferenças de até 23/255 no repouso desligado e 37/255 no ligado, principalmente no antialias da borda do disco. O contorno funcional intermediário também chamou atenção antes do disco. A revisão restaura a pintura unitária do gradiente no repouso e desenha o disco antes de recortar o conteúdo, na mesma ordem do Surface anterior. Entre detentes, mantém o contorno de contraste em 1,25 pixel físico. Comparar os extremos com o artefato 16669603957 e revisar a reversão nos três APIs.
