@@ -67,4 +67,19 @@ for theme in light dark font200; do
     fi
   done
 done
+# Keep intermediate control frames separate from the resting baseline.
+mkdir -p captures/control-motion
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.ControlMotionReviewTest "$runner" |
+  tee captures/control-motion/instrumentation.txt || status=1
+grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/control-motion/instrumentation.txt || status=1
+for name in segment-{rest,adjacent,returning,restored,distant-early,distant-middle,distant-settled} switch-{off,forward,returning,restored,on}; do
+  tmp="captures/control-motion/$name.png.partial"
+  if adb exec-out run-as "$target" cat "files/motion-review/$name.png" > "$tmp" 2> "captures/control-motion/$name-export.stderr" &&
+      python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+    mv "$tmp" "captures/control-motion/$name.png"
+  else
+    echo "::error::Invalid or missing control motion screenshot: $name"
+    status=1
+  fi
+done
 exit "$status"

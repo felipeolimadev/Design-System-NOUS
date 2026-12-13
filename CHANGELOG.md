@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-control-motion-frames-r98] [experiment/organic-spatial] **Melhorias:** Captura os quadros de reversão do interruptor e do indicador compartilhado G07.
 - [organic-v03-segment-destination-r97] [experiment/organic-spatial] **Melhorias:** Faz o indicador de G07 acompanhar limites medidos nas opções vizinhas e saltar diretamente para opções distantes.
 - [organic-v06-optical-reference-bounds-r96] [experiment/organic-spatial] **Experimento:** Calibra a difusão e o deslocamento do vidro no espécime compartilhado pelo Sample e pela Reference.
 - [organic-v05-fixed-footer-test-r95] [experiment/organic-spatial] **Correções:** Aciona diretamente a confirmação fixa da escala e registra as provas Android de jornada, overlays e teclado.

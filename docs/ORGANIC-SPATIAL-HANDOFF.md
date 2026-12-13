@@ -531,3 +531,8 @@ O vidro do Laboratório e o par da Reference passam pela superfície compartilha
 ## R97 · V03 · Indicador medido do G07
 
 O seletor horizontal compartilhado usa um único indicador sob os controles, com limites medidos das opções. Ao selecionar vizinhas, a mola crítica retargeteia a posição. Em salto distante, revela a nova face localmente, sem atravessar a opção intermediária. Semântica, marca, toque e foco continuam locais e imediatos. A lista adaptativa usa a mesma estrutura básica e escolhe um item por vez. Medir tempo de repouso, fazer capturas intermediárias A–B–A, A–C e validar fonte grande, RTL e redução. A prova da legenda P0 continua independente.
+
+
+## R98 · V03/V04 · Quadros controlados das peças reais
+
+A revisão de dispositivo coleta doze PNGs extras dos componentes compartilhados. Para G07, cobre vizinha, reversão exata e ausência do indicador no meio durante o salto A–C. Para G32, guarda repouso, transição, reversão e retorno exato. O relógio lógico isola os quadros para inspeção. As fotos de repouso M02 e os testes nativos de toque e teclado continuam nas etapas anteriores.
