@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v06-lab-copy-r106] [experiment/organic-spatial] **Melhorias:** Remove rótulos duplicados da amostra e torna mais direta a instrução de movimento.
 - [organic-v04-slider-announcement-r105] [experiment/organic-spatial] **Correções:** Lê o valor numérico no controle de ajuste e evita repetir o anúncio no editor G30.
 - [organic-v06-glass-pair-by-theme-r104] [experiment/organic-spatial] **Melhorias:** Captura os dois vidros sobre a mesma página em claro e escuro e prova o ramo de qualidade resolvido.
 - [organic-v03-review-timing-r103] [experiment/organic-spatial] **Correções:** Verifica a semântica após o avanço do relógio de teste e corrige a densidade dos alvos do popup.

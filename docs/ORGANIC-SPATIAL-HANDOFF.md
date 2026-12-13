@@ -573,3 +573,8 @@ O teste de laboratório agora recolhe Frost e Optical no mesmo fundo de leitura 
 Em G30 Simples, o valor numérico entra no estado semântico do próprio controle, inclusive com faixa 0–200. Precisão já comunica valor formatado e unidade pelo controle; a linha de texto que o acompanha permanece visível e sai da exploração assistiva. O editor mantém o resumo de intervalo, pois o par visto no texto não equivale ao estado de uma ponta isolada. O teste de Precisão coteja faixa, passos, anúncio de 120 e ausência de um segundo anúncio para a leitura visual.
 
 O contrato canônico validado soma 37 destinos, 71 APIs legadas, 342 variantes Figma inventariadas, 13 auxiliares, nove destinos sem família e um candidato G25. O APK continua com G25, G27, G30 e G32, os quatro editores reais. V08 continua condicionado à inspeção dos caminhos anteriores.
+
+
+## R106 · V06 · Eliminar informação repetida no Laboratório
+
+A R89 mostrou os vidros com o nome da família repetido dentro da mesma peça. O exame público usa uma linha nos materiais sem acabamento alternativo. Nos demais, a legenda de acabamento começa em 14 sp. As fixtures de comparação histórica conservam seus rótulos originais. O Laboratório de movimento apresenta a ação que o visitante pode executar e os lembretes de validação ficam na documentação.

@@ -125,7 +125,7 @@ internal fun MaterialReferenceLab(historical: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (historical) Text("Materiais · R3.3", style = MaterialTheme.typography.headlineSmall)
         Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ReferenceSpecimen(spec, q, bg, diagnostics = diagnostics)
+            ReferenceSpecimen(spec, q, bg, diagnostics = diagnostics, historical = historical)
         }
         NousSelectField("Material", SpatialMaterial.entries.map { it.name to it.label() }, spec.material.name, { family ->
             index = specimens.indexOfFirst { it.material.name == family }
@@ -160,7 +160,7 @@ internal fun MaterialReferenceLab(historical: Boolean = false) {
 
 @Composable
 private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: ReferenceBackdrop,
-    diagnostics: Boolean = false) {
+    diagnostics: Boolean = false, historical: Boolean = false) {
     val palette = NousColors.current
     val dark = palette.canvas.luminance() < .5f
     val colors = listOf(palette.ink, palette.clay, palette.oliveSoft, palette.surface)
@@ -262,8 +262,11 @@ private fun ReferenceSpecimen(spec: Spec, quality: ReferenceQuality, backdrop: R
             Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(spec.material.label(), fontFamily = NousFonts.Interface, fontWeight = FontWeight.SemiBold,
                     color = title, fontSize = 16.sp, lineHeight = 24.sp, maxLines = 1)
-                Text(spec.label, fontFamily = NousFonts.Interface, color = caption,
-                    fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+                if (historical || spec.finish != "Default") {
+                    Text(spec.label, fontFamily = NousFonts.Interface, color = caption,
+                        fontSize = if (historical) 12.sp else 14.sp,
+                        lineHeight = if (historical) 16.sp else 20.sp, maxLines = 1)
+                }
             }
         }
         if (spec.optical) {
@@ -421,7 +424,7 @@ internal fun ContinuousMaterialSpecimen(material: String, finish: String) {
     val spec = specimens.firstOrNull { it.material.name == material && it.finish == finish }
     if (spec != null) {
         Row(Modifier.horizontalScroll(rememberScrollState())) {
-            ReferenceSpecimen(spec, ReferenceQuality.Full, ReferenceBackdrop.Figma)
+            ReferenceSpecimen(spec, ReferenceQuality.Full, ReferenceBackdrop.Figma, historical = true)
         }
     } else Text("Material sem correspondência: " + material + " / " + finish)
 }

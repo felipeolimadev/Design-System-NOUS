@@ -31,7 +31,7 @@ internal fun SampleLabIndex(margin: Dp, onOpen: (String) -> Unit, onSettings: ()
         Text("Laboratório", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
         val entries = listOf(
             Triple("materials", "Materiais e shaders", "Doze acabamentos, qualidade e fundo de referência."),
-            Triple("motion", "Movimento e interação", "Compare os estudos A/B/C existentes e suas interrupções."),
+            Triple("motion", "Movimento e interação", "Compare três respostas ao toque."),
             Triple("accessibility", "Acessibilidade", "Verifique escala, direção e estados sem depender da cor.")
         )
         entries.forEach { (id, title, purpose) ->
@@ -65,7 +65,7 @@ internal fun SampleLaboratory(id: String, margin: Dp, onSettings: () -> Unit) {
             }
             "motion" -> {
                 Text("Movimento e interação", style = MaterialTheme.typography.headlineLarge)
-                Text("A: imediato; B: contínuo; C: resposta tátil candidata. Interrompa e inverta a escolha. Nenhum valor novo está aprovado.", color = NousColors.Secondary)
+                Text("Toque em outra opção antes que a primeira transição termine.", color = NousColors.Secondary)
                 P0StudyLab(initialInteractionVariant = 0)
                 NousButton(onSettings, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Testar redução de movimento") }
             }
@@ -84,7 +84,6 @@ internal fun SampleLaboratory(id: String, margin: Dp, onSettings: () -> Unit) {
                 Text("Estado: " + (if (checked) "ligado" else "desligado") + " · " + (if (disabled) "desabilitado" else "habilitado"),
                     modifier = Modifier.testTag("lab-accessibility-state"))
                 NousButton(onSettings, Modifier.fillMaxWidth(), style = NousButtonStyle.Secondary) { Text("Ajustar tema, escala e direção") }
-                Text("Teste de leitor de tela e dispositivo físico permanece necessário.", color = NousColors.Secondary, style = MaterialTheme.typography.bodySmall)
             }
             else -> error("Unknown laboratory route: " + id)
         }
