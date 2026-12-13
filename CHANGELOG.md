@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v06-cancellable-texture-r102] [experiment/organic-spatial] **Desempenho:** Cancela a geração de textura do espécime ao mudar de material e reutiliza o espaço de amostragem.
 - [organic-v00-launcher-popup-recovery-r101] [experiment/organic-spatial] **Correções:** Recupera a abertura da gaveta quando o launcher exibe seu menu contextual.
 - [organic-v05-nav-label-fit-r100] [experiment/organic-spatial] **Correções:** Mantém inteiros os nomes da navegação em fonte ampliada.
 - [organic-v03-popup-keyboard-return-r99] [experiment/organic-spatial] **Melhorias:** Exercita Enter, Escape e o retorno de foco no menu real da Biblioteca.

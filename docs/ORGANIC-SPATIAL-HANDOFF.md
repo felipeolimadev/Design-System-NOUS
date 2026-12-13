@@ -551,3 +551,8 @@ A captura escura da R95 confirmou o título G30 inteiro a 200%, mas o último ca
 ## R101 · V00/V06 · Recuperar o menu contextual do launcher
 
 A [R96](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49098422288) compilou e instalou o APK, mas a captura parou ainda no launcher. O XML do artefato 16669448195 aponta o menu contextual Wallpaper & style, Widgets e Home settings. Reduzimos a duração do gesto no espaço de trabalho e, se o popup real aparecer, fechamos com Voltar antes de uma única nova tentativa. O teste simula esse XML e exige toque no ícone real. O resultado da óptica ainda depende da nova captura.
+
+
+## R102 · V02/V06 · Cancelar texturas de fallback rapidamente
+
+A textura CPU do Laboratório verifica cancelamento a cada 16 linhas em seu dispatcher e reutiliza um vetor por bitmap. As amostras já não alocam um vetor por ponto de ruído, e a geração de uma textura antiga não segura um bloqueio durante o cálculo. O cache usa família, acabamento, tema e cores compostas como chave. Fórmulas, sementes e os três limites de qualidade permanecem na mesma implementação. Comparar os pixels equivalentes em APIs sem shader e medir o custo antes de registrar desempenho.

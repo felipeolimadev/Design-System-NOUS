@@ -52,6 +52,8 @@ import com.felipeserver.nous.designsystem.spatial.SpatialProceduralMaterials
 import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
 import com.felipeserver.nous.designsystem.spatial.SpatialReferenceOpticalSurface
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlin.math.*
 
@@ -324,28 +326,47 @@ private object ReferenceTexture {
     private const val N = 320
     private const val SEED = 42
     private val cache = LruCache<String, Bitmap>(12)
-    @Synchronized
-    fun tile(spec: Spec, dark: Boolean, base: Color, title: Color, caption: Color): Bitmap {
-        val key = spec.label + "/" + dark + "/" + base.toArgb() + "/" + title.toArgb() + "/" + caption.toArgb()
+    suspend fun tile(spec: Spec, dark: Boolean, base: Color, title: Color, caption: Color): Bitmap {
+        val key = "${spec.material}/${spec.finish}/$dark/${base.toArgb()}/${title.toArgb()}/${caption.toArgb()}"
         cache.get(key)?.let { return it }
+        val context = currentCoroutineContext()
         val data = IntArray(N * N)
-        val maxBlack = (safeAlpha(base, title, caption, false) * if(spec.material==SpatialMaterial.Paper) 1f else .55f).toInt()
-        val maxWhite = (safeAlpha(base, title, caption, true) * if(spec.material==SpatialMaterial.Paper) 1f else .55f).toInt()
-        for (y in 0 until N) for (x in 0 until N) {
-            val u = (x + .5) / N
-            val v = (y + .5) / N
-            val signed = if (spec.material == SpatialMaterial.Paper) paper(u,v,spec,dark) else when (spec.material) {
-                SpatialMaterial.Graphite -> .05 * noise(u*44,v*144,144,SEED+9)[0]
-                SpatialMaterial.Mineral -> .028 * (noise(u*64,v*64,64,SEED+11)[0] + .3*noise(u*17,v*17,17,SEED+12)[0])
-                else -> (when(spec.finish){ "Matte" -> .04; "Glazed" -> .01; else -> .022 }) * 2 * noise(u*96,v*96,96,SEED+13)[0]
+        val noiseSample = DoubleArray(3)
+        val limit = if (spec.material == SpatialMaterial.Paper) 1f else .55f
+        val maxBlack = (safeAlpha(base, title, caption, false) * limit).toInt()
+        val maxWhite = (safeAlpha(base, title, caption, true) * limit).toInt()
+        for (y in 0 until N) {
+            if (y % 16 == 0) context.ensureActive()
+            for (x in 0 until N) {
+                val u = (x + .5) / N
+                val v = (y + .5) / N
+                val signed = when (spec.material) {
+                    SpatialMaterial.Paper -> paper(u, v, spec, dark, noiseSample)
+                    SpatialMaterial.Graphite -> .05 * noise(u * 44, v * 144, 144, SEED + 9, noiseSample)[0]
+                    SpatialMaterial.Mineral -> {
+                        val body = noise(u * 64, v * 64, 64, SEED + 11, noiseSample)[0]
+                        val grain = noise(u * 17, v * 17, 17, SEED + 12, noiseSample)[0]
+                        .028 * (body + .3 * grain)
+                    }
+                    else -> {
+                        val strength = when (spec.finish) {
+                            "Matte" -> .04
+                            "Glazed" -> .01
+                            else -> .022
+                        }
+                        strength * 2 * noise(u * 96, v * 96, 96, SEED + 13, noiseSample)[0]
+                    }
+                }
+                val white = signed >= 0
+                val alpha = (abs(signed) * 255).roundToInt().coerceIn(0, if (white) maxWhite else maxBlack)
+                val rgb = if (white) 255 else 0
+                data[y * N + x] = android.graphics.Color.argb(alpha, rgb, rgb, rgb)
             }
-            val white = signed >= 0
-            val a = (abs(signed)*255).roundToInt().coerceIn(0, if (white) maxWhite else maxBlack)
-            val rgb = if (white) 255 else 0
-            data[y*N+x] = android.graphics.Color.argb(a,rgb,rgb,rgb)
         }
-        return Bitmap.createBitmap(data,N,N,Bitmap.Config.ARGB_8888).also { cache.put(key,it) }
+        context.ensureActive()
+        return Bitmap.createBitmap(data, N, N, Bitmap.Config.ARGB_8888).also { cache.put(key, it) }
     }
+
     fun safeAlpha(base: Color, title: Color, caption: Color, white: Boolean): Int {
         val v = if (white) 1f else 0f
         fun ratio(a: Color,b: Color): Float {
@@ -366,27 +387,28 @@ private object ReferenceTexture {
         n=(n xor (n ushr 13))*1274126177
         return ((n xor (n ushr 16)).toLong() and 0xffffffffL)/4294967295.0
     }
-    private fun noise(x: Double,y: Double,n: Int,seed: Int): DoubleArray {
+    private fun noise(x: Double, y: Double, n: Int, seed: Int, out: DoubleArray): DoubleArray {
         val i=floor(x).toInt(); val j=floor(y).toInt()
         val a=x-i; val b=y-j; val u=a*a*(3-2*a); val v=b*b*(3-2*b)
         fun h(ix:Int,iy:Int)=hash(Math.floorMod(ix,n),Math.floorMod(iy,n),seed)
         val A=h(i,j);val B=h(i+1,j);val C=h(i,j+1);val D=h(i+1,j+1)
-        return doubleArrayOf((A+(B-A)*u)*(1-v)+(C+(D-C)*u)*v-.5,
-            6*a*(1-a)*((B-A)*(1-v)+(D-C)*v),
-            6*b*(1-b)*((C-A)*(1-u)+(D-B)*u))
+        out[0] = (A+(B-A)*u)*(1-v)+(C+(D-C)*u)*v-.5
+        out[1] = 6*a*(1-a)*((B-A)*(1-v)+(D-C)*v)
+        out[2] = 6*b*(1-b)*((C-A)*(1-u)+(D-B)*u)
+        return out
     }
     private val dFreq=intArrayOf(4,8,16); private val dWeight=doubleArrayOf(.55,.30,.15)
     private val gFreq=intArrayOf(24,48,96,144); private val gWeight=doubleArrayOf(.30,.30,.25,.15)
     private val fFreq=intArrayOf(10,17,29,49,83); private val fWeight=doubleArrayOf(.26,.24,.20,.17,.13)
     private val mats=arrayOf(intArrayOf(1,0,0,1),intArrayOf(1,1,-1,1),intArrayOf(0,1,-1,0),intArrayOf(2,1,-1,2),intArrayOf(1,-1,1,1))
     private val rFreq=intArrayOf(12,24,48); private val rWeight=doubleArrayOf(.45,.33,.22)
-    private fun paper(u:Double,v:Double,s:Spec,dark:Boolean):Double {
+    private fun paper(u: Double, v: Double, s: Spec, dark: Boolean, sample: DoubleArray): Double {
         var d=0.0;var g=0.0;var gx=0.0;var gy=0.0;var relief=0.0
-        for(k in dFreq.indices){val f=dFreq[k];d+=dWeight[k]*noise(u*f,v*f,f,SEED+17+k)[0]}
-        for(k in gFreq.indices){val f=gFreq[k];g+=gWeight[k]*noise(u*f,v*f,f,SEED+51+k)[0]}
-        for(k in fFreq.indices){val f=fFreq[k];val m=mats[k];val n=noise((m[0]*u+m[1]*v)*f,(m[2]*u+m[3]*v)*f,f,SEED+101+k)
+        for(k in dFreq.indices){val f=dFreq[k];d+=dWeight[k]*noise(u*f,v*f,f,SEED+17+k,sample)[0]}
+        for(k in gFreq.indices){val f=gFreq[k];g+=gWeight[k]*noise(u*f,v*f,f,SEED+51+k,sample)[0]}
+        for(k in fFreq.indices){val f=fFreq[k];val m=mats[k];val n=noise((m[0]*u+m[1]*v)*f,(m[2]*u+m[3]*v)*f,f,SEED+101+k,sample)
             gx+=fWeight[k]*(m[0]*n[1]+m[2]*n[2]);gy+=fWeight[k]*(m[1]*n[1]+m[3]*n[2])}
-        for(k in rFreq.indices){val f=rFreq[k];val n=noise(u*f,v*f,f,SEED+201+k);relief+=rWeight[k]*(-.342*n[1]-.94*n[2])}
+        for(k in rFreq.indices){val f=rFreq[k];val n=noise(u*f,v*f,f,SEED+201+k,sample);relief+=rWeight[k]*(-.342*n[1]-.94*n[2])}
         val fiber=min(1.0,hypot(gx,gy))-.28
         val rows=sin(2*PI*32*v+.35*sin(2*PI*4*u))
         return (if(dark) .075 else .058)*(.42*d+1.40*s.grain*g-.77*s.fiber*fiber+.95*s.relief*relief+.24*s.laid*rows)
