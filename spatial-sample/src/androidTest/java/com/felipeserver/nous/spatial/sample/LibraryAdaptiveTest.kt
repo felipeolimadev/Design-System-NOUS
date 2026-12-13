@@ -106,25 +106,32 @@ class LibraryAdaptiveTest {
         val nav = if (rail) "library-navigation-rail" else "library-navigation-bottom"
         ui.onNodeWithTag(nav).assertIsDisplayed()
         ui.onNodeWithTag(if (rail) "library-navigation-bottom" else "library-navigation-rail").assertDoesNotExist()
-        val horizontalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
-        val navigationScrolls = ui.onAllNodes(hasTestTag(nav) and horizontalScroll, useUnmergedTree = true)
-            .fetchSemanticsNodes().isNotEmpty()
-        for ((id, label) in listOf("library" to "Biblioteca", "examples" to "Exemplos", "lab" to "Laboratório")) {
-            val tag = "library-nav-" + id
-            if (navigationScrolls) ui.onNodeWithTag(tag).performScrollTo()
-            target(tag)
-            val text = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
-            val layouts = mutableListOf<TextLayoutResult>()
-            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> check(read(layouts)) }
-            val layout = layouts.single()
-            val visible = text.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.width
-            val glyphs = label.indices.map(layout::getBoundingBox)
-            check(layout.lineCount == 1 && layout.getLineEnd(0, visibleEnd = true) == label.length &&
-                glyphs.all { it.left >= -1f && it.right <= visible + 1f }) {
-                "Clipped destination $id: visible=$visible layout=${layout.size} lines=${layout.lineCount} glyphs=$glyphs"
+        fun verifyNavigationLabels() {
+            val horizontalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
+            val navigationScrolls = ui.onAllNodes(hasTestTag(nav) and horizontalScroll, useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+            for ((id, label) in listOf("library" to "Biblioteca", "examples" to "Exemplos", "lab" to "Laboratório")) {
+                val tag = "library-nav-" + id
+                if (navigationScrolls) ui.onNodeWithTag(tag).performScrollTo()
+                target(tag)
+                val text = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
+                val layouts = mutableListOf<TextLayoutResult>()
+                text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> check(read(layouts)) }
+                val layout = layouts.single()
+                val node = text.assertIsDisplayed().fetchSemanticsNode()
+                val visible = node.boundsInRoot.width
+                val glyphs = label.indices.map(layout::getBoundingBox)
+                // Center-aligned glyphs include the paragraph offset. The
+                // Compose node reports the visual width after that offset.
+                val glyphWidth = glyphs.maxOf { it.right } - glyphs.minOf { it.left }
+                check(layout.lineCount == 1 && layout.getLineEnd(0, visibleEnd = true) == label.length &&
+                    glyphWidth <= visible + 1f && node.size.width <= visible + 1f) {
+                    "Clipped destination $id: visible=$visible layout=${layout.size} lines=${layout.lineCount} glyphs=$glyphs"
+                }
             }
+            if (navigationScrolls) ui.onNodeWithTag("library-nav-library").performScrollTo()
         }
-        if (navigationScrolls) ui.onNodeWithTag("library-nav-library").performScrollTo()
+        verifyNavigationLabels()
 
         ui.onNodeWithTag("library-settings").performClick()
         ui.onNodeWithText("Claro", substring = false).performScrollTo().performClick()
@@ -135,6 +142,7 @@ class LibraryAdaptiveTest {
         }
         ui.onNodeWithText("Concluir", substring = false).performClick()
         ui.waitForIdle()
+        if (args.getString("rtl") == "true") verifyNavigationLabels()
         if (args.getString("rtl") == "true" && rail) {
             val navBounds = ui.onNodeWithTag(nav).fetchSemanticsNode().boundsInRoot
             val listBounds = ui.onNodeWithTag("library-list").fetchSemanticsNode().boundsInRoot

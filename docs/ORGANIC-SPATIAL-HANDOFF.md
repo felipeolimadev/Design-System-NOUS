@@ -625,3 +625,8 @@ R90 confirmou o delta dentro dos glifos tanto no display quanto no Compose. A re
 ## R115 · V07 · Exercitar a óptica da Reference no navegador
 
 A Reference dá nome acessível ao interruptor de óptica. O teste Chromium aciona a área real do controle e acompanha a escolha Solid → Optical → Solid nos dois materiais. Captura somente o estágio do vidro, exige uma diferença visível ao ativar e restauração pixel a pixel ao reduzir a transparência. O teste mantém as dez provas SkSL opacas e seus fallbacks. Mede o resultado composto no navegador, sem inferir equivalência de desempenho com Android.
+
+
+## R116 · V05 · Comparar a extensão real do rótulo
+
+O artefato 16670433581 contém as métricas de R110. No compacto de 320 dp, Biblioteca ocupa x=18 a 78,6 na linha centralizada. O nó visível mede 61 px. A asserção confundia a coordenada absoluta dentro do parágrafo com a largura do rótulo. A nova prova compara a extensão 60,6 px com 61 px, exige a linha inteira e confirma que o nó visível ocupa o tamanho medido. A matriz repete a verificação depois da inversão real para RTL. A prova de layout de P0 permanece independente.
