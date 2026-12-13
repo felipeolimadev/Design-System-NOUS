@@ -4,6 +4,9 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.view.ViewCompat
@@ -103,7 +106,19 @@ class LibraryAdaptiveTest {
         val nav = if (rail) "library-navigation-rail" else "library-navigation-bottom"
         ui.onNodeWithTag(nav).assertIsDisplayed()
         ui.onNodeWithTag(if (rail) "library-navigation-bottom" else "library-navigation-rail").assertDoesNotExist()
-        for (id in listOf("library", "examples", "lab")) target("library-nav-" + id)
+        val horizontalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
+        val navigationScrolls = ui.onAllNodes(hasTestTag(nav) and horizontalScroll, useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty()
+        for ((id, label) in listOf("library" to "Biblioteca", "examples" to "Exemplos", "lab" to "Laboratório")) {
+            val tag = "library-nav-" + id
+            if (navigationScrolls) ui.onNodeWithTag(tag).performScrollTo()
+            target(tag)
+            val text = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
+            val layouts = mutableListOf<TextLayoutResult>()
+            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> check(read(layouts)) }
+            check(layouts.single().lineCount == 1 && !layouts.single().didOverflowWidth) { "Clipped destination: $id" }
+        }
+        if (navigationScrolls) ui.onNodeWithTag("library-nav-library").performScrollTo()
 
         ui.onNodeWithTag("library-settings").performClick()
         ui.onNodeWithText("Claro", substring = false).performScrollTo().performClick()

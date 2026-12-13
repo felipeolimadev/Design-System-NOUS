@@ -4,7 +4,7 @@ Aplicativo Android independente `com.felipeserver.nous.spatial.sample`, mínimo 
 
 ## S1 · Encontrar
 
-**Biblioteca, Exemplos, Laboratório** são os três destinos. Começar na Biblioteca. Em compacto usar barra contínua, em amplo rail. Ajustes de tema e acessibilidade ficam no topo, com nome acessível. Um só acesso por tela a cada ação. Usar [receita V05](NOUS-ACABAMENTO.md) em LibraryActivity.kt.
+**Biblioteca, Exemplos, Laboratório** são os três destinos. Começar na Biblioteca. Em compacto usar barra contínua, em amplo rail. Em fonte ampliada os destinos recebem largura conforme o rótulo, e a barra pode rolar quando os três rótulos inteiros não couberem. Ajustes de tema e acessibilidade ficam no topo, com nome acessível. Um só acesso por tela a cada ação. Usar [receita V05](NOUS-ACABAMENTO.md) em LibraryActivity.kt.
 
 - Primeira dobra em ordem de leitura. Marca pequena, ajustes, título Biblioteca, busca e primeiras amostras. Margem horizontal 20 dp como ensaio. Um único eixo de texto, 24 dp entre blocos. Sem slogan, versão, contagem de APIs ou cartão de apresentação.
 - Com as quatro famílias iniciais usar lista direta. A candidata R66 apresenta miniaturas estáticas e deixa os nomes de API pesquisáveis. Os filetes entre itens usam um pixel físico e acompanham o recuo de texto em RTL. Quando houver grupos substanciais, restaurar seções pelo índice canônico. Na pesquisa priorizar correspondência exata, depois prefixos e aliases. Dados técnicos são pesquisáveis sem aparecer no título. Manter teste de normalização, vazio, plural conforme suporte e consulta sem acentos.

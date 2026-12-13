@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -285,7 +287,8 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
         ) {
             BoxWithConstraints(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().imePadding().testTag("sample-library-root").semantics { testTagsAsResourceId = true }) {
                 val compactHeight = maxHeight < 360.dp
-                val rail = maxWidth >= 600.dp
+                val availableWidth = maxWidth
+                val rail = availableWidth >= 600.dp
                 val split = maxWidth >= 840.dp && LocalDensity.current.fontScale <= 1.3f
                 val margin = if (maxWidth < 360.dp) 16.dp else 20.dp
                 val visible = remember(catalogue, query) {
@@ -374,18 +377,36 @@ private fun SampleLibrary(updateBars: (Boolean) -> Unit) {
                 }
                 val nav: @Composable () -> Unit = {
                     val plane = NousColors.Surface
+                    val density = LocalDensity.current
+                    val measurer = rememberTextMeasurer()
+                    val labelStyle = MaterialTheme.typography.labelLarge
+                    val widths = destinations.map { destination ->
+                        val pixels = measurer.measure(destination.label, style = labelStyle, maxLines = 1).size.width
+                        with(density) { (pixels + 2).toDp() } + 8.dp
+                    }
                     if (rail) {
-                        Column(Modifier.width(132.dp).fillMaxHeight().background(plane)
+                        val width = maxOf(132.dp, widths.max() + 16.dp)
+                        Column(Modifier.width(width).fillMaxHeight().background(plane)
                             .testTag("library-navigation-rail").verticalScroll(rememberScrollState()).selectableGroup().padding(8.dp)) {
                             destinations.forEach { item ->
                                 SampleNavItem(item, destination == item.id, Modifier.fillMaxWidth()) { selectDestination(item.id) }
                             }
                         }
                     } else {
-                        Row(Modifier.fillMaxWidth().background(plane).testTag("library-navigation-bottom")
-                            .selectableGroup().padding(horizontal = 4.dp)) {
-                            destinations.forEach { item ->
-                                SampleNavItem(item, destination == item.id, Modifier.weight(1f)) { selectDestination(item.id) }
+                        val usable = availableWidth - 8.dp
+                        val needsRoom = widths.any { it > usable / destinations.size }
+                        val scrolls = widths.reduce { total, width -> total + width } > usable
+                        val viewport = Modifier.fillMaxWidth().background(plane)
+                            .testTag("library-navigation-bottom").selectableGroup()
+                        val scrolling = if (scrolls) Modifier.horizontalScroll(rememberScrollState()) else Modifier
+                        Row(viewport.then(scrolling).padding(horizontal = 4.dp)) {
+                            destinations.forEachIndexed { index, item ->
+                                val slot = when {
+                                    scrolls -> Modifier.width(widths[index].coerceAtLeast(48.dp))
+                                    needsRoom -> Modifier.weight(widths[index].value)
+                                    else -> Modifier.weight(1f)
+                                }
+                                SampleNavItem(item, destination == item.id, slot) { selectDestination(item.id) }
                             }
                         }
                     }
@@ -503,7 +524,8 @@ private fun SampleNavItem(item: NousDestination, selected: Boolean, modifier: Mo
         }
         Text(item.label, style = if (selected) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
             color = if (selected) NousColors.Ink else NousColors.Secondary,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            maxLines = 1, softWrap = false)
     }
 }
 
