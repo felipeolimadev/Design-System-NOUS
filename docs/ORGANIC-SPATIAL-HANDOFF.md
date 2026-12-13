@@ -593,3 +593,10 @@ A [R101](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49099
 ## R109 · V04 · Restringir o gesto do dial à face
 
 A rotação usa a distância ao centro para ignorar o pivô e os cantos exteriores. O alvo semântico e os botões de passo continuam no mesmo tamanho. A face estática, os gradientes e as divisões passam pelo cache, e o desenho lê o valor atual diretamente ao traçar o arco e o índice. A cena de Android verifica 85% após arrastar dentro da face e preserva o valor com um gesto fora do círculo. As duplicatas visuais do rótulo e da leitura saem da exploração assistiva. Verificar a cena nos dois temas e medir o custo físico antes de aprovar.
+
+
+## R110 · V03/V05/V06 · Corrigir os gates de escopo
+
+Na R104, o menu fechou após Escape, a âncora recebeu foco e a árvore exibiu a ação anterior completa. A asserção comparava apenas parte da frase sem pedir busca por trecho. Agora compara a frase inteira. A instrumentação do Laboratório da mesma execução passou e exportou Frost/Optical em ambos os temas. O vídeo falhou porque a transição para a gaveta ainda reportava o atalho previsto da Home; depois de emitir a ação de abrir a gaveta, o gravador aguarda seus nós antes de localizar o ícone.
+
+Na R103 adaptativa, a métrica global de overflow sinalizou Biblioteca em todas as larguras, inclusive no rail a 100%. A prova passa a verificar a linha inteira, o último caractere e os limites reais de cada glifo contra a largura visível. A mensagem registra dimensões e caixas para distinguir clipping físico de arredondamento de layout. O alvo de 48 dp continua obrigatório. Nenhuma alteração nas auditorias RGB de P0.

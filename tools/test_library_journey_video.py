@@ -47,7 +47,8 @@ class LauncherTest(unittest.TestCase):
             f'resource-id="{self.home_package}:id/hotseat" bounds="[0,1873][1080,2400]"/></hierarchy>'
         )
         self.drawer = ET.fromstring(
-            f'<hierarchy><node package="{self.home_package}" content-desc="{m.APP_LABEL}" '
+            f'<hierarchy><node package="{self.home_package}" resource-id="{self.home_package}:id/apps_view" />'
+            f'<node package="{self.home_package}" content-desc="{m.APP_LABEL}" '
             'enabled="true" bounds="[10,20][110,80]"/></hierarchy>'
         )
         self.resumed = f"topResumedActivity=ActivityRecord{{abc u0 {m.PKG}/.LibraryActivity t12}}"
@@ -82,6 +83,19 @@ class LauncherTest(unittest.TestCase):
             self.assertEqual(m.launcher_icon(self.home_package, diagnostics), (60, 50))
         adb.assert_any_call("shell", "input", "swipe", "540", "1760", "540", "449", "160")
         self.assertEqual(diagnostics["iconSource"], "all apps")
+
+    def test_does_not_reuse_the_predicted_workspace_icon_during_drawer_transition(self):
+        import copy
+        pending = copy.deepcopy(self.home)
+        ET.SubElement(pending, "node", {
+            "package": self.home_package, "text": m.APP_LABEL,
+            "content-desc": "Predicted app: " + m.APP_LABEL,
+            "enabled": "true", "bounds": "[824,1873][997,2068]",
+        })
+        with patch.object(m.video, "hierarchy", side_effect=[self.home, pending, self.drawer]), \
+             patch.object(m.video, "adb") as adb:
+            self.assertEqual(m.launcher_icon(self.home_package, {}), (60, 50))
+        adb.assert_any_call("shell", "input", "swipe", "540", "1760", "540", "449", "160")
 
     def test_pixel_workspace_popup_is_dismissed_before_the_shorter_swipe(self):
         popup = ET.fromstring(

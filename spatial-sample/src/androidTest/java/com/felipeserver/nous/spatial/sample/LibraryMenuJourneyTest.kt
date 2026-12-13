@@ -85,7 +85,7 @@ class LibraryMenuJourneyTest {
             closed()
             ui.waitUntil(5_000) { ui.runOnIdle { decor.hasWindowFocus() } }
             trigger.assertIsFocused()
-            ui.onNodeWithTag("library-menu-feedback").assertTextContains("Copiar referência")
+            ui.onNodeWithTag("library-menu-feedback").assertTextContains("Última ação: Copiar referência")
         } finally {
             instrumentation.setInTouchMode(touch)
         }

@@ -81,7 +81,7 @@ def launcher_icon(package, diagnostics):
     nodes = launcher_nodes(package)
     point = icon_center(nodes)
     if point is not None:
-        diagnostics["iconSource"] = "home"
+        diagnostics["iconSource"] = "all apps" if drawer_visible(nodes) else "home"
         return point
 
     diagnostics["drawerAttempt"] = "KEYCODE_ALL_APPS"
@@ -90,8 +90,10 @@ def launcher_icon(package, diagnostics):
     except subprocess.CalledProcessError as exc:
         diagnostics["allAppsKey"] = {"exitCode": exc.returncode, "stdout": exc.stdout, "stderr": exc.stderr}
     nodes = launcher_nodes(package)
-    point = icon_center(nodes)
-    if point is None and not drawer_visible(nodes):
+    # The previous workspace can still be reported during an All Apps
+    # transition, including its predicted shortcuts. Wait for drawer evidence.
+    point = icon_center(nodes) if drawer_visible(nodes) else None
+    if not drawer_visible(nodes):
         diagnostics["drawerAttempt"] += ", workspace swipe"
         for duration in ("160", "110"):
             # A delayed emulator may open Pixel Launcher's workspace context
@@ -114,8 +116,8 @@ def launcher_icon(package, diagnostics):
             end = str(top + (bottom - top) * 24 // 100)
             video.adb("shell", "input", "swipe", x, start, x, end, duration)
             nodes = launcher_nodes(package)
-            point = icon_center(nodes)
-            if point is not None or drawer_visible(nodes):
+            if drawer_visible(nodes):
+                point = icon_center(nodes)
                 break
     if point is None:
         # The last APK may be in a lower row. Only scroll a real app list.

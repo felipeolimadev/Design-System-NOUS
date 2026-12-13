@@ -116,7 +116,13 @@ class LibraryAdaptiveTest {
             val text = ui.onNode(hasText(label) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
             val layouts = mutableListOf<TextLayoutResult>()
             text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> check(read(layouts)) }
-            check(layouts.single().lineCount == 1 && !layouts.single().didOverflowWidth) { "Clipped destination: $id" }
+            val layout = layouts.single()
+            val visible = text.assertIsDisplayed().fetchSemanticsNode().boundsInRoot.width
+            val glyphs = label.indices.map(layout::getBoundingBox)
+            check(layout.lineCount == 1 && layout.getLineEnd(0, visibleEnd = true) == label.length &&
+                glyphs.all { it.left >= -1f && it.right <= visible + 1f }) {
+                "Clipped destination $id: visible=$visible layout=${layout.size} lines=${layout.lineCount} glyphs=$glyphs"
+            }
         }
         if (navigationScrolls) ui.onNodeWithTag("library-nav-library").performScrollTo()
 
