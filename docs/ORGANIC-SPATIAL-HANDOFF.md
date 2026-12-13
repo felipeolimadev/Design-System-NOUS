@@ -600,3 +600,8 @@ A rotação usa a distância ao centro para ignorar o pivô e os cantos exterior
 Na R104, o menu fechou após Escape, a âncora recebeu foco e a árvore exibiu a ação anterior completa. A asserção comparava apenas parte da frase sem pedir busca por trecho. Agora compara a frase inteira. A instrumentação do Laboratório da mesma execução passou e exportou Frost/Optical em ambos os temas. O vídeo falhou porque a transição para a gaveta ainda reportava o atalho previsto da Home; depois de emitir a ação de abrir a gaveta, o gravador aguarda seus nós antes de localizar o ícone.
 
 Na R103 adaptativa, a métrica global de overflow sinalizou Biblioteca em todas as larguras, inclusive no rail a 100%. A prova passa a verificar a linha inteira, o último caractere e os limites reais de cada glifo contra a largura visível. A mensagem registra dimensões e caixas para distinguir clipping físico de arredondamento de layout. O alvo de 48 dp continua obrigatório. Nenhuma alteração nas auditorias RGB de P0.
+
+
+## R111 · V02/V06 · Atenuar o texto atrás de Frost
+
+No artefato 16669853462 da R104, a mesma página apresenta letras reconhecíveis nas duas faces, principalmente no claro. A próxima comparação altera apenas a cobertura do véu Frost, de forma a reduzir o detalhe fino no plano de leitura. A faixa e a difusão da R108 continuam. A carga usa a mesma camada de segurança e a mesma fonte. Full/Balanced continuam distintos e Mínima cai no pigmento. Inspecionar contraste e retenção de massas de cor antes de promover.

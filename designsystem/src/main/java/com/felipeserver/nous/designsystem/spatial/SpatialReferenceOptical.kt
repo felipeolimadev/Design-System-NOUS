@@ -58,7 +58,10 @@ fun SpatialReferenceOpticalSurface(
             LocalNousReferenceOptics provides true,
         ) {
             NousGlassSurface(modifier, finish.material, shape) {
-                Box(Modifier.matchParentSize().background(finish.scrim))
+                val scrim = if (material == SpatialMaterial.Frost) {
+                    finish.scrim.copy(alpha = maxOf(finish.scrim.alpha, .80f))
+                } else finish.scrim
+                Box(Modifier.matchParentSize().background(scrim))
                 val dark = NousColors.Canvas.luminance() < .5f
                 Box(Modifier.matchParentSize().border(1.dp, Brush.verticalGradient(listOf(
                     Color.White.copy(alpha = if (dark) .25f else if (material == SpatialMaterial.Optical) .65f else .36f),
