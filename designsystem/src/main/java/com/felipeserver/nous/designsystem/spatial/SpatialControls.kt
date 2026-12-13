@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Brush
@@ -66,7 +67,6 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
     step: Float, label: String, lessLabel: String, moreLabel: String, modifier: Modifier = Modifier,
     display: (Float) -> String = { it.toString() }) {
     require(value.isFinite() && value in range)
-    val snapped = SpatialDialMath.snap(value, range, step)
     val palette = NousColors.current
     val ink = palette.ink
     val olive = palette.olive
@@ -82,9 +82,9 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
         if (v != current) { change(v); haptic(NousHaptic.Selection) }
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
+        Text(label, Modifier.semantics { hideFromAccessibility() }, style = MaterialTheme.typography.labelMedium)
         Box(Modifier.size(148.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize().semantics {
+            Box(Modifier.fillMaxSize().semantics {
                 contentDescription = label
                 stateDescription = display(value)
                 progressBarRangeInfo = ProgressBarRangeInfo(value, range)
@@ -94,42 +94,59 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                     pointer.consume()
                     val x = pointer.position.x - size.width / 2f
                     val y = pointer.position.y - size.height / 2f
-                    // A central dead zone prevents unstable angles at the pivot.
-                    if (hypot(x, y) >= minOf(size.width, size.height) * .14f) {
+                    // The center and the four corners are outside the instrument.
+                    val span = minOf(size.width, size.height)
+                    if (hypot(x, y) in span * .14f..span * .5f) {
                         changeWithFeedback(SpatialDialMath.angleValue(x, y, range))
                     }
                 }
-            }) {
+            }.drawWithCache {
                 val radius = size.minDimension / 2f
-                // Stationary outer ring, recessed rim and directional finish.
-                // All gradients stay inside the instrument; no animated blur.
-                drawCircle(Brush.verticalGradient(listOf(ring, rim)), radius * .97f)
-                drawCircle(rim, radius * .96f, style = Stroke(1.dp.toPx()))
-                drawCircle(face, radius * .80f)
-                drawCircle(Brush.radialGradient(
+                val pivot = Offset(size.width / 2, size.height / 2)
+                val ringBrush = Brush.verticalGradient(listOf(ring, rim))
+                val faceBrush = Brush.radialGradient(
                     colors = listOf(Color.White.copy(alpha = .12f).compositeOver(olive),
                         olive, Color.Black.copy(alpha = .18f).compositeOver(olive)),
-                    center = center - Offset(radius * .28f, radius * .32f), radius = radius * 1.35f),
-                    radius * .75f)
-                drawCircle(Color.Black.copy(alpha = .18f), radius * .75f, style = Stroke(1.dp.toPx()))
-                drawArc(ink, 135f, 270f * ((snapped - range.start) / (range.endInclusive - range.start)), false,
-                    topLeft = Offset(radius * .04f, radius * .04f),
-                    size = androidx.compose.ui.geometry.Size(radius * 1.92f, radius * 1.92f),
-                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-                drawArc(ink, 135f, 270f, false, topLeft = Offset(radius * .12f, radius * .12f),
-                    size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f), style = Stroke(width = 1.dp.toPx()))
-                for (i in 0..24) {
-                    val a = (135.0 + i * 270.0 / 24) * PI / 180.0
-                    val dir = Offset(cos(a).toFloat(), sin(a).toFloat())
-                    drawLine(ink, center + dir * radius * .82f, center + dir * radius * .94f, if (i % 6 == 0) 2.dp.toPx() else 1.dp.toPx())
+                    center = pivot - Offset(radius * .28f, radius * .32f),
+                    radius = radius * 1.35f,
+                )
+                val fineStroke = Stroke(1.dp.toPx())
+                val progressStroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                val indexStroke = 4.dp.toPx()
+                val ticks = (0..24).map { index ->
+                    val angle = (135.0 + index * 270.0 / 24) * PI / 180.0
+                    Offset(cos(angle).toFloat(), sin(angle).toFloat())
                 }
-                val angle = (135.0 + 270.0 * (snapped - range.start) / (range.endInclusive - range.start)) * PI / 180
-                val d = Offset(cos(angle).toFloat(), sin(angle).toFloat())
-                drawLine(indexColor, center + d * radius * .52f, center + d * radius * .70f, 4.dp.toPx(), StrokeCap.Round)
-            }
+                onDrawBehind {
+                    val fraction = (SpatialDialMath.snap(current, range, step) - range.start) /
+                        (range.endInclusive - range.start)
+                    drawCircle(ringBrush, radius * .97f)
+                    drawCircle(rim, radius * .96f, style = fineStroke)
+                    drawCircle(face, radius * .80f)
+                    drawCircle(faceBrush, radius * .75f)
+                    drawCircle(Color.Black.copy(alpha = .18f), radius * .75f, style = fineStroke)
+                    drawArc(ink, 135f, 270f * fraction, false,
+                        topLeft = Offset(radius * .04f, radius * .04f),
+                        size = androidx.compose.ui.geometry.Size(radius * 1.92f, radius * 1.92f),
+                        style = progressStroke)
+                    drawArc(ink, 135f, 270f, false, topLeft = Offset(radius * .12f, radius * .12f),
+                        size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
+                        style = fineStroke)
+                    ticks.forEachIndexed { index, direction ->
+                        drawLine(ink, pivot + direction * radius * .82f, pivot + direction * radius * .94f,
+                            if (index % 6 == 0) progressStroke.width else fineStroke.width)
+                    }
+                    val angle = (135.0 + 270.0 * fraction) * PI / 180
+                    val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+                    drawLine(indexColor, pivot + direction * radius * .52f, pivot + direction * radius * .70f,
+                        indexStroke, StrokeCap.Round)
+                }
+            })
             Surface(shape = SpatialGeometry.capsule, color = NousColors.Surface, contentColor = ink,
                 border = androidx.compose.foundation.BorderStroke(1.dp, rim), shadowElevation = 2.dp) {
-                Text(display(value), Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
+                Text(display(value), Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    .semantics { hideFromAccessibility() },
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),

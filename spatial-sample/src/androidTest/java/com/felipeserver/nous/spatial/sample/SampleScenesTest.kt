@@ -1,6 +1,7 @@
 package com.felipeserver.nous.spatial.sample
 
 import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
@@ -81,6 +82,16 @@ class SampleScenesTest {
         increase.performClick()
         assertPrecisionReading("55 %")
         capture("light-precision")
+        val dial = ui.onNode(hasAnyAncestor(hasTestTag("scene-precision-dial")) and
+            SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress), useUnmergedTree = true)
+        dial.performTouchInput {
+            swipe(Offset(width * .30f, height * .35f), Offset(width * .78f, centerY))
+        }
+        assertPrecisionReading("85 %")
+        dial.performTouchInput {
+            swipe(Offset(width * .95f, height * .93f), Offset(width * .80f, height * .98f))
+        }
+        assertPrecisionReading("85 %")
         theme("Escuro")
         slider.performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) { check(it(95f)) }
         assertPrecisionReading("95 %")

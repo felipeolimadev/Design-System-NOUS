@@ -588,3 +588,8 @@ Os PNGs de relógio lógico da [R103](https://github.com/felipeolimadev/Design-S
 ## R108 · V06/V07 · Limitar a faixa de refração
 
 A [R101](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49099209453) concluiu as duas jornadas, artefato 16669564101. Comparação escura com R89 mostra Optical com borda mais limpa e sem a franja colorida visível na proposta anterior. Frost ainda deixa o texto de fundo reconhecível. O perfil Edge do Haze 2.2 aplica a queda a 6 dp no Optical e a 4 dp no Frost. A camada de segurança, o deslocamento máximo da R96 e a difusão ficam como estavam nesse ensaio. O teste visual verifica ausência de borda duplicada e de desvio no centro antes de promover a receita. [Perfil óptico do Haze 2.2](https://chrisbanes.github.io/haze/2.2.0/effects/glass/#choosing-optics)
+
+
+## R109 · V04 · Restringir o gesto do dial à face
+
+A rotação usa a distância ao centro para ignorar o pivô e os cantos exteriores. O alvo semântico e os botões de passo continuam no mesmo tamanho. A face estática, os gradientes e as divisões passam pelo cache, e o desenho lê o valor atual diretamente ao traçar o arco e o índice. A cena de Android verifica 85% após arrastar dentro da face e preserva o valor com um gesto fora do círculo. As duplicatas visuais do rótulo e da leitura saem da exploração assistiva. Verificar a cena nos dois temas e medir o custo físico antes de aprovar.
