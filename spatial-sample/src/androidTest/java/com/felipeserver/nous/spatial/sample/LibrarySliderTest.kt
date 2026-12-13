@@ -122,7 +122,7 @@ class LibrarySliderTest {
 
         ui.onNodeWithTag("library-settings").performClick()
         select("Escala", "200%")
-        ui.onNodeWithText("Concluir", substring = false).performScrollTo().performClick()
+        ui.onNodeWithText("Concluir", substring = false).assertIsDisplayed().performClick()
         val detail = ui.onNodeWithTag("library-detail-G30")
         val toolbar = ui.onNodeWithTag("library-toolbar-title")
         fun scrollTitle(amount: Float) {

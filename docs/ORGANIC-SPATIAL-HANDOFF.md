@@ -512,3 +512,12 @@ A barra exibe o nome da ficha sozinho quando a abertura editorial sai da área v
 Na [R90](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49015108056), artefato 16634556079 API35, o display nativo e o recorte do Compose repetem os mesmos 213 pixels diferentes, limite de 3/255 e caixa [108,52,192,76] no glifo. O retângulo do display permanece 392,1003,296,126 nas quatro fases. Após cancelar, os dois métodos retornam ao repouso exato. A diferença está no quadro renderizado no emulador. Sua causa e os gates exatos permanecem em aberto.
 
 Na [R87](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014767122), API31, a troca programática de modo não se refletiu na janela, e ambos os testes pararam antes de pressionar Enter ou Espaço. API35 encontrou HTTP 429 no Maven antes da instrumentação. Nesta revisão, aguardar a janela em foco e então emitir Tab nativo. Só pedir foco quando a janela estiver em modo de teclado. Manter Enter/Espaço nativos e checar ações únicas.
+
+
+## R95 · V05/V06 · Conferir as execuções R89–R94
+
+A [R93](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49015644405) alcançou o ajuste de escala depois dos testes de valor, intervalo e estado. A confirmação está no rodapé fixo do painel, sem ancestral rolável. O teste agora confirma que o rodapé está visível e o aciona diretamente. Preserva as verificações do título e a captura a 200%.
+
+A [R89](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014956443) passou no API35, SHA 5601672, artefato 16634068875. Os dois MP4 originais foram decodificados por inteiro, com os SHA256 do gravador e dimensões 720 × 1600. A jornada limpa tem 133,83 s e sete checkpoints; o segundo clipe tem 76,15 s e cinco checkpoints. O dial registra 55% e volta a 50%; Frost e Optical compartilham o fundo e a seleção de Optical permanece após ativar redução de movimento. O texto de fundo ainda chama atenção na face Frost. A captura não qualifica transmissão, contraste ou desempenho físico.
+
+A [R94](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49015808796) passou nas APIs 29/31/35 com as provas nativas de Enter e Espaço. A jornada nativa de materiais da [R86](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49014596414) e os overlays da [R92](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49015387886) passaram no API35. A execução adaptativa R74 foi cancelada e não serve como prova final.
