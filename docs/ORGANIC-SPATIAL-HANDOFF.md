@@ -526,3 +526,8 @@ A [R94](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/490158
 ## R96 · V06/V07 · Limitar refração no espécime de vidro
 
 O vidro do Laboratório e o par da Reference passam pela superfície compartilhada de ensaio. Frost Full/Balanced usa 16/12,8 dp e Optical usa 6/5,2 dp. O deslocamento razoável inicial é limitado abaixo de 1,8 dp no preset candidato Optical. A dispersão RGB fica desligada nesse ensaio. A lógica mantém uma fonte por host e resolve o acabamento sólido pelo caminho existente. O Showcase Web oferece os dois espécimes na mesma página de referência e permite ativar a óptica. Comparar com os PNGs da R89, medir a borda e conferir se a face Frost deixa o texto dominante. O resultado é candidato e requer validação de backend, legibilidade e hardware.
+
+
+## R97 · V03 · Indicador medido do G07
+
+O seletor horizontal compartilhado usa um único indicador sob os controles, com limites medidos das opções. Ao selecionar vizinhas, a mola crítica retargeteia a posição. Em salto distante, revela a nova face localmente, sem atravessar a opção intermediária. Semântica, marca, toque e foco continuam locais e imediatos. A lista adaptativa usa a mesma estrutura básica e escolhe um item por vez. Medir tempo de repouso, fazer capturas intermediárias A–B–A, A–C e validar fonte grande, RTL e redução. A prova da legenda P0 continua independente.

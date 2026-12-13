@@ -1,5 +1,11 @@
 package com.felipeserver.nous.designsystem.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateRectAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,6 +17,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalDensity
@@ -18,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.felipeserver.nous.designsystem.iconography.NousIcons
 import com.felipeserver.nous.designsystem.foundation.*
+import com.felipeserver.nous.designsystem.motion.NousMotion
+import kotlin.math.abs
 
 @Immutable
 data class NousAction(val id: String, val label: String, val icon: ImageVector, val enabled: Boolean = true)
@@ -85,9 +99,53 @@ fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String
                 }
             }
         } else {
-            Row(rail, verticalAlignment = Alignment.CenterVertically) {
-                options.forEach { (id, label) ->
-                    key(id) { NousSegmentOption(label, selectedId == id, { onSelect(id) }, Modifier.weight(1f)) }
+            HorizontalSegmentedControl(options, selectedId, onSelect, rail)
+        }
+    }
+}
+
+@Composable
+private fun HorizontalSegmentedControl(
+    options: List<Pair<String, String>>, selectedId: String, onSelect: (String) -> Unit,
+    modifier: Modifier,
+) {
+    val reduced = LocalReduceMotion.current
+    val ids = options.map { it.first }
+    val measured = remember(ids) { mutableStateMapOf<String, Rect>() }
+    val selectedIndex = ids.indexOf(selectedId)
+    val previousIndex = remember(ids) { mutableIntStateOf(selectedIndex) }
+    val distant = remember(ids, selectedIndex) {
+        previousIndex.intValue >= 0 && selectedIndex >= 0 && abs(selectedIndex - previousIndex.intValue) > 1
+    }
+    SideEffect { previousIndex.intValue = selectedIndex }
+
+    val palette = NousColors.current
+    val pigment = if (palette.canvas.luminance() < .5f) {
+        palette.ink.copy(alpha = .07f).compositeOver(palette.muted)
+    } else palette.surface
+    Box(modifier) {
+        val bounds = measured[selectedId]
+        if (bounds != null && !bounds.isEmpty) {
+            val position = animateRectAsState(bounds,
+                animationSpec = if (reduced || distant) snap()
+                else spring(dampingRatio = 1f, stiffness = 900f),
+                label = "NOUS segment recess")
+            val reveal = remember(selectedId, reduced) { Animatable(if (distant && !reduced) 0f else 1f) }
+            LaunchedEffect(reveal) {
+                if (reveal.value < 1f) reveal.animateTo(1f, tween(180, easing = NousMotion.easing))
+            }
+            Canvas(Modifier.matchParentSize()) {
+                val frame = position.value
+                drawRoundRect(pigment, frame.topLeft, frame.size,
+                    CornerRadius(NousGeneratedTokens.radiusCompact.toPx()), alpha = reveal.value)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            options.forEach { (id, label) ->
+                key(id) {
+                    NousSegmentOption(label, selectedId == id, { onSelect(id) },
+                        Modifier.weight(1f).onPlaced { coordinates -> measured[id] = coordinates.boundsInParent() },
+                        inline = true)
                 }
             }
         }
@@ -95,28 +153,25 @@ fun NousSegmentedControl(options: List<Pair<String, String>>, selectedId: String
 }
 
 @Composable
-private fun NousSegmentOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun NousSegmentOption(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier,
+    inline: Boolean = false) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val contact = nousContactProgress(source)
     val shape = NousShapes.compact
     val focusFrame = if (focused) Modifier.zIndex(1f).nousFocusIndicator(shape, outside = true) else Modifier
+    val ink = if (inline || selected) NousColors.Ink else NousColors.Secondary
     Box(modifier.then(focusFrame).selectable(selected = selected,
         interactionSource = source, indication = null, onClick = onClick, role = Role.RadioButton)) {
-        Surface(shape = shape,
-            color = if (selected) NousColors.Surface else Color.Transparent,
-            contentColor = if (selected) NousColors.Ink else NousColors.Secondary,
-            border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, NousColors.Olive) else null) {
-            Row(Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
-                .nousContactFace(shape, NousColors.Ink, contact).padding(horizontal = NousSpacing.xs),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                // Reserve the mark so changing selection cannot reflow the label.
-                Box(Modifier.size(16.dp)) {
-                    if (selected) Icon(NousIcons.Check, null, Modifier.fillMaxSize(), tint = NousColors.Olive)
-                }
-                Spacer(Modifier.width(NousSpacing.xs))
-                Text(label, style = MaterialTheme.typography.labelLarge)
+        Row(Modifier.fillMaxWidth().heightIn(min = NousSpacing.touchTarget)
+            .background(if (!inline && selected) NousColors.Surface else Color.Transparent, shape)
+            .nousContactFace(shape, NousColors.Ink, contact).padding(horizontal = NousSpacing.xs),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(16.dp)) {
+                if (selected) Icon(NousIcons.Check, null, Modifier.fillMaxSize(), tint = NousColors.Olive)
             }
+            Spacer(Modifier.width(NousSpacing.xs))
+            Text(label, color = ink, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
