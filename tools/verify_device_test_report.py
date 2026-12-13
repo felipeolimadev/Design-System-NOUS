@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 PREFIX = "com.felipeserver.nous.designsystem."
 REQUIRED = {
     PREFIX + "AdvancedComponentTest.segmentedSelectionAndExpand",
+    PREFIX + "AdvancedComponentTest.menuReachesLastActionFromEachCornerInBothDirections",
     PREFIX + "AdvancedComponentTest.stableActionsAndDisabledLoading",
     PREFIX + "ComponentTest.buttonAndSwitchSemantics",
     PREFIX + "InstrumentRangeSliderTest.controlledIntervalCanMoveBeyondPreviousEndpoints",

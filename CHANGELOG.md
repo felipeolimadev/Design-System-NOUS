@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v03-corner-menu-contract-r118] [experiment/organic-spatial] **Melhorias:** Verifica o último item do menu nos quatro cantos em LTR e RTL.
 - [organic-v06-record-precision-state-r117] [experiment/organic-spatial] **Correções:** O gravador verifica a ação de restauração e preserva o anúncio único do dial.
 - [organic-v05-nav-glyph-span-r116] [experiment/organic-spatial] **Correções:** Verifica a extensão do texto centralizado nos dois sentidos de leitura.
 - [organic-v07-web-glass-interaction-r115] [experiment/organic-spatial] **Melhorias:** Exercita os dois vidros no Chromium, com retorno comprovável ao acabamento opaco.

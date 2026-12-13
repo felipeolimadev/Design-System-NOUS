@@ -637,3 +637,10 @@ O artefato 16670433581 contém as métricas de R110. No compacto de 320 dp, Bibl
 A [R110](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49100860443), artefato 16670489268, passou nas cenas de Android. Precisão atinge 85% ao arrastar, ignora o canto externo e restaura o valor. O menu completa Enter, Escape e retorno de foco. A jornada de instalação limpa passou. O segundo clipe falhou ao procurar a representação visual de 55% na árvore assistiva, após a remoção do anúncio duplicado. O gravador agora verifica o botão real de restauração, habilitado após o passo e desabilitado após restaurar. A leitura exata fica nos PNGs e nas asserções instrumentadas do controle.
 
 Na [R114](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49101516461), os artefatos 16671535403 e 16670374143 mostram caixa, tamanho, linha de base e limites de todos os glifos de Lidos iguais nas quatro fases dentro de cada API. A diferença de rasterização permanece com 189 pixels até 2/255 no API29 e 213 até 3/255 no API35. Cancelar restaura exatamente o display. Mantemos os gates e o candidato P0 em revisão.
+
+
+## R118 · V03/V07 · Provar menus de borda e registrar acesso
+
+O contrato Android abre o menu real a partir dos quatro cantos em LTR e RTL, rola vinte ações e verifica o alvo inteiro da última antes de confirmar. O nome do teste passa a ser obrigatório no relatório da suíte. O caso com IME permanece separado.
+
+A [R112](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49101201094) passou nas APIs 29/31/35 após preparar a janela do emulador. O Figma permitiu identificar os conjuntos de proposta G32 e G07 na página 7:158. Ao salvar as descrições, o plano Starter limitou as chamadas. Os mestres não receberam mudança confirmada. Desempenho óptico, háptica e TalkBack físico ainda precisam do aparelho.

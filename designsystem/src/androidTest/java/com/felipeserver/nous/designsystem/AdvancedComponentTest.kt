@@ -1,8 +1,13 @@
 package com.felipeserver.nous.designsystem
 
 import android.view.KeyEvent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -14,6 +19,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
@@ -54,6 +60,53 @@ class AdvancedComponentTest {
         compose.onNodeWithText("Expanded body").assertExists()
         compose.onNodeWithText("Alpha").assertIsNotSelected()
         compose.onNodeWithText("Beta").assertIsSelected()
+    }
+
+    @Test fun menuReachesLastActionFromEachCornerInBothDirections() {
+        val corners = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
+        var corner by mutableStateOf(corners.first())
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        var actions = 0
+        compose.setContent {
+            NousTheme(reduceTransparency = true) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    var open by remember { mutableStateOf(false) }
+                    Box(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
+                        Box(Modifier.align(corner)) {
+                            NousButton({ open = true }, Modifier.testTag("corner-menu")) { Text("Ações") }
+                            NousDropdownMenu(open, { open = false }) {
+                                for (index in 1..20) {
+                                    DropdownMenuItem(text = { Text("Opção $index") }, onClick = {
+                                        check(index == 20)
+                                        actions++
+                                        open = false
+                                    })
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val last = compose.onNode(hasText("Opção 20") and hasAnyAncestor(isPopup()) and hasClickAction())
+        for (layoutDirection in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
+            for (anchor in corners) {
+                compose.runOnIdle {
+                    direction = layoutDirection
+                    corner = anchor
+                }
+                compose.onNodeWithTag("corner-menu").assertIsDisplayed().performClick()
+                last.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+                val node = last.fetchSemanticsNode()
+                check(node.boundsInRoot.height + 1f >= node.size.height &&
+                    node.boundsInRoot.width + 1f >= node.size.width) {
+                    "Last option clipped at $anchor in $layoutDirection"
+                }
+                last.performClick()
+                last.assertDoesNotExist()
+            }
+        }
+        compose.runOnIdle { check(actions == corners.size * 2) }
     }
 
     @Test fun disabledPrecisionIsOwnedByCaller() {
