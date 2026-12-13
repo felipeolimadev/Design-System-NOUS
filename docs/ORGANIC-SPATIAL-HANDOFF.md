@@ -605,3 +605,8 @@ Na R103 adaptativa, a métrica global de overflow sinalizou Biblioteca em todas 
 ## R111 · V02/V06 · Atenuar o texto atrás de Frost
 
 No artefato 16669853462 da R104, a mesma página apresenta letras reconhecíveis nas duas faces, principalmente no claro. A próxima comparação altera apenas a cobertura do véu Frost, de forma a reduzir o detalhe fino no plano de leitura. A faixa e a difusão da R108 continuam. A carga usa a mesma camada de segurança e a mesma fonte. Full/Balanced continuam distintos e Mínima cai no pigmento. Inspecionar contraste e retenção de massas de cor antes de promover.
+
+
+## R112 · V01/V04 · Retirar interferência do launcher dos testes nativos
+
+Na [R107](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49100326926), os quadros de movimento passaram em API29/31/35. A suíte agregada API35 parou nos testes de teclado quando um ANR do Pixel Launcher mantinha a janela em foco, conforme capturas de energia e entrada no artefato 16670643169. A API31 encontrou HTTP 429 no Maven antes da suíte agregada. A revisão de dispositivo agora condiciona Wakeup ao estado de energia, distingue o ANR do HOME e garante uma janela pronta antes de iniciar. O reinício é limitado ao launcher do emulador de teste e só ocorre com ANR desse processo observado. O relatório completo continua obrigatório.

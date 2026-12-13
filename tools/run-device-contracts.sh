@@ -25,10 +25,36 @@ collect_after() {
 }
 trap collect_after EXIT
 snapshot before
-# Window focus is a prerequisite for real hardware-key injection. Wake the
-# pristine test emulator and dismiss its keyguard, never replace keys by clicks.
-timeout 15s adb shell input keyevent KEYCODE_WAKEUP
+# Do not send a key into a booting launcher without a focused window.
+power=$(timeout 15s adb shell dumpsys power)
+if [[ "$power" != *"mWakefulness=Awake"* ]]; then
+  timeout 15s adb shell input keyevent KEYCODE_WAKEUP
+fi
 timeout 15s adb shell wm dismiss-keyguard
+home=$(timeout 15s adb shell cmd package resolve-activity --brief --user current \
+  -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n 1)
+[[ "$home" == */* ]] || { echo "Could not resolve emulator HOME" >&2; exit 1; }
+home_package=${home%%/*}
+
+wait_for_home() {
+  local focus recovered=0
+  for _ in {1..12}; do
+    focus=$(timeout 8s adb shell dumpsys window | tr -d '\r' | sed -n '/mCurrentFocus=/p') || return 1
+    printf '%s\n' "$focus" >> "$out/window-readiness.txt"
+    if [[ "$focus" == *"Application Not Responding: $home_package"* ]]; then
+      if (( recovered )); then return 1; fi
+      recovered=1
+      timeout 15s adb shell am force-stop --user current "$home_package" || return 1
+      timeout 15s adb shell am start -W -a android.intent.action.MAIN \
+        -c android.intent.category.HOME -n "$home" || return 1
+    elif [[ "$focus" == *"$home_package/"* ]]; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+wait_for_home || { echo "Focused launcher window never became ready; see $out/window-readiness.txt" >&2; exit 1; }
 snapshot ready
 # Clear only generated reports: the verifier must reject an incomplete run even
 # when AGP returns success (as happened on R19/API29).

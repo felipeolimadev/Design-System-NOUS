@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v01-device-window-readiness-r112] [experiment/organic-spatial] **Correções:** Aguarda uma janela real no emulador e trata o ANR do launcher antes dos contratos Android.
 - [organic-v06-frost-reading-veil-r111] [experiment/organic-spatial] **Experimento:** Atenua o texto do fundo no espécime difuso usando o véu já desenhado.
 - [organic-v05-verify-visible-glyphs-r110] [experiment/organic-spatial] **Correções:** Verifica recorte de rótulos pelos glifos e reconhece a gaveta antes de tocar no ícone.
 - [organic-v04-dial-gesture-and-cache-r109] [experiment/organic-spatial] **Melhorias:** Mantém a iluminação imóvel, reutiliza os elementos fixos do dial e valida o gesto fora da face.
