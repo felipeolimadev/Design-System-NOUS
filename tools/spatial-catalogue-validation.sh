@@ -164,7 +164,7 @@ if [[ "$scope" == full || "$scope" == states ]]; then
     status=1
   fi
   for theme in light dark; do
-    for page in index materials motion accessibility; do
+    for page in index materials motion accessibility frost-full optical-full; do
       name="$theme-$page"
       file="captures/lab/$name.png"
       if adb exec-out run-as "$pkg" cat "files/lab-review/$name.png" > "$file.partial" 2>"$file.stderr" &&

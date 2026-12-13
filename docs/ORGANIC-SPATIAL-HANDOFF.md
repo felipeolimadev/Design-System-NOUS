@@ -561,3 +561,8 @@ A textura CPU do Laboratório verifica cancelamento a cada 16 linhas em seu disp
 ## R103 · V03/V04 · Corrigir a sincronização dos testes
 
 A revisão R99 encontrou uma variável de densidade fora do escopo após separar a função do popup. O cálculo de alvo volta a usar a densidade da janela no próprio teste. Na R98 os novos testes pediam o estado semântico antes do primeiro quadro lógico após o clique. A sequência agora executa o avanço, confirma o estado e captura o quadro. Conserva as duas auditorias de retorno exato e as coordenadas do salto distante.
+
+
+## R104 · V06 · Capturar a superfície de vidro em ambos os temas
+
+O teste de laboratório agora recolhe Frost e Optical no mesmo fundo de leitura e escala, em claro e escuro, e verifica o ramo resolvido. Quando a API e a aceleração permitem, o ramo é a fonte Haze. Em Mínima, os dois materiais verificam o fallback opaco. A captura separada da peça permite comparar a transmissão no mesmo recorte. O ramo resolvido confirma a escolha de renderização. A intensidade óptica continua sendo verificada pelos pixels.
