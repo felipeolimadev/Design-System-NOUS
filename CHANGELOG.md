@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v06-optical-reference-bounds-r96] [experiment/organic-spatial] **Experimento:** Calibra a difusão e o deslocamento do vidro no espécime compartilhado pelo Sample e pela Reference.
 - [organic-v05-fixed-footer-test-r95] [experiment/organic-spatial] **Correções:** Aciona diretamente a confirmação fixa da escala e registra as provas Android de jornada, overlays e teclado.
 - [organic-v01-native-tab-window-r94] [experiment/organic-spatial] **Correções:** Aguarda foco de janela antes de Tab e registra a comparação entre renderização nativa e recorte Compose.
 - [organic-v05-detail-condensed-title-r93] [experiment/organic-spatial] **Melhorias:** Transfere o nome da ficha para a barra quando o título editorial sai da tela.

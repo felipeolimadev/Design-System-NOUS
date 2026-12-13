@@ -32,6 +32,7 @@ enum class NousMaterial { Solid, Regular, Thin, Dense }
 enum class NousGlassMode { Solid, Optical }
 val LocalReduceTransparency = staticCompositionLocalOf { false }
 internal val LocalNousGlassStyle = staticCompositionLocalOf { NousGlassStyle() }
+internal val LocalNousReferenceOptics = staticCompositionLocalOf { false }
 private val LocalNousHazeState = staticCompositionLocalOf<HazeState?> { null }
 
 // Use a conservative API 33 floor for the optical path; older devices receive a solid fallback.
@@ -66,12 +67,19 @@ fun NousGlassHost(modifier: Modifier = Modifier, background: @Composable BoxScop
 private fun opticalEffect(state: HazeState, shape: RoundedCornerShape, material: NousMaterial): Modifier {
     val settings = LocalNousGlassStyle.current
     val strength = settings.refraction
-    val frost = (1f + settings.diffusion * 18f).dp
+    val reference = LocalNousReferenceOptics.current
+    val frost = when {
+        !reference -> (1f + settings.diffusion * 18f).dp
+        material == NousMaterial.Thin -> (2f + settings.diffusion * 40f).dp
+        else -> (settings.diffusion * 16f).dp
+    }
+    val displacement = (strength * if (reference) 2.75f else 34f).dp
+    val colorSpread = if (reference) 0f else strength * .5f
     val canvas = NousColors.Canvas
     val dark = canvas.luminance() < .5f
     val veil = NousColors.GlassVeil.copy(alpha = (if (material == NousMaterial.Thin) .07f else .11f) + settings.diffusion * .14f)
     val fallback = NousColors.Surface
-    val style = remember(shape, canvas, veil, strength, frost, fallback) {
+    val style = remember(shape, canvas, veil, strength, frost, displacement, colorSpread, fallback) {
         GlassStyle.regular.then {
             shape(shape)
             backgroundColor(canvas)
@@ -84,8 +92,8 @@ private fun opticalEffect(state: HazeState, shape: RoundedCornerShape, material:
             chromaMultiplier(if (dark) 1.25f else 1.5f)
             rimHighlight(if (dark) .25f else .7f, 1.dp, 0f)
             optics(GlassOptics.regular.copy(blurRadius = OpticalSizeValue.Fixed(frost),
-                refractionStrength = strength, refractionDisplacement = (strength * 34f).dp))
-            chromaticAberrationStrength(strength * .5f)
+                refractionStrength = strength, refractionDisplacement = displacement))
+            chromaticAberrationStrength(colorSpread)
         }
     }
     val performance = when (LocalNousOpticalQuality.current) {

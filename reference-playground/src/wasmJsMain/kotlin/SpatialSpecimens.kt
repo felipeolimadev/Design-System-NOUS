@@ -5,6 +5,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
@@ -61,16 +62,13 @@ internal fun SpatialSpecimen(component: String, optical: Boolean=false, setOptic
                     SpatialMaterial.Paper to "Fiber", SpatialMaterial.Paper to "Laid",
                     SpatialMaterial.Paper to "Pressed", SpatialMaterial.Porcelain to "Matte",
                     SpatialMaterial.Porcelain to "Satin", SpatialMaterial.Porcelain to "Glazed",
-                    SpatialMaterial.Graphite to "Default", SpatialMaterial.Mineral to "Default",
-                    SpatialMaterial.Frost to "Default", SpatialMaterial.Optical to "Default")
+                    SpatialMaterial.Graphite to "Default", SpatialMaterial.Mineral to "Default")
                 CompositionLocalProvider(LocalWebProceduralEnabled provides procedural) {
                     finishes.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                             pair.forEach { (material,finish) ->
-                                val layer = if(material==SpatialMaterial.Frost||material==SpatialMaterial.Optical)
-                                    SpatialLayer.Navigation else SpatialLayer.Content
                                 CompositionLocalProvider(LocalWebMaterialFinish provides finish) {
-                                    SpatialSurface(material,layer,Modifier.weight(1f).height(78.dp)) {
+                                    SpatialSurface(material, SpatialLayer.Content, Modifier.weight(1f).height(78.dp)) {
                                         Box(Modifier.fillMaxSize().padding(8.dp),contentAlignment=Alignment.Center) {
                                             Text(material.name+if(finish=="Default")"" else " · "+finish,
                                                 textAlign=TextAlign.Center,style=MaterialTheme.typography.labelMedium)
@@ -85,8 +83,33 @@ internal fun SpatialSpecimen(component: String, optical: Boolean=false, setOptic
                     Text("Texturas procedurais")
                     NousSwitch(procedural,{procedural=it})
                 }
-                Text("Paper, Porcelain, Graphite e Mineral: SkSL experimental; Frost e Optical: política de vidro e fallback.",
-                    color=NousColors.Secondary,style=MaterialTheme.typography.bodySmall,textAlign=TextAlign.Center)
+                NousGlassHost(
+                    Modifier.fillMaxWidth().heightIn(min = 136.dp),
+                    background = {
+                        Column(Modifier.fillMaxSize().background(NousColors.Canvas)
+                            .clearAndSetSemantics { }.padding(8.dp)) {
+                            Text("Uma página aberta muda a relação com o tempo. O olhar encontra espaço para seguir uma ideia e retornar a uma frase.",
+                                color = NousColors.Ink, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    },
+                    content = {
+                        Row(Modifier.fillMaxWidth().align(Alignment.Center).padding(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for ((material, label) in listOf(SpatialMaterial.Frost to "Vidro difuso",
+                                SpatialMaterial.Optical to "Vidro óptico")) {
+                                SpatialReferenceOpticalSurface(material, NousOpticalQuality.Full,
+                                    Modifier.weight(1f).heightIn(min = 52.dp)) {
+                                    Text(label, Modifier.align(Alignment.Center).padding(8.dp),
+                                        color = NousColors.Ink, style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                        }
+                    },
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Óptica experimental")
+                    NousSwitch(optical, setOptical)
+                }
             }
             "SpatialEditorialHeader" -> SpatialExample("Hierarquia editorial") {
                 SpatialEditorialHeader("01 / COLEÇÃO","Uma nova perspectiva","Conteúdo em primeiro plano",Modifier.fillMaxWidth())

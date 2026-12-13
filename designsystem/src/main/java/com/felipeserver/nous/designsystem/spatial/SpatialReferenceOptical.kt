@@ -18,6 +18,7 @@ import com.felipeserver.nous.designsystem.foundation.NousColors
 import com.felipeserver.nous.designsystem.materials.LocalNousGlassStyle
 import com.felipeserver.nous.designsystem.materials.NousGlassMode
 import com.felipeserver.nous.designsystem.materials.LocalNousOpticalQuality
+import com.felipeserver.nous.designsystem.materials.LocalNousReferenceOptics
 import com.felipeserver.nous.designsystem.materials.NousGlassSurface
 import com.felipeserver.nous.designsystem.materials.NousOpticalQuality
 import com.felipeserver.nous.designsystem.materials.isNousOpticalHostAvailable
@@ -51,7 +52,11 @@ fun SpatialReferenceOpticalSurface(
         Box(modifier.clip(shape).background(NousColors.Surface).border(1.dp, NousColors.Border, shape),
             propagateMinConstraints = true, content = content)
     } else {
-        CompositionLocalProvider(LocalNousGlassStyle provides finish.style, LocalNousOpticalQuality provides quality) {
+        CompositionLocalProvider(
+            LocalNousGlassStyle provides finish.style,
+            LocalNousOpticalQuality provides quality,
+            LocalNousReferenceOptics provides true,
+        ) {
             NousGlassSurface(modifier, finish.material, shape) {
                 Box(Modifier.matchParentSize().background(finish.scrim))
                 val dark = NousColors.Canvas.luminance() < .5f

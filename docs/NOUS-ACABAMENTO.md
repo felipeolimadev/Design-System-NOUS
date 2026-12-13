@@ -81,6 +81,8 @@ Separar intensidade de textura, cor e relevo. Nos estudos abaixo, amplitudes em 
 | Frost | Difusão forte, detalhe fino do fundo desaparece, massas de cor persistem. Testar blur equivalente a 12–18 dp, deslocamento mínimo | Segundo texto legível atrás da legenda |
 | Optical | Maior transmissão e menos difusão, ensaio 4–8 dp. Se o backend permitir, limitar desvio à faixa interna de 4–8 dp da borda, pico inicial 1–2 dp decaindo a zero no centro | Duplicação de letras, franja RGB, refração sobre conteúdo próprio ou vazamento de borda |
 
+O ensaio R96 em `SpatialReferenceOpticalSurface` usa 16 dp de difusão no Frost e 6 dp no Optical em Full. Balanced usa 12,8 dp e 5,2 dp, respectivamente. O deslocamento informado ao backend fica abaixo de 1,8 dp com o preset Optical e o ensaio desliga a dispersão RGB. O backend decide o perfil espacial da lente. Medir a largura real da queda e o resíduo de texto antes de aprovar.
+
 ### Execução e custo
 
 - Para grão, usar função determinística em coordenadas locais com semente constante. Interpolar amostras vizinhas suavemente. Começar com duas escalas no máximo. Manter frequência física independente da largura. Quando o objeto crescer, revelar mais textura em vez de esticar o bitmap. Testar mesma região antes/depois da mudança de largura.
