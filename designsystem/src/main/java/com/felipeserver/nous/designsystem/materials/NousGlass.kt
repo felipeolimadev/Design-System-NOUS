@@ -22,6 +22,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.glass.GlassOptics
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
+import dev.chrisbanes.haze.glass.RefractionProfile
 import dev.chrisbanes.haze.glass.hazeGlass
 
 @Immutable
@@ -79,7 +80,13 @@ private fun opticalEffect(state: HazeState, shape: RoundedCornerShape, material:
     val dark = canvas.luminance() < .5f
     val veil = NousColors.GlassVeil.copy(alpha = (if (material == NousMaterial.Thin) .07f else .11f) + settings.diffusion * .14f)
     val fallback = NousColors.Surface
-    val style = remember(shape, canvas, veil, strength, frost, displacement, colorSpread, fallback) {
+    val style = remember(shape, canvas, veil, material, strength, frost, displacement, colorSpread, fallback, reference) {
+        val regularOptics = GlassOptics.regular
+        val profile = when {
+            !reference -> regularOptics.refractionProfile
+            material == NousMaterial.Thin -> RefractionProfile.Edge(6.dp)
+            else -> RefractionProfile.Edge(4.dp)
+        }
         GlassStyle.regular.then {
             shape(shape)
             backgroundColor(canvas)
@@ -91,8 +98,12 @@ private fun opticalEffect(state: HazeState, shape: RoundedCornerShape, material:
             specularIntensity(if (dark) .38f else .48f)
             chromaMultiplier(if (dark) 1.25f else 1.5f)
             rimHighlight(if (dark) .25f else .7f, 1.dp, 0f)
-            optics(GlassOptics.regular.copy(blurRadius = OpticalSizeValue.Fixed(frost),
-                refractionStrength = strength, refractionDisplacement = displacement))
+            optics(regularOptics.copy(
+                blurRadius = OpticalSizeValue.Fixed(frost),
+                refractionStrength = strength,
+                refractionDisplacement = displacement,
+                refractionProfile = profile,
+            ))
             chromaticAberrationStrength(colorSpread)
         }
     }

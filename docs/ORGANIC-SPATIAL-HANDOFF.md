@@ -583,3 +583,8 @@ A R89 mostrou os vidros com o nome da família repetido dentro da mesma peça. O
 ## R107 · V04 · Acompanhar o detente com o pigmento
 
 Os PNGs de relógio lógico da [R103](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49099408608), artefato 16669603957 no API35, mostram retorno exato e quadros intermediários de G07 e G32. No G32, o disco escurecia antes de alcançar a posição ligada e clareava no início da reversão. A proposta agora lê uma só fração física para deslocamento, fundo e marcas. Conserva os pigmentos e contorno previstos nos extremos. Um contorno único mantém separação se o disco e o trilho perderem contraste durante o percurso. O teste analítico usa 101 posições em cada paleta clara, escura e neutra. Comparar os PNGs com API35 anterior e verificar se o contorno surgiu sem halo.
+
+
+## R108 · V06/V07 · Limitar a faixa de refração
+
+A [R101](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49099209453) concluiu as duas jornadas, artefato 16669564101. Comparação escura com R89 mostra Optical com borda mais limpa e sem a franja colorida visível na proposta anterior. Frost ainda deixa o texto de fundo reconhecível. O perfil Edge do Haze 2.2 aplica a queda a 6 dp no Optical e a 4 dp no Frost. A camada de segurança, o deslocamento máximo da R96 e a difusão ficam como estavam nesse ensaio. O teste visual verifica ausência de borda duplicada e de desvio no centro antes de promover a receita. [Perfil óptico do Haze 2.2](https://chrisbanes.github.io/haze/2.2.0/effects/glass/#choosing-optics)
