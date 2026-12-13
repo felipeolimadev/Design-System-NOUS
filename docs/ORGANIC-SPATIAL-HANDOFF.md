@@ -620,3 +620,8 @@ Os pontos de tinta centrais da R107 foram preservados. O API35 detectou diferen�
 ## R114 · V01 · Distinguir posição de rasterização em Lidos
 
 R90 confirmou o delta dentro dos glifos tanto no display quanto no Compose. A revisão agora guarda, junto a cada quadro nativo, a caixa de texto na janela, a linha de base e os limites locais de cada glifo. Comparar as quatro fases para distinguir uma alteração de layout de uma mudança de rasterização. O contrato RGB continua comparando os PNGs originais sem tolerância.
+
+
+## R115 · V07 · Exercitar a óptica da Reference no navegador
+
+A Reference dá nome acessível ao interruptor de óptica. O teste Chromium aciona a área real do controle e acompanha a escolha Solid → Optical → Solid nos dois materiais. Captura somente o estágio do vidro, exige uma diferença visível ao ativar e restauração pixel a pixel ao reduzir a transparência. O teste mantém as dez provas SkSL opacas e seus fallbacks. Mede o resultado composto no navegador, sem inferir equivalência de desempenho com Android.

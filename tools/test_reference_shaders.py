@@ -20,6 +20,50 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0),
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/runtime/index.html?component=SpatialSurface"
 evidence = {}
+
+
+def optical_evidence(page, html, theme):
+    def assert_mode(mode):
+        for material in ("frost", "optical"):
+            expect(html).to_have_attribute("data-nous-material-" + material, mode, timeout=12000)
+
+    def geometry(role):
+        attr = "data-nous-material-" + role
+        page.wait_for_function("(name) => document.documentElement.hasAttribute(name)", arg=attr)
+        x, y, width, height = map(float, html.get_attribute(attr).split(","))
+        origin = page.locator("#app").bounding_box()
+        return {"x": x + origin["x"], "y": y + origin["y"], "width": width, "height": height}
+
+    def capture(phase):
+        page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        name = out / f"{theme}-glass-{phase}.png"
+        page.screenshot(path=str(name), clip=geometry("stage"))
+        return name
+
+    def toggle():
+        bounds = geometry("toggle")
+        x = bounds["x"] + bounds["width"] / 2
+        y = bounds["y"] + bounds["height"] / 2
+        assert page.evaluate("([x,y]) => !!document.elementFromPoint(x,y)?.closest('#app')", [x, y])
+        page.mouse.click(x, y)
+
+    assert_mode("Solid")
+    before = capture("solid")
+    toggle()
+    assert_mode("Optical")
+    active = capture("active")
+    toggle()
+    assert_mode("Solid")
+    restored = capture("restored")
+    with Image.open(before) as a, Image.open(active) as b, Image.open(restored) as c:
+        def peak(x, y):
+            return ImageChops.difference(x.convert("RGB"), y.convert("RGB"))
+        changed = sum(max(pixel) > 2 for pixel in peak(a, b).getdata())
+        assert changed > 1000, f"{theme}: glass eligibility changed without a visible response"
+        assert peak(a, c).getbbox() is None, f"{theme}: solid fallback did not return pixel for pixel"
+    return {"resolved": ["Solid", "Optical", "Solid"], "pixels_changed_above_2": changed}
+
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
@@ -46,6 +90,9 @@ try:
                         canvas.screenshot(path=str(out / (tag + ".png")))
                         assert not errors, errors
                         evidence[tag] = {"drawn": FINISHES if enabled else [], "page_errors": errors}
+                        if enabled:
+                            evidence[f"{theme}-glass"] = optical_evidence(page, html, theme)
+                            assert not errors, errors
                     finally:
                         (out / (tag + "-console.txt")).write_text("\n".join(messages+errors))
                         page.screenshot(path=str(out / (tag + "-page.png")))

@@ -5,7 +5,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
@@ -13,6 +17,13 @@ import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.iconography.NousSymbols
 import com.felipeserver.nous.designsystem.materials.*
 import com.felipeserver.nous.designsystem.spatial.*
+import kotlinx.browser.document
+
+private fun Modifier.materialReviewBounds(role: String) = onGloballyPositioned { coordinates ->
+    val bounds = coordinates.boundsInRoot()
+    document.documentElement?.setAttribute("data-nous-material-$role",
+        "${bounds.left},${bounds.top},${bounds.width},${bounds.height}")
+}
 
 @Composable
 private fun SpatialExample(label: String, content: @Composable () -> Unit) {
@@ -84,7 +95,7 @@ internal fun SpatialSpecimen(component: String, optical: Boolean=false, setOptic
                     NousSwitch(procedural,{procedural=it})
                 }
                 NousGlassHost(
-                    Modifier.fillMaxWidth().heightIn(min = 136.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 136.dp).materialReviewBounds("stage"),
                     background = {
                         Column(Modifier.fillMaxSize().background(NousColors.Canvas)
                             .clearAndSetSemantics { }.padding(8.dp)) {
@@ -98,7 +109,10 @@ internal fun SpatialSpecimen(component: String, optical: Boolean=false, setOptic
                             for ((material, label) in listOf(SpatialMaterial.Frost to "Vidro difuso",
                                 SpatialMaterial.Optical to "Vidro óptico")) {
                                 SpatialReferenceOpticalSurface(material, NousOpticalQuality.Full,
-                                    Modifier.weight(1f).heightIn(min = 52.dp)) {
+                                    Modifier.weight(1f).heightIn(min = 52.dp),
+                                    onModeResolved = { mode -> document.documentElement?.setAttribute(
+                                        "data-nous-material-${material.name.lowercase()}", mode.name)
+                                    }) {
                                     Text(label, Modifier.align(Alignment.Center).padding(8.dp),
                                         color = NousColors.Ink, style = MaterialTheme.typography.labelMedium)
                                 }
@@ -107,8 +121,10 @@ internal fun SpatialSpecimen(component: String, optical: Boolean=false, setOptic
                     },
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Óptica experimental")
-                    NousSwitch(optical, setOptical)
+                    val label = "Óptica experimental"
+                    Text(label, Modifier.clearAndSetSemantics { })
+                    NousSwitch(optical, setOptical, Modifier.materialReviewBounds("toggle")
+                        .semantics { contentDescription = label })
                 }
             }
             "SpatialEditorialHeader" -> SpatialExample("Hierarquia editorial") {
