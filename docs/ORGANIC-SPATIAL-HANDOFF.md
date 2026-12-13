@@ -566,3 +566,10 @@ A revisão R99 encontrou uma variável de densidade fora do escopo após separar
 ## R104 · V06 · Capturar a superfície de vidro em ambos os temas
 
 O teste de laboratório agora recolhe Frost e Optical no mesmo fundo de leitura e escala, em claro e escuro, e verifica o ramo resolvido. Quando a API e a aceleração permitem, o ramo é a fonte Haze. Em Mínima, os dois materiais verificam o fallback opaco. A captura separada da peça permite comparar a transmissão no mesmo recorte. O ramo resolvido confirma a escolha de renderização. A intensidade óptica continua sendo verificada pelos pixels.
+
+
+## R105 · V04 · Evitar duas leituras do mesmo slider
+
+Em G30 Simples, o valor numérico entra no estado semântico do próprio controle, inclusive com faixa 0–200. Precisão já comunica valor formatado e unidade pelo controle; a linha de texto que o acompanha permanece visível e sai da exploração assistiva. O editor mantém o resumo de intervalo, pois o par visto no texto não equivale ao estado de uma ponta isolada. O teste de Precisão coteja faixa, passos, anúncio de 120 e ausência de um segundo anúncio para a leitura visual.
+
+O contrato canônico validado soma 37 destinos, 71 APIs legadas, 342 variantes Figma inventariadas, 13 auxiliares, nove destinos sem família e um candidato G25. O APK continua com G25, G27, G30 e G32, os quatro editores reais. V08 continua condicionado à inspeção dos caminhos anteriores.

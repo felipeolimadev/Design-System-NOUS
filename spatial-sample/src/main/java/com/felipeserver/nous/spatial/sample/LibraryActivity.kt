@@ -44,7 +44,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -588,12 +590,17 @@ private fun LibraryDetail(entry: LibraryEntry,
                         readingVisible = false, modifier = Modifier.fillMaxWidth().testTag("library-precision-slider"),
                         range = range, steps = current.sliderSteps, display = { it.roundToInt().toString() })
                     else -> NousSlider(current.sliderValue, { value -> edit { copy(sliderValue = value) } },
-                        Modifier.fillMaxWidth().testTag("library-slider").semantics { contentDescription = "Valor" },
+                        Modifier.fillMaxWidth().testTag("library-slider").semantics {
+                            contentDescription = "Valor"
+                            stateDescription = current.sliderValue.roundToInt().toString()
+                        },
                         valueRange = range, enabled = enabled)
                 }
-                Text(if (variant == "NousRangeSlider") "Intervalo: " + current.sliderLow.roundToInt() + "–" + current.sliderHigh.roundToInt()
+                val interval = variant == "NousRangeSlider"
+                Text(if (interval) "Intervalo: " + current.sliderLow.roundToInt() + "–" + current.sliderHigh.roundToInt()
                     else "Valor atual: " + current.sliderValue.roundToInt(),
-                    color = NousColors.Secondary, modifier = Modifier.testTag("library-slider-reading"))
+                    color = NousColors.Secondary, modifier = Modifier.testTag("library-slider-reading")
+                        .then(if (interval) Modifier else Modifier.semantics { hideFromAccessibility() }))
             } else if (liveDivider) {
                 if (variant == "NousVerticalDivider") {
                     Row(Modifier.fillMaxWidth().heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically,

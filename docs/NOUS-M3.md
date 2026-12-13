@@ -326,7 +326,7 @@ Cada link abre a referência funcional. **Criar** inclui implementação e teste
 **Consolidar e completar** · `NousSlider`, `NousRangeSlider`, `SpatialPrecisionSlider`
 
 - **Desenho.** Unificar trilha, marcações e polegares para contínuo, passos, intervalo e precisão. Valor tabular e unidade fora da área do dedo. Espessura expressa estado sem mudar o eixo do valor.
-- **Interação.** Valor e limites externos, formatação comum ao desenho e fala. Garantir ajuste por teclado e acessibilidade. Separar cada ponta de intervalo. Só emitir háptica em passo real quando habilitada.
+- **Interação.** Valor e limites externos, formatação comum ao desenho e fala. Garantir ajuste por teclado e acessibilidade. Separar cada ponta de intervalo. Nos controles Simples e Precisão, o valor aparece nos metadados do próprio ajuste e a leitura visual repetida sai da exploração assistiva. Só emitir háptica em passo real quando habilitada.
 - **Acabamento R61.** Disco Satin sobre trilho negativo. Luz superior imóvel, pressão só na peça. Arrasto direto até as duas extremidades e retorno sem ultrapassagem. Ver V04.
 - **Prova.** Testar extremos, pontas coincidentes, inversão RTL, passo decimal, cancelamento e disabled. Comparar o número exibido e o anunciado nas sobrecargas.
 

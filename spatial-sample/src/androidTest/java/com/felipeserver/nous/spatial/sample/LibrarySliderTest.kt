@@ -34,11 +34,14 @@ class LibrarySliderTest {
         }
     }
     private fun assertPrecisionContract() {
-        val info = ui.onNode(progress).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+        val node = ui.onNode(progress).fetchSemanticsNode().config
+        assertEquals("120", node[SemanticsProperties.StateDescription])
+        val info = node[SemanticsProperties.ProgressBarRangeInfo]
         assertEquals(0f, info.range.start, .0005f)
         assertEquals(200f, info.range.endInclusive, .0005f)
         assertEquals(9, info.steps)
         ui.onNodeWithTag("library-slider-reading").assertTextContains("Valor atual: 120")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))
     }
     private fun set(value: Float) {
         ui.onNode(progress and action).performSemanticsAction(SemanticsActions.SetProgress) { check(it(value)) }

@@ -237,8 +237,9 @@ fun SpatialPrecisionSlider(value: Float, onValueChange: (Float) -> Unit, label: 
     val reading = display(value)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            if (readingVisible) Text(reading,
+            val visual = Modifier.semantics { hideFromAccessibility() }
+            Text(label, Modifier.weight(1f).then(visual), style = MaterialTheme.typography.labelLarge)
+            if (readingVisible) Text(reading, visual,
                 style = MaterialTheme.typography.labelMedium.copy(fontFamily = NousFonts.Technical))
         }
         NousInstrumentSlider(value, onValueChange, range=range, steps=steps, graduations=true,
