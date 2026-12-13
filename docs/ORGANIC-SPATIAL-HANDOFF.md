@@ -578,3 +578,8 @@ O contrato canônico validado soma 37 destinos, 71 APIs legadas, 342 variantes F
 ## R106 · V06 · Eliminar informação repetida no Laboratório
 
 A R89 mostrou os vidros com o nome da família repetido dentro da mesma peça. O exame público usa uma linha nos materiais sem acabamento alternativo. Nos demais, a legenda de acabamento começa em 14 sp. As fixtures de comparação histórica conservam seus rótulos originais. O Laboratório de movimento apresenta a ação que o visitante pode executar e os lembretes de validação ficam na documentação.
+
+
+## R107 · V04 · Acompanhar o detente com o pigmento
+
+Os PNGs de relógio lógico da [R103](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49099408608), artefato 16669603957 no API35, mostram retorno exato e quadros intermediários de G07 e G32. No G32, o disco escurecia antes de alcançar a posição ligada e clareava no início da reversão. A proposta agora lê uma só fração física para deslocamento, fundo e marcas. Conserva os pigmentos e contorno previstos nos extremos. Um contorno único mantém separação se o disco e o trilho perderem contraste durante o percurso. O teste analítico usa 101 posições em cada paleta clara, escura e neutra. Comparar os PNGs com API35 anterior e verificar se o contorno surgiu sem halo.

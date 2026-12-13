@@ -43,6 +43,30 @@ class NousSwitchFinishTest {
                 }
     }
 
+    @Test fun contrastHoldsAsTheDiskCrossesBothDetents() {
+        for (palette in listOf(NousLightPalette, NousDarkPalette, custom)) {
+            for (tactile in listOf(false, true)) {
+                val paint = NousSwitchMotionPaint(palette, enabled = true, tactile = tactile)
+                for (step in 0..100) {
+                    val position = step / 100f
+                    val track = paint.track(position)
+                    val face = paint.face(position)
+                    val edge = paint.edge(position, face)
+                    for (background in listOf(track, paint.shade.compositeOver(track))) {
+                        val fillRatio = SpatialFinishPolicy.contrast(face, background)
+                        val edgeRatio = if (edge == null) 0f
+                            else SpatialFinishPolicy.contrast(edge.compositeOver(background), background)
+                        assertTrue("Disk at $position needs a distinct edge", maxOf(fillRatio, edgeRatio) >= 3f)
+                    }
+                    for (checked in listOf(false, true)) {
+                        assertTrue("Mark at $position needs a readable pigment",
+                            SpatialFinishPolicy.contrast(paint.mark(position, checked), face) >= 3f)
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun offThumbUsesPigmentRatherThanConcentricOutline() {
         for (p in listOf(NousLightPalette, NousDarkPalette, custom))
             for (tactile in listOf(false, true)) {

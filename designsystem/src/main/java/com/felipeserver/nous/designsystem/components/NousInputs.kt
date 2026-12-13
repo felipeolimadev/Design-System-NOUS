@@ -1,6 +1,5 @@
 package com.felipeserver.nous.designsystem.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -18,11 +17,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
@@ -123,13 +126,6 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
     val height = 32.dp
     val thumbSize = 26.dp
     val inset = (height - thumbSize) / 2
-    val targetTrack = if (enabled && checked) p.olive else p.muted
-    val track by animateColorAsState(
-        targetTrack,
-        animationSpec = if (tactile) spatialMotionSpec(SpatialMotionPhase.Feedback)
-            else if (reduced) snap() else tween(defaultDuration),
-        label = "NOUS switch pigment"
-    )
     val travel = width - thumbSize - inset * 2
     val position = animateDpAsState(
         if (checked) inset + travel else inset,
@@ -137,26 +133,46 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
             else if (reduced) snap() else tween(defaultDuration),
         label = "NOUS switch detent"
     )
-    val finish = remember(p, checked, enabled, tactile) { resolveNousSwitchFinish(p, checked, enabled, tactile) }
-    val top = Color.Black.copy(alpha = if (tactile) .10f else .065f).compositeOver(track)
+    val progress = remember(position, inset, travel) {
+        derivedStateOf { ((position.value - inset) / travel).coerceIn(0f, 1f) }
+    }
+    val paint = remember(p, enabled, tactile) { NousSwitchMotionPaint(p, enabled, tactile) }
+    val checkInk by remember(paint, progress) { derivedStateOf { paint.mark(progress.value, checked = true) } }
+    val ringInk by remember(paint, progress) { derivedStateOf { paint.mark(progress.value, checked = false) } }
+
     Box(Modifier.size(width, height).then(focusFrame)
-        .background(Brush.verticalGradient(listOf(top, track)), CircleShape)
+        .drawWithCache {
+            val outline = CircleShape.createOutline(size, layoutDirection, this)
+            val lighting = Brush.verticalGradient(listOf(paint.shade, Color.Transparent))
+            onDrawBehind {
+                drawOutline(outline, paint.track(progress.value))
+                drawOutline(outline, lighting)
+            }
+        }
         .border(1.dp, if (enabled) p.secondary else p.border, CircleShape)) {
         // CenterStart and offset(x) are both logical: do not negate x in RTL.
-        Surface(Modifier.align(Alignment.CenterStart)
-            .offset { IntOffset(position.value.roundToPx(), 0) }.size(thumbSize),
-            shape = CircleShape, color = finish.thumb, contentColor = finish.glyph,
-            border = finish.outline?.let { androidx.compose.foundation.BorderStroke(1.dp, it) },
-            shadowElevation = if (enabled) 2.dp else 0.dp) {
-            Box(Modifier.fillMaxSize().nousContactFace(CircleShape, finish.glyph, contact),
-                contentAlignment = Alignment.Center) {
-                Icon(NousSymbols.Check, null, Modifier.size(16.dp).graphicsLayer {
-                    alpha = nousSwitchGlyphAlpha((position.value - inset) / travel, checkedGlyph = true)
-                })
-                Box(Modifier.size(if (tactile) 9.dp else 8.dp).graphicsLayer {
-                    alpha = nousSwitchGlyphAlpha((position.value - inset) / travel, checkedGlyph = false)
-                }.border(1.dp, finish.ring, CircleShape))
+        Box(Modifier.align(Alignment.CenterStart)
+            .offset { IntOffset(position.value.roundToPx(), 0) }.size(thumbSize)
+            .shadow(if (enabled) 2.dp else 0.dp, CircleShape, clip = true)
+            .drawWithCache {
+                val outline = CircleShape.createOutline(size, layoutDirection, this)
+                val stroke = Stroke(1.dp.toPx())
+                val rimRadius = (size.minDimension - stroke.width).coerceAtLeast(0f) / 2f
+                onDrawBehind {
+                    val at = progress.value
+                    val face = paint.face(at)
+                    drawOutline(outline, face)
+                    paint.edge(at, face)?.let { drawCircle(it, radius = rimRadius, style = stroke) }
+                }
             }
+            .nousContactFace(CircleShape, if (checked) checkInk else ringInk, contact),
+            contentAlignment = Alignment.Center) {
+            Icon(NousSymbols.Check, null, Modifier.size(16.dp).graphicsLayer {
+                alpha = nousSwitchGlyphAlpha(progress.value, checkedGlyph = true)
+            }, tint = checkInk)
+            Box(Modifier.size(if (tactile) 9.dp else 8.dp).graphicsLayer {
+                alpha = nousSwitchGlyphAlpha(progress.value, checkedGlyph = false)
+            }.border(1.dp, ringInk, CircleShape))
         }
     }
 }
@@ -164,6 +180,48 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
 internal fun nousSwitchGlyphAlpha(position: Float, checkedGlyph: Boolean): Float =
     if (checkedGlyph) ((position - .52f) / (.75f - .52f)).coerceIn(0f, 1f)
     else ((.48f - position) / (.48f - .25f)).coerceIn(0f, 1f)
+
+/** One detent fraction supplies the pigment, silhouette and marks. */
+internal class NousSwitchMotionPaint(private val palette: NousPalette, private val enabled: Boolean, tactile: Boolean) {
+    private val off = resolveNousSwitchFinish(palette, false, enabled, tactile)
+    private val on = resolveNousSwitchFinish(palette, true, enabled, tactile)
+    val shade = Color.Black.copy(alpha = if (tactile) .10f else .065f)
+
+    private fun blend(start: Color, end: Color, position: Float): Color = when {
+        position <= 0f || start == end -> start
+        position >= 1f -> end
+        else -> lerp(start, end, position)
+    }
+
+    fun track(position: Float): Color = if (enabled) blend(palette.muted, palette.olive, position) else palette.muted
+    fun face(position: Float): Color = blend(off.thumb, on.thumb, position)
+
+    fun mark(position: Float, checked: Boolean): Color {
+        val preferred = if (checked) on.glyph else off.ring
+        val pigment = face(position)
+        if (SpatialFinishPolicy.contrast(preferred, pigment) >= 3f) return preferred
+        return if (SpatialFinishPolicy.contrast(Color.Black, pigment) >=
+            SpatialFinishPolicy.contrast(Color.White, pigment)) Color.Black else Color.White
+    }
+
+    fun edge(position: Float, pigment: Color): Color? {
+        if (!enabled) return null
+        if (position <= 0f) return off.outline
+        if (position >= 1f) return on.outline
+        val base = track(position)
+        val top = shade.compositeOver(base)
+        fun contrast(color: Color) = minOf(
+            SpatialFinishPolicy.contrast(color, base), SpatialFinishPolicy.contrast(color, top))
+        val alpha = ((3.35f - contrast(pigment)) / .35f).coerceIn(0f, 1f)
+        if (alpha == 0f) return null
+        val ink = when {
+            contrast(palette.ink) >= 3f -> palette.ink
+            contrast(Color.Black) > contrast(Color.White) -> Color.Black
+            else -> Color.White
+        }
+        return ink.copy(alpha = alpha)
+    }
+}
 
 /** Pure finish policy: disabled controls stay neutral, and active thumbs retain
  * a distinguishable edge even when custom palette colors nearly coincide.

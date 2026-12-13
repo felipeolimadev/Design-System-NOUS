@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-switch-travel-pigment-r107] [experiment/organic-spatial] **Melhorias:** Faz o pigmento do interruptor acompanhar o disco e mantém a silhueta contrastante durante o percurso.
 - [organic-v06-lab-copy-r106] [experiment/organic-spatial] **Melhorias:** Remove rótulos duplicados da amostra e torna mais direta a instrução de movimento.
 - [organic-v04-slider-announcement-r105] [experiment/organic-spatial] **Correções:** Lê o valor numérico no controle de ajuste e evita repetir o anúncio no editor G30.
 - [organic-v06-glass-pair-by-theme-r104] [experiment/organic-spatial] **Melhorias:** Captura os dois vidros sobre a mesma página em claro e escuro e prova o ramo de qualidade resolvido.
