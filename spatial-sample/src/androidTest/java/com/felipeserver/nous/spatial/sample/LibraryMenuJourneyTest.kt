@@ -3,6 +3,7 @@ package com.felipeserver.nous.spatial.sample
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.KeyEvent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,13 +39,16 @@ class LibraryMenuJourneyTest {
         } finally { bitmap.recycle() }
     }
 
-    private fun open() {
+    private fun anchor(): SemanticsNodeInteraction {
         val anchor = ui.onNodeWithTag("library-edge-menu-anchor").performScrollTo().assertIsDisplayed()
         val bounds = anchor.fetchSemanticsNode().boundsInRoot
         val root = ui.onNodeWithTag("sample-library-root").fetchSemanticsNode().boundsInRoot
         val density = ui.activity.resources.displayMetrics.density
         assertTrue("Menu trigger must stay near trailing edge", root.right - bounds.right <= 48 * density + 1)
-        anchor.performClick()
+        return anchor
+    }
+
+    private fun assertOpen() {
         ui.waitUntil(5000) { ui.onAllNodes(isPopup()).fetchSemanticsNodes().isNotEmpty() }
         for (label in listOf("Marcar para ler", "Copiar referência", "Arquivar")) {
             val item = ui.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(isPopup())).assertIsDisplayed()
@@ -60,11 +64,38 @@ class LibraryMenuJourneyTest {
         ui.onNodeWithTag("library-detail-G27").assertExists()
     }
 
+    private fun verifyNativeKeyboardDismissal() {
+        val decor = ui.activity.window.decorView
+        ui.waitUntil(5_000) { ui.runOnIdle { decor.hasWindowFocus() } }
+        val touch = ui.runOnIdle { decor.isInTouchMode }
+        try {
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_TAB)
+            ui.waitUntil(5_000) { ui.runOnIdle { !decor.isInTouchMode } }
+            val trigger = anchor()
+            trigger.performSemanticsAction(SemanticsActions.RequestFocus) { check(it()) }
+            trigger.assertIsFocused()
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ENTER)
+            assertOpen()
+            ui.waitUntil(5_000) { ui.runOnIdle { !decor.hasWindowFocus() } }
+            val first = ui.onNode(hasText("Marcar para ler") and hasClickAction() and hasAnyAncestor(isPopup()))
+            first.performSemanticsAction(SemanticsActions.RequestFocus) { check(it()) }
+            first.assertIsFocused()
+            instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_ESCAPE)
+            closed()
+            ui.waitUntil(5_000) { ui.runOnIdle { decor.hasWindowFocus() } }
+            trigger.assertIsFocused()
+            ui.onNodeWithTag("library-menu-feedback").assertTextContains("Copiar referência")
+        } finally {
+            instrumentation.setInTouchMode(touch)
+        }
+    }
+
     @Test fun edgeMenuSelectionBackAndSearchReturn() {
         theme("Claro")
         ui.onNode(hasSetTextAction()).performTextReplacement("G27")
         ui.onNodeWithTag("library-entry-G27").assertIsDisplayed().performClick()
-        open()
+        anchor().performClick()
+        assertOpen()
         capture("light-menu-open")
         ui.onNode(hasText("Copiar referência") and hasClickAction() and hasAnyAncestor(isPopup())).performClick()
         closed()
@@ -72,12 +103,14 @@ class LibraryMenuJourneyTest {
         capture("light-menu-selected")
         theme("Escuro")
         ui.onNodeWithTag("library-menu-feedback").assertTextContains("Última ação: Copiar referência")
-        open()
+        anchor().performClick()
+        assertOpen()
         capture("dark-menu-open")
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         closed()
         ui.onNodeWithTag("library-menu-feedback").assertTextContains("Última ação: Copiar referência")
         capture("dark-menu-closed")
+        verifyNativeKeyboardDismissal()
         ui.onNodeWithText("Restaurar", substring = false).performScrollTo().performClick()
         ui.onNodeWithTag("library-menu-feedback").assertTextContains("Nenhuma ação selecionada")
         ui.onNodeWithText("Voltar", substring = false).performClick()

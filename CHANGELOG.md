@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v03-popup-keyboard-return-r99] [experiment/organic-spatial] **Melhorias:** Exercita Enter, Escape e o retorno de foco no menu real da Biblioteca.
 - [organic-v04-control-motion-frames-r98] [experiment/organic-spatial] **Melhorias:** Captura os quadros de reversão do interruptor e do indicador compartilhado G07.
 - [organic-v03-segment-destination-r97] [experiment/organic-spatial] **Melhorias:** Faz o indicador de G07 acompanhar limites medidos nas opções vizinhas e saltar diretamente para opções distantes.
 - [organic-v06-optical-reference-bounds-r96] [experiment/organic-spatial] **Experimento:** Calibra a difusão e o deslocamento do vidro no espécime compartilhado pelo Sample e pela Reference.

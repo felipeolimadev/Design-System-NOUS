@@ -536,3 +536,8 @@ O seletor horizontal compartilhado usa um único indicador sob os controles, com
 ## R98 · V03/V04 · Quadros controlados das peças reais
 
 A revisão de dispositivo coleta doze PNGs extras dos componentes compartilhados. Para G07, cobre vizinha, reversão exata e ausência do indicador no meio durante o salto A–C. Para G32, guarda repouso, transição, reversão e retorno exato. O relógio lógico isola os quadros para inspeção. As fotos de repouso M02 e os testes nativos de toque e teclado continuam nas etapas anteriores.
+
+
+## R99 · V03/V05 · Teclado na janela do menu
+
+A jornada G27 abre o popup por Enter na âncora, confirma o foco da primeira ação, envia Escape e exige retorno à âncora sem executar o item. A prova mantém o toque, a seleção, Voltar e o retorno à busca. A [R95](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49098231566) passou no API35 com a captura escura do título condensado a 200%, artefato 16669990826.
