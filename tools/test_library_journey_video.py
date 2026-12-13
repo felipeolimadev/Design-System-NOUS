@@ -160,6 +160,7 @@ class ExpandedJourneyTest(unittest.TestCase):
         actions, observations, captures = self.run_with_reduction("true")
         self.assertEqual(actions.count("Texto rolável"), 1)
         self.assertLess(actions.index("Vidro difuso"), actions.index("Vidro óptico"))
+        self.assertEqual(observations.count("scene-precision-reset"), 2)
         self.assertEqual(observations[-2:], ["figma-material-10:4081"] * 2)
         self.assertEqual(captures, 5)
 

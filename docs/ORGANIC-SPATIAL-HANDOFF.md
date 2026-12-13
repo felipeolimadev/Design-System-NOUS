@@ -630,3 +630,10 @@ A Reference dá nome acessível ao interruptor de óptica. O teste Chromium acio
 ## R116 · V05 · Comparar a extensão real do rótulo
 
 O artefato 16670433581 contém as métricas de R110. No compacto de 320 dp, Biblioteca ocupa x=18 a 78,6 na linha centralizada. O nó visível mede 61 px. A asserção confundia a coordenada absoluta dentro do parágrafo com a largura do rótulo. A nova prova compara a extensão 60,6 px com 61 px, exige a linha inteira e confirma que o nó visível ocupa o tamanho medido. A matriz repete a verificação depois da inversão real para RTL. A prova de layout de P0 permanece independente.
+
+
+## R117 · V06 · Verificar o reset sem duplicar a leitura assistiva
+
+A [R110](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49100860443), artefato 16670489268, passou nas cenas de Android. Precisão atinge 85% ao arrastar, ignora o canto externo e restaura o valor. O menu completa Enter, Escape e retorno de foco. A jornada de instalação limpa passou. O segundo clipe falhou ao procurar a representação visual de 55% na árvore assistiva, após a remoção do anúncio duplicado. O gravador agora verifica o botão real de restauração, habilitado após o passo e desabilitado após restaurar. A leitura exata fica nos PNGs e nas asserções instrumentadas do controle.
+
+Na [R114](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49101516461), os artefatos 16671535403 e 16670374143 mostram caixa, tamanho, linha de base e limites de todos os glifos de Lidos iguais nas quatro fases dentro de cada API. A diferença de rasterização permanece com 189 pixels até 2/255 no API29 e 213 até 3/255 no API35. Cancelar restaura exatamente o display. Mantemos os gates e o candidato P0 em revisão.

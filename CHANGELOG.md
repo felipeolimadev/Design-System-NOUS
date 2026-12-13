@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v06-record-precision-state-r117] [experiment/organic-spatial] **Correções:** O gravador verifica a ação de restauração e preserva o anúncio único do dial.
 - [organic-v05-nav-glyph-span-r116] [experiment/organic-spatial] **Correções:** Verifica a extensão do texto centralizado nos dois sentidos de leitura.
 - [organic-v07-web-glass-interaction-r115] [experiment/organic-spatial] **Melhorias:** Exercita os dois vidros no Chromium, com retorno comprovável ao acabamento opaco.
 - [organic-v01-segment-label-geometry-r114] [experiment/organic-spatial] **Melhorias:** Guarda a posição e os limites dos glifos ao comparar a animação de segmentos.
