@@ -49,6 +49,7 @@ class LibraryMenuJourneyTest {
     }
 
     private fun assertOpen() {
+        val density = ui.activity.resources.displayMetrics.density
         ui.waitUntil(5000) { ui.onAllNodes(isPopup()).fetchSemanticsNodes().isNotEmpty() }
         for (label in listOf("Marcar para ler", "Copiar referência", "Arquivar")) {
             val item = ui.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(isPopup())).assertIsDisplayed()

@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v03-review-timing-r103] [experiment/organic-spatial] **Correções:** Verifica a semântica após o avanço do relógio de teste e corrige a densidade dos alvos do popup.
 - [organic-v06-cancellable-texture-r102] [experiment/organic-spatial] **Desempenho:** Cancela a geração de textura do espécime ao mudar de material e reutiliza o espaço de amostragem.
 - [organic-v00-launcher-popup-recovery-r101] [experiment/organic-spatial] **Correções:** Recupera a abertura da gaveta quando o launcher exibe seu menu contextual.
 - [organic-v05-nav-label-fit-r100] [experiment/organic-spatial] **Correções:** Mantém inteiros os nomes da navegação em fonte ampliada.

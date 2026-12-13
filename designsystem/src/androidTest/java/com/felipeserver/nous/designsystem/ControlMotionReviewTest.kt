@@ -58,16 +58,20 @@ class ControlMotionReviewTest {
         ui.mainClock.autoAdvance = false
         try {
             val rest = frame("rest")
-            b.performClick().assertIsSelected()
+            b.performClick()
             ui.mainClock.advanceTimeBy(96)
+            b.assertIsSelected()
             val adjacent = frame("adjacent")
             check(!adjacent.sameAs(rest)) { "Adjacent selection has no visible response" }
-            a.performClick().assertIsSelected()
+            a.performClick()
             ui.mainClock.advanceTimeBy(64)
+            a.assertIsSelected()
             frame("returning")
             ui.mainClock.advanceTimeBy(600)
             check(frame("restored").sameAs(rest)) { "Reverse did not return to the original frame" }
-            c.performClick().assertIsSelected()
+            c.performClick()
+            ui.mainClock.advanceTimeByFrame()
+            c.assertIsSelected()
             for (phase in listOf("distant-early", "distant-middle", "distant-settled")) {
                 ui.mainClock.advanceTimeBy(if (phase == "distant-settled") 512 else 64)
                 val far = frame(phase)
@@ -96,16 +100,19 @@ class ControlMotionReviewTest {
         ui.mainClock.autoAdvance = false
         try {
             val off = frame("off")
-            control.performClick().assertIsOn()
+            control.performClick()
             ui.mainClock.advanceTimeBy(96)
+            control.assertIsOn()
             val forward = frame("forward")
-            control.performClick().assertIsOff()
+            control.performClick()
             ui.mainClock.advanceTimeBy(64)
+            control.assertIsOff()
             frame("returning")
             ui.mainClock.advanceTimeBy(512)
             check(frame("restored").sameAs(off)) { "Reverse did not restore the off frame" }
-            control.performClick().assertIsOn()
+            control.performClick()
             ui.mainClock.advanceTimeBy(512)
+            control.assertIsOn()
             val on = frame("on")
             check(!forward.sameAs(off) && !forward.sameAs(on)) { "No intermediate switch frame" }
         } finally {

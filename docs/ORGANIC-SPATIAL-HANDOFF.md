@@ -556,3 +556,8 @@ A [R96](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/490984
 ## R102 · V02/V06 · Cancelar texturas de fallback rapidamente
 
 A textura CPU do Laboratório verifica cancelamento a cada 16 linhas em seu dispatcher e reutiliza um vetor por bitmap. As amostras já não alocam um vetor por ponto de ruído, e a geração de uma textura antiga não segura um bloqueio durante o cálculo. O cache usa família, acabamento, tema e cores compostas como chave. Fórmulas, sementes e os três limites de qualidade permanecem na mesma implementação. Comparar os pixels equivalentes em APIs sem shader e medir o custo antes de registrar desempenho.
+
+
+## R103 · V03/V04 · Corrigir a sincronização dos testes
+
+A revisão R99 encontrou uma variável de densidade fora do escopo após separar a função do popup. O cálculo de alvo volta a usar a densidade da janela no próprio teste. Na R98 os novos testes pediam o estado semântico antes do primeiro quadro lógico após o clique. A sequência agora executa o avanço, confirma o estado e captura o quadro. Conserva as duas auditorias de retorno exato e as coordenadas do salto distante.
