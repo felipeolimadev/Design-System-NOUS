@@ -66,8 +66,10 @@ def prepare(out):
     slider = replace_once(slider, """    // Material3 1.5 exposes custom thumb and track only through SliderState.
     val state = remember(range, steps) { SliderState(value=value, steps=steps, trackRange=range) }
     SideEffect { if (state.value != value) state.value = value }
-    Slider(state=state, onValueChange=onValueChange, modifier=modifier.nousInstrumentState(enabled), enabled=enabled,""",
-        """    // Web Material3 controlled overload; retain the original custom slots.
+""", "")
+    slider = replace_once(slider,
+        "    Slider(state=state, onValueChange=onValueChange, modifier=modifier.nousInstrumentState(enabled), enabled=enabled,",
+        """    // Web Material3 controlled overload; retain the original custom slots and interaction source.
     Slider(value=value, onValueChange=onValueChange, valueRange=range, steps=steps,
         modifier=modifier.nousInstrumentState(enabled), enabled=enabled,""")
     write("components/NousInstrumentSlice.kt", imports + "\n\n" + slider)
