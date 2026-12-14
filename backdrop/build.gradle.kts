@@ -41,7 +41,7 @@ dependencies {
 
 apply(plugin = "maven-publish")
 group = "com.nous"
-version = "0.1.0-artefact-SNAPSHOT"
+version = "0.1.0-artefact.6c565da"
 android { publishing { singleVariant("release") { withSourcesJar() } } }
 afterEvaluate {
     extensions.configure<org.gradle.api.publish.PublishingExtension> {
@@ -51,6 +51,19 @@ afterEvaluate {
                 groupId = "com.nous"
                 artifactId = "backdrop"
                 version = project.version.toString()
+            }
+        }
+    }
+}
+
+extensions.configure<org.gradle.api.publish.PublishingExtension> {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS")
+            credentials {
+                username = providers.environmentVariable("GITHUB_ACTOR").orNull
+                password = providers.environmentVariable("GITHUB_TOKEN").orNull
             }
         }
     }
