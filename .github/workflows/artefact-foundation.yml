@@ -14,7 +14,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: sdkmanager --install 'platforms;android-37'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Ensure Android compile platform
+        run: |
+          if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
+            sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
+          fi
       - run: chmod +x gradlew && ./gradlew :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
