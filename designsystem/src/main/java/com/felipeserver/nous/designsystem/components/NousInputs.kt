@@ -225,7 +225,7 @@ internal data class NousSwitchReliefTones(
     val diskLight: Color, val diskShade: Color
 )
 
-internal fun nousSwitchSafeTone(base: Color, candidate: Color, vararg references: Color): Color {
+internal fun nousSwitchSafeTone(base: Color, candidate: Color, references: List<Color>): Color {
     val safe = references.all { reference ->
         val referenceLuminance = reference.luminance()
         val sameSide = (base.luminance() > referenceLuminance) ==
@@ -265,14 +265,14 @@ internal class NousSwitchMotionPaint(private val palette: NousPalette, private v
         val top = shade.compositeOver(track)
         // Keep the existing contour/contrast solution at difficult midpoints.
         if (edge(position, disk) != null) return NousSwitchReliefTones(track, top, track, disk, disk)
-        val cavityTop = nousSwitchSafeTone(top, Color.Black.copy(alpha = .18f).compositeOver(track), disk)
-        val cavityBottom = nousSwitchSafeTone(track, Color.White.copy(alpha = .10f).compositeOver(track), disk)
+        val cavityTop = nousSwitchSafeTone(top, Color.Black.copy(alpha = .18f).compositeOver(track), listOf(disk))
+        val cavityBottom = nousSwitchSafeTone(track, Color.White.copy(alpha = .10f).compositeOver(track), listOf(disk))
         val check = mark(position, true)
         val ring = mark(position, false)
         val light = nousSwitchSafeTone(disk, Color.White.copy(alpha = .14f).compositeOver(disk),
-            check, ring, track, cavityTop, cavityBottom)
+            listOf(check, ring, track, cavityTop, cavityBottom))
         val shadow = nousSwitchSafeTone(disk, Color.Black.copy(alpha = .12f).compositeOver(disk),
-            check, ring, track, cavityTop, cavityBottom)
+            listOf(check, ring, track, cavityTop, cavityBottom))
         return NousSwitchReliefTones(track, cavityTop, cavityBottom, light, shadow)
     }
 

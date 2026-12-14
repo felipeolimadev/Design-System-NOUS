@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-switch-relief-color-list-r121] [experiment/organic-spatial] **Correções:** Usa lista tipada para as referências de contraste do relevo G32, evitando vararg de classe de valor Color.
 - [organic-v04-switch-relief-export-r120a] [experiment/organic-spatial] **Correções:** Corrige a expressão de validação do relatório de capturas G32 antes de disparar a matriz.
 - [organic-v04-switch-relief-study-r120] [experiment/organic-spatial] **Design:** Propõe interruptor com cavidade, disco convexo e sombra de contato, com comparação nativa e proteção de contraste; padrão preservado.
 - [organic-v02-directional-face-r119] [experiment/organic-spatial] **Design:** Estuda volume direcional na face do botão secundário e do slider, com proteção de contraste e comparação preservada; prioriza cinco peças emblemáticas. Validação visual pendente.
