@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v03-menu-physics-morph-r126] [experiment/organic-spatial] **Design:** Experimenta morfismo de porcelana a partir da âncora com molas físicas adaptadas do D3 Motion Pro e prova de quadros intermediários.
 - [organic-v03-origin-menu-r125] [experiment/organic-spatial] **Design:** Propõe menu contextual de porcelana com revelação a partir da âncora, sem escala de texto, rolagem e posicionamento adaptativo.
 - [organic-v04-quiet-dial-crown-r124] [experiment/organic-spatial] **Design:** Reformula o candidato de dial sem arcos contínuos, com disco neutro, nove marcações, índice curto e leitura central integrada.
 - [organic-v04-instrument-bridge-contract-r123b] [experiment/organic-spatial] **Correções:** Atualiza a prova da ponte Web para exigir a fonte de interação e os parâmetros de relevo canônicos do slider.

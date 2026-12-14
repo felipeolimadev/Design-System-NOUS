@@ -31,8 +31,10 @@ import java.io.File
 class MenuOriginStudyTest {
     @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
 
-    private fun review(dark: Boolean, key: String, stress: Boolean = false) {
-        var candidate by mutableStateOf(false)
+    private fun review(dark: Boolean, key: String, stress: Boolean = false, morph: Boolean = false) {
+        val prefix = if (morph) "menu-morph" else "menu-origin"
+        var candidate by mutableStateOf(morph)
+        var physics by mutableStateOf(false)
         var open by mutableStateOf(false)
         var selected = 0
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -42,6 +44,7 @@ class MenuOriginStudyTest {
             NousTheme(darkTheme = dark, reduceTransparency = true, reduceMotion = stress) {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalNousMenuOriginStudy provides candidate,
+                    LocalNousMenuMorphStudy provides physics,
                     LocalDensity provides Density(density.density, if (stress) 2f else 1f),
                     LocalLayoutDirection provides if (stress) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                     Box(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().padding(24.dp)) {
@@ -63,59 +66,100 @@ class MenuOriginStudyTest {
         }
         val anchor = ui.onNodeWithTag("origin").assertHeightIsAtLeast(48.dp)
         val first = ui.onNode(hasText("Salvar") and hasAnyAncestor(isPopup()) and hasClickAction())
-        fun capture(name: String) {
+        val frames = mutableListOf<Bitmap>()
+        fun capture(name: String): Bitmap {
             ui.waitForIdle()
             val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
-            try {
-                File(directory, "menu-origin-$key-$name.png").outputStream().use {
-                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
-                }
-            } finally { bitmap.recycle() }
+            frames.add(bitmap)
+            File(directory, "$prefix-$key-$name.png").outputStream().use {
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+            }
+            return bitmap
+        }
+        // Ignore status/navigation bars and require a material difference in real display pixels.
+        fun different(a: Bitmap, b: Bitmap): Boolean {
+            check(a.width == b.width && a.height == b.height)
+            val width = a.width
+            val top = a.height / 20
+            val height = a.height - 2 * top
+            val aa = IntArray(width * height)
+            val bb = IntArray(width * height)
+            a.getPixels(aa, 0, width, 0, top, width, height)
+            b.getPixels(bb, 0, width, 0, top, width, height)
+            var changed = 0
+            for (i in aa.indices) if (aa[i] != bb[i] && ++changed > 200) return true
+            return false
         }
         anchor.performClick()
         first.assertIsDisplayed()
         capture("current")
         first.performClick()
         first.assertDoesNotExist()
-        ui.runOnIdle { candidate = true; check(selected == 1) }
+        ui.runOnIdle { candidate = true; physics = morph; check(selected == 1) }
         ui.mainClock.autoAdvance = false
         try {
-            capture("rest")
+            val rest = capture("rest")
             anchor.performClick()
-            ui.mainClock.advanceTimeBy(64)
-            capture("opening")
-            ui.mainClock.advanceTimeBy(600)
+            if (morph) {
+                // Synchronize attachment before sampling the logical animation clock.
+                ui.mainClock.advanceTimeBy(32)
+                ui.waitForIdle()
+                first.assertExists()
+                ui.mainClock.advanceTimeBy(96)
+            } else ui.mainClock.advanceTimeBy(64)
+            val opening = capture("opening")
+            val openingSize = if (morph) first.fetchSemanticsNode().size else null
+            ui.mainClock.advanceTimeBy(1500)
             first.assertIsDisplayed().assertHeightIsAtLeast(48.dp)
             val settledSize = first.fetchSemanticsNode().size
-            capture("open")
+            val settled = capture("open")
+            if (morph && !stress) {
+                check(different(rest, opening) && different(opening, settled)) {
+                    "Opening frame must contain a real intermediate visual state"
+                }
+                check(openingSize == settledSize) { "Menu action remeasured during morph" }
+            }
             ui.runOnIdle { open = false }
-            ui.mainClock.advanceTimeBy(48)
-            capture("closing")
-            ui.mainClock.advanceTimeBy(600)
+            ui.mainClock.advanceTimeBy(if (morph) 112 else 48)
+            val closing = capture("closing")
+            ui.mainClock.advanceTimeBy(1500)
             first.assertDoesNotExist()
-            capture("restored")
+            val restored = capture("restored")
+            if (morph && !stress) check(different(settled, closing) && different(closing, restored)) {
+                "Closing frame must contain a real intermediate visual state"
+            }
             anchor.performClick()
-            ui.mainClock.advanceTimeBy(600)
+            ui.mainClock.advanceTimeBy(1500)
             check(first.fetchSemanticsNode().size == settledSize)
             first.performClick()
-            ui.mainClock.advanceTimeBy(600)
+            ui.mainClock.advanceTimeBy(1500)
             first.assertDoesNotExist()
             ui.runOnIdle { check(selected == 2) }
-        } finally { ui.mainClock.autoAdvance = true }
+        } finally {
+            ui.mainClock.autoAdvance = true
+            frames.forEach(Bitmap::recycle)
+        }
     }
 
     @Test fun light() = review(false, "light")
     @Test fun dark() = review(true, "dark")
     @Test fun rtlLargeTextReducedMotion() = review(false, "rtl200", true)
+    @Test fun morphLight() = review(false, "light", morph = true)
+    @Test fun morphDark() = review(true, "dark", morph = true)
+    @Test fun morphRtlLargeTextReducedMotion() = review(false, "rtl200", stress = true, morph = true)
 
-    @Test fun longMenuReachesLastActionAtAllCorners() {
+    @Test fun longMenuReachesLastActionAtAllCorners() = longMenu(false)
+    @Test fun morphLongMenuReachesLastActionAtAllCorners() = longMenu(true)
+
+    private fun longMenu(morph: Boolean) {
         val corners = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
         var corner by mutableStateOf(corners.first())
         var direction by mutableStateOf(LayoutDirection.Ltr)
         var actions = 0
         ui.setContent {
             NousTheme(reduceTransparency = true) {
-                CompositionLocalProvider(LocalLayoutDirection provides direction, LocalNousMenuOriginStudy provides true) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction, LocalNousMenuOriginStudy provides true,
+                    LocalNousMenuMorphStudy provides morph) {
                     var expanded by remember { mutableStateOf(false) }
                     Box(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
                         Box(Modifier.align(corner)) {

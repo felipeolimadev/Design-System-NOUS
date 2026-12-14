@@ -1046,3 +1046,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R125 (G27) — IN_PROGRESS:** R124 matriz Android/Web verde e direção visual da coroa aprovada pelo proprietário. Menu candidato de origem sem promoção, quatro testes de janela e captura e unidade de posicionamento; aguardar CI, prova visual, teclado/IME/foco e dispositivo físico. G13/G14 navegação em seguida.
+
+
+**R126 (G27) — IN_PROGRESS:** R125 verde, prova visual da abertura insuficiente; refinamento D3 Motion Pro autorizado. Mola, outline arredondado real e testes de quadros intermediários; aguardar CI e avaliação. Sem promoção de padrão ou maturidade.

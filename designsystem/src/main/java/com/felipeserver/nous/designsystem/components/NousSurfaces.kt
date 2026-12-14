@@ -3,6 +3,7 @@ package com.felipeserver.nous.designsystem.components
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.BorderStroke
@@ -18,6 +19,14 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.Density
+import kotlin.math.sqrt
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -85,6 +94,35 @@ fun NousDropdownMenu(expanded: Boolean, onDismissRequest: () -> Unit, modifier: 
 /** G27 candidate: keep the native dropdown as the default and the A/B reference. */
 internal val LocalNousMenuOriginStudy = staticCompositionLocalOf { false }
 
+/** R126 D3 Motion study; R125 remains available for direct comparison. */
+internal val LocalNousMenuMorphStudy = staticCompositionLocalOf { false }
+
+/** D3 Motion Pro uses unit mass and absolute damping; Compose uses damping ratio. */
+internal fun nousMenuDampingRatio(stiffness: Float, damping: Float): Float =
+    damping / (2f * sqrt(stiffness))
+
+internal fun nousMenuMorphBounds(size: Size, progress: Float, fromRight: Boolean,
+    fromBottom: Boolean): Rect {
+    val t = progress.coerceIn(0f, 1f)
+    val width = size.width * (.38f + .62f * t)
+    val height = size.height * (.22f + .78f * t)
+    val left = if (fromRight) size.width - width else 0f
+    val top = if (fromBottom) size.height - height else 0f
+    return Rect(left, top, left + width, top + height)
+}
+
+/** The actual opaque Surface outline morphs; layout and text never scale. */
+private class NousMenuMorphShape(private val progress: Float,
+    private val fromRight: Boolean, private val fromBottom: Boolean) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val bounds = nousMenuMorphBounds(size, progress, fromRight, fromBottom)
+        val t = progress.coerceIn(0f, 1f)
+        val radius = with(density) { (NousGeneratedTokens.radiusMenu + 8.dp * (1f - t)).toPx() }
+            .coerceAtMost(minOf(bounds.width, bounds.height) / 2f)
+        return Outline.Rounded(RoundRect(bounds, CornerRadius(radius, radius)))
+    }
+}
+
 internal data class NousMenuPlacement(val offset: IntOffset, val fromRight: Boolean, val fromBottom: Boolean)
 
 /** All quantities are in window pixels. Fit the logical edge first, then flip, then clamp. */
@@ -135,14 +173,21 @@ private fun Modifier.nousMenuReveal(progress: State<Float>, origin: State<NousMe
 private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit) {
     val reduced = LocalReduceMotion.current
+    val morph = LocalNousMenuMorphStudy.current
     val visibility = remember { MutableTransitionState(false) }
     visibility.targetState = expanded
     val transition = updateTransition(visibility, label = "NOUS anchored menu")
     val body = transition.animateFloat(transitionSpec = {
-        if (reduced) snap() else tween(if (targetState) 200 else 140, easing = NousMotion.easing)
+        if (reduced) snap()
+        else if (morph) spring(stiffness = 260f, dampingRatio = nousMenuDampingRatio(260f, 24f),
+            visibilityThreshold = .002f)
+        else tween(if (targetState) 200 else 140, easing = NousMotion.easing)
     }, label = "Porcelain extent") { if (it) 1f else 0f }
     val actions = transition.animateFloat(transitionSpec = {
-        if (reduced) snap() else if (targetState) tween(160, delayMillis = 40, easing = NousMotion.easing)
+        if (reduced) snap()
+        else if (morph) spring(stiffness = 420f, dampingRatio = nousMenuDampingRatio(420f, 32f),
+            visibilityThreshold = .002f)
+        else if (targetState) tween(160, delayMillis = 40, easing = NousMotion.easing)
         else tween(100, easing = NousMotion.easing)
     }, label = "Action group") { if (it) 1f else 0f }
     if (!visibility.currentState && !visibility.targetState && visibility.isIdle) return
@@ -169,10 +214,21 @@ private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modi
             val availableWidth = (maxWidth - 16.dp).coerceAtLeast(1.dp)
             val availableHeight = (maxHeight - 16.dp).coerceAtLeast(1.dp)
             val widthLimit = minOf(320.dp, availableWidth)
+            val at = body.value.coerceIn(0f, 1f)
+            val edge = origin.value
+            val menuShape = if (morph && at < 1f) NousMenuMorphShape(at, edge.fromRight, edge.fromBottom)
+                else NousShapes.menu
+            // The panel leads. Fade-preset spring controls one group, never row-by-row delays.
+            // Keep opacity at 1 and reveal by clipping, so legible glyphs keep their contrast.
+            val groupProgress = if (morph) remember(body, actions) {
+                derivedStateOf {
+                    minOf(actions.value, ((body.value - .20f) / .80f)).coerceIn(0f, 1f)
+                }
+            } else actions
             Surface(
                 modifier.widthIn(min = minOf(176.dp, widthLimit), max = widthLimit)
                     .heightIn(max = availableHeight)
-                    .nousMenuReveal(body, origin, .96f)
+                    .then(if (morph) Modifier else Modifier.nousMenuReveal(body, origin, .96f))
                     .onPreviewKeyEvent { event ->
                         if (!expanded) true
                         else if (event.key == Key.Escape) {
@@ -184,7 +240,7 @@ private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modi
                             while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
                         }
                     },
-                shape = NousShapes.menu, color = p.surface, contentColor = p.ink,
+                shape = menuShape, color = p.surface, contentColor = p.ink,
                 border = BorderStroke(1.dp, p.border), tonalElevation = 0.dp,
                 shadowElevation = 1.dp + (NousElevation.floating - 1.dp) * body.value.coerceIn(0f, 1f),
             ) {
@@ -196,7 +252,7 @@ private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modi
                             1f to nousStudyTint(p.surface, p.ink, Color.Black, .025f))
                         onDrawBehind { drawRect(porcelain) }
                     }
-                    .nousMenuReveal(actions, origin, .84f)
+                    .nousMenuReveal(groupProgress, origin, if (morph) .08f else .84f)
                     .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     content = content)
             }

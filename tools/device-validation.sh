@@ -142,10 +142,11 @@ done
 mkdir -p captures/menu-origin
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.MenuOriginStudyTest "$runner" |
   tee captures/menu-origin/instrumentation.txt || status=1
-grep -Eq '^OK \(4 tests\)[[:space:]]*$' captures/menu-origin/instrumentation.txt || status=1
+grep -Eq '^OK \(8 tests\)[[:space:]]*$' captures/menu-origin/instrumentation.txt || status=1
+for study in menu-origin menu-morph; do
 for theme in light dark rtl200; do
   for phase in current rest opening open closing restored; do
-    name="menu-origin-$theme-$phase"
+    name="$study-$theme-$phase"
     tmp="captures/menu-origin/$name.png.partial"
     if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/menu-origin/$name-export.stderr" &&
         python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
@@ -155,5 +156,6 @@ for theme in light dark rtl200; do
       status=1
     fi
   done
+done
 done
 exit "$status"

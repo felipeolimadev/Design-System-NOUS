@@ -84,3 +84,7 @@ A implementação experimental permanece no SpatialControls canônico, copiado p
 
 ## R125 — menu G27
 NousSurfaces é copiado canonicamente pela ponte; candidato Popup opt-in, referência pública mantém DropdownMenu padrão. A validação Web precisa compilar a implementação e conservar equivalência canônica; evidência das janelas e foco permanece Android.
+
+
+## R126 — morfismo G27
+NousSurfaces canônico inclui molas Compose e outline arredondado, sem runtime JavaScript adicional. R125 e default preservados. Validar build da Reference e capturas nativas; não inferir 60/120 FPS a partir da galeria de PNGs.
