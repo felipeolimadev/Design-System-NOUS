@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="common_cancel">Hủy</string>
+    <string name="common_back">Quay lại</string>
+    <string name="ui_close_sheet">Đóng bảng</string>
+    <string name="ui_show_password">Hiện mật khẩu</string>
+    <string name="ui_hide_password">Ẩn mật khẩu</string>
+    </resources>

@@ -1,0 +1,26 @@
+name: Artefact Foundation Validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/artefact-foundation]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-37'
+      - run: chmod +x gradlew && ./gradlew :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nous-artefact-foundation
+          path: |
+            designsystem/build/outputs/aar/*.aar
+            backdrop/build/outputs/aar/*.aar
+            catalog/build/outputs/apk/debug/*.apk

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="common_cancel">إلغاء</string>
+    <string name="common_back">رجوع</string>
+    <string name="ui_close_sheet">إغلاق اللوحة</string>
+    <string name="ui_show_password">إظهار كلمة المرور</string>
+    <string name="ui_hide_password">إخفاء كلمة المرور</string>
+    </resources>

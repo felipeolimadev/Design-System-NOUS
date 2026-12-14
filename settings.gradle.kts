@@ -1,12 +1,26 @@
 pluginManagement {
-    repositories { google(); mavenCentral(); gradlePluginPortal() }
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
 }
+
+@Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { google(); mavenCentral() }
+    repositories {
+        google()
+        mavenCentral()
+    }
 }
-rootProject.name = "NOUS-DesignSystem"
-include(":designsystem", ":catalog", ":nous-lint")
 
-// Benchmarks are opt-in until run on a representative physical device.
-if (providers.gradleProperty("enableNousBenchmarks").orNull == "true") include(":nous-benchmark")
+rootProject.name = "NOUS"
+include(":designsystem", ":catalog")
+include(":backdrop")

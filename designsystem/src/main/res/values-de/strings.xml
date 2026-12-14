@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="common_cancel">Abbrechen</string>
+    <string name="common_back">Zurück</string>
+    <string name="ui_close_sheet">Ansicht schließen</string>
+    <string name="ui_show_password">Passwort anzeigen</string>
+    <string name="ui_hide_password">Passwort ausblenden</string>
+
+    
+    
+    
+    
+
+    
+    
+    </resources>

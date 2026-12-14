@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="common_cancel">Отмена</string>
+    <string name="common_back">Назад</string>
+    <string name="ui_close_sheet">Закрыть панель</string>
+    <string name="ui_show_password">Показать пароль</string>
+    <string name="ui_hide_password">Скрыть пароль</string>
+    </resources>

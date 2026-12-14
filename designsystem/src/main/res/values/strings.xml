@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="common_cancel">Cancel</string>
+    <string name="common_back">Back</string>
+    <string name="ui_close_sheet">Close sheet</string>
+    <string name="ui_show_password">Show password</string>
+    <string name="ui_hide_password">Hide password</string>
+
+    
+    
+    
+    
+
+    
+    
+    </resources>

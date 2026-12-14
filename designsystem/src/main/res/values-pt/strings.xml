@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="common_cancel">Cancelar</string>
+    <string name="common_back">Voltar</string>
+    <string name="ui_close_sheet">Fechar painel</string>
+    <string name="ui_show_password">Mostrar palavra-passe</string>
+    <string name="ui_hide_password">Esconder palavra-passe</string>
+    </resources>

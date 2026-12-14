@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><string name="common_cancel">Annulla</string>
+    <string name="common_back">Indietro</string>
+    <string name="ui_close_sheet">Chiudi pannello</string>
+    <string name="ui_show_password">Mostra password</string>
+    <string name="ui_hide_password">Nascondi password</string>
+
+    
+    
+    
+
+    
+
+
+    
+
+    </resources>
