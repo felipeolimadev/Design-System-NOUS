@@ -39,6 +39,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -103,12 +105,14 @@ fun GlassTabs(
     opaqueSelection: Color? = null,
     selectedBlur: Dp = 8.dp,
     selectedRestingLens: Float = 0f,
+    labelReveal: Float = 1f,
 ) {
     val c = clear
     if (tabs.isEmpty()) return
+    val reveal = labelReveal.coerceIn(0f, 1f)
     // at a large system font size the bar grows and a label may take two lines, never cut short
     val fontScale = LocalDensity.current.fontScale
-    val height = height + (24f * (fontScale - 1f).coerceIn(0f, 1f)).dp
+    val height = height + (24f * (fontScale - 1f).coerceIn(0f, 1f) * reveal).dp
     val labelLines = if (fontScale > 1.15f) 2 else 1
     if (solidGlass) {
         Row(modifier.clip(Capsule).background(c.solidPanel).selectableGroup().padding(2.dp),
@@ -123,7 +127,7 @@ fun GlassTabs(
                 ) {
                     tab.icon?.let { Icon(it, null, Modifier.size(20.dp), tint = c.ink) }
                     // the chosen one is told by its weight too, not by colour alone
-                    if (tab.label.isNotEmpty()) Text(tab.label, style = if (active) textStyle.copy(fontWeight = FontWeight.SemiBold) else textStyle, color = c.ink, textAlign = TextAlign.Center, maxLines = labelLines, overflow = TextOverflow.Ellipsis)
+                    if (tab.label.isNotEmpty()) Text(tab.label, modifier = Modifier.tabLabelReveal(reveal), style = if (active) textStyle.copy(fontWeight = FontWeight.SemiBold) else textStyle, color = c.ink, textAlign = TextAlign.Center, maxLines = labelLines, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -147,7 +151,7 @@ fun GlassTabs(
         val density = LocalDensity.current
         val tabWidth = with(density) { (constraints.maxWidth.toFloat() - 8f.dp.toPx()) / count }
         val offsetAnim = remember { Animatable(0f) }
-        val panelOffset by remember(density) {
+        val panelOffset by remember(density, constraints.maxWidth) {
             derivedStateOf {
                 val f = (offsetAnim.value / constraints.maxWidth).fastCoerceIn(-1f, 1f)
                 with(density) { 4f.dp.toPx() * f.sign * EaseOut.transform(abs(f)) }
@@ -155,6 +159,8 @@ fun GlassTabs(
         }
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val scope = rememberCoroutineScope()
+        val currentTabWidth by rememberUpdatedState(tabWidth)
+        val currentIsLtr by rememberUpdatedState(isLtr)
         var current by remember { mutableIntStateOf(selected) }
         val drag = remember(scope, count) {
             DampedDragAnimation(
@@ -167,7 +173,7 @@ fun GlassTabs(
                     scope.launch { offsetAnim.animateTo(0f, spring(1f, 300f, 0.5f)) }
                 },
                 onDrag = { _, d ->
-                    updateValue((targetValue + d.x / tabWidth * if (isLtr) 1f else -1f).fastCoerceIn(0f, (count - 1).toFloat()))
+                    updateValue((targetValue + d.x / currentTabWidth.coerceAtLeast(1f) * if (currentIsLtr) 1f else -1f).fastCoerceIn(0f, (count - 1).toFloat()))
                     scope.launch { offsetAnim.snapTo(offsetAnim.value + d.x) }
                 },
             )
@@ -186,7 +192,7 @@ fun GlassTabs(
         val highlight = remember(scope) {
             InteractiveHighlight(scope, position = { size, _ ->
                 Offset(
-                    if (isLtr) (drag.value + 0.5f) * tabWidth + panelOffset else size.width - (drag.value + 0.5f) * tabWidth + panelOffset,
+                    if (currentIsLtr) (drag.value + 0.5f) * currentTabWidth + panelOffset else size.width - (drag.value + 0.5f) * currentTabWidth + panelOffset,
                     size.height / 2f,
                 )
             })
@@ -209,9 +215,9 @@ fun GlassTabs(
                     // Recent on pink) was the hardest thing on screen to read (#158). Every label is
                     // semibold, so none thins out over the glass.
                     val ink = if (tinted) selectedInk else c.ink
-                    if (t.icon != null) Icon(t.icon, null, tint = if (tinted) accent else ink, modifier = Modifier.size(if (t.label.isEmpty()) 24.dp else 22.dp))
-                    if (t.icon != null && t.label.isNotEmpty()) Spacer(Modifier.height(3.dp))
-                    if (t.label.isNotEmpty()) Text(t.label, style = textStyle.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = labelLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    if (t.icon != null) Icon(t.icon, null, tint = if (tinted) accent else ink, modifier = Modifier.size(if (t.label.isEmpty()) 24.dp else (24f - 2f * reveal).dp))
+                    if (t.icon != null && t.label.isNotEmpty()) Spacer(Modifier.height((3f * reveal).dp))
+                    if (t.label.isNotEmpty()) Text(t.label, modifier = Modifier.tabLabelReveal(reveal), style = textStyle.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = labelLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -312,3 +318,12 @@ fun GlassTabs(
         )
     }
 }
+
+/** Keep both optical copies of a tab in composition; fade and collapse the same label
+ * continuously rather than replacing the tab subtree when the dock compacts. */
+private fun Modifier.tabLabelReveal(reveal: Float): Modifier =
+    this.clipToBounds().layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minHeight = 0))
+        val h = (placeable.height * reveal).fastRoundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(placeable.width, h) { placeable.placeRelative(0, 0) }
+    }.alpha(reveal)

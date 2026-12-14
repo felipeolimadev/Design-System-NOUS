@@ -1,5 +1,5 @@
 name: Artefact Experimental Package
-# Immutable experimental package v8: adaptive glass rendering budgets.
+# Immutable experimental package v9: continuous tab label reveal.
 on:
   push:
     branches: [experiment/artefact-foundation]
