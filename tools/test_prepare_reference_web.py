@@ -27,8 +27,11 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             self.assertIn("Slider(value=value, onValueChange=onValueChange, valueRange=range, steps=steps,", slider)
             self.assertNotIn("trackRange=range", slider)
             self.assertNotIn("Slider(state=state", slider)
-            self.assertIn("thumb={ NousInstrumentThumb(enabled) }", slider)
-            self.assertIn("track={ NousInstrumentTrack(0f, fraction, graduations) }", slider)
+            self.assertIn("val source = remember { MutableInteractionSource() }", slider)
+            self.assertIn("val contact = nousInstrumentContact(relief && (pressed || dragged), relief)", slider)
+            self.assertIn("interactionSource=source,", slider)
+            self.assertIn("thumb={ NousInstrumentThumb(enabled, if (relief) contact else null) }", slider)
+            self.assertIn("track={ NousInstrumentTrack(0f, fraction, graduations, relief) }", slider)
             original = (SRC / "components/NousInputs.kt").read_text()
             start = "/** Figma's disabled Touch track group"
             end = "@OptIn(ExperimentalMaterial3Api::class)"

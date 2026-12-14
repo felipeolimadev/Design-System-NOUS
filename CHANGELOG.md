@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-instrument-bridge-contract-r123b] [experiment/organic-spatial] **Correções:** Atualiza a prova da ponte Web para exigir a fonte de interação e os parâmetros de relevo canônicos do slider.
 - [organic-v04-instrument-bridge-r123a] [experiment/organic-spatial] **Correções:** Adapta a ponte Web do slider para manter o novo interactionSource canônico sem alterar o Android.
 - [organic-v04-instrument-relief-study-r123] [experiment/organic-spatial] **Design:** Propõe trilho rebaixado, thumb convexo e coroa do dial com resposta de contato e comparação nativa, preservando os padrões atuais.
 - [organic-v04-button-pressure-study-r122] [experiment/organic-spatial] **Design:** Propõe contato físico para botão direcional com luz dinâmica, profundidade, retorno amortecido, confirmação háptica e comparação nativa sem promover o padrão.
