@@ -1058,3 +1058,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R129 (G27) — IN_PROGRESS:** R128 matriz Android verde, problemas visuais confirmados; refinamento de contorno único, origem medida e revelação integral autorizado. Aguardar CI e galeria. Não promover defaults.
+
+
+**R130 (Sample físico) — IN_PROGRESS:** página debug de teste físico dos cinco candidatos, build manual assinado autorizado. Aguardar APK/assinatura e avaliação física; não promover defaults. G27 sombra e captura RTL pendentes, G13/G14 após revisão.

@@ -29,7 +29,9 @@ internal fun SampleLabIndex(margin: Dp, onOpen: (String) -> Unit, onSettings: ()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("lab-index"),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Laboratório", style = MaterialTheme.typography.headlineLarge, color = NousColors.Ink)
-        val entries = listOf(
+        val entries = (if (PhysicalReviewAvailable) listOf(
+            Triple("physical", "Teste físico", "Botão, interruptor, slider, dial e menu — padrão e candidatos atuais.")
+        ) else emptyList()) + listOf(
             Triple("materials", "Materiais e shaders", "Doze acabamentos, qualidade e fundo de referência."),
             Triple("motion", "Movimento e interação", "Compare três respostas ao toque."),
             Triple("accessibility", "Acessibilidade", "Verifique escala, direção e estados sem depender da cor.")
@@ -59,6 +61,7 @@ internal fun SampleLaboratory(id: String, margin: Dp, onSettings: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin).testTag("lab-" + id),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when (id) {
+            "physical" -> PhysicalReviewPage(onSettings)
             "materials" -> {
                 Text("Materiais e shaders", style = MaterialTheme.typography.headlineLarge)
                 MaterialReferenceLab()
