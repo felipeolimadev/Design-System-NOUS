@@ -1052,3 +1052,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R127 (G27) — IN_PROGRESS:** R126 API29/31 verdes, API35 prova intermediária intermitente e Web falha de resolução Kotlin. Correção da sincronização da captura real e amostragem limitada; manter prova de diferença e dimensão, não rebaixar gates. Revalidar matriz e Web antes da galeria.
+
+
+**R128 (G27) — IN_PROGRESS:** R127 Web/API31 verdes; API29/35 dependências UTP indisponíveis e API29 comparação visual excedeu heap Java. Corrigir alocação para O(largura), mantendo comparação integral e limiar; reexecutar CI sem mudar versões/gates. Avaliação visual pendente.

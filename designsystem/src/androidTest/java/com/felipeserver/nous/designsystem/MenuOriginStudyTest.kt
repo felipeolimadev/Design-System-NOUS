@@ -103,12 +103,18 @@ class MenuOriginStudyTest {
             val width = a.width
             val top = a.height / 20
             val height = a.height - 2 * top
-            val aa = IntArray(width * height)
-            val bb = IntArray(width * height)
-            a.getPixels(aa, 0, width, 0, top, width, height)
-            b.getPixels(bb, 0, width, 0, top, width, height)
+            // Exact ARGB comparison, same crop and >200 threshold, O(width) Java
+            // heap rather than two full-screen arrays (~18 MB on the CI AVD).
+            val aa = IntArray(width)
+            val bb = IntArray(width)
             var changed = 0
-            for (i in aa.indices) if (aa[i] != bb[i] && ++changed > 200) return true
+            for (y in top until top + height) {
+                a.getPixels(aa, 0, width, 0, y, width, 1)
+                b.getPixels(bb, 0, width, 0, y, width, 1)
+                for (x in 0 until width) {
+                    if (aa[x] != bb[x] && ++changed > 200) return true
+                }
+            }
             return false
         }
         anchor.performClick()

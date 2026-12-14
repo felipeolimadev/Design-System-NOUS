@@ -186,3 +186,6 @@ Fonte fornecida pelo proprietário: d3motion-pro/SKILL.md, references/motion-eng
 
 
 R127 · Captura G27: sincronizar relógio lógico e apresentação real de janela com três callbacks de Choreographer, timeout explícito. Amostrar três instantes fixos de abertura e fechamento (80/112/144 ms), exigir diferença material dos dois extremos e tamanho de ação invariável em todas as amostras de abertura; sem relaxar o limiar RGB. Não confundir sincronização de captura com medição de fluidez ou desempenho físico.
+
+
+R128 · A comparação de pixels G27 deve utilizar dois buffers de uma linha, sem redução de resolução. Preservar exatamente o recorte, comparação ARGB e limiar >200 pixels; não alocar arrays de tela inteira em emuladores com heap Java limitado.

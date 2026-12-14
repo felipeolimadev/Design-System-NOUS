@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v03-menu-bounded-pixel-comparison-r128] [experiment/organic-spatial] **Correções:** Limita memória Java da comparação de quadros do menu a duas linhas de pixels, preservando integralmente a prova visual.
 - [organic-v03-menu-presentation-fence-r127] [experiment/organic-spatial] **Correções:** Sincroniza apresentação de janela e relógio de teste para capturar quadros intermediários reais do menu, preservando os gates visuais.
 - [organic-v03-menu-physics-morph-r126] [experiment/organic-spatial] **Design:** Experimenta morfismo de porcelana a partir da âncora com molas físicas adaptadas do D3 Motion Pro e prova de quadros intermediários.
 - [organic-v03-origin-menu-r125] [experiment/organic-spatial] **Design:** Propõe menu contextual de porcelana com revelação a partir da âncora, sem escala de texto, rolagem e posicionamento adaptativo.
