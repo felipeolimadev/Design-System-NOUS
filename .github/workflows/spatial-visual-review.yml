@@ -14,6 +14,7 @@ on:
           - accessibility
           - contact
           - journey
+          - physical
         default: full
 permissions:
   contents: read
@@ -28,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON((inputs.scope == 'full' || inputs.scope == 'contact') && '[29,35]' || '[35]') }}
+        api: ${{ fromJSON((inputs.scope == 'full' || inputs.scope == 'contact') && '[29,35]' || (inputs.scope == 'physical' && '[29,31,35]' || '[35]')) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -95,7 +96,7 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_font_scale_restoration.py'
           python3 -m unittest discover -s tools -p 'test_figma_token_handoff.py'
       - name: Test dual-edge focus contrast
-        if: inputs.scope != 'journey'
+        if: inputs.scope != 'journey' && inputs.scope != 'physical'
         run: gradle :designsystem:testDebugUnitTest --tests com.felipeserver.nous.designsystem.components.NousFocusIndicatorTest --tests com.felipeserver.nous.designsystem.spatial.SpatialGeometryTest --tests com.felipeserver.nous.designsystem.foundation.NousContrastTest --stacktrace
       - name: Build the ordinary Spatial Sample APK for the clean journey
         id: clean-journey-apk
@@ -104,8 +105,24 @@ jobs:
           gradle :spatial-sample:assembleDebug --stacktrace
           install -Dm644 spatial-sample/build/outputs/apk/debug/spatial-sample-debug.apk build/clean-journey/spatial-sample-debug.apk
       - name: Build actual sample and instrumentation APKs
-        if: inputs.scope != 'journey'
+        if: inputs.scope != 'journey' && inputs.scope != 'physical'
         run: gradle -PnousReviewFixtures=true :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
+      - name: Build normal physical review APK and verify isolation
+        if: inputs.scope == 'physical'
+        run: |
+          gradle :designsystem:assembleRelease :spatial-sample:assembleDebug :spatial-sample:assembleDebugAndroidTest --stacktrace
+          mkdir -p captures/physical
+          apk=spatial-sample/build/outputs/apk/debug/spatial-sample-debug.apk
+          sha256sum "$apk" > captures/physical/apk.sha256
+          aar=designsystem/build/outputs/aar/designsystem-release.aar
+          unzip -p "$aar" classes.jar > /tmp/nous-release-classes.jar
+          jar tf /tmp/nous-release-classes.jar > captures/physical/release-classes.txt
+          if grep -q 'NousPhysicalReviewScope' captures/physical/release-classes.txt; then exit 1; fi
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
+          "$aapt" dump badging "$apk" > captures/physical/apk-badging.txt
+          test "$(grep -c '^launchable-activity:' captures/physical/apk-badging.txt)" = 1
+          grep -F "launchable-activity: name='com.felipeserver.nous.spatial.sample.LibraryActivity'" captures/physical/apk-badging.txt
+          printf 'sha=%s\nrun=%s\napi=%s\nvariant=debug-normal-local-signature\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ matrix.api }}" > captures/physical/build-info.txt
       - name: Enable KVM
         id: enable-kvm
         run: |
@@ -113,7 +130,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Exercise sample on Android and capture screenshots
-        if: inputs.scope != 'journey'
+        if: inputs.scope != 'journey' && inputs.scope != 'physical'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -123,6 +140,17 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash tools/spatial-review-dispatch.sh "${{ inputs.scope == 'full' && 'full-captures' || inputs.scope }}"
+      - name: Exercise ordinary physical review page
+        if: inputs.scope == 'physical'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash tools/physical-review.sh
       - name: Record clean-data library journey on a fresh emulator
         if: ${{ !cancelled() && steps.clean-journey-apk.outcome == 'success' && steps.enable-kvm.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@v2
@@ -178,13 +206,13 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_p0_neutral_review.py'
           python3 tools/p0_neutral_review.py captures captures/neutral-family-review.json --sha "$GITHUB_SHA" --run "$GITHUB_RUN_ID" --api ${{ matrix.api }} --schema optical-four
       - name: Verify catalogue capture integrity
-        if: always() && inputs.scope != 'contact' && inputs.scope != 'journey'
+        if: always() && inputs.scope != 'contact' && inputs.scope != 'journey' && inputs.scope != 'physical'
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/visual_diff.py "visual-baselines/catalogue-api-${{ matrix.api }}" captures/catalogue catalogue-diffs
           python3 -m unittest discover -s tools -p 'test_catalogue_review_evidence.py'
       - name: Prepare paired catalogue evidence
-        if: always() && inputs.scope != 'contact' && inputs.scope != 'journey'
+        if: always() && inputs.scope != 'contact' && inputs.scope != 'journey' && inputs.scope != 'physical'
         run: |
           python3 -m pip install Pillow==11.3.0
           python3 tools/catalogue_review_evidence.py captures/catalogue captures/catalogue-evidence --scope "${{ inputs.scope }}" --sha "$GITHUB_SHA" --api "${{ matrix.api }}"

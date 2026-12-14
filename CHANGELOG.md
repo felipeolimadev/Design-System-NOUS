@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-integration-i00-physical-baseline-r132] [experiment/organic-spatial] **Melhorias:** Completa inventário R130 e adiciona validação isolada da página de teste físico em ambos os temas e variantes.
 - [organic-sample-physical-review-r130] [experiment/organic-spatial] **Novidades:** Adiciona página de teste físico no Spatial Sample debug com os cinco candidatos atuais, comparação com padrões e ações reais.
 - [organic-v03-menu-polished-continuity-r129] [experiment/organic-spatial] **Design:** Refina morfismo G27 com contorno único, origem medida e revelação integral das ações sem glifos recortados.
 - [organic-v03-menu-bounded-pixel-comparison-r128] [experiment/organic-spatial] **Correções:** Limita memória Java da comparação de quadros do menu a duas linhas de pixels, preservando integralmente a prova visual.

@@ -8,7 +8,7 @@ V permanece como registro de evidências e pré-condições. A fila I ordena a i
 
 | ID | Prioridade | Estado | Entrega | Pré-condição |
 |---|---|---|---|---|
-| I00 | P0 | PENDING | Fixar as provas e reproduzir a página física | nenhuma |
+| I00 | P0 | IN_PROGRESS (inventário concluído; prova P1d pendente) | Fixar as provas e reproduzir a página física | nenhuma |
 | I01 | P0 | PENDING | Resolver capacidade uma vez | I00 inventário |
 | I02 | P0 | PENDING | Isolar recursos e comprovar custo | I01 tipos ou contrato congelado |
 | I03 | P0 | PENDING | Adaptar contraste sem capturar a janela | I01 |
@@ -29,3 +29,7 @@ V permanece como registro de evidências e pré-condições. A fila I ordena a i
 5. Autonomia para nomes internos, testes e alternativas locais reversíveis descritas. Exigir nova decisão para motor, nova dependência, licença, cópia, quebra de API, exceção ao catálogo, alteração de identidade aprovada ou relaxamento de gate. Aceite de defaults, mestres, goldens, retorno físico de G27, migração e publicação estável pertencem ao proprietário. Registrar BLOCKED apenas no trecho afetado e seguir sem perguntas.
 
 Em cada registro indicar tarefa/subtarefa, SHA, evidência, alteração observável, conclusão, bloqueio e próximo ID. Uma suíte verde sem revisão visual mantém a decisão estética aberta.
+
+
+### R132 · I00 inventário e execução
+R130 APK [run 49320409173](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49320409173), build e publicação verdes, artifact 16774730052, SHA256 c6b05f5fdb16edc30fe8e00302a736703d905e1ea39b37601c06eecc227add15, base 45a9297. [Web 49320376953](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49320376953) verde. Não reconstruir o binário R130. Escopo manual physical gera APK normal local não distribuído, inspeciona launcher e ausência de bridge no AAR release, prova cinco peças A/B e dois temas, desabilitação/reset/retorno à Biblioteca; 20 PNGs por API e SHA por captura. Gravação enviada pelo proprietário mostra página acessível, mas não substitui aceites/medição física; sem nova avaliação G27. I01 desbloqueada pelo inventário; manter pendentes P1d matriz, revisão de capturas, teclado/rotação/escala conforme lacunas e prova física.

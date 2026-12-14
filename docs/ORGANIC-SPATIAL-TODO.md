@@ -1067,3 +1067,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R130 (Sample físico) — IN_PROGRESS:** página debug de teste físico dos cinco candidatos, build manual assinado autorizado. Aguardar APK/assinatura e avaliação física; não promover defaults. G27 sombra e captura RTL pendentes, G13/G14 após revisão.
+
+
+**R132 · I00 — IN_PROGRESS:** inventário R130 confirmado, escopo físico de QA normal isolado, prova A/B claro/escuro de cinco componentes e isolamento AAR. Aguardar execução/capturas; I01 liberada pelo inventário. Nenhum default alterado.
