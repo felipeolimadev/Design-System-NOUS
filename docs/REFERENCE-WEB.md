@@ -72,3 +72,7 @@ O desenho opt-in do interruptor permanece na fatia canônica de seleção. O est
 
 ## R122 — contato G02
 A fatia canônica inclui o candidato interno de pressão e a ponte háptica existente (no-op no Web). A Reference pública não seleciona o opt-in; não duplicar a pintura em HTML. Validar compilação e navegação Web, sem alegar equivalência física.
+
+
+## R123 — instrumentos G30
+A ponte canônica copia a fatia do slider e SpatialControls; candidato interno não ativado na Reference pública. Sem nova API ou shader; validar compilação e interação da Reference, sem inferir custo físico.

@@ -1037,3 +1037,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R122 (G02) — IN_PROGRESS:** R121 passou matriz e web e teve aceite visual na galeria; validação física G32 pendente. R122 propõe pressão de botão direcional com teste e comparação nativa; aguardar provas antes de promover. G30, G27 e G13/G14 continuam na fila.
+
+
+**R123 (G30) — IN_PROGRESS:** R122 com matriz Android e Web aprovadas, proprietário autorizou próxima etapa. Estudo de instrumentos separado dos defaults; seis provas de gesto, extremo, restauração e RTL/200% aguardam CI e avaliação visual. Haptic do dial existente; feedback discreto no slider por degrau e avaliação física continuam pendentes.

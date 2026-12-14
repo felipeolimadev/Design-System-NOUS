@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -374,15 +376,28 @@ internal fun Modifier.nousInstrumentState(enabled: Boolean): Modifier =
 
 /** Shared instrument geometry. Material3 owns the surrounding slider semantics and gestures. */
 @Composable
-internal fun NousInstrumentThumb(enabled: Boolean) {
+internal fun NousInstrumentThumb(enabled: Boolean, reliefContact: State<Float>? = null) {
     val p = NousColors.current
     val study = LocalNousControlStudy.current
     val underStudy = enabled && study.finish != NousControlFinish.Current
     val outlineWidth = if (underStudy) nousStudyOutlineWidth() else 1.dp
     Surface(Modifier.size(20.dp), shape = CircleShape, color = p.surface,
         border = androidx.compose.foundation.BorderStroke(outlineWidth, p.olive),
-        shadowElevation = if (!enabled) 0.dp else if (underStudy) 1.dp else 2.dp) {
-        if (underStudy) Box(Modifier.fillMaxSize().nousStudyFace(study, CircleShape,
+        shadowElevation = if (!enabled) 0.dp else if (reliefContact != null)
+            (2f - reliefContact.value.coerceIn(0f, 1f)).dp else if (underStudy) 1.dp else 2.dp) {
+        if (reliefContact != null) Box(Modifier.fillMaxSize().drawWithCache {
+            val top = nousInstrumentTone(p.surface, p.olive, Color.White, .14f)
+            val bottom = nousInstrumentTone(p.surface, p.olive, Color.Black, .12f)
+            val convex = Brush.radialGradient(0f to top, .48f to p.surface, 1f to bottom,
+                center = Offset(size.width * .30f, size.height * .22f), radius = size.minDimension * .83f)
+            val contact = Brush.radialGradient(0f to p.surface, 1f to bottom,
+                center = Offset(size.width * .30f, size.height * .22f), radius = size.minDimension * .83f)
+            onDrawBehind {
+                drawCircle(convex)
+                val at = reliefContact.value.coerceIn(0f, 1f)
+                if (at > 0f) drawCircle(contact, alpha = at)
+            }
+        }) else if (underStudy) Box(Modifier.fillMaxSize().nousStudyFace(study, CircleShape,
             p.canvas.luminance() < .5f, p.surface, p.ink))
     }
 }
@@ -390,14 +405,23 @@ internal fun NousInstrumentThumb(enabled: Boolean) {
 /** Fractions are logical start-to-end, including in RTL. */
 @Composable
 internal fun NousInstrumentTrack(startFraction: Float, endFraction: Float,
-    graduations: Boolean = false) {
+    graduations: Boolean = false, relief: Boolean = false) {
     val p = NousColors.current
     val ink = p.olive
     Canvas(Modifier.fillMaxWidth().height(48.dp)) {
         val y = size.height / 2
         val rtl = layoutDirection == LayoutDirection.Rtl
         fun x(f: Float) = size.width * (if (rtl) 1f - f else f)
-        drawLine(p.muted, Offset(0f,y), Offset(size.width,y), 6.dp.toPx(), StrokeCap.Round)
+        if (relief) {
+            // The wider cavity is decorative; the original 6dp signal stays intact.
+            val cavity = Brush.verticalGradient(
+                0f to Color.Black.copy(alpha = .18f).compositeOver(p.muted),
+                .48f to p.muted,
+                1f to Color.White.copy(alpha = .10f).compositeOver(p.muted),
+                startY = y - 4.dp.toPx(), endY = y + 4.dp.toPx())
+            drawLine(cavity, Offset(0f,y), Offset(size.width,y), 8.dp.toPx(), StrokeCap.Round)
+            drawLine(p.muted, Offset(0f,y), Offset(size.width,y), 4.dp.toPx(), StrokeCap.Round)
+        } else drawLine(p.muted, Offset(0f,y), Offset(size.width,y), 6.dp.toPx(), StrokeCap.Round)
         drawLine(ink, Offset(x(startFraction),y), Offset(x(endFraction),y), 6.dp.toPx(), StrokeCap.Round)
         if (graduations) repeat(7) { i ->
             val tick = size.width * i / 6f
@@ -414,9 +438,15 @@ internal fun NousInstrumentSlider(value:Float,onValueChange:(Float)->Unit,modifi
     // Material3 1.5 exposes custom thumb and track only through SliderState.
     val state = remember(range, steps) { SliderState(value=value, steps=steps, trackRange=range) }
     SideEffect { if (state.value != value) state.value = value }
+    val relief = enabled && LocalNousInstrumentReliefStudy.current
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val dragged by source.collectIsDraggedAsState()
+    val contact = nousInstrumentContact(relief && (pressed || dragged), relief)
     Slider(state=state, onValueChange=onValueChange, modifier=modifier.nousInstrumentState(enabled), enabled=enabled,
-        thumb={ NousInstrumentThumb(enabled) },
-        track={ NousInstrumentTrack(0f, fraction, graduations) })
+        interactionSource=source,
+        thumb={ NousInstrumentThumb(enabled, if (relief) contact else null) },
+        track={ NousInstrumentTrack(0f, fraction, graduations, relief) })
 }
 @Composable
 fun NousSlider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier,

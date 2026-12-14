@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-instrument-relief-study-r123] [experiment/organic-spatial] **Design:** Propõe trilho rebaixado, thumb convexo e coroa do dial com resposta de contato e comparação nativa, preservando os padrões atuais.
 - [organic-v04-button-pressure-study-r122] [experiment/organic-spatial] **Design:** Propõe contato físico para botão direcional com luz dinâmica, profundidade, retorno amortecido, confirmação háptica e comparação nativa sem promover o padrão.
 - [organic-v04-switch-relief-color-list-r121] [experiment/organic-spatial] **Correções:** Usa lista tipada para as referências de contraste do relevo G32, evitando vararg de classe de valor Color.
 - [organic-v04-switch-relief-export-r120a] [experiment/organic-spatial] **Correções:** Corrige a expressão de validação do relatório de capturas G32 antes de disparar a matriz.

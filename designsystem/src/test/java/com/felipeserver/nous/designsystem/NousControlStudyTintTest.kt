@@ -3,6 +3,7 @@ package com.felipeserver.nous.designsystem
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.felipeserver.nous.designsystem.components.nousStudyTint
+import com.felipeserver.nous.designsystem.components.nousInstrumentTone
 import com.felipeserver.nous.designsystem.foundation.NousLightPalette
 import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
 import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
@@ -35,6 +36,25 @@ class NousControlStudyTintTest {
                 val at = step / 100f
                 for (tone in listOf(lerp(restTop, pressTop, at), lerp(restBottom, pressBottom, at))) {
                     assertTrue(SpatialFinishPolicy.contrast(ink, tone) >= 4.5f)
+                }
+            }
+        }
+    }
+
+    @Test fun instrumentReliefPreservesSignalAcrossContact() {
+        for (palette in listOf(NousLightPalette, NousDarkPalette)) {
+            val index = if (SpatialFinishPolicy.contrast(palette.canvas, palette.olive) >= 3f)
+                palette.canvas else palette.ink
+            for ((base, signal) in listOf(palette.surface to palette.olive, palette.olive to index,
+                palette.muted to palette.ink)) {
+                val light = nousInstrumentTone(base, signal, Color.White, .19f)
+                val shade = nousInstrumentTone(base, signal, Color.Black, .20f)
+                val floor = minOf(3f, SpatialFinishPolicy.contrast(base, signal))
+                for (step in 0..100) {
+                    val at = step / 100f
+                    for (tone in listOf(lerp(base, light, at), lerp(base, shade, at))) {
+                        assertTrue(SpatialFinishPolicy.contrast(signal, tone) + .0001f >= floor)
+                    }
                 }
             }
         }

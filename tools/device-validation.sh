@@ -118,4 +118,24 @@ for theme in light dark font200; do
     fi
   done
 done
+# G30 instrument relief comparisons.
+mkdir -p captures/instrument-relief
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.InstrumentReliefStudyTest "$runner" |
+  tee captures/instrument-relief/instrumentation.txt || status=1
+grep -Eq '^OK \(6 tests\)[[:space:]]*$' captures/instrument-relief/instrumentation.txt || status=1
+for kind in slider dial; do
+  for theme in light dark rtl200; do
+    for phase in rest moving settled max min restored; do
+      name="instrument-$kind-$theme-$phase"
+      tmp="captures/instrument-relief/$name.png.partial"
+      if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/instrument-relief/$name-export.stderr" &&
+          python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+        mv "$tmp" "captures/instrument-relief/$name.png"
+      else
+        echo "::error::Invalid or missing instrument screenshot: $name"
+        status=1
+      fi
+    done
+  done
+done
 exit "$status"

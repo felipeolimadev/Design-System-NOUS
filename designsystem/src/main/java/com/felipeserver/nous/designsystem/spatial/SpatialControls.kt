@@ -73,6 +73,9 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
     val face = palette.surface
     val indexColor = if (SpatialFinishPolicy.contrast(palette.canvas, olive) >= 3f) palette.canvas else ink
     val ring = palette.muted
+    val relief = LocalNousInstrumentReliefStudy.current
+    var engaged by remember { mutableStateOf(false) }
+    val contact = nousInstrumentContact(relief && engaged, relief)
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onValueChange)
     val haptic = rememberNousHaptics()
@@ -89,7 +92,11 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 progressBarRangeInfo = ProgressBarRangeInfo(value, range)
                 setProgress { if (it.isFinite()) { changeWithFeedback(it); true } else false }
             }.pointerInput(range, step) {
-                detectDragGestures { pointer, _ ->
+                detectDragGestures(
+                    onDragStart = { engaged = true },
+                    onDragEnd = { engaged = false },
+                    onDragCancel = { engaged = false },
+                ) { pointer, _ ->
                     pointer.consume()
                     val x = pointer.position.x - size.width / 2f
                     val y = pointer.position.y - size.height / 2f
@@ -109,6 +116,17 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                     center = pivot - Offset(radius * .28f, radius * .32f),
                     radius = radius * 1.35f,
                 )
+                // Light is fixed in screen coordinates; only the needle follows the value.
+                val cavityBrush = Brush.verticalGradient(
+                    0f to nousInstrumentTone(ring, ink, Color.Black, .20f),
+                    .48f to ring,
+                    1f to nousInstrumentTone(ring, ink, Color.White, .10f))
+                val crownLight = nousInstrumentTone(olive, indexColor, Color.White, .19f)
+                val crownShade = nousInstrumentTone(olive, indexColor, Color.Black, .18f)
+                val crown = Brush.radialGradient(0f to crownLight, .5f to olive, 1f to crownShade,
+                    center = pivot - Offset(radius * .32f, radius * .38f), radius = radius * 1.42f)
+                val crownContact = Brush.radialGradient(0f to olive, .5f to olive, 1f to crownShade,
+                    center = pivot - Offset(radius * .32f, radius * .38f), radius = radius * 1.42f)
                 val fineStroke = Stroke(1.dp.toPx())
                 val progressStroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 val indexStroke = 4.dp.toPx()
@@ -119,10 +137,14 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 onDrawBehind {
                     val fraction = (SpatialDialMath.snap(current, range, step) - range.start) /
                         (range.endInclusive - range.start)
-                    drawCircle(ringBrush, radius * .97f)
+                    drawCircle(if (relief) cavityBrush else ringBrush, radius * .97f)
                     drawCircle(rim, radius * .96f, style = fineStroke)
                     drawCircle(face, radius * .80f)
-                    drawCircle(faceBrush, radius * .75f)
+                    if (relief) {
+                        drawCircle(crown, radius * .75f)
+                        val at = contact.value.coerceIn(0f, 1f)
+                        if (at > 0f) drawCircle(crownContact, radius * .75f, alpha = at)
+                    } else drawCircle(faceBrush, radius * .75f)
                     drawCircle(Color.Black.copy(alpha = .18f), radius * .75f, style = fineStroke)
                     drawArc(ink, 135f, 270f * fraction, false,
                         topLeft = Offset(radius * .04f, radius * .04f),

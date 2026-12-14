@@ -1,5 +1,10 @@
 package com.felipeserver.nous.designsystem.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -20,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.felipeserver.nous.designsystem.foundation.LocalReduceMotion
 import com.felipeserver.nous.designsystem.motion.NousHaptic
 import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
 import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
@@ -39,6 +45,30 @@ internal val LocalNousSwitchReliefStudy = staticCompositionLocalOf { false }
 /** G02 candidate and native haptic seam; current public actions are unchanged. */
 internal val LocalNousButtonPressureStudy = staticCompositionLocalOf { false }
 internal val LocalNousButtonStudyHaptic = staticCompositionLocalOf<((NousHaptic) -> Unit)?> { null }
+
+/** G30 candidate only; no public default or new slider/dial API. */
+internal val LocalNousInstrumentReliefStudy = staticCompositionLocalOf { false }
+
+@Composable
+internal fun nousInstrumentContact(active: Boolean, enabled: Boolean): State<Float> {
+    val reduced = LocalReduceMotion.current
+    return animateFloatAsState(
+        if (active && enabled) 1f else 0f,
+        animationSpec = when {
+            reduced || !enabled -> snap()
+            active -> tween(90, easing = CubicBezierEasing(.20f, 0f, 0f, 1f))
+            else -> spring(dampingRatio = 1f, stiffness = 900f)
+        }, label = "NOUS instrument contact")
+}
+
+/** Preserve existing signal contrast/polarity even for custom palettes below 3:1.
+ * The decorative shading must never reduce the baseline ratio below the lower of 3:1 and that ratio. */
+internal fun nousInstrumentTone(base: Color, signal: Color, tint: Color, strength: Float): Color {
+    val proposed = tint.copy(alpha = strength).compositeOver(base)
+    val sameSide = (base.luminance() > signal.luminance()) == (proposed.luminance() > signal.luminance())
+    return if (sameSide && SpatialFinishPolicy.contrast(signal, proposed) >=
+        minOf(3f, SpatialFinishPolicy.contrast(signal, base))) proposed else base
+}
 
 private fun Density.studyOutlineWidth() = 1f.toDp().coerceAtLeast(.5.dp)
 
