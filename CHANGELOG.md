@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-quiet-dial-crown-r124] [experiment/organic-spatial] **Design:** Reformula o candidato de dial sem arcos contínuos, com disco neutro, nove marcações, índice curto e leitura central integrada.
 - [organic-v04-instrument-bridge-contract-r123b] [experiment/organic-spatial] **Correções:** Atualiza a prova da ponte Web para exigir a fonte de interação e os parâmetros de relevo canônicos do slider.
 - [organic-v04-instrument-bridge-r123a] [experiment/organic-spatial] **Correções:** Adapta a ponte Web do slider para manter o novo interactionSource canônico sem alterar o Android.
 - [organic-v04-instrument-relief-study-r123] [experiment/organic-spatial] **Design:** Propõe trilho rebaixado, thumb convexo e coroa do dial com resposta de contato e comparação nativa, preservando os padrões atuais.

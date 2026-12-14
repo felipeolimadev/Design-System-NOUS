@@ -171,3 +171,7 @@ Candidato interno para botão secundário direcional Full/Balanced: perímetro r
 
 ## R123 · Instrumentos G30
 Candidato isolado: slider simples com cavidade decorativa de 8 dp, sinal ativo original de 6 dp, thumb convexo de 20 dp e luz fixa; contato por press/drag do Material3 reduz brilho e sombra 2→1 dp, sem reescalar, mudar hit target ou interpolar valor. Dial preserva raio, escala, ponteiro e gesto, mas ganha cavidade e coroa radial com luz de tela e resposta ao arraste. Tons decorativos conservam polaridade e piso de contraste. Haptic Selection já existente no dial continua; nenhum pulso novo no slider contínuo. Range slider, defaults, API de dial e consumidores intactos. Teste de comparação nativo em claro, escuro e RTL/200%/redução de movimento: arraste real, extremos, restauração exata, dimensões estáveis. Validar GPU e háptica física antes de promover.
+
+
+## R124 · Coroa silenciosa G30
+O proprietário rejeitou a trilha periférica do dial R123. Candidato independente: retirar ambos os arcos, as 25 divisões e a cápsula do valor; manter dial de 148 dp, disco neutro opaco com raio 85,5%, cavidade estreita, nove marcas separadas do disco, índice curto e leitura técnica central sem placa. Oliva no índice quando contraste permite, fallback funcional. Luz fixa, atenuação durante contato, sem textura giratória. Não alterar slider, matemática, alcance, botões, semântica, háptica, R123 de comparação ou defaults. Comparar R123 × R124 em claro, escuro e RTL/200%, arraste, limites e retorno. Aceite e desempenho físico pendentes.

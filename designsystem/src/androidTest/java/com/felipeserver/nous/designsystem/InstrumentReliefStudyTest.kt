@@ -36,8 +36,9 @@ import kotlin.math.roundToInt
 class InstrumentReliefStudyTest {
     @get:Rule val ui = createComposeRule()
 
-    private fun review(dark: Boolean, key: String, dial: Boolean, stress: Boolean = false) {
-        val kind = if (dial) "dial" else "slider"
+    private fun review(dark: Boolean, key: String, dial: Boolean, stress: Boolean = false,
+        crown: Boolean = false) {
+        val kind = if (crown) "crown" else if (dial) "dial" else "slider"
         ui.setContent {
             OrganicSpatialTheme(NousProductProfile.Editorial, darkTheme = dark,
                 reduceTransparency = true, reduceMotion = stress) {
@@ -53,7 +54,10 @@ class InstrumentReliefStudyTest {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                                 for (candidate in listOf(false, true)) {
                                     val id = if (candidate) "Novo" else "Atual"
-                                    CompositionLocalProvider(LocalNousInstrumentReliefStudy provides candidate) {
+                                    CompositionLocalProvider(
+                                        LocalNousInstrumentReliefStudy provides (candidate || crown),
+                                        LocalNousDialCrownStudy provides (candidate && crown)
+                                    ) {
                                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                             SpatialPrecisionDial(value, { value = it }, 0f..1f, .05f,
                                                 id, "−", "+", display = { "${(it * 100).roundToInt()}%" })
@@ -133,4 +137,7 @@ class InstrumentReliefStudyTest {
     @Test fun dialLight() = review(false, "light", true)
     @Test fun dialDark() = review(true, "dark", true)
     @Test fun dialRtlLargeText() = review(false, "rtl200", true, true)
+    @Test fun crownLight() = review(false, "light", true, crown = true)
+    @Test fun crownDark() = review(true, "dark", true, crown = true)
+    @Test fun crownRtlLargeText() = review(false, "rtl200", true, stress = true, crown = true)
 }

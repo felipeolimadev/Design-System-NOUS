@@ -49,6 +49,9 @@ internal val LocalNousButtonStudyHaptic = staticCompositionLocalOf<((NousHaptic)
 /** G30 candidate only; no public default or new slider/dial API. */
 internal val LocalNousInstrumentReliefStudy = staticCompositionLocalOf { false }
 
+/** R124 dial-only candidate; independent of the accepted slider study. */
+internal val LocalNousDialCrownStudy = staticCompositionLocalOf { false }
+
 @Composable
 internal fun nousInstrumentContact(active: Boolean, enabled: Boolean): State<Float> {
     val reduced = LocalReduceMotion.current

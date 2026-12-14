@@ -76,3 +76,7 @@ A fatia canônica inclui o candidato interno de pressão e a ponte háptica exis
 
 ## R123 — instrumentos G30
 A ponte canônica copia a fatia do slider e SpatialControls; candidato interno não ativado na Reference pública. Sem nova API ou shader; validar compilação e interação da Reference, sem inferir custo físico.
+
+
+## R124 — coroa G30
+A implementação experimental permanece no SpatialControls canônico, copiado pela ponte Web. O padrão público continua inalterado e o candidato é exercitado nas fixtures Android, sem replicação HTML. Validar build Web do SHA e evidência física separadamente.

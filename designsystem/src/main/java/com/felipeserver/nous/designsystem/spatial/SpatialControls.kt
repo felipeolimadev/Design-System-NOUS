@@ -14,12 +14,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.components.*
@@ -59,6 +61,34 @@ object SpatialDialMath {
         return range.start + (range.endInclusive - range.start) * fraction
     }
 }
+/** R124 neutral crown. Keep text and index distinguishable without a painted arc.
+ * The accent is preferred only when it meets the functional contrast floor. */
+internal data class NousDialCrownFinish(
+    val index: Color, val tick: Color, val light: Color, val shade: Color,
+)
+
+internal fun resolveNousDialCrownFinish(palette: NousPalette): NousDialCrownFinish {
+    val base = palette.surface
+    val index = listOf(palette.olive, palette.ink, Color.Black, Color.White)
+        .first { SpatialFinishPolicy.contrast(it, base) >= 3f }
+    // The ticks sit outside the well, over the surrounding paper.
+    val tickCandidates = listOf(palette.secondary, palette.ink, Color.Black, Color.White)
+    val tick = tickCandidates.firstOrNull {
+        minOf(SpatialFinishPolicy.contrast(it, palette.canvas),
+            SpatialFinishPolicy.contrast(it, palette.surface)) >= 3f
+    } ?: tickCandidates.maxBy {
+        minOf(SpatialFinishPolicy.contrast(it, palette.canvas),
+            SpatialFinishPolicy.contrast(it, palette.surface))
+    }
+    fun tone(tint: Color, strength: Float): Color {
+        val proposed = nousStudyTint(base, palette.ink, tint, strength)
+        return if (SpatialFinishPolicy.contrast(index, proposed) >= 3f &&
+            (proposed.luminance() > index.luminance()) == (base.luminance() > index.luminance()))
+            proposed else base
+    }
+    return NousDialCrownFinish(index, tick, tone(Color.White, .12f), tone(Color.Black, .14f))
+}
+
 /** Drag on the dial, or use accessible slider/step buttons. Caller owns value. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -74,8 +104,10 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
     val indexColor = if (SpatialFinishPolicy.contrast(palette.canvas, olive) >= 3f) palette.canvas else ink
     val ring = palette.muted
     val relief = LocalNousInstrumentReliefStudy.current
+    val quietCrown = LocalNousDialCrownStudy.current
     var engaged by remember { mutableStateOf(false) }
-    val contact = nousInstrumentContact(relief && engaged, relief)
+    val contact = nousInstrumentContact((relief || quietCrown) && engaged, relief || quietCrown)
+    val quietFinish = remember(palette) { resolveNousDialCrownFinish(palette) }
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onValueChange)
     val haptic = rememberNousHaptics()
@@ -127,6 +159,22 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                     center = pivot - Offset(radius * .32f, radius * .38f), radius = radius * 1.42f)
                 val crownContact = Brush.radialGradient(0f to olive, .5f to olive, 1f to crownShade,
                     center = pivot - Offset(radius * .32f, radius * .38f), radius = radius * 1.42f)
+                // R124: a single opaque crown with a narrow recessed seam.
+                // No progress arc, outer outline or rotating illumination.
+                val quietWell = Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = .24f).compositeOver(ring),
+                    .50f to ring,
+                    1f to Color.White.copy(alpha = .12f).compositeOver(ring))
+                val quietBody = Brush.radialGradient(
+                    0f to quietFinish.light, .48f to face, 1f to quietFinish.shade,
+                    center = pivot - Offset(radius * .30f, radius * .36f), radius = radius * 1.52f)
+                val quietContact = Brush.radialGradient(
+                    0f to face, .48f to face, 1f to quietFinish.shade,
+                    center = pivot - Offset(radius * .30f, radius * .36f), radius = radius * 1.52f)
+                val quietTicks = (0..8).map { i ->
+                    val angle = (135.0 + i * 270.0 / 8) * PI / 180.0
+                    Offset(cos(angle).toFloat(), sin(angle).toFloat())
+                }
                 val fineStroke = Stroke(1.dp.toPx())
                 val progressStroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 val indexStroke = 4.dp.toPx()
@@ -137,6 +185,25 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 onDrawBehind {
                     val fraction = (SpatialDialMath.snap(current, range, step) - range.start) /
                         (range.endInclusive - range.start)
+                    val angle = (135.0 + 270.0 * fraction) * PI / 180
+                    val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+                    if (quietCrown) {
+                        drawCircle(quietWell, radius * .90f)
+                        drawCircle(quietBody, radius * .855f)
+                        val at = contact.value.coerceIn(0f, 1f)
+                        if (at > 0f) drawCircle(quietContact, radius * .855f, alpha = at)
+                        quietTicks.forEachIndexed { i, tickDirection ->
+                            val major = i % 2 == 0
+                            drawLine(quietFinish.tick,
+                                pivot + tickDirection * radius * (if (major) .926f else .954f),
+                                pivot + tickDirection * radius * .985f,
+                                if (major) 1.5.dp.toPx() else 1.dp.toPx(), StrokeCap.Round)
+                        }
+                        // Short radial index, the sole changing visual signal.
+                        drawLine(quietFinish.index, pivot + direction * radius * .68f,
+                            pivot + direction * radius * .815f, 3.dp.toPx(), StrokeCap.Round)
+                        return@onDrawBehind
+                    }
                     drawCircle(if (relief) cavityBrush else ringBrush, radius * .97f)
                     drawCircle(rim, radius * .96f, style = fineStroke)
                     drawCircle(face, radius * .80f)
@@ -157,13 +224,16 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                         drawLine(ink, pivot + direction * radius * .82f, pivot + direction * radius * .94f,
                             if (index % 6 == 0) progressStroke.width else fineStroke.width)
                     }
-                    val angle = (135.0 + 270.0 * fraction) * PI / 180
-                    val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
                     drawLine(indexColor, pivot + direction * radius * .52f, pivot + direction * radius * .70f,
                         indexStroke, StrokeCap.Round)
                 }
             })
-            Surface(shape = SpatialGeometry.capsule, color = NousColors.Surface, contentColor = ink,
+            if (quietCrown) {
+                Text(display(value), Modifier.widthIn(max = 96.dp)
+                    .semantics { hideFromAccessibility() },
+                    color = ink, textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = NousFonts.Technical))
+            } else Surface(shape = SpatialGeometry.capsule, color = NousColors.Surface, contentColor = ink,
                 border = androidx.compose.foundation.BorderStroke(1.dp, rim), shadowElevation = 2.dp) {
                 Text(display(value), Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
                     .semantics { hideFromAccessibility() },

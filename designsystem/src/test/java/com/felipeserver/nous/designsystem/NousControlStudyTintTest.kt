@@ -7,6 +7,7 @@ import com.felipeserver.nous.designsystem.components.nousInstrumentTone
 import com.felipeserver.nous.designsystem.foundation.NousLightPalette
 import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
 import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
+import com.felipeserver.nous.designsystem.spatial.resolveNousDialCrownFinish
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -55,6 +56,22 @@ class NousControlStudyTintTest {
                     for (tone in listOf(lerp(base, light, at), lerp(base, shade, at))) {
                         assertTrue(SpatialFinishPolicy.contrast(signal, tone) + .0001f >= floor)
                     }
+                }
+            }
+        }
+    }
+
+    @Test fun quietCrownKeepsTextAndIndexReadableAcrossRelief() {
+        for (palette in listOf(NousLightPalette, NousDarkPalette)) {
+            val finish = resolveNousDialCrownFinish(palette)
+            assertTrue(SpatialFinishPolicy.contrast(finish.tick, palette.canvas) >= 3f)
+            assertTrue(SpatialFinishPolicy.contrast(finish.tick, palette.surface) >= 3f)
+            for (i in 0..100) {
+                val t = i / 100f
+                for (tone in listOf(lerp(palette.surface, finish.light, t),
+                    lerp(palette.surface, finish.shade, t))) {
+                    assertTrue(SpatialFinishPolicy.contrast(palette.ink, tone) >= 4.5f)
+                    assertTrue(SpatialFinishPolicy.contrast(finish.index, tone) >= 3f)
                 }
             }
         }

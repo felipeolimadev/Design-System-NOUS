@@ -122,8 +122,8 @@ done
 mkdir -p captures/instrument-relief
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.InstrumentReliefStudyTest "$runner" |
   tee captures/instrument-relief/instrumentation.txt || status=1
-grep -Eq '^OK \(6 tests\)[[:space:]]*$' captures/instrument-relief/instrumentation.txt || status=1
-for kind in slider dial; do
+grep -Eq '^OK \(9 tests\)[[:space:]]*$' captures/instrument-relief/instrumentation.txt || status=1
+for kind in slider dial crown; do
   for theme in light dark rtl200; do
     for phase in rest moving settled max min restored; do
       name="instrument-$kind-$theme-$phase"

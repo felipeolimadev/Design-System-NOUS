@@ -1040,3 +1040,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R123 (G30) — IN_PROGRESS:** R122 com matriz Android e Web aprovadas, proprietário autorizou próxima etapa. Estudo de instrumentos separado dos defaults; seis provas de gesto, extremo, restauração e RTL/200% aguardam CI e avaliação visual. Haptic do dial existente; feedback discreto no slider por degrau e avaliação física continuam pendentes.
+
+
+**R124 (G30 dial) — IN_PROGRESS:** rejeição explícita da trilha R123; substituir somente proposta do dial por coroa silenciosa, mantendo R123 para A/B e slider intacto. Aguardar provas de contraste, gesto e galeria; não considerar G30 aprovado como conjunto.
