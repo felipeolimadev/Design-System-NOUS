@@ -12,4 +12,25 @@
 
     
     
+    <string name="common_clear">Leeren</string>
+    <string name="common_undo">Rückgängig</string>
+    <string name="common_redo">Wiederholen</string>
+    <string name="viewer_undo_or_redo">Rückgängig oder wiederholen</string>
+    
+    <string name="viewer_undo_named">%1$s rückgängig machen</string>
+    
+    <string name="viewer_redo_named">%1$s wiederherstellen</string>
+    <string name="viewer_find_in_document">Im Dokument suchen</string>
+
+    
+    
+    <string name="viewer_find_previous">Zurück</string>
+    
+    <string name="viewer_find_next">Weiter</string>
+
+    
+    
+    <string name="viewer_colour">Farbe</string>
+
+    
     </resources>

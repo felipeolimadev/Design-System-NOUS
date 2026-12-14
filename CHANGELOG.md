@@ -32,3 +32,4 @@
 - [reference-auto-pages] [main] **Melhorias:** Publicação automática do NOUS Reference após sucesso da CI WebAssembly de pushes da branch experimental, com verificação de origem, SHA, testes Chromium e proteção contra regressão para versões anteriores. Disparo manual preservado para recuperação e evidências.
 
 - [artefact-foundation-001] [experiment/artefact-foundation] **Novidades:** Nova base experimental do NOUS extraída do Artefact, com motor Backdrop, camada Glass, tema, componentes compartilhados, catálogo inicial e atribuições originais. Compilação e validação visual ainda pendentes.
+- [artefact-foundation-002] [experiment/artefact-foundation] **Novidades:** Extração adicional de barras, ferramentas secundárias, busca, cards empilhados, ondas de áudio e glifos reutilizáveis, mantendo os efeitos originais.

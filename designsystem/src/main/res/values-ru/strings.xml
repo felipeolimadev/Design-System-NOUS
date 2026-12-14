@@ -4,4 +4,14 @@
     <string name="ui_close_sheet">Закрыть панель</string>
     <string name="ui_show_password">Показать пароль</string>
     <string name="ui_hide_password">Скрыть пароль</string>
+    <string name="common_clear">Очистить</string>
+    <string name="common_undo">Отменить</string>
+    <string name="common_redo">Повторить</string>
+    <string name="viewer_undo_or_redo">Отменить или повторить</string>
+    <string name="viewer_undo_named">Отменить: %1$s</string>
+    <string name="viewer_redo_named">Повторить: %1$s</string>
+    <string name="viewer_find_in_document">Найти в документе</string>
+    <string name="viewer_find_previous">Назад</string>
+    <string name="viewer_find_next">Далее</string>
+    <string name="viewer_colour">Цвет</string>
     </resources>

@@ -4,4 +4,14 @@
     <string name="ui_close_sheet">إغلاق اللوحة</string>
     <string name="ui_show_password">إظهار كلمة المرور</string>
     <string name="ui_hide_password">إخفاء كلمة المرور</string>
+    <string name="common_clear">مسح</string>
+    <string name="common_undo">تراجع</string>
+    <string name="common_redo">إعادة</string>
+    <string name="viewer_undo_or_redo">تراجع أو إعادة</string>
+    <string name="viewer_undo_named">تراجع عن %1$s</string>
+    <string name="viewer_redo_named">إعادة %1$s</string>
+    <string name="viewer_find_in_document">بحث في المستند</string>
+    <string name="viewer_find_previous">السابق</string>
+    <string name="viewer_find_next">التالي</string>
+    <string name="viewer_colour">اللون</string>
     </resources>

@@ -12,4 +12,25 @@
 
     
     
+    <string name="common_clear">清除</string>
+    <string name="common_undo">撤销</string>
+    <string name="common_redo">重做</string>
+    <string name="viewer_undo_or_redo">撤销或重做</string>
+    
+    <string name="viewer_undo_named">撤销%1$s</string>
+    
+    <string name="viewer_redo_named">重做%1$s</string>
+    <string name="viewer_find_in_document">在文档中搜索</string>
+
+    
+    
+    <string name="viewer_find_previous">上一条</string>
+    
+    <string name="viewer_find_next">下一条</string>
+
+    
+    
+    <string name="viewer_colour">颜色</string>
+
+    
     </resources>

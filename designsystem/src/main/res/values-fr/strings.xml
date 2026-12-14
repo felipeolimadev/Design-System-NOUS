@@ -11,4 +11,20 @@
     
 
     
+    <string name="common_clear">Effacer</string>
+    <string name="common_undo">Annuler</string>
+    <string name="common_redo">Rétablir</string>
+    <string name="viewer_undo_or_redo">Annuler ou rétablir</string>
+    <string name="viewer_undo_named">Annuler %1$s</string>
+    <string name="viewer_redo_named">Rétablir %1$s</string>
+    <string name="viewer_find_in_document">Rechercher dans le document</string>
+
+    
+    <string name="viewer_find_previous">Précédent</string>
+    <string name="viewer_find_next">Suivant</string>
+
+    
+    <string name="viewer_colour">Couleur</string>
+
+    
     </resources>

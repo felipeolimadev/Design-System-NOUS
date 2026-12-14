@@ -4,4 +4,14 @@
     <string name="ui_close_sheet">Fechar painel</string>
     <string name="ui_show_password">Mostrar palavra-passe</string>
     <string name="ui_hide_password">Esconder palavra-passe</string>
+    <string name="common_clear">Limpar</string>
+    <string name="common_undo">Anular</string>
+    <string name="common_redo">Refazer</string>
+    <string name="viewer_undo_or_redo">Anular ou refazer</string>
+    <string name="viewer_undo_named">Anular %1$s</string>
+    <string name="viewer_redo_named">Refazer %1$s</string>
+    <string name="viewer_find_in_document">Procurar no documento</string>
+    <string name="viewer_find_previous">Anterior</string>
+    <string name="viewer_find_next">Seguinte</string>
+    <string name="viewer_colour">Cor</string>
     </resources>

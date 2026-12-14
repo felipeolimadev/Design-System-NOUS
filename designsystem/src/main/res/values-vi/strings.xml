@@ -4,4 +4,14 @@
     <string name="ui_close_sheet">Đóng bảng</string>
     <string name="ui_show_password">Hiện mật khẩu</string>
     <string name="ui_hide_password">Ẩn mật khẩu</string>
+    <string name="common_clear">Xóa nội dung</string>
+    <string name="common_undo">Hoàn tác</string>
+    <string name="common_redo">Làm lại</string>
+    <string name="viewer_undo_or_redo">Hoàn tác hoặc làm lại</string>
+    <string name="viewer_undo_named">Hoàn tác %1$s</string>
+    <string name="viewer_redo_named">Làm lại %1$s</string>
+    <string name="viewer_find_in_document">Tìm trong tài liệu</string>
+    <string name="viewer_find_previous">Trước</string>
+    <string name="viewer_find_next">Tiếp theo</string>
+    <string name="viewer_colour">Màu</string>
     </resources>

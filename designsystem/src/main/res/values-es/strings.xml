@@ -12,4 +12,25 @@
 
     
     
+    <string name="common_clear">Borrar</string>
+    <string name="common_undo">Deshacer</string>
+    <string name="common_redo">Rehacer</string>
+    <string name="viewer_undo_or_redo">Deshacer o rehacer</string>
+    
+    <string name="viewer_undo_named">Deshacer %1$s</string>
+    
+    <string name="viewer_redo_named">Rehacer %1$s</string>
+    <string name="viewer_find_in_document">Buscar en el documento</string>
+
+    
+    
+    <string name="viewer_find_previous">Anterior</string>
+    
+    <string name="viewer_find_next">Siguiente</string>
+
+    
+    
+    <string name="viewer_colour">Color</string>
+
+    
     </resources>
