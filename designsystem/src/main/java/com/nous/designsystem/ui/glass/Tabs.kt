@@ -101,6 +101,8 @@ fun GlassTabs(
     selectedInk: Color = InkOnLight,
     selectedTintAlpha: Float? = null,
     opaqueSelection: Color? = null,
+    selectedBlur: Dp = 8.dp,
+    selectedRestingLens: Float = 0f,
 ) {
     val c = clear
     if (tabs.isEmpty()) return
@@ -253,8 +255,8 @@ fun GlassTabs(
                         val p = drag.pressProgress
                         val style = GlassSettings.style
                         vibrancy()
-                        blur(8f.dp.toPx() * style.blur)
-                        lens(24f.dp.toPx() * p * style.refractionHeight, 24f.dp.toPx() * p * style.refractionAmount)
+                        blur(selectedBlur.toPx() * style.blur)
+                        lens(24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionHeight, 24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionAmount)
                     },
                     highlight = { Highlight.Default.copy(alpha = drag.pressProgress * GlassSettings.style.highlight.coerceIn(0f, 1f)) },
                     // the chosen pill: near-solid white with a breath of the tab's candy

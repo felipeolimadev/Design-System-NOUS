@@ -1,5 +1,5 @@
 name: Artefact Experimental Package
-# Immutable experimental package v4: per-product overlay materials.
+# Immutable experimental package v5: configurable resting selection optics and edge strength.
 on:
   push:
     branches: [experiment/artefact-foundation]

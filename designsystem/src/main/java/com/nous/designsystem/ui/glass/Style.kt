@@ -30,6 +30,7 @@ data class GlassStyle(
     val brightness: Float = 0f,
     val tint: Float = 1f,
     val highlight: Float = 1f,
+    val edgeStrength: Float = 1f,
 ) {
     companion object {
         val Default = GlassStyle()
@@ -179,6 +180,7 @@ object GlassSettings {
             brightness = p.getFloat("brightness", d.brightness),
             tint = p.getFloat("tint", d.tint),
             highlight = p.getFloat("highlight", d.highlight),
+            edgeStrength = p.getFloat("edge_strength", d.edgeStrength),
         )
         // this update turns the glass to Crystal once (the owner's choice); after that
         // the user's own choice stands
@@ -208,6 +210,7 @@ object GlassSettings {
             .putFloat("brightness", s.brightness)
             .putFloat("tint", s.tint)
             .putFloat("highlight", s.highlight)
+            .putFloat("edge_strength", s.edgeStrength)
             .apply()
     }
 

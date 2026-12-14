@@ -159,7 +159,7 @@ private fun Modifier.glassControl(
                 // read here, while drawing, so a colour animating in changes pixels and recomposes nothing
                 val f = fill?.invoke()
                 if (f != null && f.alpha > 0f) drawRect(f)
-                drawGlassEdge(shape, edge())
+                drawGlassEdge(shape, edge(), style.edgeStrength)
             },
         )
         .focusRing(source, corner = 100.dp)
@@ -249,7 +249,7 @@ fun Modifier.glassBar(shape: Shape = ChromeCapsule, surface: Color = Color.Unspe
             onDrawSurface = {
                 if (around != null) drawRect(adaptiveWash(around.value).let { it.copy(alpha = it.alpha * 0.7f) })
                 if (surface.isSpecified) drawRect(surface.glassTint(style))
-                drawGlassEdge(shape, currentEdge)
+                drawGlassEdge(shape, currentEdge, style.edgeStrength)
             },
         )
         .then(highlight.modifier)

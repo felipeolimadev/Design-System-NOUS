@@ -381,9 +381,9 @@ fun menuMaxHeight(designed: androidx.compose.ui.unit.Dp): androidx.compose.ui.un
 fun adaptiveEdge(luminance: Float): Color = if (GlassSettings.adaptive) lightEdge(luminance) else Color.Unspecified
 
 /** Draws [edge] (from [lightEdge]) along [shape]'s outline, about a dp of it showing inside. */
-fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlassEdge(shape: androidx.compose.ui.graphics.Shape, edge: Color) {
-    if (edge == Color.Unspecified || edge.alpha <= 0f) return
-    drawOutline(shape.createOutline(size, layoutDirection, this), edge, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlassEdge(shape: androidx.compose.ui.graphics.Shape, edge: Color, strength: Float = 1f) {
+    if (edge == Color.Unspecified || edge.alpha <= 0f || strength <= 0f) return
+    drawOutline(shape.createOutline(size, layoutDirection, this), edge.copy(alpha = edge.alpha * strength.coerceIn(0f, 1f)), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
 }
 
 /**
