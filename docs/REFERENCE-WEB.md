@@ -80,3 +80,7 @@ A ponte canônica copia a fatia do slider e SpatialControls; candidato interno n
 
 ## R124 — coroa G30
 A implementação experimental permanece no SpatialControls canônico, copiado pela ponte Web. O padrão público continua inalterado e o candidato é exercitado nas fixtures Android, sem replicação HTML. Validar build Web do SHA e evidência física separadamente.
+
+
+## R125 — menu G27
+NousSurfaces é copiado canonicamente pela ponte; candidato Popup opt-in, referência pública mantém DropdownMenu padrão. A validação Web precisa compilar a implementação e conservar equivalência canônica; evidência das janelas e foco permanece Android.

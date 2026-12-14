@@ -1043,3 +1043,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R124 (G30 dial) — IN_PROGRESS:** rejeição explícita da trilha R123; substituir somente proposta do dial por coroa silenciosa, mantendo R123 para A/B e slider intacto. Aguardar provas de contraste, gesto e galeria; não considerar G30 aprovado como conjunto.
+
+
+**R125 (G27) — IN_PROGRESS:** R124 matriz Android/Web verde e direção visual da coroa aprovada pelo proprietário. Menu candidato de origem sem promoção, quatro testes de janela e captura e unidade de posicionamento; aguardar CI, prova visual, teclado/IME/foco e dispositivo físico. G13/G14 navegação em seguida.

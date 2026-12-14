@@ -175,3 +175,7 @@ Candidato isolado: slider simples com cavidade decorativa de 8 dp, sinal ativo o
 
 ## R124 · Coroa silenciosa G30
 O proprietário rejeitou a trilha periférica do dial R123. Candidato independente: retirar ambos os arcos, as 25 divisões e a cápsula do valor; manter dial de 148 dp, disco neutro opaco com raio 85,5%, cavidade estreita, nove marcas separadas do disco, índice curto e leitura técnica central sem placa. Oliva no índice quando contraste permite, fallback funcional. Luz fixa, atenuação durante contato, sem textura giratória. Não alterar slider, matemática, alcance, botões, semântica, háptica, R123 de comparação ou defaults. Comparar R123 × R124 em claro, escuro e RTL/200%, arraste, limites e retorno. Aceite e desempenho físico pendentes.
+
+
+## R125 · G27 menu de origem
+Candidato LocalNousMenuOriginStudy separado da API/default nativo. Popup focusable opaco, posicionamento lógico a partir da âncora, inversão/clamp na janela, rolagem interna e largura limitada. Superfície revela extensão 96→100% em 200 ms, grupo de ações em 160 ms com atraso de 40 ms; sem escala de texto, fade de contraste ou transferência entre janelas. Fechamento 140 ms com bloqueio de gestos/teclas durante saída; Escape e dismiss encaminhados ao proprietário. Redução de movimento snap. Porcelana opaca com gradiente limitado pelo contraste. Manter provas nativas existentes e adicionar unidade de geometria, quatro testes de menu, 18 capturas por API. Teclado/IME, retorno físico de foco e vídeo ainda requerem verificação específica do candidato.

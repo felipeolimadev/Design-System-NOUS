@@ -1,0 +1,148 @@
+package com.felipeserver.nous.designsystem
+
+import android.graphics.Bitmap
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.felipeserver.nous.designsystem.components.*
+import com.felipeserver.nous.designsystem.foundation.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Native windows: capture the actual anchor and popup together, not a mock menu. */
+@RunWith(AndroidJUnit4::class)
+class MenuOriginStudyTest {
+    @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
+
+    private fun review(dark: Boolean, key: String, stress: Boolean = false) {
+        var candidate by mutableStateOf(false)
+        var open by mutableStateOf(false)
+        var selected = 0
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val directory = File(instrumentation.targetContext.filesDir, "nous-screenshots")
+        check(directory.isDirectory || directory.mkdirs())
+        ui.setContent {
+            NousTheme(darkTheme = dark, reduceTransparency = true, reduceMotion = stress) {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalNousMenuOriginStudy provides candidate,
+                    LocalDensity provides Density(density.density, if (stress) 2f else 1f),
+                    LocalLayoutDirection provides if (stress) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                    Box(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().padding(24.dp)) {
+                        Column(Modifier.align(if (dark || stress) Alignment.BottomEnd else Alignment.TopStart)) {
+                            Text("Biblioteca")
+                            Spacer(Modifier.height(12.dp))
+                            Box {
+                                NousButton({ open = true }, Modifier.testTag("origin"), style = NousButtonStyle.Secondary) { Text("Ações") }
+                                NousDropdownMenu(open, { open = false }) {
+                                    for (label in listOf("Salvar", "Compartilhar", "Mover")) {
+                                        DropdownMenuItem(text = { Text(label) }, onClick = { selected++; open = false })
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val anchor = ui.onNodeWithTag("origin").assertHeightIsAtLeast(48.dp)
+        val first = ui.onNode(hasText("Salvar") and hasAnyAncestor(isPopup()) and hasClickAction())
+        fun capture(name: String) {
+            ui.waitForIdle()
+            val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+            try {
+                File(directory, "menu-origin-$key-$name.png").outputStream().use {
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+                }
+            } finally { bitmap.recycle() }
+        }
+        anchor.performClick()
+        first.assertIsDisplayed()
+        capture("current")
+        first.performClick()
+        first.assertDoesNotExist()
+        ui.runOnIdle { candidate = true; check(selected == 1) }
+        ui.mainClock.autoAdvance = false
+        try {
+            capture("rest")
+            anchor.performClick()
+            ui.mainClock.advanceTimeBy(64)
+            capture("opening")
+            ui.mainClock.advanceTimeBy(600)
+            first.assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+            val settledSize = first.fetchSemanticsNode().size
+            capture("open")
+            ui.runOnIdle { open = false }
+            ui.mainClock.advanceTimeBy(48)
+            capture("closing")
+            ui.mainClock.advanceTimeBy(600)
+            first.assertDoesNotExist()
+            capture("restored")
+            anchor.performClick()
+            ui.mainClock.advanceTimeBy(600)
+            check(first.fetchSemanticsNode().size == settledSize)
+            first.performClick()
+            ui.mainClock.advanceTimeBy(600)
+            first.assertDoesNotExist()
+            ui.runOnIdle { check(selected == 2) }
+        } finally { ui.mainClock.autoAdvance = true }
+    }
+
+    @Test fun light() = review(false, "light")
+    @Test fun dark() = review(true, "dark")
+    @Test fun rtlLargeTextReducedMotion() = review(false, "rtl200", true)
+
+    @Test fun longMenuReachesLastActionAtAllCorners() {
+        val corners = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
+        var corner by mutableStateOf(corners.first())
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        var actions = 0
+        ui.setContent {
+            NousTheme(reduceTransparency = true) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction, LocalNousMenuOriginStudy provides true) {
+                    var expanded by remember { mutableStateOf(false) }
+                    Box(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
+                        Box(Modifier.align(corner)) {
+                            NousButton({ expanded = true }, Modifier.testTag("corner")) { Text("Ações") }
+                            NousDropdownMenu(expanded, { expanded = false }) {
+                                for (index in 1..20) {
+                                    DropdownMenuItem(text = { Text("Opção $index") }, onClick = {
+                                        check(index == 20); actions++; expanded = false
+                                    })
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val last = ui.onNode(hasText("Opção 20") and hasAnyAncestor(isPopup()) and hasClickAction())
+        for (dir in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) for (position in corners) {
+            ui.runOnIdle { direction = dir; corner = position }
+            ui.onNodeWithTag("corner").performClick()
+            last.performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+            val node = last.fetchSemanticsNode()
+            check(node.boundsInRoot.height + 1f >= node.size.height &&
+                node.boundsInRoot.width + 1f >= node.size.width)
+            last.performClick()
+            last.assertDoesNotExist()
+        }
+        ui.runOnIdle { check(actions == 8) }
+    }
+}
