@@ -71,6 +71,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
@@ -122,6 +124,8 @@ fun GlassDialog(
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val c = clear
+    val material = LocalOverlayMaterial.current
+    val shape = RoundedRectangle(material?.radius ?: 34.dp)
     val tint = if (destructive) destructiveAccent else accent
     GlassOverlay(animatesOut = true) {
         val leaving = LocalOverlayPresence.current?.leaving == true
@@ -141,10 +145,13 @@ fun GlassDialog(
                         scaleY = s
                         alpha = appear.value.coerceIn(0f, 1f)
                     }
-                    .clickable(remember { MutableInteractionSource() }, null) {},
-                shape = RoundedRectangle(34.dp),
-                wash = c.frost,
-                blur = 16.dp,
+                    .clickable(remember { MutableInteractionSource() }, null) {}
+                    .then(if (material != null) Modifier.border(1.dp, material.edge, shape) else Modifier),
+                shape = shape,
+                wash = material?.wash ?: c.frost,
+                blur = material?.blur ?: 16.dp,
+                styleOverride = material?.style(GlassSettings.style),
+                solidSurface = material?.wash?.copy(alpha = 1f),
             ) {
                 Column(
                     Modifier.padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 18.dp),
@@ -211,6 +218,8 @@ fun GlassSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = clear
+    val material = LocalOverlayMaterial.current
+    val shape = RoundedRectangle(material?.radius ?: 32.dp)
     GlassOverlay(animatesOut = true) {
         val leaving = LocalOverlayPresence.current?.leaving == true
         BackHandler(enabled = !leaving) { if (dismissible) onDismiss() }
@@ -262,10 +271,13 @@ fun GlassSheet(
                                 drag.animateTo(0f, spring(MotionSettings.damping(0.7f), MotionSettings.stiffness(500f)), velocity)
                             }
                         },
-                    ),
-                shape = RoundedRectangle(32.dp),
-                wash = c.frost,
-                blur = 16.dp,
+                    )
+                    .then(if (material != null) Modifier.border(1.dp, material.edge, shape) else Modifier),
+                shape = shape,
+                wash = material?.wash ?: c.frost,
+                blur = material?.blur ?: 16.dp,
+                styleOverride = material?.style(GlassSettings.style),
+                solidSurface = material?.wash?.copy(alpha = 1f),
             ) {
                 Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(36.dp, 5.dp).clip(Capsule).background(c.inkFaint.copy(alpha = 0.35f)))
@@ -328,6 +340,7 @@ data class GlassMenuItem(
     val section: String? = null,
     /** What the row's right edge shows: nothing, a chevron, or a switch. */
     val trail: MenuTrail = MenuTrail.None,
+    val selected: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -365,9 +378,10 @@ private val MenuDarkWash = Color(0xFF101014).copy(alpha = 0.54f)
  * ink, to suit; its rows take their ink from [LocalGlassInk] / [LocalMenuInk].
  */
 @Composable
-fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedRectangle(24.dp), content: @Composable ColumnScope.() -> Unit) {
+fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedRectangle(LocalOverlayMaterial.current?.radius ?: 24.dp), content: @Composable ColumnScope.() -> Unit) {
     val c = clear
-    val luminance = rememberGlassLuminance()
+    val material = LocalOverlayMaterial.current
+    val luminance = rememberGlassLuminance(enabled = material == null && GlassSettings.adaptive)
     GlassCard(
         // unseen for the frame or two it takes to read what is behind it (see [GlassLuminance]);
         // a hairline rim and a soft shadow keep its edge where the card crosses from a white page
@@ -379,16 +393,17 @@ fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.
                 this.shape = shape
                 clip = false
             }
-            .border(1.dp, if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape),
+            .border(1.dp, material?.edge ?: if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape),
         shape = shape,
-        wash = if (c.dark) MenuDarkWash else MenuLightWash,
-        blur = 16.dp,
+        wash = material?.wash ?: if (c.dark) MenuDarkWash else MenuLightWash,
+        blur = material?.blur ?: 16.dp,
         // the user's own glass (Settings ▸ Liquid glass), lifted or dimmed a touch for its ink, as every
         // other surface (it used to be a fixed frost of its own); Adaptive luminance adds the rest
-        styleOverride = GlassSettings.style.copy(brightness = GlassSettings.style.brightness + if (c.dark) -0.3f else 0.08f),
+        solidSurface = material?.wash?.copy(alpha = 1f),
+        styleOverride = material?.style(GlassSettings.style) ?: GlassSettings.style.copy(brightness = GlassSettings.style.brightness + if (c.dark) -0.3f else 0.08f),
         luminance = luminance,
     ) {
-        val ink = adaptiveInk(luminance, c.ink)
+        val ink = material?.ink ?: adaptiveInk(luminance, c.ink)
         CompositionLocalProvider(LocalGlassInk provides ink, LocalMenuInk provides ink) { content() }
     }
 }
@@ -416,11 +431,13 @@ internal fun MenuSectionLabel(text: String) {
 @Composable
 internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = null) {
     val ink = LocalGlassInk.current
+    val material = LocalOverlayMaterial.current
+    val destructive = material?.destructive ?: Candy.Tomato
     val face: @Composable RowScope.() -> Unit = {
         if (item.icon != null) {
             Icon(
                 item.icon, null,
-                tint = if (item.destructive) Candy.Tomato else ink.copy(alpha = 0.85f),
+                tint = if (item.destructive) destructive else if (item.selected && material != null) material.accent else ink.copy(alpha = 0.85f),
                 modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(12.dp))
@@ -428,7 +445,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
         Text(
             item.label,
             style = ClearType.Body,
-            color = if (item.destructive) Candy.Tomato else ink,
+            color = if (item.destructive) destructive else ink,
             modifier = Modifier.weight(1f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -447,7 +464,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
         }
         is MenuTrail.Switch -> {
             Spacer(Modifier.width(10.dp))
-            GlassToggle(trail.on, { item.onClick() }, accent = Candy.Sky)
+            GlassToggle(trail.on, { item.onClick() }, accent = material?.accent ?: Candy.Sky)
         }
     }
 }
@@ -455,6 +472,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
 /** [items] as menu rows, each section's rows under its own small heading. */
 @Composable
 internal fun MenuRows(items: List<GlassMenuItem>, onChoose: (GlassMenuItem) -> Unit) {
+    val material = LocalOverlayMaterial.current
     var section: String? = null
     items.forEach { item ->
         item.section?.let { if (it != section) MenuSectionLabel(it) }
@@ -463,7 +481,12 @@ internal fun MenuRows(items: List<GlassMenuItem>, onChoose: (GlassMenuItem) -> U
         val switching = item.trail is MenuTrail.Switch
         Row(
             Modifier.fillMaxWidth()
+                .then(if (material != null && item.selected) Modifier
+                    .padding(horizontal = 6.dp)
+                    .clip(RoundedRectangle(12.dp))
+                    .background(material.selected) else Modifier)
                 .then(if (switching) Modifier else Modifier.pressable({ onChoose(item) }))
+                .semantics { if (item.selected) selected = true }
                 .heightIn(min = 48.dp)
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,

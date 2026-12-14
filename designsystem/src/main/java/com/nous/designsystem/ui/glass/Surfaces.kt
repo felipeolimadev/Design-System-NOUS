@@ -97,8 +97,9 @@ fun Modifier.glass(
      * not to change the glass's colour or ink (that is [luminance], Adaptive luminance's).
      */
     assist: GlassLuminance? = null,
+    solidSurface: Color? = null,
 ): Modifier {
-    if (solidGlass) return clip(shape).background(clear.solidPanel)
+    if (solidGlass) return clip(shape).background(solidSurface ?: clear.solidPanel)
     val clearDark = clear.dark
     val backdrop = LocalBackdrop.current
     val style = styleOverride ?: GlassSettings.style
@@ -193,13 +194,14 @@ fun GlassCard(
     styleOverride: GlassStyle? = null,
     luminance: GlassLuminance? = null,
     assist: GlassLuminance? = null,
+    solidSurface: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val below = LocalBackdrop.current
     val layer = rememberLayerBackdrop()
     val combined = rememberCombinedBackdrop(below, layer)
     Box(modifier) {
-        Box(Modifier.matchParentSize().layerBackdrop(layer).glass(shape, wash, blur, styleOverride = styleOverride, luminance = luminance, assist = assist))
+        Box(Modifier.matchParentSize().layerBackdrop(layer).glass(shape, wash, blur, styleOverride = styleOverride, luminance = luminance, assist = assist, solidSurface = solidSurface))
         CompositionLocalProvider(LocalBackdrop provides combined) { Column(content = content) }
     }
 }

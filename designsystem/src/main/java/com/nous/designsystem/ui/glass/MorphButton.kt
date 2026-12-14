@@ -318,7 +318,8 @@ private fun RectMorphSurface(
         val curW = lerp(local.width, widthPx, wide.value.coerceAtMost(MaxSwingWide))
         val curH = morphHeight(local.height, menuNow, peekPx, drop.value, if (full > 0) tall.value else 0f)
         val grown = ((curH - local.height) / (menuNow - local.height).coerceAtLeast(1f)).coerceIn(0f, 1f)
-        val radiusPx = min(min(curW, curH) / 2f, lerp(min(local.width, local.height) / 2f, with(density) { MorphMenuRadius.toPx() }, grown)).coerceAtLeast(0f)
+        val material = LocalOverlayMaterial.current
+        val radiusPx = min(min(curW, curH) / 2f, lerp(min(local.width, local.height) / 2f, with(density) { (material?.radius ?: MorphMenuRadius).toPx() }, grown)).coerceAtLeast(0f)
         val shape = RoundedRectangle(with(density) { radiusPx.toDp() })
         // the glass bends what is behind it more while it is moving, and settles to the button's own lens
         val flow = kotlin.math.sin(Math.PI.toFloat() * tall.value.coerceIn(0f, 1f)) +
@@ -331,18 +332,21 @@ private fun RectMorphSurface(
             else -> Alignment.BottomStart
         }
         // the frost comes in as the glass opens (the button's own clear glass at first); never a new tint
-        val frost = lerp(2f, 14f, tall.value.coerceIn(0f, 1f)).dp
+        val frost = lerp(2f, material?.blur?.value ?: 14f, tall.value.coerceIn(0f, 1f)).dp
         // the glass reads what is behind it and takes dark ink over light, white over dark (Night mode's
         // black pages, a white document, the aurora): the glyph and rows always stand out
         val luminance = rememberGlassLuminance(enabled = true, once = true)
-        val inkColor = adaptiveInk(luminance, clear.ink)
+        val inkColor = material?.ink ?: adaptiveInk(luminance, clear.ink)
         Layout(
             content = {
                 CompositionLocalProvider(LocalGlassInk provides inkColor, LocalMenuInk provides inkColor) {
                     Box(
                         Modifier
                             .graphicsLayer { alpha = fade.value }
-                            .glass(shape, wash = Color.Transparent, blur = frost, lensHeight = (12f + 7f * flow).dp, lensAmount = (24f + 18f * flow).dp, luminance = luminance)
+                            .glass(shape, wash = material?.wash?.let { it.copy(alpha = it.alpha * grown) } ?: Color.Transparent,
+                                blur = frost, lensHeight = (12f + 7f * flow).dp, lensAmount = (24f + 18f * flow).dp,
+                                luminance = if (material == null) luminance else null,
+                                styleOverride = material?.style(GlassSettings.style), solidSurface = material?.wash?.copy(alpha = 1f))
                             .clip(shape),
                     ) {
                         // the button's glyph, where it was, fading as the glass opens

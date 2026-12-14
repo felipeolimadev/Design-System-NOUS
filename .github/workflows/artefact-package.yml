@@ -1,5 +1,5 @@
 name: Artefact Experimental Package
-# Immutable experimental package v3: consumer-configurable pill shape.
+# Immutable experimental package v4: per-product overlay materials.
 on:
   push:
     branches: [experiment/artefact-foundation]
