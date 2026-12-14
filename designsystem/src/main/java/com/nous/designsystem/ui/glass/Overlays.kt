@@ -125,7 +125,7 @@ fun GlassDialog(
 ) {
     val c = clear
     val material = LocalOverlayMaterial.current
-    val shape = RoundedRectangle(material?.radius ?: 34.dp)
+    val shape = if (material?.continuousDialog == true) Squircle(material.dialogRadius) else RoundedRectangle(material?.dialogRadius ?: 34.dp)
     val tint = if (destructive) destructiveAccent else accent
     GlassOverlay(animatesOut = true) {
         val leaving = LocalOverlayPresence.current?.leaving == true
@@ -219,7 +219,7 @@ fun GlassSheet(
 ) {
     val c = clear
     val material = LocalOverlayMaterial.current
-    val shape = RoundedRectangle(material?.radius ?: 32.dp)
+    val shape = RoundedRectangle(material?.sheetRadius ?: 32.dp)
     GlassOverlay(animatesOut = true) {
         val leaving = LocalOverlayPresence.current?.leaving == true
         BackHandler(enabled = !leaving) { if (dismissible) onDismiss() }

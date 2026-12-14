@@ -18,6 +18,9 @@ data class OverlayMaterial(
     val blur: Dp = 24.dp,
     val highlight: Float = 0.45f,
     val destructive: Color,
+    val dialogRadius: Dp = radius,
+    val sheetRadius: Dp = radius,
+    val continuousDialog: Boolean = false,
 )
 
 val LocalOverlayMaterial = staticCompositionLocalOf<OverlayMaterial?> { null }

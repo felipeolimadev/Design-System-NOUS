@@ -1,5 +1,5 @@
 name: Artefact Experimental Package
-# Immutable experimental package v6: selectable native contour profiles.
+# Immutable experimental package v7: independent overlay corner tokens.
 on:
   push:
     branches: [experiment/artefact-foundation]
