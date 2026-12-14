@@ -142,8 +142,8 @@ done
 mkdir -p captures/menu-origin
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.MenuOriginStudyTest "$runner" |
   tee captures/menu-origin/instrumentation.txt || status=1
-grep -Eq '^OK \(8 tests\)[[:space:]]*$' captures/menu-origin/instrumentation.txt || status=1
-for study in menu-origin menu-morph; do
+grep -Eq '^OK \(12 tests\)[[:space:]]*$' captures/menu-origin/instrumentation.txt || status=1
+for study in menu-origin menu-morph menu-polished; do
 for theme in light dark rtl200; do
   for phase in current rest opening open closing restored; do
     name="$study-$theme-$phase"

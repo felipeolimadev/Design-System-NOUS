@@ -34,10 +34,12 @@ import java.io.File
 class MenuOriginStudyTest {
     @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
 
-    private fun review(dark: Boolean, key: String, stress: Boolean = false, morph: Boolean = false) {
-        val prefix = if (morph) "menu-morph" else "menu-origin"
+    private fun review(dark: Boolean, key: String, stress: Boolean = false,
+        morph: Boolean = false, polished: Boolean = false) {
+        val prefix = if (polished) "menu-polished" else if (morph) "menu-morph" else "menu-origin"
         var candidate by mutableStateOf(morph)
-        var physics by mutableStateOf(false)
+        var physics by mutableStateOf(polished)
+        var finish by mutableStateOf(false)
         var open by mutableStateOf(false)
         var selected = 0
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -48,6 +50,7 @@ class MenuOriginStudyTest {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalNousMenuOriginStudy provides candidate,
                     LocalNousMenuMorphStudy provides physics,
+                    LocalNousMenuPolishedStudy provides finish,
                     LocalDensity provides Density(density.density, if (stress) 2f else 1f),
                     LocalLayoutDirection provides if (stress) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                     Box(Modifier.fillMaxSize().background(NousColors.Canvas).safeDrawingPadding().padding(24.dp)) {
@@ -122,7 +125,7 @@ class MenuOriginStudyTest {
         capture("current")
         first.performClick()
         first.assertDoesNotExist()
-        ui.runOnIdle { candidate = true; physics = morph; check(selected == 1) }
+        ui.runOnIdle { candidate = true; physics = morph; finish = polished; check(selected == 1) }
         ui.mainClock.autoAdvance = false
         try {
             val rest = capture("rest")
@@ -198,11 +201,16 @@ class MenuOriginStudyTest {
     @Test fun morphLight() = review(false, "light", morph = true)
     @Test fun morphDark() = review(true, "dark", morph = true)
     @Test fun morphRtlLargeTextReducedMotion() = review(false, "rtl200", stress = true, morph = true)
+    @Test fun polishedLight() = review(false, "light", morph = true, polished = true)
+    @Test fun polishedDark() = review(true, "dark", morph = true, polished = true)
+    @Test fun polishedRtlLargeTextReducedMotion() = review(false, "rtl200", stress = true, morph = true, polished = true)
 
     @Test fun longMenuReachesLastActionAtAllCorners() = longMenu(false)
     @Test fun morphLongMenuReachesLastActionAtAllCorners() = longMenu(true)
 
-    private fun longMenu(morph: Boolean) {
+    @Test fun polishedLongMenuReachesLastActionAtAllCorners() = longMenu(true, true)
+
+    private fun longMenu(morph: Boolean, polished: Boolean = false) {
         val corners = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)
         var corner by mutableStateOf(corners.first())
         var direction by mutableStateOf(LayoutDirection.Ltr)
@@ -210,7 +218,7 @@ class MenuOriginStudyTest {
         ui.setContent {
             NousTheme(reduceTransparency = true) {
                 CompositionLocalProvider(LocalLayoutDirection provides direction, LocalNousMenuOriginStudy provides true,
-                    LocalNousMenuMorphStudy provides morph) {
+                    LocalNousMenuMorphStudy provides morph, LocalNousMenuPolishedStudy provides polished) {
                     var expanded by remember { mutableStateOf(false) }
                     Box(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
                         Box(Modifier.align(corner)) {

@@ -3,6 +3,10 @@ package com.felipeserver.nous.designsystem
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Rect
 import com.felipeserver.nous.designsystem.components.nousMenuMorphBounds
+import com.felipeserver.nous.designsystem.components.nousMenuPolishedBounds
+import com.felipeserver.nous.designsystem.components.nousMenuPolishedReady
+import com.felipeserver.nous.designsystem.components.NousMenuPlacement
+import androidx.compose.ui.unit.IntOffset
 import com.felipeserver.nous.designsystem.components.nousMenuDampingRatio
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -48,6 +52,30 @@ class NousMenuPlacementTest {
                 previousArea = area
             }
             assertEquals(Rect(0f, 0f, size.width, size.height), nousMenuMorphBounds(size, 1f, right, bottom))
+        }
+    }
+
+    @Test fun polishedSeedUsesMeasuredAnchorAndRevealsOnlyAfterFullGeometry() {
+        val size = Size(200f, 240f)
+        for (right in listOf(false, true)) for (bottom in listOf(false, true)) {
+            val placement = NousMenuPlacement(IntOffset.Zero, right, bottom, 56, 48,
+                if (right) 172f else 28f)
+            val seed = nousMenuPolishedBounds(size, 0f, placement)
+            assertEquals(56f, seed.width, .001f)
+            assertEquals(48f, seed.height, .001f)
+            assertEquals(if (bottom) 192f else 0f, seed.top, .001f)
+            assertEquals(if (right) 144f else 0f, seed.left, .001f)
+            for (step in -1..101) {
+                val t = step / 100f
+                val bounds = nousMenuPolishedBounds(size, t, placement)
+                assertTrue(bounds.left >= -.001f && bounds.top >= -.001f)
+                assertTrue(bounds.right <= size.width + .001f && bounds.bottom <= size.height + .001f)
+                if (nousMenuPolishedReady(t, 1f))
+                    assertEquals(Rect(0f, 0f, 200f, 240f), bounds)
+            }
+            assertFalse(nousMenuPolishedReady(.984f, 1f))
+            assertFalse(nousMenuPolishedReady(1f, .95f))
+            assertTrue(nousMenuPolishedReady(.985f, .96f))
         }
     }
 

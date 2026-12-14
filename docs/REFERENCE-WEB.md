@@ -88,3 +88,7 @@ NousSurfaces é copiado canonicamente pela ponte; candidato Popup opt-in, refer�
 
 ## R126 — morfismo G27
 NousSurfaces canônico inclui molas Compose e outline arredondado, sem runtime JavaScript adicional. R125 e default preservados. Validar build da Reference e capturas nativas; não inferir 60/120 FPS a partir da galeria de PNGs.
+
+
+## R129 — acabamento G27
+A ponte copia NousSurfaces canônico, sem nova dependência. Candidato opt-in separado mantém R125/R128 e default; testar build Web do SHA, comparar capturas Android e validar comportamento de janela em dispositivo.

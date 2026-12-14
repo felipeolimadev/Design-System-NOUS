@@ -1055,3 +1055,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R128 (G27) — IN_PROGRESS:** R127 Web/API31 verdes; API29/35 dependências UTP indisponíveis e API29 comparação visual excedeu heap Java. Corrigir alocação para O(largura), mantendo comparação integral e limiar; reexecutar CI sem mudar versões/gates. Avaliação visual pendente.
+
+
+**R129 (G27) — IN_PROGRESS:** R128 matriz Android verde, problemas visuais confirmados; refinamento de contorno único, origem medida e revelação integral autorizado. Aguardar CI e galeria. Não promover defaults.

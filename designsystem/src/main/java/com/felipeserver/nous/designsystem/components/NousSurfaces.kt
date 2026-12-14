@@ -22,6 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
@@ -97,6 +101,61 @@ internal val LocalNousMenuOriginStudy = staticCompositionLocalOf { false }
 /** R126 D3 Motion study; R125 remains available for direct comparison. */
 internal val LocalNousMenuMorphStudy = staticCompositionLocalOf { false }
 
+/** R129: keep the R126 mask study intact for direct comparison. */
+internal val LocalNousMenuPolishedStudy = staticCompositionLocalOf { false }
+
+internal fun nousMenuPolishedReady(body: Float, actions: Float): Boolean =
+    body >= .985f && actions >= .96f
+
+internal fun nousMenuPolishedBounds(size: Size, progress: Float, placement: NousMenuPlacement): Rect {
+    // Snap the last 1.5% of geometry to the exact final outline before revealing glyphs.
+    val t = (progress / .985f).coerceIn(0f, 1f)
+    val seedWidth = (if (placement.anchorWidth > 0) placement.anchorWidth.toFloat()
+        else size.width * .38f).coerceIn(0f, size.width)
+    val seedHeight = (if (placement.anchorHeight > 0) placement.anchorHeight.toFloat()
+        else size.height * .22f).coerceIn(0f, size.height)
+    val seedX = (placement.anchorCenterX - seedWidth / 2f).coerceIn(0f, size.width - seedWidth)
+    val seedY = if (placement.fromBottom) size.height - seedHeight else 0f
+    if (t == 1f) return Rect(0f, 0f, size.width, size.height)
+    val left = seedX * (1f - t)
+    val top = seedY * (1f - t)
+    return Rect(left, top, left + seedWidth + (size.width - seedWidth) * t,
+        top + seedHeight + (size.height - seedHeight) * t)
+}
+
+private fun nousMenuPolishedRadius(bounds: Rect, progress: Float, density: Density): Float =
+    with(density) { (NousGeneratedTokens.radiusMenu + 4.dp *
+        (1f - (progress / .985f).coerceIn(0f, 1f))).toPx() }
+        .coerceAtMost(minOf(bounds.width, bounds.height) / 2f)
+
+/** Paint one opaque rounded body and an inset stroke from identical geometry.
+ * The standard Surface border is deliberately bypassed during this study. */
+private fun Modifier.nousMenuPolishedFace(progress: State<Float>, origin: State<NousMenuPlacement>,
+    palette: NousPalette): Modifier = drawWithCache {
+    val body = Brush.verticalGradient(
+        0f to nousStudyTint(palette.surface, palette.ink, Color.White, .035f),
+        .48f to palette.surface,
+        1f to nousStudyTint(palette.surface, palette.ink, Color.Black, .025f))
+    val stroke = 1.dp.toPx()
+    onDrawBehind {
+        val placement = origin.value
+        if (placement.anchorWidth > 0 && placement.anchorHeight > 0) {
+            val bounds = nousMenuPolishedBounds(size, progress.value, placement)
+            val radius = nousMenuPolishedRadius(bounds, progress.value, this)
+            drawRoundRect(body, topLeft = bounds.topLeft, size = bounds.size,
+                cornerRadius = CornerRadius(radius, radius))
+            val inset = stroke / 2f
+            if (bounds.width > stroke && bounds.height > stroke) {
+                val innerRadius = (radius - inset).coerceAtLeast(0f)
+                drawRoundRect(palette.border,
+                    topLeft = bounds.topLeft + Offset(inset, inset),
+                    size = Size(bounds.width - stroke, bounds.height - stroke),
+                    cornerRadius = CornerRadius(innerRadius, innerRadius), style = Stroke(stroke))
+            }
+        }
+    }
+}
+
 /** D3 Motion Pro uses unit mass and absolute damping; Compose uses damping ratio. */
 internal fun nousMenuDampingRatio(stiffness: Float, damping: Float): Float =
     damping / (2f * sqrt(stiffness))
@@ -123,7 +182,8 @@ private class NousMenuMorphShape(private val progress: Float,
     }
 }
 
-internal data class NousMenuPlacement(val offset: IntOffset, val fromRight: Boolean, val fromBottom: Boolean)
+internal data class NousMenuPlacement(val offset: IntOffset, val fromRight: Boolean, val fromBottom: Boolean,
+    val anchorWidth: Int = 0, val anchorHeight: Int = 0, val anchorCenterX: Float = 0f)
 
 /** All quantities are in window pixels. Fit the logical edge first, then flip, then clamp. */
 internal fun nousMenuPlacement(anchor: IntRect, window: IntSize, popup: IntSize,
@@ -147,7 +207,8 @@ internal fun nousMenuPlacement(anchor: IntRect, window: IntSize, popup: IntSize,
     val y = preferred.coerceIn(minY, maxY)
     return NousMenuPlacement(IntOffset(x, y),
         (anchor.left + anchor.right) / 2 >= x + popup.width / 2,
-        (anchor.top + anchor.bottom) / 2 >= y + popup.height / 2)
+        (anchor.top + anchor.bottom) / 2 >= y + popup.height / 2,
+        anchor.width, anchor.height, (anchor.left + anchor.right) / 2f - x)
 }
 
 /** Reveal a vector-aligned rectangular extent without scaling or fading glyphs.
@@ -173,7 +234,8 @@ private fun Modifier.nousMenuReveal(progress: State<Float>, origin: State<NousMe
 private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit) {
     val reduced = LocalReduceMotion.current
-    val morph = LocalNousMenuMorphStudy.current
+    val polished = LocalNousMenuPolishedStudy.current
+    val morph = LocalNousMenuMorphStudy.current || polished
     val visibility = remember { MutableTransitionState(false) }
     visibility.targetState = expanded
     val transition = updateTransition(visibility, label = "NOUS anchored menu")
@@ -194,7 +256,7 @@ private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modi
     val p = NousColors.current
     val density = LocalDensity.current
     val margin = with(density) { 8.dp.roundToPx() }
-    val gap = with(density) { 4.dp.roundToPx() }
+    val gap = with(density) { (if (polished) 2.dp else 4.dp).roundToPx() }
     val origin = remember { mutableStateOf(NousMenuPlacement(IntOffset.Zero, false, false)) }
     val provider = remember(gap, margin) {
         object : PopupPositionProvider {
@@ -216,8 +278,9 @@ private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modi
             val widthLimit = minOf(320.dp, availableWidth)
             val at = body.value.coerceIn(0f, 1f)
             val edge = origin.value
-            val menuShape = if (morph && at < 1f) NousMenuMorphShape(at, edge.fromRight, edge.fromBottom)
-                else NousShapes.menu
+            val ready = !polished || nousMenuPolishedReady(body.value, actions.value)
+            val menuShape = if (morph && !polished && at < 1f)
+                NousMenuMorphShape(at, edge.fromRight, edge.fromBottom) else NousShapes.menu
             // The panel leads. Fade-preset spring controls one group, never row-by-row delays.
             // Keep opacity at 1 and reveal by clipping, so legible glyphs keep their contrast.
             val groupProgress = if (morph) remember(body, actions) {
@@ -228,31 +291,42 @@ private fun NousOriginMenu(expanded: Boolean, onDismissRequest: () -> Unit, modi
             Surface(
                 modifier.widthIn(min = minOf(176.dp, widthLimit), max = widthLimit)
                     .heightIn(max = availableHeight)
-                    .then(if (morph) Modifier else Modifier.nousMenuReveal(body, origin, .96f))
+                    .then(when {
+                        polished -> Modifier.nousMenuPolishedFace(body, origin, p)
+                        morph -> Modifier
+                        else -> Modifier.nousMenuReveal(body, origin, .96f)
+                    })
                     .onPreviewKeyEvent { event ->
                         if (!expanded) true
                         else if (event.key == Key.Escape) {
                             if (event.type == KeyEventType.KeyUp) onDismissRequest()
                             true
-                        } else false
-                    }.pointerInput(expanded) {
-                        if (!expanded) awaitPointerEventScope {
+                        } else !ready
+                    }.pointerInput(expanded, ready) {
+                        if (!expanded || !ready) awaitPointerEventScope {
                             while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
                         }
                     },
-                shape = menuShape, color = p.surface, contentColor = p.ink,
-                border = BorderStroke(1.dp, p.border), tonalElevation = 0.dp,
-                shadowElevation = 1.dp + (NousElevation.floating - 1.dp) * body.value.coerceIn(0f, 1f),
+                shape = menuShape, color = if (polished) Color.Transparent else p.surface, contentColor = p.ink,
+                border = if (polished) null else BorderStroke(1.dp, p.border), tonalElevation = 0.dp,
+                // Never cast the full panel shadow while the smaller body is visible.
+                shadowElevation = if (polished)
+                    NousElevation.floating * ((at - .985f) / .015f).coerceIn(0f, 1f)
+                else 1.dp + (NousElevation.floating - 1.dp) * at,
             ) {
                 Column(Modifier.width(IntrinsicSize.Max)
-                    .drawWithCache {
+                    .then(if (polished) {
+                        // Keep the measured action layout intact, but draw the whole group or none.
+                        // No half glyphs and no semantically exposed invisible actions.
+                        Modifier.drawWithContent { if (ready) drawContent() }
+                            .then(if (ready) Modifier else Modifier.semantics { hideFromAccessibility() })
+                    } else Modifier.drawWithCache {
                         val porcelain = Brush.verticalGradient(
                             0f to nousStudyTint(p.surface, p.ink, Color.White, .035f),
                             .48f to p.surface,
                             1f to nousStudyTint(p.surface, p.ink, Color.Black, .025f))
                         onDrawBehind { drawRect(porcelain) }
-                    }
-                    .nousMenuReveal(groupProgress, origin, if (morph) .08f else .84f)
+                    }.nousMenuReveal(groupProgress, origin, if (morph) .08f else .84f))
                     .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     content = content)
             }

@@ -189,3 +189,7 @@ R127 · Captura G27: sincronizar relógio lógico e apresentação real de janel
 
 
 R128 · A comparação de pixels G27 deve utilizar dois buffers de uma linha, sem redução de resolução. Preservar exatamente o recorte, comparação ARGB e limiar >200 pixels; não alocar arrays de tela inteira em emuladores com heap Java limitado.
+
+
+## R129 · G27 acabamento de continuidade
+Proprietário autorizou refino artístico da R128: borda da superfície inteira prematura, glifos parcialmente recortados e relação fraca com âncora. Candidato LocalNousMenuPolishedStudy separado: fundo de porcelana e contorno interno desenhados pelo mesmo RoundRect; não usar borda padrão Surface neste candidato, sombra de painel completo somente após geometria completa. Dimensões iniciais e centro horizontal vêm da âncora medida, gap candidato 2 dp, crescimento até dimensão final no mesmo popup. Mantém molas D3/Compose. Ações medidas durante toda transição, grupo inteiro revelado quando corpo >=98,5% e ações >=96%, sem fade de contraste ou recorte de glifo; ocultar de acessibilidade e bloquear entrada enquanto invisível, Escape permanece. Redução de movimento preservada. R128 e R125 continuam comparações. Teste geométrico e quatro provas adicionais, 18 novos PNGs por API. Revisar o grupo em movimento real antes de promover; não confundir presença de quadro intermediário com fluidez física.
