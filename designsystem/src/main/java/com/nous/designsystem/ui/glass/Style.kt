@@ -19,6 +19,8 @@ import com.kyant.backdrop.highlight.Highlight
  * The user's glass tuning. Each value multiplies a component's designed value (saturation and
  * brightness are absolute), so a sheet keeps its heavier frost relative to a button. 1 = the design.
  */
+enum class GlassContour { Directional, Ambient, Plain, None }
+
 @Immutable
 data class GlassStyle(
     val blur: Float = 1f,
@@ -31,6 +33,7 @@ data class GlassStyle(
     val tint: Float = 1f,
     val highlight: Float = 1f,
     val edgeStrength: Float = 1f,
+    val contour: GlassContour = GlassContour.Directional,
 ) {
     companion object {
         val Default = GlassStyle()
@@ -181,6 +184,7 @@ object GlassSettings {
             tint = p.getFloat("tint", d.tint),
             highlight = p.getFloat("highlight", d.highlight),
             edgeStrength = p.getFloat("edge_strength", d.edgeStrength),
+            contour = runCatching { GlassContour.valueOf(p.getString("contour", d.contour.name) ?: d.contour.name) }.getOrDefault(d.contour),
         )
         // this update turns the glass to Crystal once (the owner's choice); after that
         // the user's own choice stands
@@ -211,6 +215,7 @@ object GlassSettings {
             .putFloat("tint", s.tint)
             .putFloat("highlight", s.highlight)
             .putFloat("edge_strength", s.edgeStrength)
+            .putString("contour", s.contour.name)
             .apply()
     }
 
@@ -251,5 +256,13 @@ fun Color.glassTint(style: GlassStyle): Color {
 }
 
 /** The specular rim at the user's strength. */
-fun glassHighlight(style: GlassStyle, base: Highlight = Highlight.Default): Highlight? =
-    if (style.highlight <= 0f) null else base.copy(alpha = style.highlight.coerceIn(0f, 1f))
+fun glassHighlight(style: GlassStyle, base: Highlight? = null): Highlight? {
+    if (style.highlight <= 0f || style.contour == GlassContour.None) return null
+    val chosen = base ?: when (style.contour) {
+        GlassContour.Directional -> Highlight.Default
+        GlassContour.Ambient -> Highlight.Ambient
+        GlassContour.Plain -> Highlight.Plain
+        GlassContour.None -> return null
+    }
+    return chosen.copy(alpha = style.highlight.coerceIn(0f, 1f))
+}

@@ -1,5 +1,5 @@
 name: Artefact Experimental Package
-# Immutable experimental package v5: configurable resting selection optics and edge strength.
+# Immutable experimental package v6: selectable native contour profiles.
 on:
   push:
     branches: [experiment/artefact-foundation]

@@ -156,6 +156,7 @@ half4 main(float2 coord) {
 private const val LiquidSurfaceShader = """
 uniform float4 wash;
 uniform float rimAlpha;
+uniform float rimMode;
 uniform float3 rimColor;
 $LiquidSdf
 
@@ -166,7 +167,8 @@ half4 main(float2 p) {
     float2 g = gradLiquid(p);
     float2 light = normalize(float2(-0.55, -1.0));
     float facing = max(dot(g, light), 0.0) + 0.45 * max(dot(-g, light), 0.0);
-    float rim = (1.0 - smoothstep(0.0, 1.8, -sd)) * rimAlpha * (0.35 + 0.65 * facing);
+    float illumination = rimMode < 0.5 ? (0.35 + 0.65 * facing) : (rimMode < 1.5 ? (0.25 + 0.75 * max(dot(g, light), 0.0)) : 1.0);
+    float rim = (1.0 - smoothstep(0.0, 1.8, -sd)) * rimAlpha * illumination;
     float a = wash.a * cover;
     float r = rim * cover;
     half3 col = half3(wash.rgb) * a + half3(rimColor) * r;
@@ -443,14 +445,19 @@ internal fun LiquidMorphSurface(
                             else -> plain
                         }
                         surface.setFloatUniform("wash", wash.red, wash.green, wash.blue, wash.alpha)
-                        surface.setFloatUniform("rimAlpha", if (material != null) lerp(rimAlpha, material.highlight, w) else rimAlpha)
+                        surface.setFloatUniform("rimMode", when (style.contour) {
+                            GlassContour.Directional -> 0f
+                            GlassContour.Ambient -> 1f
+                            GlassContour.Plain, GlassContour.None -> 2f
+                        })
+                        surface.setFloatUniform("rimAlpha", if (style.contour == GlassContour.None) 0f else if (material != null) lerp(rimAlpha, material.highlight, w) else rimAlpha)
                         val rimColor = if (material != null) androidx.compose.ui.graphics.lerp(Color.White, material.edge.copy(alpha = 1f), w) else Color.White
                         surface.setFloatUniform("rimColor", rimColor.red, rimColor.green, rimColor.blue)
                         surface.shapeUniforms(g)
                         drawRect(ShaderBrush(surface))
                         // a dark hairline round the opened menu over a white page, where its rim light is lost
                         val edge = material?.edge ?: adaptiveEdge(lum)
-                        if (edge != Color.Unspecified && w > 0f) drawRoundRect(
+                        if (style.contour != GlassContour.None && edge != Color.Unspecified && w > 0f) drawRoundRect(
                             edge.copy(alpha = edge.alpha * w),
                             topLeft = androidx.compose.ui.geometry.Offset(g.menu.left - stage.left, g.menu.top - stage.top),
                             size = g.menu.size,

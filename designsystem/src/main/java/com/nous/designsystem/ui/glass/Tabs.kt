@@ -258,7 +258,7 @@ fun GlassTabs(
                         blur(selectedBlur.toPx() * style.blur)
                         lens(24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionHeight, 24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionAmount)
                     },
-                    highlight = { Highlight.Default.copy(alpha = drag.pressProgress * GlassSettings.style.highlight.coerceIn(0f, 1f)) },
+                    highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
                     // the chosen pill: near-solid white with a breath of the tab's candy
                     // (in the light theme a white pill vanished into the light bar: its candy shows more there,
                     // a pale pink or blue that still keeps the dark label at well over 4.5:1)
@@ -289,7 +289,7 @@ fun GlassTabs(
                         val style = GlassSettings.style
                         lens(10f.dp.toPx() * p * style.refractionHeight, 14f.dp.toPx() * p * style.refractionAmount, chromaticAberration = true)
                     },
-                    highlight = { Highlight.Default.copy(alpha = drag.pressProgress * GlassSettings.style.highlight.coerceIn(0f, 1f)) },
+                    highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
                     shadow = null,
                     innerShadow = {
                         val p = drag.pressProgress

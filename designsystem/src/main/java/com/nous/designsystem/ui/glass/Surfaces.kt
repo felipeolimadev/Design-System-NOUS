@@ -113,7 +113,7 @@ fun Modifier.glass(
         onDrawBackdrop = luminance.recorder,
         onDrawSurface = {
             drawRect(adaptiveWash(luminance.value, luminance.busy).glassTint(style))
-            drawGlassEdge(shape, adaptiveEdge(luminance.value), style.edgeStrength)
+            drawGlassEdge(shape, adaptiveEdge(luminance.value), if (style.contour == GlassContour.None) 0f else style.edgeStrength)
         },
     )
     // Adaptive luminance on: a still surface (a bar, a panel, a sheet) takes its frost and light

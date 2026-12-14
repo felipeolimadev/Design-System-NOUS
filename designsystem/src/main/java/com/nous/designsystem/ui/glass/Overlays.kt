@@ -146,7 +146,7 @@ fun GlassDialog(
                         alpha = appear.value.coerceIn(0f, 1f)
                     }
                     .clickable(remember { MutableInteractionSource() }, null) {}
-                    .then(if (material != null) Modifier.border(1.dp, material.edge, shape) else Modifier),
+                    .then(if (material != null && GlassSettings.style.contour != GlassContour.None) Modifier.border(1.dp, material.edge, shape) else Modifier),
                 shape = shape,
                 wash = material?.wash ?: c.frost,
                 blur = material?.blur ?: 16.dp,
@@ -272,7 +272,7 @@ fun GlassSheet(
                             }
                         },
                     )
-                    .then(if (material != null) Modifier.border(1.dp, material.edge, shape) else Modifier),
+                    .then(if (material != null && GlassSettings.style.contour != GlassContour.None) Modifier.border(1.dp, material.edge, shape) else Modifier),
                 shape = shape,
                 wash = material?.wash ?: c.frost,
                 blur = material?.blur ?: 16.dp,
@@ -393,7 +393,7 @@ fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.
                 this.shape = shape
                 clip = false
             }
-            .border(1.dp, material?.edge ?: if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape),
+            .then(if (GlassSettings.style.contour == GlassContour.None) Modifier else Modifier.border(1.dp, material?.edge ?: if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape)),
         shape = shape,
         wash = material?.wash ?: if (c.dark) MenuDarkWash else MenuLightWash,
         blur = material?.blur ?: 16.dp,
