@@ -14,4 +14,26 @@
     <string name="viewer_find_previous">السابق</string>
     <string name="viewer_find_next">التالي</string>
     <string name="viewer_colour">اللون</string>
+    <string name="common_done">تم</string>
+    <string name="common_share">مشاركة</string>
+    <string name="common_more_options">خيارات إضافية</string>
+    <string name="common_tool_more">المزيد</string>
+    
+    <string name="viewer_open_another">فتح ملف آخر</string>
+    <string name="pdf_tabs">ملفات PDF المفتوحة</string>
+    <string name="settings_theme">السمة</string>
+    <string name="settings_theme_system">تلقائي</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_custom">مخصص</string>
+    <string name="settings_app_appearance">مظهر التطبيق</string>
+    <string name="app_style_glass">الزجاج السائل</string>
+    <string name="app_style_clean">بسيط</string>
+    <string name="app_style_glass_detail">الافتراضي · أسطح شبه شفافة</string>
+    <string name="app_style_clean_detail">أسطح معتمة</string>
+    <string name="settings_wallpaper">الخلفية</string>
+    <string name="settings_wallpaper_liquid">سائل</string>
+    <string name="settings_wallpaper_aurora">شفق</string>
+    <string name="settings_wallpaper_custom">المعرض</string>
+    <string name="settings_wallpaper_failed">تعذّر استخدام تلك الصورة</string>
     </resources>

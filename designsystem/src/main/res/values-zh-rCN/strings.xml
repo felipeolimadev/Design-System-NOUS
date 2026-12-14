@@ -33,4 +33,26 @@
     <string name="viewer_colour">颜色</string>
 
     
+    <string name="common_done">完成</string>
+    <string name="common_share">分享</string>
+    <string name="common_more_options">更多选项</string>
+    <string name="common_tool_more">更多</string>
+    
+    <string name="viewer_open_another">打开其他文件</string>
+    <string name="pdf_tabs">已打开的 PDF</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_custom">自定义</string>
+    <string name="app_style_clean">简洁</string>
+    <string name="app_style_clean_detail">实色表面</string>
+    <string name="app_style_glass">液态玻璃</string>
+    <string name="app_style_glass_detail">默认 · 半透明表面</string>
+    <string name="settings_app_appearance">应用外观</string>
+    <string name="settings_wallpaper">壁纸</string>
+    <string name="settings_wallpaper_liquid">流动</string>
+    <string name="settings_wallpaper_aurora">极光</string>
+    <string name="settings_wallpaper_custom">相册</string>
+    <string name="settings_wallpaper_failed">这张图片无法设为壁纸</string>
     </resources>

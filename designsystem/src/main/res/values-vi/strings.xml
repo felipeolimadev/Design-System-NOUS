@@ -14,4 +14,25 @@
     <string name="viewer_find_previous">Trước</string>
     <string name="viewer_find_next">Tiếp theo</string>
     <string name="viewer_colour">Màu</string>
+    <string name="common_done">Xong</string>
+    <string name="common_share">Chia sẻ</string>
+    <string name="common_more_options">Tùy chọn khác</string>
+    <string name="common_tool_more">Thêm</string>
+    <string name="viewer_open_another">Mở tệp khác</string>
+    <string name="pdf_tabs">Các tệp PDF đang mở</string>
+    <string name="settings_theme">Chủ đề</string>
+    <string name="settings_theme_system">Tự động</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
+    <string name="settings_custom">Tùy chỉnh</string>
+    <string name="settings_app_appearance">Giao diện ứng dụng</string>
+    <string name="app_style_glass">Kính lỏng</string>
+    <string name="app_style_clean">Gọn gàng</string>
+    <string name="app_style_glass_detail">Mặc định · Bề mặt trong suốt</string>
+    <string name="app_style_clean_detail">Bề mặt đặc</string>
+    <string name="settings_wallpaper">Hình nền</string>
+    <string name="settings_wallpaper_liquid">Chất lỏng</string>
+    <string name="settings_wallpaper_aurora">Cực quang</string>
+    <string name="settings_wallpaper_custom">Thư viện ảnh</string>
+    <string name="settings_wallpaper_failed">Không dùng được ảnh đó</string>
     </resources>

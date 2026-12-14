@@ -423,3 +423,236 @@ fun ColorDot(color: Color, selected: Boolean, onClick: () -> Unit) {
         Box(Modifier.size(26.dp).clip(CircleShape).background(color).border(2.dp, Color.White.copy(alpha = 0.85f), CircleShape))
     }
 }
+
+@Composable
+fun GlassTopBar(
+    title: String,
+    subtitle: String?,
+    toolTitle: String?,
+    toolActive: Boolean,
+    doneIsCheck: Boolean,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onBack: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onTitle: (Rect) -> Unit,
+    onSearch: (() -> Unit)?,
+    onShare: () -> Unit,
+    onMore: (Rect) -> Unit,
+    contentAlpha: Float = 1f,
+    /**
+     * The title pill, Undo and Share while More is its menu: they step aside (0) so the menu doesn't
+     * cut them off. More itself never follows this: it is the menu's glass, and when the menu folds
+     * back the real button must be there at once (fading in from nothing, it blinked).
+     */
+    besideMenu: Float = 1f,
+    undoLabel: String? = null,
+    redoLabel: String? = null,
+    /** More has become its menu ([com.nous.designsystem.ui.glass.MorphButtonSurface]): the circle is that glass now. */
+    moreHidden: Boolean = false,
+    /**
+     * Preferences ▸ Reading (#29): Share's place holds Open (another file, [onOpen]) instead, and
+     * holding it shares. Null: Share, as the bar comes.
+     */
+    onOpen: (() -> Unit)? = null,
+    tabCount: Int,
+    onTabs: (() -> Unit)?,
+    searchLabel: String = stringResource(R.string.viewer_find_in_document),
+    openLabel: String = stringResource(R.string.viewer_open_another),
+    shareLabel: String = stringResource(R.string.common_share),
+) {
+    Row(
+        Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (toolActive && doneIsCheck) {
+            GlassCircle(onClick = onBack, tint = Candy.Sky, label = stringResource(R.string.common_done)) { GlassIcon(LucideIcons.Check, null, Modifier.size(18.dp)) }
+        } else {
+            com.nous.designsystem.ui.glass.GlassBackButton(onBack)
+        }
+        var titleAnchor by remember { mutableStateOf(Rect.Zero) }
+        GlassPill(
+            onClick = { if (minOf(contentAlpha, besideMenu) > 0.5f) onTitle(titleAnchor) },
+            modifier = Modifier.weight(1f).onGloballyPositioned { titleAnchor = it.boundsInWindow() }
+                .graphicsLayer { alpha = minOf(contentAlpha, besideMenu).coerceIn(0f, 1f) },
+            height = 48.dp,
+            horizontalPadding = 16.dp,
+        ) {
+            val ink = LocalGlassInk.current
+            if (toolTitle != null) Box(Modifier.size(9.dp).clip(CircleShape).background(Candy.Sky))
+            Column(Modifier.weight(1f)) {
+                Text(toolTitle ?: title, style = ClearType.Title.copy(fontSize = 15.5.sp, lineHeight = 19.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null && toolTitle == null) Text(subtitle, style = ClearType.Caption, color = ink.copy(alpha = 0.72f), maxLines = 1)
+            }
+            if (onSearch != null && !toolActive) {
+                BarGlyphButton(onSearch, searchLabel, size = MinTouch, enabled = minOf(contentAlpha, besideMenu) > 0.5f) {
+                    Icon(LucideIcons.Search, null, tint = ink, modifier = Modifier.size(19.dp))
+                }
+            }
+        }
+        if (toolActive) {
+            if (canUndo || canRedo) {
+                if (canUndo) GlassCircle(onClick = onUndo, label = stringResource(R.string.common_undo)) {
+                    GlassIcon(LucideIcons.Undo2, null, Modifier.size(20.dp))
+                }
+                if (canRedo) GlassCircle(onClick = onRedo, label = stringResource(R.string.common_redo)) {
+                    GlassIcon(LucideIcons.Redo2, null, Modifier.size(20.dp))
+                }
+            }
+        } else {
+            if (canUndo) UndoMenuButton(
+                canUndo, canRedo, onUndo, onRedo, undoLabel, redoLabel,
+                modifier = Modifier.graphicsLayer { alpha = minOf(contentAlpha, besideMenu).coerceIn(0f, 1f) },
+                enabled = minOf(contentAlpha, besideMenu) > 0.5f,
+            )
+            val ready = { minOf(contentAlpha, besideMenu) > 0.5f }
+            GlassCircle(
+                onClick = { if (ready()) (onOpen ?: onShare)() },
+                modifier = Modifier.graphicsLayer { alpha = minOf(contentAlpha, besideMenu).coerceIn(0f, 1f) },
+                onLongClick = if (onOpen != null) ({ if (ready()) onShare() }) else null,
+                label = if (onOpen != null) openLabel else shareLabel,
+            ) {
+                GlassIcon(if (onOpen != null) LucideIcons.FolderOpen else LucideIcons.Share2, null, Modifier.size(19.dp))
+            }
+            var moreAnchor by remember { mutableStateOf(Rect.Zero) }
+            GlassCircle(
+                onClick = { if (contentAlpha > 0.5f) onMore(moreAnchor) },
+                label = stringResource(R.string.common_more_options),
+                modifier = Modifier.onGloballyPositioned { moreAnchor = it.boundsInWindow() }
+                    .graphicsLayer { alpha = if (moreHidden) 0f else contentAlpha.coerceIn(0f, 1f) },
+            ) {
+                GlassIcon(LucideIcons.Ellipsis, null, Modifier.size(21.dp))
+            }
+            if (onTabs != null) GlassCircle(
+                onClick = { if (ready()) onTabs() },
+                label = stringResource(R.string.pdf_tabs),
+                modifier = Modifier.graphicsLayer { alpha = minOf(contentAlpha, besideMenu) },
+            ) {
+                val ink = LocalGlassInk.current
+                Box(contentAlignment = Alignment.Center,
+                    modifier = Modifier.border(1.5.dp, ink, RoundedRectangle(5.dp))
+                        .padding(horizontal = 4.dp).height(20.dp).widthIn(min = 14.dp)) {
+                    Text(java.text.NumberFormat.getIntegerInstance().format(tabCount), style = ClearType.Caption, color = ink)
+                }
+            }
+        }
+    }
+}
+
+
+/** Caller-owned action; no document or viewer dependencies. */
+data class ToolbarAction(
+    val id: String,
+    val label: String,
+    val icon: ImageVector,
+    val title: String = label,
+    val section: String? = null,
+    val subTools: Boolean = false,
+)
+
+internal fun dockSlots(widthDp: Int): Int = when {
+    widthDp >= 768 -> 8
+    widthDp >= 460 -> 6
+    else -> 5
+}
+
+/**
+ * The floating dock, in the manner of the tools' own bars (Edit, Comment, Fill & Sign): the tools
+ * the reader keeps there as glyphs on one glass capsule, the one just tapped on a blue disc for a
+ * moment, and More as a blue glass circle beside it (where those bars keep Done). One capsule
+ * is one piece of glass to draw, where a row of glass circles was one each.
+ */
+@Composable
+fun QuickToolbar(
+    tools: List<ToolbarAction>,
+    onTool: (ToolbarAction) -> Unit,
+    /** Name each tool under its glyph (Settings ▸ Toolbar labels). */
+    labels: Boolean = true,
+    /** Everything the dock has no room for, in the fixed order its groups go in. */
+    more: List<ToolbarAction> = emptyList(),
+) {
+    val width = LocalConfiguration.current.screenWidthDp
+    // Leave room for a readable label and keep the remaining actions in More.
+    val slots = if (clear.clean) ((width - 24) / 76 - 1).coerceIn(1, 8) else dockSlots(width)
+    val shown = tools.take(slots)
+    // The four-dot control is an anchored action menu, not another bottom sheet. It holds what
+    // the dock has no room for, already worked out by the one layout both menus share.
+    val overflow = remember(tools, more, slots) { (tools.drop(slots) + more).distinctBy { it.id } }
+    var menuAt by remember { mutableStateOf<Rect?>(null) }
+    var moreRect by remember { mutableStateOf(Rect.Zero) }
+    val turn by androidx.compose.animation.core.animateFloatAsState(if (menuAt != null) 45f else 0f, GlassMotion.morph(), label = "more")
+    // the tool just tapped, lit for a moment
+    var lit by remember { mutableStateOf<ToolbarAction?>(null) }
+    LaunchedEffect(lit) {
+        if (lit != null) {
+            kotlinx.coroutines.delay(420)
+            lit = null
+        }
+    }
+    if (clear.clean) {
+        Row(
+            Modifier.fillMaxWidth().screenColumn().height(BottomBarHeight).padding(horizontal = 12.dp, vertical = 4.dp)
+                .cleanFloatingSurface(RoundedRectangle(16.dp)).padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (tool in shown) {
+                LabeledDockItem(tool.icon, tool.label, Modifier.weight(1f), lit?.id == tool.id, labels) {
+                    lit = tool
+                    onTool(tool)
+                }
+            }
+            if (overflow.isNotEmpty()) {
+                LabeledDockItem(
+                    LucideIcons.LayoutGrid, stringResource(R.string.common_tool_more),
+                    Modifier.weight(1f).onGloballyPositioned { moreRect = it.boundsInWindow() }, menuAt != null, labels,
+                ) { menuAt = moreRect }
+            }
+        }
+    } else Row(
+        // a phone's dock in the middle of a larger screen (#157), its tools not spread across it
+        Modifier.fillMaxWidth().screenColumn().height(BottomBarHeight).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        val ink = rememberGlassInk(clear.ink)
+        Row(
+            Modifier.weight(1f).fillMaxHeight().then(ink.modifier).glassBar(edge = ink.edge, lift = ink.lift).padding(horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalGlassInk provides ink.color) {
+                for (t in shown) DockItem(t.icon, t.label, lit?.id == t.id, labels) {
+                    lit = t
+                    onTool(t)
+                }
+            }
+        }
+        // Office documents have their own concise toolbar. PDFs use the menu for the remaining
+        // tools rather than opening the old grid sheet.
+        if (overflow.isNotEmpty()) GlassCircle(
+            onClick = { menuAt = moreRect },
+            size = 48.dp,
+            tint = Candy.Sky,
+            // solid, not blended over the page: a washed-out blue lost its white glyph on white (#158)
+            solid = true,
+            label = stringResource(R.string.common_tool_more),
+            modifier = Modifier.onGloballyPositioned { moreRect = it.boundsInWindow() },
+        ) {
+            GlassIcon(LucideIcons.LayoutGrid, null, Modifier.size(22.dp).androidxRotate(turn))
+        }
+    }
+    menuAt?.let { anchor ->
+        // the fixed group order, then the order the tools were declared in; never the user's own
+        val rows = overflow
+        GlassMenu(anchor, { menuAt = null }, rows.map { tool ->
+            GlassMenuItem(
+                tool.title, tool.icon,
+                section = tool.section,
+                trail = if (tool.subTools) MenuTrail.Chevron else MenuTrail.None,
+            ) { onTool(tool) }
+        })
+    }
+}
+

@@ -27,4 +27,26 @@
     <string name="viewer_colour">Couleur</string>
 
     
+    <string name="common_done">Terminé</string>
+    <string name="common_share">Partager</string>
+    <string name="common_more_options">Plus d\'options</string>
+    <string name="common_tool_more">Plus</string>
+    
+    <string name="viewer_open_another">Ouvrir un autre fichier</string>
+    <string name="pdf_tabs">PDF ouverts</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Auto</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_custom">Personnalisé</string>
+    <string name="settings_app_appearance">Apparence de l’application</string>
+    <string name="app_style_glass">Verre liquide</string>
+    <string name="app_style_clean">Épuré</string>
+    <string name="app_style_glass_detail">Par défaut · Surfaces translucides</string>
+    <string name="app_style_clean_detail">Surfaces opaques</string>
+    <string name="settings_wallpaper">Fond d\'écran</string>
+    <string name="settings_wallpaper_liquid">Liquide</string>
+    <string name="settings_wallpaper_aurora">Aurore</string>
+    <string name="settings_wallpaper_custom">Galerie</string>
+    <string name="settings_wallpaper_failed">Impossible d\'utiliser cette image</string>
     </resources>

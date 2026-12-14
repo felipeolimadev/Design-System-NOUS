@@ -35,3 +35,4 @@
 - [artefact-foundation-002] [experiment/artefact-foundation] **Novidades:** Extração adicional de barras, ferramentas secundárias, busca, cards empilhados, ondas de áudio e glifos reutilizáveis, mantendo os efeitos originais.
 - [artefact-foundation-003] [experiment/artefact-foundation] **Correções:** Validação CI usa SDK Manager pré-instalado, evitando falha da ação setup-android ao buscar o pacote legado tools.
 - [artefact-foundation-004] [experiment/artefact-foundation] **Correções:** Restauração da configuração de SDK usada pelo NOUS, com instalação apenas de platform-tools e fallback para API 37.0.
+- [artefact-foundation-005] [experiment/artefact-foundation] **Novidades:** Extração do dock animado, barras completas, cards de notas/listas/voz, seletores de aparência, cabeçalhos, estados vazios e controles de edição; catálogo ampliado em quatro abas. Licenças incluídas também nos assets da biblioteca.

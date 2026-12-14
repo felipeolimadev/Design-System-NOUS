@@ -352,3 +352,193 @@ fun tickPath(size: Size): Path = Path().apply {
     lineTo(size.width * 0.78f, size.height * 0.3f)
 }
 
+
+data class ChecklistItem(val id: String, val text: String, val done: Boolean)
+data class ChecklistCardData(val title: String, val items: List<ChecklistItem>)
+@Composable
+fun ListCard(
+    note: ChecklistCardData,
+    onOpen: () -> Unit,
+    onLong: () -> Unit,
+    onToggle: (ChecklistItem) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Where each item's pill lands (the home screen widget lays its tap targets over them). */
+    onItemPlaced: ((ChecklistItem, androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+    /** How many items show (the desk shows four; a small widget fewer). */
+    maxItems: Int = 4,
+    emptyLabel: String,
+    moreLabel: (Int) -> String,
+) {
+    val tone = clear.tone(Tone.Sage)
+    val shown = note.items.filter { it.text.isNotBlank() }.take(maxItems)
+    val more = note.items.count { it.text.isNotBlank() } - shown.size
+    // the card's paint is its own layer so the glass pills on it refract the card, not the wallpaper
+    GlassHost(
+        modifier.pressable(onOpen, onLong, pressedScale = 0.96f),
+        paint = { Box(Modifier.fillMaxSize().cardPaint(tone, Offset(0.15f, 0.0f))) },
+        opaque = true,
+    ) {
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 14.dp)) {
+            WordFitText(
+                note.title,
+                (if (clear.clean) ClearType.Title else ClearType.DotTitle).copy(color = tone.ink.copy(alpha = 0.92f), textAlign = TextAlign.Center),
+                maxLines = 3,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+            )
+            Spacer(Modifier.height(18.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                shown.forEach { item ->
+                    val placed = if (onItemPlaced != null) Modifier.onGloballyPositioned { onItemPlaced(item, it.boundsInRoot()) } else Modifier
+                    CheckPill(item, tone, placed) { onToggle(item) }
+                }
+            }
+            if (more > 0) {
+                Spacer(Modifier.height(8.dp))
+                Text(moreLabel(more), style = ClearType.Caption, color = tone.ink.copy(alpha = 0.6f), modifier = Modifier.padding(start = 10.dp))
+            }
+            if (shown.isEmpty()) {
+                Text(emptyLabel, style = ClearType.Label, color = tone.ink.copy(alpha = 0.6f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Composable
+fun CheckPill(item: ChecklistItem, tone: CardTone, modifier: Modifier = Modifier, onToggle: () -> Unit) {
+    val haptics = com.nous.designsystem.ui.glass.LocalHaptics.current
+    val dark = clear.dark
+    val done = item.done
+    // ticked: a deeper wash over the glass (the tone's ink on light cards, shade on dark ones)
+    val doneWash = if (dark) Color.Black.copy(alpha = 0.34f) else tone.ink.copy(alpha = 0.58f)
+    val wash by animateColorAsState(if (done) doneWash else Color.Transparent, com.nous.designsystem.ui.glass.Fluid.quick(), label = "pill")
+    val ink by animateColorAsState(if (done) Color.White else tone.ink, com.nous.designsystem.ui.glass.Fluid.quick(), label = "pillInk")
+    val tick by animateFloatAsState(if (done) 1f else 0f, com.nous.designsystem.ui.glass.Fluid.quick(), label = "tick")
+    GlassChip(
+        onClick = { haptics?.play(if (done) com.nous.designsystem.ui.glass.Feel.ToggleOff else com.nous.designsystem.ui.glass.Feel.ToggleOn); onToggle() },
+        modifier = Modifier.fillMaxWidth().then(modifier),
+        height = 40.dp,
+        fill = { wash },
+        contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
+        horizontalArrangement = Arrangement.Start,
+        tap = null,
+        ink = ink,
+    ) {
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(24.dp).border(1.6.dp, ink.copy(alpha = 0.75f * (1f - tick)), CircleShape))
+            Box(
+                Modifier.size(24.dp).graphicsLayer { scaleX = tick; scaleY = tick }.clip(CircleShape).background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) { Icon(LucideIcons.Check, null, tint = if (dark) tone.bottom else tone.ink, modifier = Modifier.size(14.dp)) }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(item.text, style = ClearType.Body.copy(fontSize = 14.5.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+fun NoteCard(
+    title: String,
+    body: String,
+    date: String,
+    image: (@Composable () -> Unit)? = null,
+    onOpen: () -> Unit,
+    onLong: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Laid out at a fixed size (a home screen widget): the body takes only the lines that fit above the date. */
+    fitHeight: Boolean = false,
+) {
+    val tone = clear.tone(Tone.Paper)
+    // at night, over a picture of the user's own, the card is smoked glass: its pale title blue sits on
+    // a dark face, not on pale glass; on the app's own wallpapers the card is as it was
+    val smoked = clear.dark && com.nous.designsystem.ui.glass.GlassSettings.wallpaper == com.nous.designsystem.ui.glass.Wallpaper.Custom
+    val tint = if (smoked) Color(0xFF0B0F1A).copy(alpha = 0.34f) else Color.Transparent
+    Column(
+        modifier.heightIn(min = 156.dp).pressable(onOpen, onLong, pressedScale = 0.96f).cardPaint(tone, Offset(0.1f, 0.0f), tint).padding(18.dp),
+    ) {
+        WordFitText(title, (if (clear.clean) ClearType.Title else ClearType.CardTitle).copy(color = tone.accent), maxLines = 4)
+        if (body.isNotBlank() && title.length < 40) {
+            Spacer(Modifier.height(8.dp))
+            Text(body, style = ClearType.Label, color = tone.ink.copy(alpha = 0.82f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = if (fitHeight) Modifier.weight(1f, fill = false) else Modifier)
+        }
+        image?.let { drawImage ->
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedRectangle(16.dp))) { drawImage() }
+        }
+        Spacer(Modifier.height(12.dp).weight(1f, fill = false))
+        Text(date, style = ClearType.Caption.copy(fontSize = 12.sp), color = tone.ink.copy(alpha = 0.75f), modifier = Modifier.align(Alignment.End))
+    }
+}
+
+@Composable
+fun VoiceCard(title: String, durationLabel: String?, levels: List<Float>, playing: Boolean, progress: () -> Float, onPlay: () -> Unit, onLong: () -> Unit, modifier: Modifier = Modifier) {
+    val tone = if (clear.clean) clear.tone(Tone.Paper) else VoiceTone
+    Box(
+        modifier.height(92.dp).pressable(onPlay, onLong, pressedScale = 0.96f).voicePaint(tone),
+    ) {
+        Row(
+            Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 14.dp, top = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayMark(playing, Modifier.size(13.dp), tone.ink)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                title, style = ClearType.Label.copy(fontSize = 12.sp, lineHeight = 14.sp), color = tone.ink.copy(alpha = 0.95f),
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            )
+            if (durationLabel != null) {
+                Text(durationLabel, style = ClearType.Caption.copy(fontFeatureSettings = "tnum"), color = tone.ink.copy(alpha = 0.78f))
+            }
+        }
+        val bars = remember(levels) { voiceBars(levels) }
+        val p = { if (playing) progress() else -1f }
+        // the mock's waveform: under half the card's width, centred a little below the middle
+        Box(Modifier.align(Alignment.Center).padding(top = 14.dp).fillMaxWidth(0.46f).height(46.dp)) {
+            // the glow: the same bars, blurred, behind the crisp ones (a still layer: it's cached)
+            if (!clear.clean) Waveform(bars, p, Modifier.matchParentSize().blur(9.dp, BlurredEdgeTreatment.Unbounded).graphicsLayer { alpha = 0.9f })
+            Waveform(bars, p, Modifier.matchParentSize(), color = tone.accent)
+        }
+    }
+}
+
+/** The voice card's own periwinkle (the mock's: bluer on the left, lighter to the right). */
+private val VoiceTone = CardTone(Color(0xFFA3AAF0), Color(0xFFC2C5F7), Color.White, Color.White)
+
+@Composable
+private fun Modifier.voicePaint(tone: CardTone): Modifier {
+    if (clear.clean) return clip(CardShape).background(clear.solidPanel)
+    val dark = clear.dark
+    return clip(CardShape)
+        .drawBehind {
+            // at night the periwinkle becomes a vivid violet: darkening it only muddied it
+            val top = if (dark) Color(0xFF6258E6) else tone.top
+            val bottom = if (dark) Color(0xFF8B74F2) else tone.bottom
+            drawRect(Brush.linearGradient(listOf(top, bottom), Offset.Zero, Offset(size.width, size.height * 0.6f)))
+            drawCircle(
+                Brush.radialGradient(listOf(Color.White.copy(alpha = if (dark) 0.08f else 0.22f), Color.Transparent), Offset(size.width * 0.5f, size.height * 0.62f), size.minDimension * 0.9f),
+                radius = size.minDimension * 0.9f, center = Offset(size.width * 0.5f, size.height * 0.62f),
+            )
+        }
+        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.18f else 0.55f), Color.White.copy(alpha = 0.06f))), CardShape)
+}
+
+/** A rounded play triangle (or two pause bars), in white. */
+@Composable
+private fun PlayMark(playing: Boolean, modifier: Modifier, color: Color) {
+    Canvas(modifier) {
+        if (playing) {
+            val w = size.width * 0.3f
+            drawRoundRect(color, Offset(size.width * 0.1f, 0f), Size(w, size.height), CornerRadius(w / 2f))
+            drawRoundRect(color, Offset(size.width * 0.6f, 0f), Size(w, size.height), CornerRadius(w / 2f))
+        } else {
+            val path = Path().apply {
+                moveTo(size.width * 0.12f, size.height * 0.05f)
+                lineTo(size.width * 0.95f, size.height * 0.5f)
+                lineTo(size.width * 0.12f, size.height * 0.95f)
+                close()
+            }
+            drawPath(path, color)
+            drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = size.width * 0.16f, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+    }
+}
+

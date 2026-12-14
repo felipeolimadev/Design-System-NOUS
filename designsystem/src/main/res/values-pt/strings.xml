@@ -14,4 +14,26 @@
     <string name="viewer_find_previous">Anterior</string>
     <string name="viewer_find_next">Seguinte</string>
     <string name="viewer_colour">Cor</string>
+    <string name="common_done">Concluído</string>
+    <string name="common_share">Partilhar</string>
+    <string name="common_more_options">Mais opções</string>
+    <string name="common_tool_more">Mais</string>
+    
+    <string name="viewer_open_another">Abrir outro ficheiro</string>
+    <string name="pdf_tabs">PDFs abertos</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Auto</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_custom">Personalizado</string>
+    <string name="settings_app_appearance">Aspeto da aplicação</string>
+    <string name="app_style_glass">Vidro líquido</string>
+    <string name="app_style_clean">Simples</string>
+    <string name="app_style_glass_detail">Predefinido · Superfícies translúcidas</string>
+    <string name="app_style_clean_detail">Superfícies opacas</string>
+    <string name="settings_wallpaper">Imagem de fundo</string>
+    <string name="settings_wallpaper_liquid">Líquido</string>
+    <string name="settings_wallpaper_aurora">Aurora</string>
+    <string name="settings_wallpaper_custom">Galeria</string>
+    <string name="settings_wallpaper_failed">Não foi possível usar essa imagem</string>
     </resources>

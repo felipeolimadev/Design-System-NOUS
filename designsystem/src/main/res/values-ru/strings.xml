@@ -14,4 +14,26 @@
     <string name="viewer_find_previous">Назад</string>
     <string name="viewer_find_next">Далее</string>
     <string name="viewer_colour">Цвет</string>
+    <string name="common_done">Готово</string>
+    <string name="common_share">Поделиться</string>
+    <string name="common_more_options">Ещё</string>
+    <string name="common_tool_more">Ещё</string>
+    
+    <string name="viewer_open_another">Открыть другой файл</string>
+    <string name="pdf_tabs">Открытые PDF</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Авто</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_custom">Своё</string>
+    <string name="settings_app_appearance">Оформление приложения</string>
+    <string name="app_style_glass">Жидкое стекло</string>
+    <string name="app_style_clean">Простой</string>
+    <string name="app_style_glass_detail">По умолчанию · Полупрозрачные панели</string>
+    <string name="app_style_clean_detail">Непрозрачные панели</string>
+    <string name="settings_wallpaper">Обои</string>
+    <string name="settings_wallpaper_liquid">Жидкость</string>
+    <string name="settings_wallpaper_aurora">Аврора</string>
+    <string name="settings_wallpaper_custom">Галерея</string>
+    <string name="settings_wallpaper_failed">Не удалось использовать это изображение</string>
     </resources>

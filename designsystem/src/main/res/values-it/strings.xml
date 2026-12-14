@@ -33,4 +33,26 @@
 
     
 
+    <string name="common_done">Fine</string>
+    <string name="common_share">Condividi</string>
+    <string name="common_more_options">Altre opzioni</string>
+    <string name="common_tool_more">Altro</string>
+    
+    <string name="viewer_open_another">Apri un altro file</string>
+    <string name="pdf_tabs">PDF aperti</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Auto</string>
+    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_custom">Personalizzato</string>
+    <string name="settings_app_appearance">Aspetto dell’app</string>
+    <string name="app_style_glass">Vetro liquido</string>
+    <string name="app_style_clean">Essenziale</string>
+    <string name="app_style_glass_detail">Predefinito · Superfici traslucide</string>
+    <string name="app_style_clean_detail">Superfici opache</string>
+    <string name="settings_wallpaper">Sfondo</string>
+    <string name="settings_wallpaper_liquid">Liquido</string>
+    <string name="settings_wallpaper_aurora">Aurora</string>
+    <string name="settings_wallpaper_custom">Galleria</string>
+    <string name="settings_wallpaper_failed">Impossibile usare quell\'immagine</string>
     </resources>

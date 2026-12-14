@@ -33,4 +33,26 @@
     <string name="viewer_colour">Farbe</string>
 
     
+    <string name="common_done">Fertig</string>
+    <string name="common_share">Teilen</string>
+    <string name="common_more_options">Weitere Optionen</string>
+    <string name="common_tool_more">Mehr</string>
+    
+    <string name="viewer_open_another">Andere Datei öffnen</string>
+    <string name="pdf_tabs">Geöffnete PDFs</string>
+    <string name="settings_theme">Design</string>
+    <string name="settings_theme_system">Auto</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_custom">Eigene</string>
+    <string name="settings_app_appearance">App-Darstellung</string>
+    <string name="app_style_glass">Flüssiges Glas</string>
+    <string name="app_style_clean">Schlicht</string>
+    <string name="app_style_glass_detail">Standard · Durchscheinende Flächen</string>
+    <string name="app_style_clean_detail">Deckende Flächen</string>
+    <string name="settings_wallpaper">Hintergrund</string>
+    <string name="settings_wallpaper_liquid">Flüssig</string>
+    <string name="settings_wallpaper_aurora">Aurora</string>
+    <string name="settings_wallpaper_custom">Galerie</string>
+    <string name="settings_wallpaper_failed">Dieses Bild konnte nicht verwendet werden</string>
     </resources>

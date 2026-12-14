@@ -3,6 +3,7 @@ package com.nous.catalog
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -10,10 +11,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.*
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
+import com.nous.designsystem.ui.home.*
+import com.nous.designsystem.ui.desk.*
+import com.nous.designsystem.ui.viewer.*
+import com.nous.designsystem.ui.editor.*
+import com.nous.designsystem.ui.mascot.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,38 +32,118 @@ class MainActivity : ComponentActivity() {
 }
 @Composable
 private fun Catalog() {
-    var dark by remember { mutableStateOf(false) }
+    var theme by remember { mutableStateOf(ThemeChoice.System) }
+    var clean by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf(true) }
     var value by remember { mutableFloatStateOf(.5f) }
     var selected by remember { mutableIntStateOf(0) }
+    var page by remember { mutableIntStateOf(0) }
     var sheet by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf(false) }
-    NousTheme(if (dark) ThemeChoice.Dark else ThemeChoice.Light) {
+    var toast by remember { mutableStateOf<String?>(null) }
+    var text by remember { mutableStateOf("") }
+    var menu by remember { mutableStateOf<Rect?>(null) }
+    var angle by remember { mutableFloatStateOf(0f) }
+    var playing by remember { mutableStateOf(false) }
+    var search by remember { mutableStateOf(false) }
+    var items by remember { mutableStateOf(listOf(ChecklistItem("one", "Explore glass", false), ChecklistItem("two", "Try the motion", true))) }
+    val context = LocalContext.current
+    val actions = remember { listOf(
+        ToolbarAction("edit", "Edit", LucideIcons.SquarePen),
+        ToolbarAction("search", "Find", LucideIcons.Search),
+        ToolbarAction("share", "Share", LucideIcons.Share2),
+        ToolbarAction("folder", "Folder", LucideIcons.FolderOpen),
+        ToolbarAction("more", "More", LucideIcons.Ellipsis),
+        ToolbarAction("check", "Check", LucideIcons.Check)
+    ) }
+    NousTheme(theme, cleanAppearance = clean) {
         GlassStage(
             wallpaper = { Aurora(AuroraMoods.Desk, Modifier.fillMaxSize()) },
             screens = {
-                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("NOUS", style = ClearType.Display, color = clear.ink)
-                    Text("Artefact foundation", style = ClearType.Body, color = clear.ink)
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        GlassPill(onClick = { dark = !dark }) { Text("Theme", color = LocalGlassInk.current) }
-                        MorphButton(items = listOf(GlassMenuItem("Dialog") { dialog = true }, GlassMenuItem("Sheet") { sheet = true }), label = "More") { Text("···", color = LocalGlassInk.current) }
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 116.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    ScreenHeader("Design system", "NOUS", onWallpaper = true) {
+                        MorphButton(items = listOf(GlassMenuItem("Dialog") { dialog = true }, GlassMenuItem("Sheet") { sheet = true }), label = "More") { GlassIcon(LucideIcons.Ellipsis, null) }
                     }
-                    GlassPanel {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            GlassToggle(checked, { checked = it })
-                            GlassSlider(value, { value = it })
-                            GlassTabs(listOf(GlassTab("One", accent = Candy.Sky), GlassTab("Two", accent = Candy.Mint), GlassTab("Three", accent = Candy.Grape)), selected, { selected = it })
-                            GlassTextAction("Open sheet", { sheet = true }, primary = true)
-                            GlassTextAction("Open dialog", { dialog = true })
-                            GlassLoader()
+                    GlassTabs(listOf(GlassTab("Controls", accent = Candy.Sky), GlassTab("Cards", accent = Candy.Mint), GlassTab("Bars", accent = Candy.Grape), GlassTab("Style", accent = Candy.Tomato)), page, { page = it }, modifier = Modifier.padding(horizontal = 16.dp))
+                    when (page) {
+                        0 -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            GlassCard {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    Text("Buttons", color = clear.ink, style = ClearType.Title)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        GlassPill(onClick = { toast = "Pill" }) { Text("Neutral", color = LocalGlassInk.current) }
+                                        GlassPill(onClick = { toast = "Candy" }, tint = Candy.Sky) { Text("Candy", color = Color.White) }
+                                        GlassCircle(onClick = { toast = "Circle" }, label = "Circle") { GlassIcon(LucideIcons.Check, null) }
+                                    }
+                                    GlassChip(onClick = { checked = !checked }) { Text("Filter", color = LocalGlassInk.current) }
+                                    GlassRow("Toggle", {}, trailing = { GlassToggle(checked, { checked = it }) })
+                                    GlassSlider(value, { value = it })
+                                    GlassTextField(text, { text = it }, "Type something")
+                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        GlassRadio(checked, { checked = !checked })
+                                        GlassTick(checked)
+                                        GlassLoader(size = 40.dp)
+                                    }
+                                    GlassTextAction("Open sheet", { sheet = true }, primary = true)
+                                    GlassTextAction("Open dialog", { dialog = true })
+                                    GlassTextAction("Toast", { toast = "Glass notification" })
+                                }
+                            }
+                            GlassListPanel { GlassRow("List row", { toast = "Row" }, icon = LucideIcons.Check, value = "Value") }
+                            GlassPanel {
+                                Column(Modifier.padding(16.dp)) {
+                                    Text("Editor controls", color = clear.ink)
+                                    FeltSlider(value, 0f..1f, clear.ink, Modifier.fillMaxWidth(), "felt") { value = it }
+                                    StraightenDial(angle, clear.ink, Modifier.fillMaxWidth().height(64.dp)) { angle = it }
+                                    Row { ToolTab(LucideIcons.SquarePen, "Edit", checked) { checked = !checked }; Chip("Chip", checked) { checked = !checked } }
+                                }
+                            }
+                        }
+                        1 -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            ListCard(ChecklistCardData("Checklist", items), {}, {}, { item -> items = items.map { if (it.id == item.id) it.copy(done = !it.done) else it } }, modifier = Modifier.fillMaxWidth(), emptyLabel = "Empty", moreLabel = { "+$it more" })
+                            NoteCard("Paper card", "This is a reusable note surface.", "14 Dec 2026", onOpen = {}, onLong = {}, modifier = Modifier.fillMaxWidth())
+                            CollectionCard("Files", clear.tone(Tone.Lavender), {}, Modifier.fillMaxWidth(), count = 5)
+                            StackCard("Layered card", "Photo glass", listOf(clear.tone(Tone.Sky), clear.tone(Tone.Butter)), {}, Modifier.fillMaxWidth(), chips = { PhotoChip("Open", {}, Modifier.align(Alignment.BottomEnd).padding(12.dp)) }) {
+                                Box(Modifier.fillMaxSize().background(Candy.Grape))
+                            }
+                            VoiceCard("Recording", "0:24", listOf(.2f,.6f,.8f,.5f), playing, { value }, { playing = !playing }, {}, Modifier.fillMaxWidth())
+                            EmptyHero("Nothing here", "An illustrated empty state.", "Create", onAction = { sheet = true })
+                            Mascot("bot", MascotMood.Happy, 100.dp, label = "Mascot")
+                        }
+                        2 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            GlassTopBar(title = "Sample", subtitle = "1 of 2", toolTitle = null, toolActive = false, doneIsCheck = false, canUndo = true, canRedo = true, onBack = { page = 0 }, onUndo = { toast = "Undo" }, onRedo = { toast = "Redo" }, onTitle = { menu = it }, onSearch = { search = !search }, onShare = { toast = "Share" }, onMore = { menu = it }, tabCount = 2, onTabs = { sheet = true })
+                            if (search) SearchBar({ 1f }, text, { text = it }, true, {}, { text = "" }, {}, {})
+                            QuickToolbar(actions, { toast = it.label })
+                            SubToolbar {
+                                SubTool(LucideIcons.SquarePen, "Edit", selected == 0, { selected = 0 })
+                                SubTextField("Text", selected == 1, { selected = 1 })
+                                SubDot("Dot", selected == 2, { selected = 2 })
+                                SubDivider()
+                                ColorDot(Candy.Tomato, selected == 3) { selected = 3 }
+                            }
+                            Text("The create dock below uses the original cascading fan.", modifier = Modifier.padding(20.dp), style = ClearType.Body, color = clear.ink)
+                        }
+                        3 -> Column {
+                            ThemePicker(theme) { theme = it }
+                            AppearancePicker(clean) { clean = it }
+                            WallpaperPicker(context)
+                            SettingsSection("Glass")
+                            SettingsPanel {
+                                ToggleRow(LucideIcons.Check, Candy.Sky, "Adaptive luminance", "React to backdrop", GlassSettings.adaptive, first = true) { GlassSettings.updateAdaptive(context, it) }
+                                ToggleRow(LucideIcons.Check, Candy.Mint, "Reduce transparency", "Opaque controls", GlassSettings.reduceTransparency) { GlassSettings.updateReduceTransparency(context, it) }
+                                SettingRow(LucideIcons.FolderOpen, Candy.Grape, "Settings row", { sheet = true }, chevron = true)
+                            }
                         }
                     }
-                    if (sheet) GlassSheet(onDismiss = { sheet = false }, title = "Sheet") { Text("Glass sheet", color = clear.ink) }
+                    if (sheet) GlassSheet(onDismiss = { sheet = false }, title = "Sheet") { GlassRow("Sheet action", { sheet = false }, icon = LucideIcons.Check) }
                     if (dialog) GlassDialog(onDismiss = { dialog = false }, title = "Glass dialog", confirm = "Done", onConfirm = { dialog = false })
+                    menu?.let { GlassMenu(it, { menu = null }, listOf(GlassMenuItem("Open") { sheet = true }, GlassMenuItem("Close", destructive = true) { menu = null })) }
                 }
             },
-            chrome = {},
+            chrome = {
+                if (page == 2) CreateDock(listOf(CreateAction(LucideIcons.SquarePen, "New note", Candy.Sky) { sheet = true }, CreateAction(LucideIcons.FolderOpen, "Open file", Candy.Mint) { toast = "File" }), "Create", CreateAction(LucideIcons.Search, "Find", Candy.Grape) { search = true })
+                toast?.let { GlassToast(it, "Dismiss", { toast = null }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) }
+            },
         )
     }
 }
