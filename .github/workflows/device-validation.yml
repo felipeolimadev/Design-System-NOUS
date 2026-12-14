@@ -26,7 +26,7 @@ jobs:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
       - name: Test switch finish policy
-        run: gradle :designsystem:testDebugUnitTest --tests '*NousSwitchFinishTest' --stacktrace
+        run: gradle :designsystem:testDebugUnitTest --tests '*NousSwitchFinishTest' --tests '*NousControlStudyTintTest' --stacktrace
       - name: Test device contract runner
         run: |
           bash -n tools/run-device-contracts.sh tools/device-validation.sh

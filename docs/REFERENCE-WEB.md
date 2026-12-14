@@ -64,3 +64,7 @@ Candidatas web [48874838758](https://github.com/felipeolimadev/Design-System-NOU
 
 ## R119 — volume direcional no botão e no slider
 A comparação experimental B usa a face canônica compartilhada; a referência continua com o default A. Nenhum novo componente Web nem mudança de API. Validar a ponte, screenshots do candidato, legibilidade em ambos os temas e fallback antes de promover o acabamento.
+
+
+## R120 — candidato de relevo G32
+O desenho opt-in do interruptor permanece na fatia canônica de seleção. O estado público e o default da Reference continuam M02; a comparação é instrumentação Android. A ponte deve compilar sem nova API ou replicação HTML. Revisão visual e desempenho pendentes.

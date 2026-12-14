@@ -19,6 +19,8 @@ REQUIRED = {
     PREFIX + "SwitchContractTest.keyboardSpaceTogglesEachPresentationOnce",
     PREFIX + "SwitchContractTest.lightLtrContract",
     PREFIX + "SwitchContractTest.darkRtlLargeTextReducedMotionContract",
+    PREFIX + "SwitchReliefStudyTest.light",
+    PREFIX + "SwitchReliefStudyTest.dark",
     PREFIX + "SwitchVisualFixtureTest.light",
     PREFIX + "SwitchVisualFixtureTest.dark",
     PREFIX + "SwitchVisualFixtureTest.rtlLargeTextCustomPalette",

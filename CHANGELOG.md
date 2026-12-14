@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-switch-relief-study-r120] [experiment/organic-spatial] **Design:** Propõe interruptor com cavidade, disco convexo e sombra de contato, com comparação nativa e proteção de contraste; padrão preservado.
 - [organic-v02-directional-face-r119] [experiment/organic-spatial] **Design:** Estuda volume direcional na face do botão secundário e do slider, com proteção de contraste e comparação preservada; prioriza cinco peças emblemáticas. Validação visual pendente.
 - [organic-v03-corner-menu-contract-r118] [experiment/organic-spatial] **Melhorias:** Verifica o último item do menu nos quatro cantos em LTR e RTL.
 - [organic-v06-record-precision-state-r117] [experiment/organic-spatial] **Correções:** O gravador verifica a ação de restauração e preserva o anúncio único do dial.

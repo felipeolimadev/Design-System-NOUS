@@ -67,6 +67,35 @@ class NousSwitchFinishTest {
         }
     }
 
+    @Test fun reliefPreservesReadableMarksAndDiskAcrossTheTravel() {
+        var changed = 0
+        for (palette in listOf(NousLightPalette, NousDarkPalette, custom))
+            for (tactile in listOf(false, true)) {
+                val paint = NousSwitchMotionPaint(palette, enabled = true, tactile = tactile)
+                for (step in 0..100) {
+                    val at = step / 100f
+                    val disk = paint.face(at)
+                    val edge = paint.edge(at, disk)
+                    val tones = paint.relief(at)
+                    for (tone in listOf(disk, tones.diskLight, tones.diskShade)) {
+                        assertEquals(1f, tone.alpha, .001f)
+                        for (checked in listOf(false, true)) {
+                            assertTrue(SpatialFinishPolicy.contrast(paint.mark(at, checked), tone) >= 3f)
+                        }
+                        for (bg in listOf(tones.track, tones.trackTop, tones.trackBottom)) {
+                            val edgeRatio = edge?.let {
+                                SpatialFinishPolicy.contrast(it.compositeOver(bg), bg)
+                            } ?: 0f
+                            assertTrue("relief at $at", maxOf(SpatialFinishPolicy.contrast(tone, bg), edgeRatio) >= 3f)
+                        }
+                    }
+                    if (tones.diskLight != disk || tones.diskShade != disk ||
+                        tones.trackTop != paint.shade.compositeOver(tones.track)) changed++
+                }
+            }
+        assertTrue("Relief must change at least one eligible position", changed > 0)
+    }
+
     @Test fun offThumbUsesPigmentRatherThanConcentricOutline() {
         for (p in listOf(NousLightPalette, NousDarkPalette, custom))
             for (tactile in listOf(false, true)) {

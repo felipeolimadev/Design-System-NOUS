@@ -31,6 +31,9 @@ internal val LocalNousControlStudy = staticCompositionLocalOf {
     NousControlStudy(NousControlFinish.Current, NousControlQuality.Full)
 }
 
+/** Isolated G32 proposal; never changes the public default. */
+internal val LocalNousSwitchReliefStudy = staticCompositionLocalOf { false }
+
 private fun Density.studyOutlineWidth() = 1f.toDp().coerceAtLeast(.5.dp)
 
 @Composable

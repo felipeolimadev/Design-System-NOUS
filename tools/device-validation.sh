@@ -82,4 +82,23 @@ for name in segment-{rest,adjacent,returning,restored,distant-early,distant-midd
     status=1
   fi
 done
+# G32 physical relief, isolated from the original M02 fixtures.
+mkdir -p captures/switch-relief
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.SwitchReliefStudyTest "$runner" |
+  tee captures/switch-relief/instrumentation.txt || status=1
+grep -Eq '^OK \\(2 tests\\)[[:space:]]*
+ captures/switch-relief/instrumentation.txt || status=1
+for theme in light dark; do
+  for phase in off pressed cancelled forward on returning restored; do
+    name="switch-relief-$theme-$phase"
+    tmp="captures/switch-relief/$name.png.partial"
+    if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/switch-relief/$name-export.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+      mv "$tmp" "captures/switch-relief/$name.png"
+    else
+      echo "::error::Invalid or missing switch relief screenshot: $name"
+      status=1
+    fi
+  done
+done
 exit "$status"

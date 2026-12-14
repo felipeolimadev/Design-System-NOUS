@@ -138,6 +138,10 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
         derivedStateOf { ((position.value - inset) / travel).coerceIn(0f, 1f) }
     }
     val paint = remember(p, enabled, tactile) { NousSwitchMotionPaint(p, enabled, tactile) }
+    val relief = enabled && LocalNousSwitchReliefStudy.current
+    val reliefTones = remember(paint, progress) {
+        derivedStateOf { paint.relief(progress.value) }
+    }
     val checkInk by remember(paint, progress) { derivedStateOf { paint.mark(progress.value, checked = true) } }
     val ringInk by remember(paint, progress) { derivedStateOf { paint.mark(progress.value, checked = false) } }
 
@@ -154,6 +158,12 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
             onDrawBehind {
                 val at = progress.value
                 when {
+                    relief -> {
+                        val tones = reliefTones.value
+                        drawOutline(outline, Brush.verticalGradient(
+                            0f to tones.trackTop, .26f to tones.track,
+                            .72f to tones.track, 1f to tones.trackBottom))
+                    }
                     at == 0f -> drawOutline(outline, offLight)
                     at == 1f -> drawOutline(outline, onLight)
                     else -> {
@@ -167,7 +177,8 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
         // CenterStart and offset(x) are both logical: do not negate x in RTL.
         Box(Modifier.align(Alignment.CenterStart)
             .offset { IntOffset(position.value.roundToPx(), 0) }.size(thumbSize)
-            .shadow(if (enabled) 2.dp else 0.dp, CircleShape, clip = false)
+            .shadow(if (!enabled) 0.dp else if (relief) (2f - contact.value.coerceIn(0f, 1f)).dp else 2.dp,
+                CircleShape, clip = false)
             .drawWithCache {
                 val outline = CircleShape.createOutline(size, layoutDirection, this)
                 val restingEdge = Stroke(1.dp.toPx())
@@ -176,7 +187,13 @@ internal fun NousSwitchTrack(checked: Boolean, enabled: Boolean, source: Mutable
                 onDrawBehind {
                     val at = progress.value
                     val face = paint.face(at)
-                    drawOutline(outline, face)
+                    if (relief) {
+                        val tones = reliefTones.value
+                        drawOutline(outline, Brush.radialGradient(
+                            0f to tones.diskLight, .48f to face, 1f to tones.diskShade,
+                            center = Offset(size.width * .32f, size.height * .24f),
+                            radius = radius * 1.65f))
+                    } else drawOutline(outline, face)
                     paint.edge(at, face)?.let {
                         val stroke = if (at == 0f || at == 1f) restingEdge else movingEdge
                         drawCircle(it, radius = (radius - stroke.width / 2).coerceAtLeast(0f), style = stroke)
@@ -200,6 +217,25 @@ internal fun nousSwitchGlyphAlpha(position: Float, checkedGlyph: Boolean): Float
     if (checkedGlyph) ((position - .52f) / (.75f - .52f)).coerceIn(0f, 1f)
     else ((.48f - position) / (.48f - .25f)).coerceIn(0f, 1f)
 
+/** Candidate colors remain opaque and preserve the baseline contrast floor.
+ * Reject the entire extra shading where an existing edge is needed.
+ * This avoids interpolating through a foreground's luminance. */
+internal data class NousSwitchReliefTones(
+    val track: Color, val trackTop: Color, val trackBottom: Color,
+    val diskLight: Color, val diskShade: Color
+)
+
+internal fun nousSwitchSafeTone(base: Color, candidate: Color, vararg references: Color): Color {
+    val safe = references.all { reference ->
+        val referenceLuminance = reference.luminance()
+        val sameSide = (base.luminance() > referenceLuminance) ==
+            (candidate.luminance() > referenceLuminance)
+        sameSide && SpatialFinishPolicy.contrast(reference, candidate) >=
+            minOf(3f, SpatialFinishPolicy.contrast(reference, base))
+    }
+    return if (safe) candidate else base
+}
+
 /** One detent fraction supplies the pigment, silhouette and marks. */
 internal class NousSwitchMotionPaint(private val palette: NousPalette, private val enabled: Boolean, tactile: Boolean) {
     private val off = resolveNousSwitchFinish(palette, false, enabled, tactile)
@@ -221,6 +257,23 @@ internal class NousSwitchMotionPaint(private val palette: NousPalette, private v
         if (SpatialFinishPolicy.contrast(preferred, pigment) >= 3f) return preferred
         return if (SpatialFinishPolicy.contrast(Color.Black, pigment) >=
             SpatialFinishPolicy.contrast(Color.White, pigment)) Color.Black else Color.White
+    }
+
+    fun relief(position: Float): NousSwitchReliefTones {
+        val track = track(position)
+        val disk = face(position)
+        val top = shade.compositeOver(track)
+        // Keep the existing contour/contrast solution at difficult midpoints.
+        if (edge(position, disk) != null) return NousSwitchReliefTones(track, top, track, disk, disk)
+        val cavityTop = nousSwitchSafeTone(top, Color.Black.copy(alpha = .18f).compositeOver(track), disk)
+        val cavityBottom = nousSwitchSafeTone(track, Color.White.copy(alpha = .10f).compositeOver(track), disk)
+        val check = mark(position, true)
+        val ring = mark(position, false)
+        val light = nousSwitchSafeTone(disk, Color.White.copy(alpha = .14f).compositeOver(disk),
+            check, ring, track, cavityTop, cavityBottom)
+        val shadow = nousSwitchSafeTone(disk, Color.Black.copy(alpha = .12f).compositeOver(disk),
+            check, ring, track, cavityTop, cavityBottom)
+        return NousSwitchReliefTones(track, cavityTop, cavityBottom, light, shadow)
     }
 
     fun edge(position: Float, pigment: Color): Color? {
