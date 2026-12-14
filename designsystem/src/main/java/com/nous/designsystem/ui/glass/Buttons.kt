@@ -272,6 +272,7 @@ fun GlassPill(
     label: String? = null,
     tintAt: (() -> Color)? = null,
     tap: Feel? = Feel.Tap,
+    shape: Shape = ChromeCapsule,
     content: @Composable RowScope.() -> Unit,
 ) {
     val candy = tint.isSpecified || tintAt != null
@@ -280,7 +281,7 @@ fun GlassPill(
         Row(
             modifier
                 .then(probe.modifier)
-                .glassControl(ChromeCapsule, onClick, onLongClick, tint, if (tintAt != null) Color.Unspecified else surface, blur, label, tap = tap, bloom = true, tintAt = tintAt, edge = { probe.edge }, lift = { probe.lift })
+                .glassControl(shape, onClick, onLongClick, tint, if (tintAt != null) Color.Unspecified else surface, blur, label, tap = tap, bloom = true, tintAt = tintAt, edge = { probe.edge }, lift = { probe.lift })
                 .height(height)
                 .padding(horizontal = horizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
