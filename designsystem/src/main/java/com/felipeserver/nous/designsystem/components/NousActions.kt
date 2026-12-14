@@ -31,6 +31,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
 import com.felipeserver.nous.designsystem.motion.NousHaptic
@@ -93,12 +95,10 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
     val underStudy = study != null && study.finish != NousControlFinish.Current
     val physical = usable && study?.finish == NousControlFinish.Directional &&
         study.quality != NousControlQuality.Minimal && LocalNousButtonPressureStudy.current
-    val pressure = animateFloatAsState(if (physical && press) 1f else 0f,
-        animationSpec = when {
-            reduced || !physical -> snap()
-            press -> tween(90, easing = CubicBezierEasing(.20f, 0f, 0f, 1f))
-            else -> spring(dampingRatio = 1f, stiffness = 900f)
-        }, label = "NOUS physical button contact")
+    val unified = physical && LocalNousUnifiedContactStudy.current
+    var measured by remember { mutableStateOf(IntSize.Zero) }
+    val frame = if (unified) rememberNousContactFrame(source, usable, measured) else null
+    val pressure = nousContactAnimation(if (unified) frame?.value?.press == true || preview == "Pressed" else press, physical)
     // Reserve a fixed 1dp perimeter so motion does not remeasure text or its hit target.
     val inset by animateDpAsState(if(focus) 4.dp else if(physical) 1.dp else if(press) 2.dp else 0.dp,
         animationSpec = if(reduced) snap() else tween(140), label="NOUS button inset")
@@ -115,18 +115,18 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
     val depth by animateDpAsState(
         if (!enabled || !raised || transparent || press) 0.dp else if (underStudy) 1.dp else 2.dp,
         animationSpec = if(reduced) snap() else tween(140), label="NOUS button depth")
-    Box(modifier.heightIn(min=height).then(if(focus) Modifier.nousFocusIndicator(shape) else Modifier)
+    Box(modifier.heightIn(min=height).then(if (unified) Modifier.onSizeChanged { measured = it } else Modifier).then(if(focus) Modifier.nousFocusIndicator(shape) else Modifier)
         .clickable(interactionSource=source, indication=null, enabled=usable, role=Role.Button) {
             if (physical) haptic(NousHaptic.Confirm)
             onClick()
         },
         contentAlignment=Alignment.Center, propagateMinConstraints=true) {
-        val surfaceModifier = Modifier.padding(inset).then(if (physical) Modifier.graphicsLayer {
+        val surfaceModifier = Modifier.padding(inset).then(if (physical && !unified && !reduced) Modifier.graphicsLayer {
             translationY = 1.dp.toPx() * pressure.value.coerceIn(0f, 1f)
         } else Modifier)
         Surface(surfaceModifier, shape=shape, color=bg, contentColor=ink,
             border=if(outlined || (press && !transparent)) BorderStroke(outlineWidth,if(enabled) p.secondary else p.border) else null,
-            shadowElevation=if (physical) (1f - pressure.value.coerceIn(0f, 1f)).dp else depth) {
+            shadowElevation=if (physical) (1f - (if (unified) .55f else 1f) * pressure.value.coerceIn(0f, 1f)).dp else depth) {
             val lighting = if(enabled && raised && !transparent) Brush.verticalGradient(
                 listOf((if(press) Color.Black.copy(alpha=.07f) else Color.White.copy(alpha=.055f)).compositeOver(bg),
                     bg, (if(press) Color.White.copy(alpha=.025f) else Color.Black.copy(alpha=.045f)).compositeOver(bg)))

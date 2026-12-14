@@ -56,6 +56,8 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             self.assertIn("Capabilities(optical = false, procedural = false, sameHost = false,", glass)
             self.assertNotIn("ActivityManager", glass)
             self.assertIn("plan.path == Path.Glass", glass)
+            self.assertIn("class NousPulseGate", (generated / "motion/NousInteraction.kt").read_text())
+            self.assertIn("plan.path == Path.Procedural", (generated / "spatial/SpatialFoundation.kt").read_text())
             for name in ("foundation/NousAdaptive.kt", "foundation/NousSemantic.kt",
                          "components/NousAdditionalControls.kt", "components/NousStatusComponents.kt",
                          "components/NousNavigation.kt", "patterns/NousPatterns.kt"):

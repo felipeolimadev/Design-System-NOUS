@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-integration-render-contact-haptics-r135] [experiment/organic-spatial] **Melhorias:** Integra plano espacial experimental, contato compartilhado e confirmação háptica por estado aceito.
 - [organic-integration-i01-reference-plan-r134] [experiment/organic-spatial] **Melhorias:** Liga o resolvedor interno ao candidato Reference óptico real, com capacidade Android, fallback conservador e comparação A/B.
 - [organic-integration-i01-render-plan-core-r133] [experiment/organic-spatial] **Melhorias:** Introduz contrato interno de decisão de renderização puro e compartilhado com Wasm, com fallback conservador e testes de capacidade.
 - [organic-integration-i00-physical-baseline-r132] [experiment/organic-spatial] **Melhorias:** Completa inventário R130 e adiciona validação isolada da página de teste físico em ambos os temas e variantes.

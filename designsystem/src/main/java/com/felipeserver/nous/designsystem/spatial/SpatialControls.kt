@@ -111,9 +111,15 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onValueChange)
     val haptic = rememberNousHaptics()
+    val confirmed = LocalNousAcceptedHapticStudy.current
+    val gate = if (confirmed) rememberNousPulseGate(value, true, haptic) else null
     val changeWithFeedback: (Float) -> Unit = { next ->
         val v = SpatialDialMath.snap(next, range, step)
-        if (v != current) { change(v); haptic(NousHaptic.Selection) }
+        if (v != current) {
+            if (gate != null) gate.propose(current, v, NousHaptic.Selection, step = true)
+            change(v)
+            if (gate == null) haptic(NousHaptic.Selection)
+        }
     }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, Modifier.semantics { hideFromAccessibility() }, style = MaterialTheme.typography.labelMedium)
@@ -127,7 +133,7 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 detectDragGestures(
                     onDragStart = { engaged = true },
                     onDragEnd = { engaged = false },
-                    onDragCancel = { engaged = false },
+                    onDragCancel = { engaged = false; gate?.cancel() },
                 ) { pointer, _ ->
                     pointer.consume()
                     val x = pointer.position.x - size.width / 2f

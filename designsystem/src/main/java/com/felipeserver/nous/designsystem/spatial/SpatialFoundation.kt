@@ -6,6 +6,9 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
@@ -145,24 +148,41 @@ private fun SpatialSurfaceImpl(material: SpatialMaterial, layer: SpatialLayer, m
     val art = LocalSpatialArtProfile.current
     val finish = SpatialFinishPolicy.resolve(material, layer, NousColors.current, art)
     val foreground = finish.foreground
-    val available = isNousOpticalHostAvailable()
-    val glass = if (optical && allowedLayer && available &&
+    val study = LocalNousRenderPlanStudy.current
+    val measured = if (study) remember { mutableStateOf(IntSize.Zero) } else null
+    val surfaceModifier = if (measured != null) modifier.onSizeChanged { measured.value = it } else modifier
+    val plan = if (measured != null) {
+        val size = measured.value
+        val intent = SurfaceIntent(material, layer, quality, size.width, size.height,
+            LocalDensity.current.density, NousColors.current, art, RenderProfile.Spatial,
+            LocalReduceTransparency.current, LocalNousRenderHighContrast.current, estimatedBackdrop)
+        val caps = rememberNousRenderCapabilities()
+        val background = LocalNousRenderBackdrop.current
+        val resolved = remember(intent, caps, background) { resolvePlan(intent, caps, background) }
+        val observer = LocalNousRenderPlanObserver.current
+        LaunchedEffect(resolved, observer) { observer?.invoke(resolved) }
+        resolved
+    } else null
+    val glass = if (plan != null) plan.opticalFinish else if (optical && allowedLayer && isNousOpticalHostAvailable() &&
         NousMaterialPolicy.allowsOptics(foreground, estimatedBackdrop)) {
         SpatialOpticalPolicy.resolve(material, quality, NousColors.current)
     } else null
     if (glass != null) {
         CompositionLocalProvider(LocalContentColor provides foreground,
             LocalNousGlassStyle provides glass.style, LocalNousOpticalQuality provides quality) {
-            NousGlassSurface(modifier, glass.material, shape) {
+            val opticalContent: @Composable BoxScope.() -> Unit = {
                 Box(Modifier.background(glass.scrim), propagateMinConstraints = true, content = content)
             }
+            if (plan != null) NousResolvedGlassSurface(surfaceModifier, glass.material, shape, plan, opticalContent)
+            else NousGlassSurface(surfaceModifier, glass.material, shape, opticalContent)
         }
     } else {
         val hardware=LocalView.current.isHardwareAccelerated
-        val procedural=hardware && Build.VERSION.SDK_INT>=33 && quality==NousOpticalQuality.Full && !optical
+        val procedural=if (plan != null) plan.path == Path.Procedural
+            else hardware && Build.VERSION.SDK_INT>=33 && quality==NousOpticalQuality.Full && !optical
         val dark=NousColors.Canvas.luminance()<.5f
         val finishName=when(material){SpatialMaterial.Paper->if(layer==SpatialLayer.Canvas)"Smooth" else "FineGrain";SpatialMaterial.Porcelain->"Satin";else->"Default"}
-        Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,
+        Surface(surfaceModifier, shape = shape, color = finish.base, contentColor = foreground,
             border = finish.border?.let { BorderStroke(1.dp, it) },
             shadowElevation = finish.elevation.dp) {
             Box(Modifier.background(Brush.verticalGradient(listOf(finish.top, finish.base, finish.bottom)))

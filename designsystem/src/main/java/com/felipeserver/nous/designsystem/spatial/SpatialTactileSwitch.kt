@@ -5,6 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import com.felipeserver.nous.designsystem.motion.NousHaptic
 import com.felipeserver.nous.designsystem.motion.rememberNousHaptics
+import com.felipeserver.nous.designsystem.motion.LocalNousAcceptedHapticStudy
+import com.felipeserver.nous.designsystem.motion.rememberNousPulseGate
 import com.felipeserver.nous.designsystem.patterns.SettingsToggle
 
 /** Internal dispatch seam; normal callers always use the native adapter.
@@ -17,9 +19,12 @@ fun SpatialTactileSwitch(label: String, subtitle: String?, checked: Boolean,
     onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val platformHaptic = rememberNousHaptics()
     val haptic = LocalSpatialSwitchHaptic.current ?: platformHaptic
+    val confirmed = LocalNousAcceptedHapticStudy.current
+    val gate = if (confirmed) rememberNousPulseGate(checked, enabled, haptic) else null
     SettingsToggle(label, subtitle, checked, { next ->
         if (enabled && next != checked) {
-            haptic(NousHaptic.Selection)
+            if (gate != null) gate.propose(checked, next, NousHaptic.Selection)
+            else haptic(NousHaptic.Selection)
             onCheckedChange(next)
         }
     }, modifier, enabled, tactile = true)

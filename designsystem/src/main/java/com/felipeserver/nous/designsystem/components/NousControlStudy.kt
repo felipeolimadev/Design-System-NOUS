@@ -54,14 +54,7 @@ internal val LocalNousDialCrownStudy = staticCompositionLocalOf { false }
 
 @Composable
 internal fun nousInstrumentContact(active: Boolean, enabled: Boolean): State<Float> {
-    val reduced = LocalReduceMotion.current
-    return animateFloatAsState(
-        if (active && enabled) 1f else 0f,
-        animationSpec = when {
-            reduced || !enabled -> snap()
-            active -> tween(90, easing = CubicBezierEasing(.20f, 0f, 0f, 1f))
-            else -> spring(dampingRatio = 1f, stiffness = 900f)
-        }, label = "NOUS instrument contact")
+    return nousContactAnimation(active, enabled)
 }
 
 /** Preserve existing signal contrast/polarity even for custom palettes below 3:1.

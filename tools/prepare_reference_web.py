@@ -171,18 +171,18 @@ fun rememberNousHaptics(enabled: Boolean = true): (NousHaptic) -> Unit = { _ -> 
                  "import androidx.compose.ui.graphics.drawscope.drawIntoCanvas\n",
                  "import androidx.compose.ui.platform.LocalView\n"):
         spatial = replace_once(spatial, line, "")
-    start, end = "        val hardware=LocalView.current", "        Surface(modifier, shape = shape"
+    start, end = "        val hardware=LocalView.current", "        Surface(surfaceModifier, shape = shape"
     if spatial.count(start)!=1 or spatial.count(end)!=1: raise ValueError("Procedural capability boundary changed")
     spatial = spatial[:spatial.index(start)] + spatial[spatial.index(end):]
-    spatial = replace_once(spatial, "        Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,",
-        """        val procedural = LocalWebProceduralEnabled.current && !optical
+    spatial = replace_once(spatial, "        Surface(surfaceModifier, shape = shape, color = finish.base, contentColor = foreground,",
+        """        val procedural = if (plan != null) plan.path == Path.Procedural else LocalWebProceduralEnabled.current && !optical
         val dark = NousColors.Canvas.luminance() < .5f
         val finishName = LocalWebMaterialFinish.current ?: when(material) {
             SpatialMaterial.Paper -> if(layer==SpatialLayer.Canvas) "Smooth" else "FineGrain"
             SpatialMaterial.Porcelain -> "Satin"
             else -> "Default"
         }
-        Surface(modifier, shape = shape, color = finish.base, contentColor = foreground,""")
+        Surface(surfaceModifier, shape = shape, color = finish.base, contentColor = foreground,""")
     start, end = "                .then(if(procedural) Modifier.drawWithCache {", "                } else Modifier), content = content)"
     if spatial.count(start)!=1 or spatial.count(end)!=1: raise ValueError("Procedural renderer boundary changed")
     spatial = spatial[:spatial.index(start)] + """                .then(if(procedural) Modifier.webProceduralMaterial(material, finishName,

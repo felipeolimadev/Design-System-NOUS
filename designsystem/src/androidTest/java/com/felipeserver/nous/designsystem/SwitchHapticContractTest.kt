@@ -11,6 +11,8 @@ import com.felipeserver.nous.designsystem.foundation.NousTheme
 import com.felipeserver.nous.designsystem.spatial.SpatialTactileSwitch
 import com.felipeserver.nous.designsystem.spatial.LocalSpatialSwitchHaptic
 import com.felipeserver.nous.designsystem.motion.NousHaptic
+import com.felipeserver.nous.designsystem.motion.LocalNousAcceptedHapticStudy
+import com.felipeserver.nous.designsystem.motion.NousPulseGate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,6 +21,31 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SwitchHapticContractTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun reconciledIntentRejectsVetoAndConfirmsEachAcceptedToggle() {
+        val pulses = mutableListOf<NousHaptic>()
+        var allow by mutableStateOf(false)
+        var enabled by mutableStateOf(true)
+        var checked by mutableStateOf(false)
+        compose.setContent {
+            NousTheme(reduceTransparency = true) {
+                CompositionLocalProvider(LocalNousAcceptedHapticStudy provides true,
+                    LocalSpatialSwitchHaptic provides { pulses.add(it); Unit }) {
+                    SpatialTactileSwitch("Ativo", null, checked, { if (allow) checked = it },
+                        Modifier.testTag("accepted"), enabled = enabled)
+                }
+            }
+        }
+        val node = compose.onNodeWithTag("accepted")
+        node.performClick().assertIsOff()
+        compose.runOnIdle { check(pulses.isEmpty()); allow = true }
+        node.performClick().assertIsOn()
+        compose.runOnIdle { check(pulses.size == 1) }
+        node.performClick().assertIsOff()
+        compose.runOnIdle { check(pulses.size == 2); enabled = false }
+        node.assertIsNotEnabled().performTouchInput { click(center) }
+        compose.runOnIdle { check(pulses.size == 2) }
+    }
 
     @Test fun exactlyOnePulsePerValidChangeAndNoneOnCancelOrDisabled() {
         val pulses = mutableListOf<NousHaptic>()

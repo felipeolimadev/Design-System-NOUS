@@ -9,11 +9,11 @@ V permanece como registro de evidências e pré-condições. A fila I ordena a i
 | ID | Prioridade | Estado | Entrega | Pré-condição |
 |---|---|---|---|---|
 | I00 | P0 | IN_PROGRESS (matriz técnica verde; revisão de apresentação e P1d restante) | Fixar as provas e reproduzir a página física | nenhuma |
-| I01 | P0 | IN_PROGRESS (núcleo puro e tabela; adaptação/prova B pendentes) | Resolver capacidade uma vez | I00 inventário |
+| I01 | P0 | IN_PROGRESS (Reference e Spatial B ligados; Classic e Skiko pendentes) | Resolver capacidade uma vez | I00 inventário |
 | I02 | P0 | PENDING | Isolar recursos e comprovar custo | I01 tipos ou contrato congelado |
 | I03 | P0 | PENDING | Adaptar contraste sem capturar a janela | I01 |
-| I04 | P0 | PENDING | Unificar contato e recuperação | I00, independente da óptica |
-| I05 | P1 | PENDING | Confirmar intenção háptica | I00, independente de I04 |
+| I04 | P0 | IN_PROGRESS (contato comum G02; provas pendentes) | Unificar contato e recuperação | I00, independente da óptica |
+| I05 | P1 | IN_PROGRESS (intenção e reconciliação; provas pendentes) | Confirmar intenção háptica | I00, independente de I04 |
 | I06 | P0 | PENDING | Preservar G27 e provar a sombra | I00 para provas. Alterar R129 somente após retorno físico e liberação do proprietário |
 | I07 | P0 | PENDING | Consolidar G02, G30 e G32 | I04, I05 para pulso. I02 somente se mudar acabamento procedural |
 | I08 | P1 | PENDING | Navegar por um único modelo de destinos | I04, I01 e I03 apenas para ativar Frost |
@@ -41,3 +41,6 @@ Após inventário I00 R132 7365abae, matriz física [49335104169](https://github
 
 ### R134 · I01b ligação Reference e prova
 I00 [49335104169](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49335104169) verde APIs29/31/35; artifacts 16778933955/16779378863/16781677377. APK QA normal, launcher/ausência bridge AAR e 2 testes por API, 20 PNGs/API. Revisão real API29/35 claro/escuro confirma página e variantes; alguns frames claros de dial/switch mostram o estado anterior apesar da asserção semântica, manter prova de apresentação pendente e registrar, não apagar capturas; R129 sombra pesada confirmada, nenhuma intervenção. I01b opt-in desligado no componente real SpatialReferenceOpticalSurface, dimensão medida, capacidade Android API33/aceleração/memória/identidade de View e envelope conhecido, um plano memorized para mesmos inputs, calibração transportada no próprio plano. HazeSurface consome decisão sem novo gate de qualidade; mantém guarda da fonte. A intacta. Web copia matemática e Reference; adaptador B conservador sem alegar suporte Skiko (toggle não é prova de capacidade), A Web intacta, B Web real pendente. Teste A/B hosted/unknown/nohost/reduced claro/escuro com modo/plano separados de execução desconhecida; Android matriz e Web pendentes. I01 ainda aberta para SpatialSurfaceImpl/Classic e capacidade real Wasm; I02/I04 podem avançar independentes.
+
+
+## R135 · I01c/I04a/I05a: SpatialSurfaceImpl candidato consome plano e acabamento resolvido (A preservada); Web B conserva fallback sem prova de Skiko. Classic e I01 P1a completos ainda pendentes. ContactFrame observa InteractionSource existente, normaliza origem, centro para teclado, sem detector concorrente, sem inferir velocidade; mesma animação 90 ms/900, candidato físico G02 sem deslocar texto, sombra 1−0,55p, opt-in somente bridge debug. I05 intenção efêmera monotônica, 250 ms, ticks de passo 60 ms, sem throttle em toggle; liga dial e SpatialTactileSwitch sob flag, preserva M02 e gancho. Testes de origem/expiração/veto e confirmação; não equivale a atuador físico. I04/G02 e I05/G30 parcialmente implementados, integração das demais peças e prova RGB pendentes; I07 depende desses gates. I02/I03/I06/I08/I09 permanecem abertos. R133 Web 49335619281 e R134 Web 49337260062 success, matriz Android R134 49337348196 ainda em andamento na leitura. Sem alteração de menu R129, Haze, programa, maturidade ou padrões. Compilar apenas ao final do lote.
