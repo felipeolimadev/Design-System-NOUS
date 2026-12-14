@@ -1,4 +1,5 @@
 name: Artefact Experimental Package
+# Immutable experimental package v2: consumer-configurable tab and overlay palette.
 on:
   push:
     branches: [experiment/artefact-foundation]

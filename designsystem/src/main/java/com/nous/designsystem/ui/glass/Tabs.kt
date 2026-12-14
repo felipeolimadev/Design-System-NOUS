@@ -82,7 +82,7 @@ import kotlinx.coroutines.launch
 private val SelectedPill = Color.White.copy(alpha = 0.92f)
 
 /** One choice of [GlassTabs]: an icon, a label, or both, and the candy it lights up in. */
-data class GlassTab(val label: String, val icon: ImageVector? = null, val accent: Color)
+data class GlassTab(val label: String, val icon: ImageVector? = null, val accent: Color, val accessibilityLabel: String = label)
 
 /**
  * A glass capsule of choices with a jelly blob over the chosen one. Drag the blob or tap a choice;
@@ -97,8 +97,13 @@ fun GlassTabs(
     modifier: Modifier = Modifier,
     height: Dp = 64.dp,
     textStyle: TextStyle = ClearType.Label,
+    selectedSurface: Color = SelectedPill,
+    selectedInk: Color = InkOnLight,
+    selectedTintAlpha: Float? = null,
+    opaqueSelection: Color? = null,
 ) {
     val c = clear
+    if (tabs.isEmpty()) return
     // at a large system font size the bar grows and a label may take two lines, never cut short
     val fontScale = LocalDensity.current.fontScale
     val height = height + (24f * (fontScale - 1f).coerceIn(0f, 1f)).dp
@@ -110,8 +115,8 @@ fun GlassTabs(
                 val active = index == selected
                 Column(
                     Modifier.weight(1f).heightIn(min = height - 4.dp).clip(Capsule)
-                        .background(if (active) com.nous.designsystem.ui.theme.Candy.Sky.copy(alpha = 0.16f) else Color.Transparent)
-                        .pressable({ onSelect(index) }, role = Role.Tab).semantics { this.selected = active; contentDescription = tab.label },
+                        .background(if (active) opaqueSelection ?: com.nous.designsystem.ui.theme.Candy.Sky.copy(alpha = 0.16f) else Color.Transparent)
+                        .pressable({ onSelect(index) }, role = Role.Tab).semantics { this.selected = active; contentDescription = tab.accessibilityLabel },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     tab.icon?.let { Icon(it, null, Modifier.size(20.dp), tint = c.ink) }
@@ -190,7 +195,7 @@ fun GlassTabs(
                 Column(
                     Modifier.weight(1f).fillMaxHeight()
                         .then(if (tinted) Modifier else Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Tab) { current = i })
-                        .semantics { if (!tinted) { this.selected = i == current; contentDescription = t.label; role = Role.Tab } }
+                        .semantics { if (!tinted) { this.selected = i == current; contentDescription = t.accessibilityLabel; role = Role.Tab } }
                         .graphicsLayer { val s = pressScale(); scaleX = s; scaleY = s },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -199,7 +204,7 @@ fun GlassTabs(
                     // its glyph and a breath of the pill: candy text on the blob's candy wash (Files' red
                     // Recent on pink) was the hardest thing on screen to read (#158). Every label is
                     // semibold, so none thins out over the glass.
-                    val ink = if (tinted) InkOnLight else c.ink
+                    val ink = if (tinted) selectedInk else c.ink
                     if (t.icon != null) Icon(t.icon, null, tint = if (tinted) accent else ink, modifier = Modifier.size(if (t.label.isEmpty()) 24.dp else 22.dp))
                     if (t.icon != null && t.label.isNotEmpty()) Spacer(Modifier.height(3.dp))
                     if (t.label.isNotEmpty()) Text(t.label, style = textStyle.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = labelLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
@@ -256,8 +261,8 @@ fun GlassTabs(
                     // (in the light theme a white pill vanished into the light bar: its candy shows more there,
                     // a pale pink or blue that still keeps the dark label at well over 4.5:1)
                     onDrawSurface = {
-                        drawRect(SelectedPill)
-                        drawRect(accent.copy(alpha = if (c.dark) 0.10f else 0.24f))
+                        drawRect(selectedSurface)
+                        drawRect(accent.copy(alpha = selectedTintAlpha ?: if (c.dark) 0.10f else 0.24f))
                     },
                 )
                 .height(inner)

@@ -117,10 +117,12 @@ fun GlassDialog(
     accent: Color = Candy.Sky,
     dismissible: Boolean = true,
     centered: Boolean = false,
+    destructiveAccent: Color = Candy.Tomato,
+    confirmInk: Color = Color.White,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val c = clear
-    val tint = if (destructive) Candy.Tomato else accent
+    val tint = if (destructive) destructiveAccent else accent
     GlassOverlay(animatesOut = true) {
         val leaving = LocalOverlayPresence.current?.leaving == true
         BackHandler(enabled = dismissible && !leaving, onBack = onDismiss)
@@ -180,7 +182,7 @@ fun GlassDialog(
                                     tint = if (confirmEnabled) tint else c.inkFaint,
                                     height = 46.dp,
                                     modifier = each,
-                                ) { Text(confirm, style = ClearType.BodyStrong, color = Color.White, maxLines = 1) }
+                                ) { Text(confirm, style = ClearType.BodyStrong, color = confirmInk, maxLines = 1) }
                             }
                         }
                     }
@@ -205,12 +207,13 @@ fun GlassSheet(
     title: String? = null,
     subtitle: String? = null,
     maxHeightFraction: Float = 0.86f,
+    dismissible: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = clear
     GlassOverlay(animatesOut = true) {
         val leaving = LocalOverlayPresence.current?.leaving == true
-        BackHandler(enabled = !leaving, onBack = onDismiss)
+        BackHandler(enabled = !leaving) { if (dismissible) onDismiss() }
         val appear = rememberOverlayAppear(enter = SheetEnter, exit = SheetExit)
         val density = LocalDensity.current
         val scope = rememberCoroutineScope()
@@ -219,7 +222,7 @@ fun GlassSheet(
         var height by remember { mutableStateOf(0f) }
         val overlayHeight = LocalGlassOverlayHost.current?.size?.height ?: 0
         Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.BottomCenter) {
-            Scrim(appear, onDismiss)
+            Scrim(appear) { if (dismissible) onDismiss() }
             val maxH = with(density) { if (overlayHeight > 0) (overlayHeight * maxHeightFraction).toDp() else 640.dp }
             GlassCard(
                 Modifier
@@ -246,7 +249,7 @@ fun GlassSheet(
                             scope.launch { drag.snapTo(next.coerceAtLeast(-with(density) { 40.dp.toPx() })) }
                         },
                         Orientation.Vertical,
-                        enabled = !leaving,
+                        enabled = !leaving && dismissible,
                         onDragStopped = { velocity ->
                             if (drag.value > height * 0.3f || velocity > 1200f) {
                                 // carry on from where the finger let go
@@ -610,14 +613,18 @@ fun GlassTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = true,
+    enabled: Boolean = true,
+    accent: Color = Candy.Sky,
+    errorColor: Color = Candy.Tomato,
 ) {
     val c = clear
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         singleLine = singleLine,
+        enabled = enabled,
         textStyle = ClearType.Body.copy(color = c.ink),
-        cursorBrush = SolidColor(Candy.Sky),
+        cursorBrush = SolidColor(accent),
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
@@ -626,10 +633,10 @@ fun GlassTextField(
             Box(
                 Modifier.fillMaxWidth().clip(RoundedRectangle(16.dp))
                     .background(if (c.dark) Color.White.copy(alpha = 0.07f) else c.ink.copy(alpha = 0.05f))
-                    .then(if (error) Modifier.background(Candy.Tomato.copy(alpha = 0.12f)) else Modifier)
+                    .then(if (error) Modifier.background(errorColor.copy(alpha = 0.12f)) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                if (value.isEmpty()) Text(placeholder, style = ClearType.Body, color = if (error) Candy.Tomato else c.inkSoft)
+                if (value.isEmpty()) Text(placeholder, style = ClearType.Body, color = if (error) errorColor else c.inkSoft)
                 inner()
             }
         },
