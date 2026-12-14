@@ -49,8 +49,6 @@ fun NousOpticalSurface(profile: NousOpticalProfile, modifier: Modifier = Modifie
     val surfaceModifier = if (measured != null) modifier.onSizeChanged { measured.value = it } else modifier
     // Classic retains its own presets and always uses the legacy estimate gate
     // in addition to the candidate's conservative envelope.
-    val decision = NousMaterialPolicy.resolve(profile, quality,
-        LocalReduceTransparency.current || !NousMaterialPolicy.allowsOptics(foreground, estimatedBackdrop))
     val plan = if (measured != null && (profile == NousOpticalProfile.Frost || profile == NousOpticalProfile.Clear)) {
         val size = measured.value
         val material = if (profile == NousOpticalProfile.Frost) SpatialMaterial.Frost else SpatialMaterial.Optical
@@ -64,8 +62,11 @@ fun NousOpticalSurface(profile: NousOpticalProfile, modifier: Modifier = Modifie
         LaunchedEffect(resolved, observer) { observer?.invoke(resolved) }
         resolved
     } else null
-    if (decision.material == NousMaterial.Solid || decision.material == NousMaterial.Dense ||
-        (plan != null && plan.path != Path.Glass)) {
+    val decision = if (plan == null) NousMaterialPolicy.resolve(profile, quality,
+        LocalReduceTransparency.current || !NousMaterialPolicy.allowsOptics(foreground, estimatedBackdrop))
+    else plan.opticalFinish?.let { NousOpticalDecision(it.material, it.style) }
+        ?: NousOpticalDecision(NousMaterial.Solid, NousGlassStyle(0f, 0f))
+    if (decision.material == NousMaterial.Solid || decision.material == NousMaterial.Dense) {
         val ink = profile == NousOpticalProfile.Ink
         Surface(surfaceModifier, shape = NousShapes.pill,
             color = if (ink) NousDarkPalette.surface else NousColors.Surface,

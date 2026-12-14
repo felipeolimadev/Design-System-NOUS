@@ -41,6 +41,8 @@ REQUIRED = {
     PREFIX + "InstrumentReliefStudyTest.dialDark",
     PREFIX + "InstrumentReliefStudyTest.dialRtlLargeText",
     PREFIX + "ButtonPressureStudyTest.light",
+    PREFIX + "ButtonPressureStudyTest.unifiedLight",
+    PREFIX + "ButtonPressureStudyTest.unifiedDark",
     PREFIX + "ButtonPressureStudyTest.dark",
     PREFIX + "ButtonPressureStudyTest.reducedMotionLargeText",
     PREFIX + "SwitchReliefStudyTest.light",

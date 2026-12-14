@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-integration-final-proof-r137] [experiment/organic-spatial] **Correções:** Consolida consumo do plano Classic, validações de origem e intenção e provas adicionais de contato e construção de shader.
 - [organic-integration-proof-safety-r136] [experiment/organic-spatial] **Melhorias:** Completa ligação experimental Classic, prepara vetores conservadores de contraste e amplia as evidências de recursos e menu sem modificar seu desenho.
 - [organic-integration-render-contact-haptics-r135] [experiment/organic-spatial] **Melhorias:** Integra plano espacial experimental, contato compartilhado e confirmação háptica por estado aceito.
 - [organic-integration-i01-reference-plan-r134] [experiment/organic-spatial] **Melhorias:** Liga o resolvedor interno ao candidato Reference óptico real, com capacidade Android, fallback conservador e comparação A/B.

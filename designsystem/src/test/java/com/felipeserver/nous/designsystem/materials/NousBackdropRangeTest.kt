@@ -32,6 +32,20 @@ class NousBackdropRangeTest {
         assertNull(summarizeBackdrop(List(144){black.copy(r=Float.NaN)},valid,12,12,1,0))
         assertFalse(requireNotNull(summarizeBackdrop(List(144){black},valid,12,12,1,0,envelope=.2f..1f)).valid)
     }
+    @Test fun voluntaryChangeNeedsTwoDistinctSpacedReadingsInSameGeneration() {
+        val range = BackdropRange(.9f,1f,0f,2,100,true)
+        val first = selectInk(range,null,100,2,.1f,0f,1f)
+        assertEquals(0,first.ink)
+        assertEquals(1,first.wins)
+        val repeat = selectInk(range.copy(sampledAtMs=120),first,120,2,.1f,0f,1f)
+        assertEquals(0,repeat.ink)
+        assertEquals(1,repeat.wins)
+        val second = selectInk(range.copy(sampledAtMs=300),repeat,300,2,.1f,0f,1f)
+        assertEquals(1,second.ink)
+        val fresh = selectInk(range.copy(generation=3,sampledAtMs=300),first,300,3,.1f,0f,1f)
+        assertEquals(0,fresh.ink)
+        assertEquals(1,fresh.wins)
+    }
     @Test fun invalidGenerationAndUnknownEnvelopeUseSolidImmediately() {
         val range = BackdropRange(.9f,1f,0f,2,100,true)
         val preferred = selectInk(range,null,100,2,0f,1f,1f)

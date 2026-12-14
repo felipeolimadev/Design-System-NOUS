@@ -6,7 +6,8 @@ import kotlin.math.pow
 /** I03 pure diagnostic. These are provider samples BEFORE the lens, not window
  * pixels. A small grid cannot prove the extrema between sample positions. */
 internal data class BackdropSample(val r: Float, val g: Float, val b: Float, val alpha: Float = 1f) {
-    val valid: Boolean get() = listOf(r, g, b, alpha).all { it.isFinite() && it in 0f..1f }
+    val valid: Boolean get() = r.isFinite() && r in 0f..1f && g.isFinite() && g in 0f..1f &&
+        b.isFinite() && b in 0f..1f && alpha.isFinite() && alpha in 0f..1f
 }
 
 internal fun nousLinearSrgb(c: Float): Float =
@@ -63,7 +64,8 @@ internal fun nousWorstContrast(inkY: Float, minY: Float, maxY: Float): Float {
 /** Generation and monotonic time are owned by the host. No polling, readback,
  * or timer. This state is a diagnostic for I03, not wired to a visible surface. */
 internal data class InkRead(val ink: Int, val ratio: Float, val solid: Boolean,
-    val lastSampleMs: Long = -1L, val wins: Int = 0, val pendingInk: Int? = null)
+    val lastSampleMs: Long = -1L, val wins: Int = 0, val pendingInk: Int? = null,
+    val generation: Long = -1L)
 
 internal fun selectInk(range: BackdropRange?, current: InkRead?, nowMs: Long, generation: Long,
     preferredY: Float, alternateY: Float, solidY: Float): InkRead {
@@ -76,15 +78,20 @@ internal fun selectInk(range: BackdropRange?, current: InkRead?, nowMs: Long, ge
         range.sampledAtMs > nowMs || nowMs - range.sampledAtMs > 200L) return solid()
     val a = nousWorstContrast(preferredY, range.minY, range.maxY)
     val b = nousWorstContrast(alternateY, range.minY, range.maxY)
-    val currentInk = current?.ink ?: 0
+    val prior = current?.takeIf { it.generation == generation && !it.solid }
+    val currentInk = prior?.ink ?: 0
     val ratio = if (currentInk == 0) a else b
     val other = if (currentInk == 0) b else a
     // Safety overrides the hysteresis; atomic solid fallback, not a fade.
     if (ratio < 4.5f) return solid()
-    if (other < maxOf(4.8f, ratio + .5f)) return InkRead(currentInk, ratio, false, range.sampledAtMs)
-    if (current?.lastSampleMs == range.sampledAtMs) return current
+    if (other < maxOf(4.8f, ratio + .5f))
+        return InkRead(currentInk, ratio, false, range.sampledAtMs, generation = generation)
+    // A second distinct valid reading, at least 200ms after the first.
+    // A repeated observation may update the measured ratio but never count as a win.
+    if (prior != null && range.sampledAtMs - prior.lastSampleMs < 200L)
+        return prior.copy(ratio = ratio)
     val next = 1 - currentInk
-    val wins = if (current?.pendingInk == next) current.wins + 1 else 1
-    return if (wins >= 2) InkRead(next, other, false, range.sampledAtMs)
-    else InkRead(currentInk, ratio, false, range.sampledAtMs, wins, next)
+    val wins = if (prior?.pendingInk == next) prior.wins + 1 else 1
+    return if (wins >= 2) InkRead(next, other, false, range.sampledAtMs, generation = generation)
+    else InkRead(currentInk, ratio, false, range.sampledAtMs, wins, next, generation)
 }

@@ -104,8 +104,8 @@ done
 mkdir -p captures/button-pressure
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.ButtonPressureStudyTest "$runner" |
   tee captures/button-pressure/instrumentation.txt || status=1
-grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/button-pressure/instrumentation.txt || status=1
-for theme in light dark font200; do
+grep -Eq '^OK \(5 tests\)[[:space:]]*$' captures/button-pressure/instrumentation.txt || status=1
+for theme in light dark font200 unified-light unified-dark; do
   for phase in rest early pressed cancelled returning restored; do
     name="button-pressure-$theme-$phase"
     tmp="captures/button-pressure/$name.png.partial"

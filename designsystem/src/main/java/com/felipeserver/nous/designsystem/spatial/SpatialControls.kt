@@ -129,7 +129,7 @@ fun SpatialPrecisionDial(value: Float, onValueChange: (Float) -> Unit, range: Cl
                 stateDescription = display(value)
                 progressBarRangeInfo = ProgressBarRangeInfo(value, range)
                 setProgress { if (it.isFinite()) { changeWithFeedback(it); true } else false }
-            }.pointerInput(range, step) {
+            }.pointerInput(range, step, gate) {
                 detectDragGestures(
                     onDragStart = { engaged = true },
                     onDragEnd = { engaged = false },

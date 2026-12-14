@@ -31,7 +31,7 @@ import java.io.File
 class ButtonPressureStudyTest {
     @get:Rule val ui = createComposeRule()
 
-    private fun review(dark: Boolean, key: String, reduced: Boolean = false) {
+    private fun review(dark: Boolean, key: String, reduced: Boolean = false, unified: Boolean = false) {
         val pulses = mutableListOf<NousHaptic>()
         var accepted = 0
         ui.setContent {
@@ -48,7 +48,8 @@ class ButtonPressureStudyTest {
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         for (candidate in listOf(false, true)) {
                             val id = if (candidate) "physical" else "current"
-                            CompositionLocalProvider(LocalNousButtonPressureStudy provides candidate) {
+                            CompositionLocalProvider(LocalNousButtonPressureStudy provides candidate,
+                                LocalNousUnifiedContactStudy provides (candidate && unified)) {
                                 Text(if (candidate) "Contato físico" else "Direcional R119")
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -70,6 +71,7 @@ class ButtonPressureStudyTest {
         val label = ui.onNodeWithTag("label-physical", useUnmergedTree = true)
         val disabled = ui.onNodeWithTag("physical-disabled").assertIsNotEnabled()
         val labelSize = label.fetchSemanticsNode().size
+        val labelBounds = label.fetchSemanticsNode().boundsInRoot
         val targetSize = button.fetchSemanticsNode().size
         val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "nous-screenshots")
         check(dir.isDirectory || dir.mkdirs())
@@ -97,6 +99,9 @@ class ButtonPressureStudyTest {
             check(label.fetchSemanticsNode().size == labelSize && button.fetchSemanticsNode().size == targetSize) {
                 "Contact remeasured label or touch target"
             }
+            if (unified) check(label.fetchSemanticsNode().boundsInRoot == labelBounds) {
+                "Shared contact moved the glyph target"
+            }
             counts(0)
             button.performTouchInput { cancel() }
             ui.mainClock.advanceTimeBy(600)
@@ -122,4 +127,6 @@ class ButtonPressureStudyTest {
     @Test fun light() = review(false, "light")
     @Test fun dark() = review(true, "dark")
     @Test fun reducedMotionLargeText() = review(false, "font200", reduced = true)
+    @Test fun unifiedLight() = review(false, "unified-light", unified = true)
+    @Test fun unifiedDark() = review(true, "unified-dark", unified = true)
 }

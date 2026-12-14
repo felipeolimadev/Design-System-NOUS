@@ -27,4 +27,9 @@ for theme in light dark; do
   done
 done
 find "$out" -name '*.png' -print0 | sort -z | xargs -0 -r sha256sum > "$out/screenshots.sha256"
+# I02 constructor diagnostics, isolated from the navigation journey; no GPU draw claim.
+adb shell am instrument -w -r -e class com.felipeserver.nous.spatial.sample.ProceduralMaterialShaderTest "$runner" | tee "$out/shader-instrumentation.txt" || status=1
+grep -Eq '^OK \(3 tests\)[[:space:]]*$' "$out/shader-instrumentation.txt" || status=1
+adb logcat -d -s NOUS-I02:I > "$out/shader-construction.log" || status=1
+grep -q 'constructionNs=' "$out/shader-construction.log" || status=1
 exit "$status"
