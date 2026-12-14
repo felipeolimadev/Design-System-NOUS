@@ -22,7 +22,11 @@ jobs:
           if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
             sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
           fi
-      - run: chmod +x gradlew && ./gradlew :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
+      - name: Restore and save Gradle task cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/experiment/artefact-foundation' }}
+      - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: nous-artefact-foundation

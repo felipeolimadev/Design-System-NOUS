@@ -3,7 +3,8 @@ name: Artefact Experimental Package
 on:
   push:
     branches: [experiment/artefact-foundation]
-    paths: ['.github/workflows/artefact-package.yml']
+    # A workflow-only optimization must not republish an immutable Maven version.
+    paths: ['designsystem/build.gradle.kts', 'backdrop/build.gradle.kts']
 permissions:
   contents: read
   packages: write
@@ -23,9 +24,13 @@ jobs:
           if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
             sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
           fi
+      - name: Restore and save Gradle task cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/experiment/artefact-foundation' }}
       - name: Validate and publish experimental Maven coordinates
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x gradlew
-          ./gradlew :designsystem:testDebugUnitTest :backdrop:publishReleasePublicationToGitHubPackagesRepository :designsystem:publishReleasePublicationToGitHubPackagesRepository
+          ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:testDebugUnitTest :backdrop:publishReleasePublicationToGitHubPackagesRepository :designsystem:publishReleasePublicationToGitHubPackagesRepository
