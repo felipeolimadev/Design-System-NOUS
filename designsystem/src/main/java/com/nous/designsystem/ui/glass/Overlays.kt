@@ -639,6 +639,8 @@ fun GlassTextField(
     enabled: Boolean = true,
     accent: Color = Candy.Sky,
     errorColor: Color = Candy.Tomato,
+    /** Transparent when the field lives inside an existing glass bar. */
+    containerColor: Color = Color.Unspecified,
 ) {
     val c = clear
     BasicTextField(
@@ -655,7 +657,9 @@ fun GlassTextField(
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().clip(RoundedRectangle(16.dp))
-                    .background(if (c.dark) Color.White.copy(alpha = 0.07f) else c.ink.copy(alpha = 0.05f))
+                    .background(if (containerColor == Color.Unspecified) {
+                        if (c.dark) Color.White.copy(alpha = 0.07f) else c.ink.copy(alpha = 0.05f)
+                    } else containerColor)
                     .then(if (error) Modifier.background(errorColor.copy(alpha = 0.12f)) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
