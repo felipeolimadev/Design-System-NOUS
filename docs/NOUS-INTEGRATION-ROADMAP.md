@@ -9,7 +9,7 @@ V permanece como registro de evidências e pré-condições. A fila I ordena a i
 | ID | Prioridade | Estado | Entrega | Pré-condição |
 |---|---|---|---|---|
 | I00 | P0 | IN_PROGRESS (inventário concluído; prova P1d pendente) | Fixar as provas e reproduzir a página física | nenhuma |
-| I01 | P0 | PENDING | Resolver capacidade uma vez | I00 inventário |
+| I01 | P0 | IN_PROGRESS (núcleo puro e tabela; adaptação/prova B pendentes) | Resolver capacidade uma vez | I00 inventário |
 | I02 | P0 | PENDING | Isolar recursos e comprovar custo | I01 tipos ou contrato congelado |
 | I03 | P0 | PENDING | Adaptar contraste sem capturar a janela | I01 |
 | I04 | P0 | PENDING | Unificar contato e recuperação | I00, independente da óptica |
@@ -33,3 +33,7 @@ Em cada registro indicar tarefa/subtarefa, SHA, evidência, alteração observá
 
 ### R132 · I00 inventário e execução
 R130 APK [run 49320409173](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49320409173), build e publicação verdes, artifact 16774730052, SHA256 c6b05f5fdb16edc30fe8e00302a736703d905e1ea39b37601c06eecc227add15, base 45a9297. [Web 49320376953](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49320376953) verde. Não reconstruir o binário R130. Escopo manual physical gera APK normal local não distribuído, inspeciona launcher e ausência de bridge no AAR release, prova cinco peças A/B e dois temas, desabilitação/reset/retorno à Biblioteca; 20 PNGs por API e SHA por captura. Gravação enviada pelo proprietário mostra página acessível, mas não substitui aceites/medição física; sem nova avaliação G27. I01 desbloqueada pelo inventário; manter pendentes P1d matriz, revisão de capturas, teclado/rotação/escala conforme lacunas e prova física.
+
+
+### R133 · I01a contrato puro
+Após inventário I00 R132 7365abae, matriz física [49335104169](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49335104169) em andamento. Congelamento A: clássico resolve perfil/qualidade, allowsOptics exige estimatedBackdrop e 4,5; Dense/Solid, API<33, preview, sem aceleração/host → sólido. Spatial somente Navigation/Contextual + host + contraste + safeScrim; Full procedural em hardware/API33 e área até 1.500.000, Balanced/Opaque sólido. Reference aplica mínimo Frost 0,80 e usa perfil distinto; mantém diagnóstico de plano, não desenho observado. Web usa LocalWebOpticalExperiment e LocalWebProceduralEnabled separadamente, não simula API33. Novo núcleo interno NousRenderPlan.kt implementa tabela Solid/Procedural/Glass com Long, envelope válido, capacidade, preferência e razões estáveis; reutiliza calibração SpatialOpticalPolicy sem reduzir scrim. previous não habilita efeito nem implementa histerese (I03). A preservada, ligação B/adaptadores e prova real pendentes em I01b; fonte Web idêntica com assert. Nenhum recurso, shader ou API nova. I02 contrato congelado, instrumentação independente possível após revisar testes; I03 requer I01. I04/I05 independentes de prova física.

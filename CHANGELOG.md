@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-integration-i01-render-plan-core-r133] [experiment/organic-spatial] **Melhorias:** Introduz contrato interno de decisão de renderização puro e compartilhado com Wasm, com fallback conservador e testes de capacidade.
 - [organic-integration-i00-physical-baseline-r132] [experiment/organic-spatial] **Melhorias:** Completa inventário R130 e adiciona validação isolada da página de teste físico em ambos os temas e variantes.
 - [organic-sample-physical-review-r130] [experiment/organic-spatial] **Novidades:** Adiciona página de teste físico no Spatial Sample debug com os cinco candidatos atuais, comparação com padrões e ações reais.
 - [organic-v03-menu-polished-continuity-r129] [experiment/organic-spatial] **Design:** Refina morfismo G27 com contorno único, origem medida e revelação integral das ações sem glifos recortados.

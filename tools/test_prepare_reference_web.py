@@ -50,6 +50,7 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             self.assertEqual(original[original.index(selection_start):original.index(start)], selection[selection.index(selection_start):])
             self.assertEqual((SRC / "iconography/NousSymbols.kt").read_text(), (generated / "iconography/NousSymbols.kt").read_text())
             self.assertNotIn("import android.", (generated / "materials/NousGlass.kt").read_text())
+            self.assertEqual((SRC / "materials/NousRenderPlan.kt").read_text(), (generated / "materials/NousRenderPlan.kt").read_text())
             for name in ("foundation/NousAdaptive.kt", "foundation/NousSemantic.kt",
                          "components/NousAdditionalControls.kt", "components/NousStatusComponents.kt",
                          "components/NousNavigation.kt", "patterns/NousPatterns.kt"):

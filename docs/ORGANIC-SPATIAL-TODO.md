@@ -1070,3 +1070,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R132 · I00 — IN_PROGRESS:** inventário R130 confirmado, escopo físico de QA normal isolado, prova A/B claro/escuro de cinco componentes e isolamento AAR. Aguardar execução/capturas; I01 liberada pelo inventário. Nenhum default alterado.
+
+
+**R133 · I01a — IN_PROGRESS:** núcleo puro de decisão com tabela de capacidades, limite Long, envelope e fallback, geração Wasm canônica, testes unitários; A intacta. I00 49335104169 pendente. Próximo I01b (adaptador e fixture real A/B); I02 pode usar contrato congelado. Sem maturidade ou paridade inferida.
