@@ -1,6 +1,9 @@
 package com.felipeserver.nous.designsystem
 
 import android.graphics.Bitmap
+import android.view.Choreographer
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -67,15 +70,33 @@ class MenuOriginStudyTest {
         val anchor = ui.onNodeWithTag("origin").assertHeightIsAtLeast(48.dp)
         val first = ui.onNode(hasText("Salvar") and hasAnyAncestor(isPopup()) and hasClickAction())
         val frames = mutableListOf<Bitmap>()
-        fun capture(name: String): Bitmap {
+        // Compose's virtual clock controls the animation, but the independent popup
+        // window is presented by Android's real compositor. Idle alone is not a
+        // presentation fence. Wait for real vsyncs without advancing the test clock.
+        fun awaitPresentation() {
+            val ready = CountDownLatch(1)
+            instrumentation.runOnMainSync {
+                val choreographer = Choreographer.getInstance()
+                choreographer.postFrameCallback {
+                    choreographer.postFrameCallback {
+                        choreographer.postFrameCallback { ready.countDown() }
+                    }
+                }
+            }
+            check(ready.await(5, TimeUnit.SECONDS)) { "Android presentation barrier timed out" }
+            instrumentation.waitForIdleSync()
+        }
+        fun snapshot(): Bitmap {
             ui.waitForIdle()
-            val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
-            frames.add(bitmap)
+            if (morph) awaitPresentation()
+            return checkNotNull(instrumentation.uiAutomation.takeScreenshot()).also { frames.add(it) }
+        }
+        fun save(name: String, bitmap: Bitmap) {
             File(directory, "$prefix-$key-$name.png").outputStream().use {
                 check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
             }
-            return bitmap
         }
+        fun capture(name: String): Bitmap = snapshot().also { save(name, it) }
         // Ignore status/navigation bars and require a material difference in real display pixels.
         fun different(a: Bitmap, b: Bitmap): Boolean {
             check(a.width == b.width && a.height == b.height)
@@ -100,34 +121,58 @@ class MenuOriginStudyTest {
         try {
             val rest = capture("rest")
             anchor.performClick()
-            if (morph) {
-                // Synchronize attachment before sampling the logical animation clock.
+            // Three predeclared logical times, not retries of the whole test.
+            // Keep every sample until both endpoints are available for comparison.
+            val openingFrames = if (morph && !stress) {
                 ui.mainClock.advanceTimeBy(32)
                 ui.waitForIdle()
                 first.assertExists()
-                ui.mainClock.advanceTimeBy(96)
-            } else ui.mainClock.advanceTimeBy(64)
-            val opening = capture("opening")
-            val openingSize = if (morph) first.fetchSemanticsNode().size else null
+                awaitPresentation()
+                listOf(48L, 32L, 32L).map { delta ->
+                    ui.mainClock.advanceTimeBy(delta)
+                    snapshot() to first.fetchSemanticsNode().size
+                }
+            } else {
+                ui.mainClock.advanceTimeBy(if (morph) 128 else 64)
+                listOf(snapshot() to if (morph) first.fetchSemanticsNode().size else null)
+            }
             ui.mainClock.advanceTimeBy(1500)
             first.assertIsDisplayed().assertHeightIsAtLeast(48.dp)
             val settledSize = first.fetchSemanticsNode().size
             val settled = capture("open")
-            if (morph && !stress) {
-                check(different(rest, opening) && different(opening, settled)) {
-                    "Opening frame must contain a real intermediate visual state"
+            val opening = if (morph && !stress) {
+                val actual = openingFrames.firstOrNull { (bitmap, _) ->
+                    different(rest, bitmap) && different(bitmap, settled)
                 }
-                check(openingSize == settledSize) { "Menu action remeasured during morph" }
-            }
+                save("opening", (actual ?: openingFrames.last()).first)
+                checkNotNull(actual) { "Opening: none of the three real frames differs from both endpoints" }
+                check(openingFrames.all { it.second == settledSize }) {
+                    "Menu action remeasured during morph"
+                }
+                actual.first
+            } else openingFrames.single().first
+            save("opening", opening)
             ui.runOnIdle { open = false }
-            ui.mainClock.advanceTimeBy(if (morph) 112 else 48)
-            val closing = capture("closing")
+            val closingFrames = if (morph && !stress) {
+                listOf(80L, 32L, 32L).map { delta ->
+                    ui.mainClock.advanceTimeBy(delta)
+                    snapshot()
+                }
+            } else {
+                ui.mainClock.advanceTimeBy(if (morph) 112 else 48)
+                listOf(snapshot())
+            }
             ui.mainClock.advanceTimeBy(1500)
             first.assertDoesNotExist()
             val restored = capture("restored")
-            if (morph && !stress) check(different(settled, closing) && different(closing, restored)) {
-                "Closing frame must contain a real intermediate visual state"
-            }
+            val closing = if (morph && !stress) {
+                val actual = closingFrames.firstOrNull {
+                    different(settled, it) && different(it, restored)
+                }
+                save("closing", actual ?: closingFrames.last())
+                checkNotNull(actual) { "Closing: none of the three real frames differs from both endpoints" }
+            } else closingFrames.single()
+            save("closing", closing)
             anchor.performClick()
             ui.mainClock.advanceTimeBy(1500)
             check(first.fetchSemanticsNode().size == settledSize)

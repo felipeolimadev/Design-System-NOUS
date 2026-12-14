@@ -1049,3 +1049,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R126 (G27) — IN_PROGRESS:** R125 verde, prova visual da abertura insuficiente; refinamento D3 Motion Pro autorizado. Mola, outline arredondado real e testes de quadros intermediários; aguardar CI e avaliação. Sem promoção de padrão ou maturidade.
+
+
+**R127 (G27) — IN_PROGRESS:** R126 API29/31 verdes, API35 prova intermediária intermitente e Web falha de resolução Kotlin. Correção da sincronização da captura real e amostragem limitada; manter prova de diferença e dimensão, não rebaixar gates. Revalidar matriz e Web antes da galeria.
