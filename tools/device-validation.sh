@@ -86,8 +86,7 @@ done
 mkdir -p captures/switch-relief
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.SwitchReliefStudyTest "$runner" |
   tee captures/switch-relief/instrumentation.txt || status=1
-grep -Eq '^OK \\(2 tests\\)[[:space:]]*
- captures/switch-relief/instrumentation.txt || status=1
+grep -Eq '^OK \(2 tests\)[[:space:]]*$' captures/switch-relief/instrumentation.txt || status=1
 for theme in light dark; do
   for phase in off pressed cancelled forward on returning restored; do
     name="switch-relief-$theme-$phase"

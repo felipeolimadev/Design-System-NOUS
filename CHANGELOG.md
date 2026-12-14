@@ -19,6 +19,7 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [organic-v04-switch-relief-export-r120a] [experiment/organic-spatial] **Correções:** Corrige a expressão de validação do relatório de capturas G32 antes de disparar a matriz.
 - [organic-v04-switch-relief-study-r120] [experiment/organic-spatial] **Design:** Propõe interruptor com cavidade, disco convexo e sombra de contato, com comparação nativa e proteção de contraste; padrão preservado.
 - [organic-v02-directional-face-r119] [experiment/organic-spatial] **Design:** Estuda volume direcional na face do botão secundário e do slider, com proteção de contraste e comparação preservada; prioriza cinco peças emblemáticas. Validação visual pendente.
 - [organic-v03-corner-menu-contract-r118] [experiment/organic-spatial] **Melhorias:** Verifica o último item do menu nos quatro cantos em LTR e RTL.
