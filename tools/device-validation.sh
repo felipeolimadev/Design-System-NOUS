@@ -158,6 +158,24 @@ for theme in light dark rtl200; do
   done
 done
 done
+# I06: retain every fixed-time sample, not just the selected representative.
+for study in menu-morph menu-polished; do
+  for theme in light dark; do
+    for phase in opening closing; do
+      for at in 80 112 144; do
+        name="$study-$theme-$phase-$at"
+        tmp="captures/menu-origin/$name.png.partial"
+        if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/menu-origin/$name-export.stderr" &&
+            python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+          mv "$tmp" "captures/menu-origin/$name.png"
+        else
+          echo "::error::Missing original menu sample: $name"
+          status=1
+        fi
+      done
+    done
+  done
+done
 # I01: actual Reference optical A/B and capability fallback. No runtime draw claim.
 mkdir -p captures/render-plan
 adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.RenderPlanStudyTest "$runner" |

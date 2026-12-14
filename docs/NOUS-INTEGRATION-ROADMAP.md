@@ -9,12 +9,12 @@ V permanece como registro de evidências e pré-condições. A fila I ordena a i
 | ID | Prioridade | Estado | Entrega | Pré-condição |
 |---|---|---|---|---|
 | I00 | P0 | IN_PROGRESS (matriz técnica verde; revisão de apresentação e P1d restante) | Fixar as provas e reproduzir a página física | nenhuma |
-| I01 | P0 | IN_PROGRESS (Reference e Spatial B ligados; Classic e Skiko pendentes) | Resolver capacidade uma vez | I00 inventário |
-| I02 | P0 | PENDING | Isolar recursos e comprovar custo | I01 tipos ou contrato congelado |
-| I03 | P0 | PENDING | Adaptar contraste sem capturar a janela | I01 |
+| I01 | P0 | IN_PROGRESS (Classic/Spatial/Reference B ligados; prova real Skiko pendente) | Resolver capacidade uma vez | I00 inventário |
+| I02 | P0 | IN_PROGRESS (isolamento do construtor; draw/trace pendentes) | Isolar recursos e comprovar custo | I01 tipos ou contrato congelado |
+| I03 | P0 | IN_PROGRESS (vetores puros; ativação aguarda I01 e prova de contraste) | Adaptar contraste sem capturar a janela | I01 |
 | I04 | P0 | IN_PROGRESS (contato comum G02; provas pendentes) | Unificar contato e recuperação | I00, independente da óptica |
 | I05 | P1 | IN_PROGRESS (intenção e reconciliação; provas pendentes) | Confirmar intenção háptica | I00, independente de I04 |
-| I06 | P0 | PENDING | Preservar G27 e provar a sombra | I00 para provas. Alterar R129 somente após retorno físico e liberação do proprietário |
+| I06 | P0 | IN_PROGRESS (capturas integrais; mudança visual bloqueada) | Preservar G27 e provar a sombra | I00 para provas. Alterar R129 somente após retorno físico e liberação do proprietário |
 | I07 | P0 | PENDING | Consolidar G02, G30 e G32 | I04, I05 para pulso. I02 somente se mudar acabamento procedural |
 | I08 | P1 | PENDING | Navegar por um único modelo de destinos | I04, I01 e I03 apenas para ativar Frost |
 | I09 | P1 | PENDING | Fechar lacunas G01–G37 por ficha | I01–I08 aplicáveis e gate V08. Não esperar gate para testes independentes |
@@ -44,3 +44,6 @@ I00 [49335104169](https://github.com/felipeolimadev/Design-System-NOUS/actions/r
 
 
 ## R135 · I01c/I04a/I05a: SpatialSurfaceImpl candidato consome plano e acabamento resolvido (A preservada); Web B conserva fallback sem prova de Skiko. Classic e I01 P1a completos ainda pendentes. ContactFrame observa InteractionSource existente, normaliza origem, centro para teclado, sem detector concorrente, sem inferir velocidade; mesma animação 90 ms/900, candidato físico G02 sem deslocar texto, sombra 1−0,55p, opt-in somente bridge debug. I05 intenção efêmera monotônica, 250 ms, ticks de passo 60 ms, sem throttle em toggle; liga dial e SpatialTactileSwitch sob flag, preserva M02 e gancho. Testes de origem/expiração/veto e confirmação; não equivale a atuador físico. I04/G02 e I05/G30 parcialmente implementados, integração das demais peças e prova RGB pendentes; I07 depende desses gates. I02/I03/I06/I08/I09 permanecem abertos. R133 Web 49335619281 e R134 Web 49337260062 success, matriz Android R134 49337348196 ainda em andamento na leitura. Sem alteração de menu R129, Haze, programa, maturidade ou padrões. Compilar apenas ao final do lote.
+
+
+## R136 · I01d/I02a/I03a/I06a: Classic candidato resolve plano, conserva presets próprios, estimatedBackdrop, proteção conservadora e caminho A. Skiko B permanece conservador. I02 preserva shader canônico e acrescenta teste de objetos independentes e tempo de construção em ns (não mede compilação de driver/draw/jank, nenhum resultado alegado); medições P4, isolamento rasterizado e contagem de recursos por nó pendentes. I03 núcleo puro de diagnóstico 12×12, Y linear, busy, alfa sobre base, envelope do fornecedor obrigatório, geração/tempo, segurança e histerese; sem readback e sem ativação visual antes de I01. Não reduzir safeScrim, nenhuma prova pixel composta inferida. I06 conserva R129 integralmente e retém todos os PNGs fixos 80/112/144, com limiar original intacto; IME/RTL e foco pendentes, alteração de sombra bloqueada. Haptics e contato ainda exigem validação real I04/I05; I07–I09 não promovidos nem fechados por implementação parcial. Compilação do lote apenas após atualização final da branch. Sem alteração em dependências, assinatura ou maturidade.

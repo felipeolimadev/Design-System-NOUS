@@ -8,6 +8,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
+import com.felipeserver.nous.designsystem.spatial.*
 import com.felipeserver.nous.designsystem.foundation.*
 
 enum class NousOpticalProfile { Paper, Frost, Clear, Dense, Ink }
@@ -39,16 +44,40 @@ fun NousOpticalSurface(profile: NousOpticalProfile, modifier: Modifier = Modifie
     quality: NousOpticalQuality = NousOpticalQuality.Balanced,
     estimatedBackdrop: Color? = null, content: @Composable BoxScope.() -> Unit) {
     val foreground = NousColors.Ink
+    val study = LocalNousRenderPlanStudy.current
+    val measured = if (study) remember { mutableStateOf(IntSize.Zero) } else null
+    val surfaceModifier = if (measured != null) modifier.onSizeChanged { measured.value = it } else modifier
+    // Classic retains its own presets and always uses the legacy estimate gate
+    // in addition to the candidate's conservative envelope.
     val decision = NousMaterialPolicy.resolve(profile, quality,
         LocalReduceTransparency.current || !NousMaterialPolicy.allowsOptics(foreground, estimatedBackdrop))
-    if (decision.material == NousMaterial.Solid || decision.material == NousMaterial.Dense) {
+    val plan = if (measured != null && (profile == NousOpticalProfile.Frost || profile == NousOpticalProfile.Clear)) {
+        val size = measured.value
+        val material = if (profile == NousOpticalProfile.Frost) SpatialMaterial.Frost else SpatialMaterial.Optical
+        val intent = SurfaceIntent(material, SpatialLayer.Contextual, quality, size.width, size.height,
+            LocalDensity.current.density, NousColors.current, LocalSpatialArtProfile.current,
+            RenderProfile.Classic, LocalReduceTransparency.current, LocalNousRenderHighContrast.current, estimatedBackdrop)
+        val caps = rememberNousRenderCapabilities()
+        val background = LocalNousRenderBackdrop.current
+        val resolved = remember(intent, caps, background) { resolvePlan(intent, caps, background) }
+        val observer = LocalNousRenderPlanObserver.current
+        LaunchedEffect(resolved, observer) { observer?.invoke(resolved) }
+        resolved
+    } else null
+    if (decision.material == NousMaterial.Solid || decision.material == NousMaterial.Dense ||
+        (plan != null && plan.path != Path.Glass)) {
         val ink = profile == NousOpticalProfile.Ink
-        Surface(modifier, shape = NousShapes.pill,
+        Surface(surfaceModifier, shape = NousShapes.pill,
             color = if (ink) NousDarkPalette.surface else NousColors.Surface,
             contentColor = if (ink) NousDarkPalette.ink else NousColors.Ink) { Box(content = content) }
     } else {
         CompositionLocalProvider(LocalNousGlassStyle provides decision.style, LocalNousOpticalQuality provides quality) {
-            NousGlassSurface(modifier, decision.material, content = content)
+            if (plan != null) {
+                NousResolvedGlassSurface(surfaceModifier, decision.material, NousShapes.pill, plan) {
+                    Box(Modifier.background(NousColors.Surface.copy(alpha = plan.protection)),
+                        propagateMinConstraints = true, content = content)
+                }
+            } else NousGlassSurface(surfaceModifier, decision.material, content = content)
         }
     }
 }

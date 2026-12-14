@@ -120,6 +120,7 @@ val LocalWebOpticalExperiment = staticCompositionLocalOf { false }
 """
     write("materials/WebOpticalCapability.kt", policy)
     write("materials/NousRenderPlan.kt", (SRC / "materials/NousRenderPlan.kt").read_text())
+    write("materials/NousBackdropRange.kt", (SRC / "materials/NousBackdropRange.kt").read_text())
     for name in ("foundation/NousProductTheme.kt", "motion/NousMotion.kt",
                  "spatial/SpatialColorScheme.kt", "spatial/SpatialControls.kt",
                  "spatial/SpatialMaterialPolicy.kt", "spatial/SpatialRolePolicy.kt",

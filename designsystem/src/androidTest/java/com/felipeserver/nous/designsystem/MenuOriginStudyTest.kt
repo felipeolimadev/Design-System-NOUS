@@ -137,9 +137,9 @@ class MenuOriginStudyTest {
                 ui.waitForIdle()
                 first.assertExists()
                 awaitPresentation()
-                listOf(48L, 32L, 32L).map { delta ->
+                listOf(48L, 32L, 32L).mapIndexed { index, delta ->
                     ui.mainClock.advanceTimeBy(delta)
-                    snapshot() to first.fetchSemanticsNode().size
+                    snapshot().also { save("opening-" + (80 + 32 * index), it) } to first.fetchSemanticsNode().size
                 }
             } else {
                 ui.mainClock.advanceTimeBy(if (morph) 128 else 64)
@@ -163,9 +163,9 @@ class MenuOriginStudyTest {
             save("opening", opening)
             ui.runOnIdle { open = false }
             val closingFrames = if (morph && !stress) {
-                listOf(80L, 32L, 32L).map { delta ->
+                listOf(80L, 32L, 32L).mapIndexed { index, delta ->
                     ui.mainClock.advanceTimeBy(delta)
-                    snapshot()
+                    snapshot().also { save("closing-" + (80 + 32 * index), it) }
                 }
             } else {
                 ui.mainClock.advanceTimeBy(if (morph) 112 else 48)

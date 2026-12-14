@@ -53,6 +53,7 @@ REQUIRED = {
     PREFIX + "VisualFixtureTest.dark",
     PREFIX + "VisualFixtureTest.light",
     PREFIX + "SwitchHapticContractTest.exactlyOnePulsePerValidChangeAndNoneOnCancelOrDisabled",
+    PREFIX + "SwitchHapticContractTest.reconciledIntentRejectsVetoAndConfirmsEachAcceptedToggle",
 }
 
 

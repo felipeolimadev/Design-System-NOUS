@@ -91,7 +91,16 @@ internal fun resolvePlan(intent: SurfaceIntent, caps: Capabilities,
         !NousMaterialPolicy.allowsOptics(ink, intent.estimatedBackdrop)) return solid("contrast")
     // Existing safeScrim proves a conservative envelope over all opaque sRGB
     // backdrops; do not derive a lower veil from unverified lens output.
-    val glass = SpatialOpticalPolicy.resolve(intent.material, intent.quality, intent.palette)
+    val glass = if (intent.profile == RenderProfile.Classic) {
+        // Keep the original Classic calibration. An unknown estimate is not
+        // eligible even with an otherwise bounded source in the candidate.
+        if (intent.estimatedBackdrop == null) return solid("unknown-estimate")
+        val profile = if (intent.material == SpatialMaterial.Frost) NousOpticalProfile.Frost else NousOpticalProfile.Clear
+        val decision = NousMaterialPolicy.resolve(profile, intent.quality, false)
+        val minimum = SpatialOpticalPolicy.resolve(intent.material, intent.quality, intent.palette)
+            ?: return solid("contrast")
+        SpatialOpticalFinish(decision.material, decision.style, minimum.scrim)
+    } else SpatialOpticalPolicy.resolve(intent.material, intent.quality, intent.palette)
         ?: return solid("contrast")
     val protection = if (intent.profile == RenderProfile.Reference && intent.material == SpatialMaterial.Frost)
         maxOf(.80f, glass.scrim.alpha) else glass.scrim.alpha

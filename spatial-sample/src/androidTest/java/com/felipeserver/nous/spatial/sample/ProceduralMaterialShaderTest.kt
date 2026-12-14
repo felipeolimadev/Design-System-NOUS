@@ -8,6 +8,9 @@ import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
 import com.felipeserver.nous.designsystem.spatial.SpatialProceduralMaterials
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotSame
+import android.os.SystemClock
+import android.util.Log
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -35,6 +38,25 @@ class ProceduralMaterialShaderTest {
                 else assertNull("Expected unsupported-device fallback: $label",result)
             }
         }
+    }
+    @Test fun distinctUniformOwnersAndConstructionCostDiagnostic() {
+        val light = NousLightPalette
+        val dark = NousDarkPalette
+        fun create(d: Boolean, p: com.felipeserver.nous.designsystem.foundation.NousPalette, width: Float): android.graphics.Shader? {
+            val start = SystemClock.elapsedRealtimeNanos()
+            val result = SpatialProceduralMaterials.create(SpatialMaterial.Porcelain,"Satin",d,
+                p.surface,p.ink,p.secondary,3f,width,78f)
+            Log.i("NOUS-I02", "constructionNs=${SystemClock.elapsedRealtimeNanos()-start} width=$width dark=$d available=${result!=null}")
+            return result
+        }
+        val a = create(false, light, 276f)
+        val b = create(true, dark, 196f)
+        val aResized = create(false, light, 252f)
+        if (Build.VERSION.SDK_INT >= 33) {
+            assertNotNull(a); assertNotNull(b); assertNotNull(aResized)
+            assertNotSame(a,b); assertNotSame(a,aResized); assertNotSame(b,aResized)
+        } else { assertNull(a); assertNull(b); assertNull(aResized) }
+        // Constructor timing only; no claim about GPU draw, driver cache or jank.
     }
     @Test fun rejectUnsupportedMaterialsAndInvalidGeometry() {
         val p = NousLightPalette

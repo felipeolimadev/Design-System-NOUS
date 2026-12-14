@@ -51,6 +51,7 @@ class ReferenceWebBridgeTest(unittest.TestCase):
             self.assertEqual((SRC / "iconography/NousSymbols.kt").read_text(), (generated / "iconography/NousSymbols.kt").read_text())
             self.assertNotIn("import android.", (generated / "materials/NousGlass.kt").read_text())
             self.assertEqual((SRC / "materials/NousRenderPlan.kt").read_text(), (generated / "materials/NousRenderPlan.kt").read_text())
+            self.assertEqual((SRC / "materials/NousBackdropRange.kt").read_text(), (generated / "materials/NousBackdropRange.kt").read_text())
             self.assertEqual((SRC / "spatial/SpatialReferenceOptical.kt").read_text(), (generated / "spatial/SpatialReferenceOptical.kt").read_text())
             glass = (generated / "materials/NousGlass.kt").read_text()
             self.assertIn("Capabilities(optical = false, procedural = false, sameHost = false,", glass)
