@@ -224,11 +224,13 @@ fun GlassSheet(
         val leaving = LocalOverlayPresence.current?.leaving == true
         BackHandler(enabled = !leaving) { if (dismissible) onDismiss() }
         val appear = rememberOverlayAppear(enter = SheetEnter, exit = SheetExit)
+        GlassPerformanceMotion { appear.isRunning }
         val density = LocalDensity.current
         val scope = rememberCoroutineScope()
         // the finger's pull on the sheet, in px: down follows 1:1, up rubber-bands
         val drag = remember { Animatable(0f) }
         var height by remember { mutableStateOf(0f) }
+        GlassPerformanceMotion { drag.isRunning || drag.value != 0f }
         val overlayHeight = LocalGlassOverlayHost.current?.size?.height ?: 0
         Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.BottomCenter) {
             Scrim(appear) { if (dismissible) onDismiss() }

@@ -129,7 +129,7 @@ private fun Modifier.glassControl(
             }
         }
     }
-    val style = if (around != null) GlassSettings.style.adaptiveBase else GlassSettings.style
+    val style = performanceStyle(if (around != null) GlassSettings.style.adaptiveBase else GlassSettings.style)
     return this
         .then(around?.modifier ?: Modifier)
         .drawBackdrop(
@@ -229,7 +229,7 @@ fun Modifier.glassBar(shape: Shape = ChromeCapsule, surface: Color = Color.Unspe
     val highlight = remember(scope) { InteractiveHighlight(scope) }
     val around = rememberSurroundLuminance()
     // the user's own glass (Settings ▸ Liquid glass), as every other surface wears it
-    val style = if (around != null) GlassSettings.style.adaptiveBase else GlassSettings.style
+    val style = performanceStyle(if (around != null) GlassSettings.style.adaptiveBase else GlassSettings.style)
     val currentEdge by rememberUpdatedState(edge)
     val currentLift by rememberUpdatedState(lift)
     return this

@@ -61,7 +61,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 private fun Modifier.thumb(drag: DampedDragAnimation, track: com.kyant.backdrop.backdrops.LayerBackdrop, lensHeight: Float, lensAmount: Float, trackScale: Float): Modifier {
     val backdrop = LocalBackdrop.current
-    val style = GlassSettings.style
+    val style = performanceStyle(GlassSettings.style.copy(chromaticAberration = true))
     return drawBackdrop(
         backdrop = rememberCombinedBackdrop(
             backdrop,
@@ -76,7 +76,7 @@ private fun Modifier.thumb(drag: DampedDragAnimation, track: com.kyant.backdrop.
             if (p > 0f) blur(8f.dp.toPx() * (1f - p) * style.blur)
             lens(
                 lensHeight.dp.toPx() * p * style.refractionHeight, lensAmount.dp.toPx() * p * style.refractionAmount,
-                chromaticAberration = true,
+                chromaticAberration = style.chromaticAberration,
             )
         },
         highlight = {

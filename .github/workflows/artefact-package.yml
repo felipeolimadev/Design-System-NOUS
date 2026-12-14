@@ -1,5 +1,5 @@
 name: Artefact Experimental Package
-# Immutable experimental package v7: independent overlay corner tokens.
+# Immutable experimental package v8: adaptive glass rendering budgets.
 on:
   push:
     branches: [experiment/artefact-foundation]

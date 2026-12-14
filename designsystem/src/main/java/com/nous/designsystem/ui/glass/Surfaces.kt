@@ -102,7 +102,7 @@ fun Modifier.glass(
     if (solidGlass) return clip(shape).background(solidSurface ?: clear.solidPanel)
     val clearDark = clear.dark
     val backdrop = LocalBackdrop.current
-    val style = styleOverride ?: GlassSettings.style
+    val style = performanceStyle(styleOverride ?: GlassSettings.style)
     // adaptive: the glass answers what is behind it instead of wearing the theme's wash
     if (luminance != null) return drawBackdrop(
         backdrop = backdrop,

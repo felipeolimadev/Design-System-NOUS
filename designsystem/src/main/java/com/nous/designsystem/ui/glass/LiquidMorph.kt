@@ -361,6 +361,7 @@ internal fun LiquidMorphSurface(
             return Geo(menu, radius, k, circleR, motion)
         }
 
+        GlassPerformanceMotion { p.isRunning }
         val luminance = rememberGlassLuminance(enabled = true, once = true)
         // Adaptive luminance on: at the button's end the glass is the button's own adaptive glass (its
         // reading of what is around it, its frost, colour and milk or smoke), so neither the opening nor
@@ -370,7 +371,7 @@ internal fun LiquidMorphSurface(
         val fallbackLum = if (clear.dark) 0.14f else 0.86f
         fun aroundLum(): Float = around?.value ?: luminance?.value ?: fallbackLum
         val ink = material?.ink ?: adaptiveInk(luminance, clear.ink)
-        val style = GlassSettings.style
+        val style = performanceStyle(GlassSettings.style)
         val dark = clear.dark
         val surface = remember { RuntimeShader(LiquidSurfaceShader) }
         val rimAlpha = (if (dark) 0.32f else 0.6f) * style.highlight.coerceIn(0f, 1f)

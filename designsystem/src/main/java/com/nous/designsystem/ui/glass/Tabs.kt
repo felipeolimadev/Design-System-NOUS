@@ -129,6 +129,8 @@ fun GlassTabs(
         }
         return
     }
+    val opticalStyle = performanceStyle(GlassSettings.style)
+    val dragOpticalStyle = performanceStyle(GlassSettings.style.copy(chromaticAberration = true))
     val backdrop = LocalBackdrop.current
     val haptics = LocalHaptics.current
     val count = tabs.size
@@ -221,7 +223,7 @@ fun GlassTabs(
                     backdrop = backdrop,
                     shape = { Capsule },
                     shadow = null,
-                    effects = { glassEffects(GlassSettings.style, 4f.dp.toPx(), 24f.dp.toPx(), 24f.dp.toPx()) },
+                    effects = { glassEffects(opticalStyle, 4f.dp.toPx(), 24f.dp.toPx(), 24f.dp.toPx()) },
                     highlight = { glassHighlight(GlassSettings.style) },
                     layerBlock = {
                         val s = if (size.width <= 0f) 1f else lerp(1f, 1f + 16f.dp.toPx() / size.width, drag.pressProgress)
@@ -253,7 +255,7 @@ fun GlassTabs(
                     shadow = null,
                     effects = {
                         val p = drag.pressProgress
-                        val style = GlassSettings.style
+                        val style = opticalStyle
                         vibrancy()
                         blur(selectedBlur.toPx() * style.blur)
                         lens(24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionHeight, 24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionAmount)
@@ -286,8 +288,8 @@ fun GlassTabs(
                     shape = { Capsule },
                     effects = {
                         val p = drag.pressProgress
-                        val style = GlassSettings.style
-                        lens(10f.dp.toPx() * p * style.refractionHeight, 14f.dp.toPx() * p * style.refractionAmount, chromaticAberration = true)
+                        val style = dragOpticalStyle
+                        lens(10f.dp.toPx() * p * style.refractionHeight, 14f.dp.toPx() * p * style.refractionAmount, chromaticAberration = style.chromaticAberration)
                     },
                     highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
                     shadow = null,
