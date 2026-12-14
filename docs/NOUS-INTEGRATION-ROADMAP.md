@@ -1,0 +1,31 @@
+# Roadmap incremental · R131
+
+14/12/2026 · R131 · base [45a9297](https://github.com/felipeolimadev/Design-System-NOUS/commit/45a9297c9b5aef7a38f32addb59df7093f030967) · proposta documental, sem implementação
+
+[Auditoria](NOUS-EXTERNAL-REUSE-AUDIT.md) · [Arquitetura](NOUS-RENDERING-ARCHITECTURE.md) · [Procedência](NOUS-THIRD-PARTY-INTEGRATION.md) · [Fila](NOUS-INTEGRATION-ROADMAP.md) · [Execução](NOUS-ASTRA-TO-SOL-HANDOFF.md) · [Provas](NOUS-INTEGRATION-VALIDATION.md)
+
+V permanece como registro de evidências e pré-condições. A fila I ordena a integração tecnológica e substitui comandos antigos de reinício. Primeira passagem I00, depois I01. Cada linha admite rodadas pequenas com entrega verificável. I10 é aplicado a cada entrega e ao fechamento. Estado inicial de planejamento, sem alegar implementação.
+
+| ID | Prioridade | Estado | Entrega | Pré-condição |
+|---|---|---|---|---|
+| I00 | P0 | PENDING | Fixar as provas e reproduzir a página física | nenhuma |
+| I01 | P0 | PENDING | Resolver capacidade uma vez | I00 inventário |
+| I02 | P0 | PENDING | Isolar recursos e comprovar custo | I01 tipos ou contrato congelado |
+| I03 | P0 | PENDING | Adaptar contraste sem capturar a janela | I01 |
+| I04 | P0 | PENDING | Unificar contato e recuperação | I00, independente da óptica |
+| I05 | P1 | PENDING | Confirmar intenção háptica | I00, independente de I04 |
+| I06 | P0 | PENDING | Preservar G27 e provar a sombra | I00 para provas. Alterar R129 somente após retorno físico e liberação do proprietário |
+| I07 | P0 | PENDING | Consolidar G02, G30 e G32 | I04, I05 para pulso. I02 somente se mudar acabamento procedural |
+| I08 | P1 | PENDING | Navegar por um único modelo de destinos | I04, I01 e I03 apenas para ativar Frost |
+| I09 | P1 | PENDING | Fechar lacunas G01–G37 por ficha | I01–I08 aplicáveis e gate V08. Não esperar gate para testes independentes |
+| I10 | P0 | PENDING | Fechar evidências e transferência | cada entrega anterior para revisão incremental, todas para encerramento |
+
+## Ordem e exceções
+
+1. Fixar a evidência I00. Não repetir V00, a jornada R70 ou testes válidos só porque o plano mudou. Se não houver hardware conservar prova técnica e seguir.
+2. I01 é fundação, depois I02 e I03 independentes entre si. I04 e I05 independem de GPU e podem ocupar esperas externas. Um commit por fatia. Manter R129 íntegra. I06 começa pelos testes faltantes, a intervenção visual aguarda o retorno do proprietário.
+3. I07 em três fatias G02, G30 e G32. I08 primeiro opaco, depois óptica sob contrato. Drawer G14 é distinto do rail G15. Não ampliar interface principal com rotas artificiais.
+4. I09 só depois do gate V08. Ordem de lacunas G02/06/05/01/07/03/04/08 → G26/25/20/22/28/32/30/23/19 → G37/13/14/15/18/33/35 → G34/29/27/16/17/24/09/10 → G11/12/21/31/36. Cada código aponta a uma linha da auditoria e uma ficha em NOUS-M3. Saltar o já validado. I10 em cada rodada e ao final.
+5. Autonomia para nomes internos, testes e alternativas locais reversíveis descritas. Exigir nova decisão para motor, nova dependência, licença, cópia, quebra de API, exceção ao catálogo, alteração de identidade aprovada ou relaxamento de gate. Aceite de defaults, mestres, goldens, retorno físico de G27, migração e publicação estável pertencem ao proprietário. Registrar BLOCKED apenas no trecho afetado e seguir sem perguntas.
+
+Em cada registro indicar tarefa/subtarefa, SHA, evidência, alteração observável, conclusão, bloqueio e próximo ID. Uma suíte verde sem revisão visual mantém a decisão estética aberta.

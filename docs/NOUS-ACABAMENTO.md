@@ -1,4 +1,7 @@
 # NOUS · Forma, luz e movimento
+
+**R131.** A [arquitetura](NOUS-RENDERING-ARCHITECTURE.md) resolve divergências técnicas de ensaios antigos. Preservar M02, coroa R124 sem trilha R123 e menu R129 até teste físico. O laboratório não ativa efeitos globais. Parâmetros novos são candidatos para comparação controlada.
+
 Direção experimental de 12/12/2026 · R61 · Android Compose, Figma e Reference
 
 ## 1. O que alguém deve perceber

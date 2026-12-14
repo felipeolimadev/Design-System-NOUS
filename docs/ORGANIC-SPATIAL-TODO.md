@@ -1,8 +1,14 @@
 # NOUS Organic Spatial — TODO mestre do redesign
 
-## Fila ativa · R61 · 12/12/2026
+## R131 · Fila ativa de integração
 
-A ordem abaixo substitui filas anteriores conflitantes. Ler [o guia](../NOUS-Guia-GPT-Sol.md), [receitas V01–V05 e critérios](NOUS-ACABAMENTO.md), [Sample](SPATIAL-SAMPLE.md) e a ficha [G](NOUS-M3.md) da rodada. Estado inicial de planejamento. Ao retomar, atualizar esta tabela com o SHA da prova ou pendência. Uma linha pode exigir várias rodadas coerentes.
+[Roadmap I00–I10](NOUS-INTEGRATION-ROADMAP.md) e [handoff do Sol](NOUS-ASTRA-TO-SOL-HANDOFF.md). Começar em I00. A ordem de integração substitui comandos de reinício V. Preservar as evidências V e o gate V08. V00 fechada. Não promover G32 ou alterar o candidato G27 R129 antes do retorno físico. Manter a coroa aprovada da R124. G13 barra, G14 drawer, G15 rail. R130 oferece cinco testes físicos no debug. Não confundir com cinco famílias finalizadas.
+
+## Histórico de execução V e dependências
+
+### Fila de validação · R61 · 12/12/2026
+
+A ordem abaixo registra as condições de validação anteriores à R131. Ler [o guia](../NOUS-Guia-GPT-Sol.md), [receitas V01–V05 e critérios](NOUS-ACABAMENTO.md), [Sample](SPATIAL-SAMPLE.md) e a ficha [G](NOUS-M3.md) da rodada. Estado inicial de planejamento. Ao retomar, atualizar esta tabela com o SHA da prova ou pendência. Uma linha pode exigir várias rodadas coerentes.
 
 | ID | Estado | Entrega observável e dependência |
 |---|---|---|

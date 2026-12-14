@@ -1,5 +1,7 @@
 # NOUS · Organic Spatial
 
+**R131.** [Arquitetura de renderização](NOUS-RENDERING-ARCHITECTURE.md) e [registro de procedência](NOUS-THIRD-PARTY-INTEGRATION.md) regem o reaproveitamento. Um plano por superfície, uma fonte por host elegível e uma indicação por ação. A identidade permanece em modo opaco.
+
 Ler, escolher, ajustar. A página organiza, o encaixe sugere operação e a origem explica a mudança de plano. A prova de identidade é reconhecer a família sem marca, sem oliva e sem transparência. Direção [Forma, luz e movimento](NOUS-ACABAMENTO.md), escopo [G01–G37](NOUS-M3.md), [Sample](SPATIAL-SAMPLE.md). Usar Source Serif 4 nos títulos e Manrope nas funções. Preservar papel, tinta, oliva e argila. Usar semântica nativa, foco e gestos consolidados.
 
 Os valores abaixo registram a fundação de origem. Para cada implementação conferir o token e a política efetivos. Parâmetros experimentais novos são candidatos. Não copiar números de documentos antigos em consumidores.

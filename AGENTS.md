@@ -1,8 +1,12 @@
 # Agent contract
 
-## Direção e execução vigentes · R61 · 12/12/2026
+## R131 · Reaproveitamento e integração · 14/12/2026
 
-- Ler [guia do Sol](NOUS-Guia-GPT-Sol.md) seções 00–03 e 08. Aplicar [acabamento](docs/NOUS-ACABAMENTO.md) a toda peça e interação, [Sample](docs/SPATIAL-SAMPLE.md) ao aplicativo, [NOUS-M3](docs/NOUS-M3.md) aos 37 destinos e Reference. A ordem V00–V08 no topo do [TODO](docs/ORGANIC-SPATIAL-TODO.md) substitui sequências anteriores conflitantes. Conferir o último registro de [continuidade](docs/ORGANIC-SPATIAL-HANDOFF.md).
+Aplicar [fila I](docs/NOUS-INTEGRATION-ROADMAP.md) e [contratos do Sol](docs/NOUS-ASTRA-TO-SOL-HANDOFF.md) para o trabalho de integração. A fila V preserva provas e condições de passagem. A arquitetura e a procedência R131 prevalecem sobre alternativas técnicas anteriores. Manter o Haze 2.2.0, o programa opaco canônico e os aceites do proprietário. Não incorporar fontes ou dependências externas novas. A R131 é documentação. A implementação pertence às rodadas do Sol.
+
+## Direção e execução · R61 · 12/12/2026
+
+- Ler [guia do Sol](NOUS-Guia-GPT-Sol.md) seções 00–03 e 08. Aplicar [acabamento](docs/NOUS-ACABAMENTO.md) a toda peça e interação, [Sample](docs/SPATIAL-SAMPLE.md) ao aplicativo, [NOUS-M3](docs/NOUS-M3.md) aos 37 destinos e Reference. A fila V00–V08 no [TODO](docs/ORGANIC-SPATIAL-TODO.md) permanece como histórico e condições de passagem para a fila I. Conferir o último registro de [continuidade](docs/ORGANIC-SPATIAL-HANDOFF.md).
 - O proprietário delegou decisões de design reversíveis na experiência. Durante a execução autônoma, preparar comparações e registrar pendências de aceite sem interromper outras tarefas ou perguntar. A regra vale também para trechos históricos sobre escolhas. Preservar aceite explícito de baselines, mudanças protegidas e publicação estável. Não confundir liberdade de explorar com aprovação de resultado.
 - Exclusivamente em experiment/organic-spatial, um commit por rodada coerente. “Continue” executa seção 02. Nada de restaurar interfaces antigas no Sample de distribuição. As provas históricas permanecem isoladas. Sem sobrepor alterações concorrentes.
 

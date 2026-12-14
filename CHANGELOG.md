@@ -281,3 +281,4 @@
 - [organic-v06-expanded-journey-r81] [experiment/organic-spatial] **Melhorias:** A revisão grava um segundo percurso para conferir os ajustes de Precisão, os dois vidros sobre o mesmo fundo e a redução de movimento.
 - [organic-v04-switch-detent-r82] [experiment/organic-spatial] **Design:** O sinal do interruptor acompanha o disco durante a transição; o anel sai antes de o check entrar.
 - [organic-v05-destination-symbols-r83] [experiment/organic-spatial] **Design:** Biblioteca, Exemplos e Laboratório ganham símbolos próprios para distinguir os destinos na barra e no rail.
+- [organic-reuse-r131] [experiment/organic-spatial] **Melhorias:** Documenta a comparação dos motores de vidro, a estratégia de contraste, os testes de interação e o plano para as 37 famílias. Nenhuma mudança no aplicativo nesta rodada.

@@ -22,7 +22,7 @@ Use como índice de funções os [36 cartões do Material 3](https://m3.material
 
 ## Consolidação depois da prova visual
 
-G00 foi revalidado na R22. Manter esses testes. Verificar a falha específica de gravação em V00. As fichas marcadas Criar registram a origem do inventário. Consultar a implementação e o índice gerado para não duplicar um destino já entregue.
+G00 foi revalidado na R22. Manter esses testes. V00 fechou na R70. Para novas integrações seguir a [fila I](NOUS-INTEGRATION-ROADMAP.md) preservando as condições de V08. As fichas marcadas Criar registram a origem do inventário. Consultar a implementação e o índice gerado para não duplicar um destino já entregue.
 
 Em V08 fazer uma passagem por lacunas, incluindo as famílias usadas como referência nas etapas V. Para cada ID registrar API existente, variante ausente, estado acessível, desenho, animação, fallback, editor Android, página web e prova. Pular o que estiver validado no mesmo contrato.
 

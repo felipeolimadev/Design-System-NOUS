@@ -701,3 +701,9 @@ Base 93b133d68224755c182578487aa5d924ffd24c75. R128 [Android](https://github.com
 
 ## R130 · Sample físico autorizado
 Base 7ef539bf648e9d0ead4b142c85deef8a7181e2ea. R129 [Android](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49316065858) e [Web](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49316025641) verdes; galeria mostra contorno limpo e sem recortes, sombra final pesada e captura RTL/200% insuficiente, não promoção. Proprietário pediu APK com página de teste desses componentes. Nova rota debug Laboratório → Teste físico, escopo isolado de candidatos e comparação Padrão/Novo, controles reais, reset e ajustes existentes. Não modificar R129 antes do teste físico, nem main/consumidores, nem padrão da biblioteca. Bridge debug-only; release AAR e demais páginas preservados. Disparar ci.yml manual, aguardar evidência de assinatura, APK e publicação. Prova de jornada criada, execução em dispositivo pendente.
+
+## R131 · Auditoria Astra e entrega ao Sol · 14/12/2026
+
+Base 45a9297. [Android R130](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49320409173) e [candidato web](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49320376953) concluídos com sucesso. Não inferir aceite físico. Haze 2.2.0 permanece o único motor óptico. Manter o contrato procedural Kotlin e a ponte Wasm. Nenhum código, dependência, shader, produto ou crédito de maturidade alterado nesta rodada. Auditoria estática, sem novos resultados de desempenho ou aprovação.
+
+Próxima ação [I00](NOUS-ASTRA-TO-SOL-HANDOFF.md) conforme [fila de integração](NOUS-INTEGRATION-ROADMAP.md). Preservar M02, coroa R124, R129 intacta até retorno físico, gate RGB e isolamento debug da R130. Se faltar aparelho, seguir I01/I04. Não confundir o catálogo do benchmark com o pacote do Sample.

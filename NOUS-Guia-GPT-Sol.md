@@ -1,9 +1,11 @@
 # NOUS · Guia de execução do Sol
-Edição R61 · 12/12/2026 · experiment/organic-spatial
+Edição R131 · 14/12/2026 · experiment/organic-spatial
 
 ## 00 · Contrato
 
 **Extensions of the mind.** A leitura não perde o lugar, a escolha não perde o contexto e o instrumento não perde a medida. Faça o usuário reconhecer o NOUS no contato entre uma peça e sua base. A qualidade deve sobreviver a uma captura sem marca, ao tema escuro e ao aparelho sem efeitos ópticos.
+
+Na integração iniciar pelo [roadmap](docs/NOUS-INTEGRATION-ROADMAP.md), [handoff](docs/NOUS-ASTRA-TO-SOL-HANDOFF.md), [arquitetura](docs/NOUS-RENDERING-ARCHITECTURE.md), [procedência](docs/NOUS-THIRD-PARTY-INTEGRATION.md) e [validação](docs/NOUS-INTEGRATION-VALIDATION.md). Consultar [auditoria](docs/NOUS-EXTERNAL-REUSE-AUDIT.md) pelo mecanismo e família. Preservar controles aprovados. A fila I rege a ordem de integração.
 
 Primeiro acesso — ler AGENTS.md, este guia, [design](docs/DESIGN.md), [acabamento](docs/NOUS-ACABAMENTO.md), [Sample](docs/SPATIAL-SAMPLE.md), topo do [TODO](docs/ORGANIC-SPATIAL-TODO.md) e último [handoff](docs/ORGANIC-SPATIAL-HANDOFF.md). Antes de editar uma API consultar [componentes](docs/COMPONENTS.md), [contribuição](docs/COMPONENT-CONTRIBUTION.md), [validação](docs/VALIDATION.md) e somente a ficha e a linha de movimento pertinentes em [NOUS-M3](docs/NOUS-M3.md). Para web ler [Reference](docs/REFERENCE-WEB.md). Nas rodadas seguintes recuperar apenas o delta e os trechos aplicáveis.
 
@@ -32,7 +34,7 @@ Reutilizar código canônico de designsystem no Sample e na ponte web. Manter co
 
 ## 04 · Primeira execução
 
-Conferir V00 no TODO, depois V01. A primeira correção visual deve alcançar o interruptor e o seletor que realmente aparecem na gravação. Evidenciar a pressão além do repouso. Não travar a entrega por indisponibilidade do gravador. Se o último HEAD já corrigiu a falha, verificar a prova e avançar.
+Iniciar I00 ou a primeira tarefa I desbloqueada na revisão atual. Não reiniciar V00, concluída na R70. Não alterar o menu R129 sem retorno físico e liberação. Para o estado atual ler o final do handoff além do topo do TODO.
 
 ## 05 · Decisão de arte
 
@@ -56,4 +58,4 @@ Fazer inventário de API, call sites, slots, estado, semântica e IDs. Extrair s
 
 ## E · Prompt vigente para copiar no GPT Sol
 
-Assuma a execução autônoma do NOUS em felipeolimadev/Design-System-NOUS, exclusivamente na branch existente experiment/organic-spatial. Atualize o HEAD, leia AGENTS.md e NOUS-Guia-GPT-Sol.md na versão atual e cumpra a seção 00. Execute a fila de docs/ORGANIC-SPATIAL-TODO.md desde o primeiro V pendente. Aplique docs/NOUS-ACABAMENTO.md, docs/SPATIAL-SAMPLE.md e as fichas de docs/NOUS-M3.md. Comece pela execução real, verifique a falha de gravação V00 e corrija o contato em V01 sem bloquear o design por CI. Depois implemente, teste e compare luz, materiais, shaders, movimento e peças reais em sequência. Preserve M02, o APK sem interface antiga e a compatibilidade. Sem perguntas ou pausas para aprovação de decisões reversíveis. Registre bloqueios externos e execute o próximo item independente. Um commit por rodada, provas Android reais em claro e escuro, vídeo de interação, maturidade honesta e handoff atualizado. “Continue” repete a seção 02. Prossiga enquanto houver trabalho autorizado. Não encerre na análise ou no primeiro commit.
+Assuma a implementação autônoma do NOUS em felipeolimadev/Design-System-NOUS, exclusivamente na branch existente experiment/organic-spatial. Atualize o HEAD e preserve trabalho concorrente. Leia AGENTS.md, NOUS-Guia-GPT-Sol.md e docs/NOUS-INTEGRATION-ROADMAP.md. Abra docs/NOUS-ASTRA-TO-SOL-HANDOFF.md e os contratos obrigatórios de arquitetura, procedência e validação referenciados no topo. Use a auditoria e as fichas G por ID. Execute o primeiro I pendente e desbloqueado. Verifique evidências antes de repetir qualquer teste. V00 já fechou. Preserve M02, a coroa R124 sem trilha, o candidato R129 até retorno físico e a página R130. Haze 2.2.0 permanece o único backend óptico. Sem novas dependências ou cópia externa. Implemente, valide, abra as capturas, corrija falhas, atualize fila, handoff, changelog e maturidade apenas com evidência. Um commit por rodada. Não pare no planejamento ou no primeiro commit. Se faltar hardware, Figma ou aceite, registre o bloqueio e avance no próximo item independente sem perguntas. Não altere main, consumidores, assinaturas, releases estáveis ou defaults aprovados. Não crie branches ou automações. Mostre provas reais em claro/escuro, vídeo de interação e links por SHA. Continue retoma este ciclo enquanto houver trabalho autorizado.
