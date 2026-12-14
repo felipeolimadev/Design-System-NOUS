@@ -1,5 +1,5 @@
 name: Artefact Experimental Package
-# Immutable experimental package v9: continuous tab label reveal.
+# Immutable experimental package v10: shared editorial type families.
 on:
   push:
     branches: [experiment/artefact-foundation]

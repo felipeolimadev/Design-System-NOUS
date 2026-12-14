@@ -146,6 +146,9 @@ fun PdfcraftTheme(choice: ThemeChoice = ThemeChoice.System, content: @Composable
     val base = Typography()
     val typography = Typography(
         displayLarge = base.displayLarge.copy(fontFamily = Inter),
+        displayMedium = base.displayMedium.copy(fontFamily = Inter),
+        displaySmall = base.displaySmall.copy(fontFamily = Inter),
+        headlineLarge = base.headlineLarge.copy(fontFamily = Inter),
         headlineMedium = base.headlineMedium.copy(fontFamily = Inter),
         headlineSmall = base.headlineSmall.copy(fontFamily = Inter),
         titleLarge = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp),

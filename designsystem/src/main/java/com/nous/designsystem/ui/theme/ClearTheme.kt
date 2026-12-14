@@ -250,6 +250,24 @@ private fun fraunces(weight: Int, soft: Float, size: TextUnit, wonk: Float = 0f)
     ),
 )
 
+/**
+ * Shared editorial families: the same bundled Fraunces variable font at two optical sizes.
+ * Text uses restrained terminals for long reading; display retains its editorial character.
+ * Italic is synthesized by the platform because the bundled asset is upright.
+ */
+private fun editorialFraunces(size: TextUnit, soft: Float): FontFamily = FontFamily(
+    listOf(300, 400, 500, 600, 700, 800).map { w ->
+        Font(R.font.fraunces, FontWeight(w), FontStyle.Normal,
+            variationSettings = FontVariation.Settings(
+                FontVariation.weight(w), FontVariation.opticalSizing(size),
+                FontVariation.Setting("SOFT", soft), FontVariation.Setting("WONK", 0f),
+            ))
+    },
+)
+
+val FrauncesText: FontFamily = editorialFraunces(17.sp, 0f)
+val FrauncesDisplay: FontFamily = editorialFraunces(30.sp, 15f)
+
 /** Bricolage Grotesque (OFL): a grotesque with a width axis, from a tall condensed 75 to the normal 100. */
 private fun bricolage(weight: Int, width: Float, size: TextUnit) = FontFamily(
     Font(
