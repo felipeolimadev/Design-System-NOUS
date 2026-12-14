@@ -163,3 +163,7 @@ Na R67, a cena Precisão mostra o valor apenas no mostrador. O ajuste linear con
 | Entrega | PNGs reais antes/depois, vídeo com movimento, roteiro, SHA, tema, API, backend efetivo e links. Se hardware indisponível, deixar desempenho, óptica e sensação física pendentes. Não promover baselines automaticamente |
 
 **Critério final.** Conferir ao lado de duas peças vizinhas. Se a superfície chamar atenção antes da palavra, reduzir textura. Se o toque parecer uma mancha, corrigir máscara. Se o estado depender do último quadro, corrigir semântica. Se o desenho só funcionar em Full, aperfeiçoar Minimal primeiro.
+
+
+## R122 · Contato G02
+Candidato interno para botão secundário direcional Full/Balanced: perímetro reservado de 1 dp, deslocamento vertical de até 1 dp sem escalar nem medir novamente o conteúdo, sombra 1→0 dp, cruzamento de duas luzes opacas com polaridade e contraste guardados, reflexo de borda atenuado. Entrada 90 ms e retorno criticamente amortecido; redução de movimento usa snap. Confirmação háptica única na ação aceita via adapter existente, nenhuma no cancelamento, desabilitado ou loading. Não promover default, Satin, Minimal, outros botões ou consumers. Comparar pixels reais e tamanhos de rótulo/alvo em claro, escuro e 200% com redução de movimento. Medir háptica e GPU em aparelho antes de promover.

@@ -1,6 +1,7 @@
 package com.felipeserver.nous.designsystem
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import com.felipeserver.nous.designsystem.components.nousStudyTint
 import com.felipeserver.nous.designsystem.foundation.NousLightPalette
 import com.felipeserver.nous.designsystem.foundation.NousDarkPalette
@@ -18,6 +19,23 @@ class NousControlStudyTintTest {
             for (tone in listOf(light, shade)) {
                 assertEquals(1f, tone.alpha, .001f)
                 assertTrue(SpatialFinishPolicy.contrast(palette.ink, tone) >= 4.5f)
+            }
+        }
+    }
+
+    @Test fun compressedAndRestingBrushesKeepInkContrastAcrossContact() {
+        for (palette in listOf(NousLightPalette, NousDarkPalette)) {
+            val base = palette.surface
+            val ink = palette.ink
+            val restTop = nousStudyTint(base, ink, Color.White, .06f)
+            val pressTop = nousStudyTint(base, ink, Color.Black, .08f)
+            val restBottom = nousStudyTint(base, ink, Color.Black, .05f)
+            val pressBottom = nousStudyTint(base, ink, Color.White, .045f)
+            for (step in 0..100) {
+                val at = step / 100f
+                for (tone in listOf(lerp(restTop, pressTop, at), lerp(restBottom, pressBottom, at))) {
+                    assertTrue(SpatialFinishPolicy.contrast(ink, tone) >= 4.5f)
+                }
             }
         }
     }

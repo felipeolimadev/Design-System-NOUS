@@ -100,4 +100,22 @@ for theme in light dark; do
     fi
   done
 done
+# G02 physical action study, separate from the original directional fixtures.
+mkdir -p captures/button-pressure
+adb shell am instrument -w -r -e class com.felipeserver.nous.designsystem.ButtonPressureStudyTest "$runner" |
+  tee captures/button-pressure/instrumentation.txt || status=1
+grep -Eq '^OK \(3 tests\)[[:space:]]*$' captures/button-pressure/instrumentation.txt || status=1
+for theme in light dark font200; do
+  for phase in rest early pressed cancelled returning restored; do
+    name="button-pressure-$theme-$phase"
+    tmp="captures/button-pressure/$name.png.partial"
+    if adb exec-out run-as "$target" cat "files/nous-screenshots/$name.png" > "$tmp" 2> "captures/button-pressure/$name-export.stderr" &&
+        python3 -c 'import sys; from pathlib import Path; sys.exit(Path(sys.argv[1]).read_bytes()[:8] != b"\x89PNG\r\n\x1a\n")' "$tmp"; then
+      mv "$tmp" "captures/button-pressure/$name.png"
+    else
+      echo "::error::Invalid or missing button pressure screenshot: $name"
+      status=1
+    fi
+  done
+done
 exit "$status"

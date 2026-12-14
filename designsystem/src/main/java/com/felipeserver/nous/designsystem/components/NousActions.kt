@@ -1,6 +1,9 @@
 package com.felipeserver.nous.designsystem.components
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -24,11 +27,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.felipeserver.nous.designsystem.foundation.*
+import com.felipeserver.nous.designsystem.motion.NousHaptic
+import com.felipeserver.nous.designsystem.motion.rememberNousHaptics
 
 /** Only the experimental recording catalogue supplies this state. It does not request
  * actual keyboard focus, invoke callbacks, or emit synthetic pointer events. */
@@ -82,11 +88,22 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
     val press = usable && (pressed || preview == "Pressed")
     val focus = usable && (focused || preview == "Focused")
     val reduced = LocalReduceMotion.current
-    val inset by animateDpAsState(if(focus) 4.dp else if(press) 2.dp else 0.dp,
-        animationSpec = if(reduced) snap() else tween(140), label="NOUS button inset")
     val transparent = base == Color.Transparent
     val study = LocalNousControlStudy.current.takeIf { enabled && outlined && raised && !transparent }
     val underStudy = study != null && study.finish != NousControlFinish.Current
+    val physical = usable && study?.finish == NousControlFinish.Directional &&
+        study.quality != NousControlQuality.Minimal && LocalNousButtonPressureStudy.current
+    val pressure = animateFloatAsState(if (physical && press) 1f else 0f,
+        animationSpec = when {
+            reduced || !physical -> snap()
+            press -> tween(90, easing = CubicBezierEasing(.20f, 0f, 0f, 1f))
+            else -> spring(dampingRatio = 1f, stiffness = 900f)
+        }, label = "NOUS physical button contact")
+    // Reserve a fixed 1dp perimeter so motion does not remeasure text or its hit target.
+    val inset by animateDpAsState(if(focus) 4.dp else if(physical) 1.dp else if(press) 2.dp else 0.dp,
+        animationSpec = if(reduced) snap() else tween(140), label="NOUS button inset")
+    val platformHaptic = rememberNousHaptics(enabled = physical)
+    val haptic = LocalNousButtonStudyHaptic.current ?: platformHaptic
     val outlineWidth = if (underStudy) nousStudyOutlineWidth() else 1.dp
     val bg = when {
         !enabled && !transparent -> p.muted
@@ -99,17 +116,23 @@ internal fun NousTactileAction(onClick: () -> Unit, modifier: Modifier, enabled:
         if (!enabled || !raised || transparent || press) 0.dp else if (underStudy) 1.dp else 2.dp,
         animationSpec = if(reduced) snap() else tween(140), label="NOUS button depth")
     Box(modifier.heightIn(min=height).then(if(focus) Modifier.nousFocusIndicator(shape) else Modifier)
-        .clickable(interactionSource=source, indication=null, enabled=usable, role=Role.Button, onClick=onClick),
+        .clickable(interactionSource=source, indication=null, enabled=usable, role=Role.Button) {
+            if (physical) haptic(NousHaptic.Confirm)
+            onClick()
+        },
         contentAlignment=Alignment.Center, propagateMinConstraints=true) {
-        Surface(Modifier.padding(inset), shape=shape, color=bg, contentColor=ink,
+        val surfaceModifier = Modifier.padding(inset).then(if (physical) Modifier.graphicsLayer {
+            translationY = 1.dp.toPx() * pressure.value.coerceIn(0f, 1f)
+        } else Modifier)
+        Surface(surfaceModifier, shape=shape, color=bg, contentColor=ink,
             border=if(outlined || (press && !transparent)) BorderStroke(outlineWidth,if(enabled) p.secondary else p.border) else null,
-            shadowElevation=depth) {
+            shadowElevation=if (physical) (1f - pressure.value.coerceIn(0f, 1f)).dp else depth) {
             val lighting = if(enabled && raised && !transparent) Brush.verticalGradient(
                 listOf((if(press) Color.Black.copy(alpha=.07f) else Color.White.copy(alpha=.055f)).compositeOver(bg),
                     bg, (if(press) Color.White.copy(alpha=.025f) else Color.Black.copy(alpha=.045f)).compositeOver(bg)))
                 else Brush.verticalGradient(listOf(bg,bg))
             val face = if (underStudy) Modifier.nousStudyFace(checkNotNull(study), shape,
-                p.canvas.luminance() < .5f, bg, ink) else Modifier.background(lighting)
+                p.canvas.luminance() < .5f, bg, ink, if (physical) pressure else null) else Modifier.background(lighting)
             Row(Modifier.heightIn(min=(height-inset*2).coerceAtLeast(32.dp))
                 .then(face).padding(horizontal=if(compact) 0.dp else 18.dp),
                 horizontalArrangement=Arrangement.Center, verticalAlignment=Alignment.CenterVertically) {

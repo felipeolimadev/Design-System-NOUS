@@ -68,3 +68,7 @@ A comparação experimental B usa a face canônica compartilhada; a referência 
 
 ## R120 — candidato de relevo G32
 O desenho opt-in do interruptor permanece na fatia canônica de seleção. O estado público e o default da Reference continuam M02; a comparação é instrumentação Android. A ponte deve compilar sem nova API ou replicação HTML. Revisão visual e desempenho pendentes.
+
+
+## R122 — contato G02
+A fatia canônica inclui o candidato interno de pressão e a ponte háptica existente (no-op no Web). A Reference pública não seleciona o opt-in; não duplicar a pintura em HTML. Validar compilação e navegação Web, sem alegar equivalência física.

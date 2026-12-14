@@ -1034,3 +1034,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 ## P0-05 · Revisão visual 01
 
 [Escolha, detalhe e precisão](P0-ORGANIC-REVIEW.md). Candidatos em revisão. Capturas e validação no Android pendentes.
+
+
+**R122 (G02) — IN_PROGRESS:** R121 passou matriz e web e teve aceite visual na galeria; validação física G32 pendente. R122 propõe pressão de botão direcional com teste e comparação nativa; aguardar provas antes de promover. G30, G27 e G13/G14 continuam na fila.

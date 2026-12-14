@@ -1,6 +1,7 @@
 package com.felipeserver.nous.designsystem.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -19,6 +20,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.felipeserver.nous.designsystem.motion.NousHaptic
 import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
 import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
 import com.felipeserver.nous.designsystem.spatial.SpatialProceduralMaterials
@@ -33,6 +35,10 @@ internal val LocalNousControlStudy = staticCompositionLocalOf {
 
 /** Isolated G32 proposal; never changes the public default. */
 internal val LocalNousSwitchReliefStudy = staticCompositionLocalOf { false }
+
+/** G02 candidate and native haptic seam; current public actions are unchanged. */
+internal val LocalNousButtonPressureStudy = staticCompositionLocalOf { false }
+internal val LocalNousButtonStudyHaptic = staticCompositionLocalOf<((NousHaptic) -> Unit)?> { null }
 
 private fun Density.studyOutlineWidth() = 1f.toDp().coerceAtLeast(.5.dp)
 
@@ -51,6 +57,7 @@ internal fun nousStudyTint(base: Color, content: Color, tint: Color, strength: F
 @Composable
 internal fun Modifier.nousStudyFace(
     study: NousControlStudy, shape: Shape, dark: Boolean, base: Color, content: Color,
+    pressure: State<Float>? = null,
 ): Modifier {
     if (study.finish == NousControlFinish.Current) return this
     val hardware = LocalView.current.isHardwareAccelerated
@@ -81,6 +88,15 @@ internal fun Modifier.nousStudyFace(
             )
             else -> null
         }
+        // A pressed face loses its convex highlight and takes the inverse broad light.
+        // Both brushes are cached; animation only changes the composited opacity.
+        val compressed = if (pressure != null && !satin && study.quality != NousControlQuality.Minimal)
+            Brush.linearGradient(
+                0f to nousStudyTint(base, content, Color.Black, if (dark) .065f else .08f),
+                .43f to base,
+                1f to nousStudyTint(base, content, Color.White, if (dark) .035f else .045f),
+                start = Offset.Zero, end = Offset(size.height * .72f, size.height),
+            ) else null
         // One physical pixel immediately inside the existing functional outline.
         // Keep the light in screen coordinates even in RTL.
         val rimInset = studyOutlineWidth().toPx() + .5f
@@ -96,9 +112,11 @@ internal fun Modifier.nousStudyFace(
         )
         val stroke = Stroke(1f)
         onDrawBehind {
+            val contact = pressure?.value?.coerceIn(0f, 1f) ?: 0f
             if (body != null) drawOutline(outline, body)
+            if (compressed != null && contact > 0f) drawOutline(outline, compressed, alpha = contact)
             if (rimOutline != null) translate(rimInset, rimInset) {
-                drawOutline(rimOutline, rim, style = stroke)
+                drawOutline(rimOutline, rim, alpha = 1f - .75f * contact, style = stroke)
             }
         }
     }
