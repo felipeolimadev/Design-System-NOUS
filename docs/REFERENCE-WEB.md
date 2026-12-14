@@ -60,3 +60,7 @@ O bridge gera SpatialProceduralMaterials.kt a partir da fonte Android no mesmo S
 ## P0 — correções de integração da evidência e bridge
 
 Candidatas web [48874838758](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48874838758) e [48877192162](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/48877192162) falharam respectivamente na compilação do bridge (helper nousUnfocusedFieldBorder entrou no cabeçalho comum de três slices) e na referência estática (regex rejeitava dark-button-font130.png). Corrigido limite de origem canônica do slice de campos, teste compara o trecho completo e impede duplicação nos slices de seleção/instrumentos; validador aceita dígitos nos nomes mantendo verificação de hash. Corrigido também glob do coletor full que duplicaria os novos crops tipográficos na raiz e quebraria contagem 63. Testes bridge 2/2, bash -n e referência estática com 74 evidências/16 componentes/71 páginas passaram na VM temporária. Nenhuma mudança UI, shaders, layout, gatilhos ou maturidade. Compilação Wasm/Chromium e publicação Pages continuam dependentes da candidata automática. Matriz Android pós-correção pendente.
+
+
+## R119 — volume direcional no botão e no slider
+A comparação experimental B usa a face canônica compartilhada; a referência continua com o default A. Nenhum novo componente Web nem mudança de API. Validar a ponte, screenshots do candidato, legibilidade em ambos os temas e fallback antes de promover o acabamento.

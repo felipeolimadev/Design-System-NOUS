@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
 import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
 import com.felipeserver.nous.designsystem.spatial.SpatialProceduralMaterials
 
@@ -33,6 +35,15 @@ private fun Density.studyOutlineWidth() = 1f.toDp().coerceAtLeast(.5.dp)
 
 @Composable
 internal fun nousStudyOutlineWidth() = LocalDensity.current.studyOutlineWidth()
+
+/** Preserve the foreground's luminance polarity as well as its contrast.
+ * A custom palette that cannot support the proposed relief keeps its base. */
+internal fun nousStudyTint(base: Color, content: Color, tint: Color, strength: Float): Color {
+    val candidate = tint.copy(alpha = strength).compositeOver(base)
+    val foreground = content.luminance()
+    val sameSide = (base.luminance() > foreground) == (candidate.luminance() > foreground)
+    return if (sameSide && SpatialFinishPolicy.contrast(content, candidate) >= 4.5f) candidate else base
+}
 
 @Composable
 internal fun Modifier.nousStudyFace(
@@ -50,6 +61,16 @@ internal fun Modifier.nousStudyFace(
         } else null
         val body = when {
             shader != null -> ShaderBrush(shader)
+            // B: broad convex face, rather than a second narrow highlight.
+            // Keep the direction fixed to the screen and retain the existing
+            // functional outline. Minimal deliberately has no body gradient.
+            !satin && study.quality != NousControlQuality.Minimal -> Brush.linearGradient(
+                0f to nousStudyTint(base, content, Color.White, if (dark) .05f else .06f),
+                .43f to base,
+                1f to nousStudyTint(base, content, Color.Black, if (dark) .04f else .05f),
+                start = Offset.Zero,
+                end = Offset(size.height * .72f, size.height),
+            )
             satin && study.quality != NousControlQuality.Minimal -> Brush.verticalGradient(
                 0f to Color.White.copy(alpha = if (dark) .015f else .03f).compositeOver(base),
                 .37f to base,

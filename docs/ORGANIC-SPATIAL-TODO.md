@@ -16,6 +16,11 @@ A ordem abaixo substitui filas anteriores conflitantes. Ler [o guia](../NOUS-Gui
 | V07 | IN_PROGRESS | R73 compartilha rótulos de variantes entre Sample e Reference. Catálogo Figma acessível para inspeção, edição pendente pelo limite do plano Starter. Comparação de cenas, desempenho e validação Web do SHA atual continuam na fila. |
 | V08 | PENDING | Completar lacunas G01–G37 pela sequência NOUS-M3. Expor só editores reais. Auditar cobertura e compatibilidade. Registrar aceites externos pendentes sem tocar nos consumidores |
 
+
+### Prioridade autorizada · R119 · cinco peças emblemáticas
+
+Concentrar o refinamento artístico, sem reabrir trabalho validado, em G32 interruptor, G02 botão, G30 slider/dial, G27 menu e G13/G14 barra/rail de navegação. A sequência V continua como dependência de prova; V08 não ganha aceite antecipado. Começar pela fatia independente de V02 (botão secundário e manipulador do slider na mesma cena A/B/C); preservar os extremos M02 enquanto V01/V04 aguardam revisão. Em seguida, provar a cavidade do interruptor, a resposta do botão sem deslocar o rótulo, o instrumento com rebaixo contínuo, o menu com origem espacial e a barra com silhueta de encaixe. Em cada peça comparar em tamanho de uso, em cinza, claro/escuro, sem óptica, pressão/interrupção e redução de movimento. Não trocar uma aprovação visual por resultados de teste nem promover defaults antes de revisão. Quando um gate microscópico de rasterização continuar aberto, preservá-lo e avançar nas propostas independentes, sem ajustar tolerância.
+
 **Passagem para V08.** Antes de multiplicar o padrão, exigir implementação funcional dos caminhos V01–V06, inspeção de claro/escuro e ausência de regressão crítica conhecida na peça reutilizada. Se uma dependência externa impedir a prova, trabalhar em testes, contratos, acessibilidade, documentação e migrações independentes. Manter bloqueio localizado e candidato isolado.
 
 ## Registros anteriores e demais obrigações compatíveis
