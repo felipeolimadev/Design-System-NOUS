@@ -1,6 +1,8 @@
 package com.felipeserver.nous.designsystem.materials
 
 import android.os.Build
+import android.app.ActivityManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -36,6 +38,13 @@ internal val LocalNousGlassStyle = staticCompositionLocalOf { NousGlassStyle() }
 internal val LocalNousReferenceOptics = staticCompositionLocalOf { false }
 private val LocalNousHazeState = staticCompositionLocalOf<HazeState?> { null }
 
+// I01 candidate only. The existing public profiles remain the A control.
+internal val LocalNousRenderPlanStudy = staticCompositionLocalOf { false }
+internal val LocalNousRenderBackdrop = staticCompositionLocalOf<BackdropRange?> { null }
+internal val LocalNousRenderHighContrast = staticCompositionLocalOf { false }
+internal val LocalNousRenderPlanObserver = staticCompositionLocalOf<((RenderPlan) -> Unit)?> { null }
+private val LocalNousRenderHostIdentity = staticCompositionLocalOf<Any?> { null }
+
 // Use a conservative API 33 floor for the optical path; older devices receive a solid fallback.
 internal fun resolveGlassMode(material: NousMaterial, reduce: Boolean, opticalAvailable: Boolean): NousGlassMode = when {
     reduce || material == NousMaterial.Solid -> NousGlassMode.Solid
@@ -53,14 +62,35 @@ private fun canSample() = Build.VERSION.SDK_INT >= 33 && !LocalReduceTransparenc
 internal fun isNousOpticalHostAvailable(): Boolean =
     LocalNousHazeState.current != null && canSample()
 
+@Composable
+private fun currentNousRenderHostIdentity(): Any? = LocalView.current
+
+/** Android capability boundary. A different Compose view/window is conservatively
+ * not the same source plane. The candidate never captures a Popup. */
+@Composable
+internal fun rememberNousRenderCapabilities(): Capabilities {
+    val context = LocalContext.current
+    val supported = Build.VERSION.SDK_INT >= 33 && !LocalInspectionMode.current
+    val identity = currentNousRenderHostIdentity()
+    val lowMemory = remember(context) {
+        context.getSystemService(ActivityManager::class.java)?.isLowRamDevice ?: true
+    }
+    return Capabilities(optical = supported, procedural = supported,
+        sameHost = LocalNousHazeState.current != null && identity != null &&
+            identity === LocalNousRenderHostIdentity.current,
+        accelerated = LocalView.current.isHardwareAccelerated, lowMemory = lowMemory)
+}
+
 /** Place scrollable content in background; place floating controls in content, outside the sampled source. */
 @Composable
 fun NousGlassHost(modifier: Modifier = Modifier, background: @Composable BoxScope.() -> Unit,
                   content: @Composable BoxScope.() -> Unit) {
     val state = if (canSample()) rememberHazeState() else null
+    val identity = if (LocalNousRenderPlanStudy.current && state != null) currentNousRenderHostIdentity() else null
     Box(modifier) {
         Box(Modifier.fillMaxSize().then(if (state != null) Modifier.hazeSource(state) else Modifier), content = background)
-        CompositionLocalProvider(LocalNousHazeState provides state) { content() }
+        CompositionLocalProvider(LocalNousHazeState provides state,
+            LocalNousRenderHostIdentity provides identity) { content() }
     }
 }
 
@@ -117,9 +147,22 @@ private fun opticalEffect(state: HazeState, shape: RoundedCornerShape, material:
 
 @Composable
 fun NousGlassSurface(modifier: Modifier = Modifier, material: NousMaterial = NousMaterial.Regular,
-                     shape: RoundedCornerShape = NousShapes.pill, content: @Composable BoxScope.() -> Unit) {
+                     shape: RoundedCornerShape = NousShapes.pill, content: @Composable BoxScope.() -> Unit) =
+    NousGlassSurfaceImpl(modifier, material, shape, null, content)
+
+/** The already-resolved candidate plan applies only to this surface, never descendants. */
+@Composable
+internal fun NousResolvedGlassSurface(modifier: Modifier, material: NousMaterial,
+    shape: RoundedCornerShape, plan: RenderPlan, content: @Composable BoxScope.() -> Unit) =
+    NousGlassSurfaceImpl(modifier, material, shape, plan, content)
+
+@Composable
+private fun NousGlassSurfaceImpl(modifier: Modifier, material: NousMaterial,
+    shape: RoundedCornerShape, plan: RenderPlan?, content: @Composable BoxScope.() -> Unit) {
     val state = LocalNousHazeState.current
-    val mode = resolveGlassMode(material, LocalReduceTransparency.current, state != null && canSample())
+    val mode = if (plan != null) {
+        if (plan.path == Path.Glass && state != null) NousGlassMode.Optical else NousGlassMode.Solid
+    } else resolveGlassMode(material, LocalReduceTransparency.current, state != null && canSample())
     val decoration = if (mode == NousGlassMode.Optical && state != null) opticalEffect(state, shape, material)
         else Modifier.background(NousColors.Surface).border(1.dp, NousColors.Border, shape)
     Box(modifier.shadow(NousElevation.floating, shape).clip(shape).then(decoration),

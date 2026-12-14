@@ -1073,3 +1073,6 @@ Gerador debug deriva as oito amostras do auditor anterior, quantiza também extr
 
 
 **R133 · I01a — IN_PROGRESS:** núcleo puro de decisão com tabela de capacidades, limite Long, envelope e fallback, geração Wasm canônica, testes unitários; A intacta. I00 49335104169 pendente. Próximo I01b (adaptador e fixture real A/B); I02 pode usar contrato congelado. Sem maturidade ou paridade inferida.
+
+
+**R134 · I00/I01b — IN_PROGRESS:** matriz I00 verde, artefatos reais com discrepância de apresentação de alguns estados claros; preservar e corrigir prova sem mexer candidatos. I01 B ligado ao Reference real, capacidade Android e fallback seguro, Web B conservador até prova Skiko; testes A/B pendentes. A e R129 intactas.

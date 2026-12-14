@@ -7,6 +7,7 @@ import com.felipeserver.nous.designsystem.spatial.SpatialFinishPolicy
 import com.felipeserver.nous.designsystem.spatial.SpatialLayer
 import com.felipeserver.nous.designsystem.spatial.SpatialMaterial
 import com.felipeserver.nous.designsystem.spatial.SpatialOpticalPolicy
+import com.felipeserver.nous.designsystem.spatial.SpatialOpticalFinish
 
 /** I01: shared immutable decision, independent of Android, Haze and resource ownership.
  * Capabilities are supplied by the current platform adapter, never inferred from a profile. */
@@ -44,7 +45,8 @@ internal data class SurfaceIntent(
 )
 
 internal data class RenderPlan(val path: Path, val finishId: String,
-    val ink: Color, val protection: Float, val reason: String)
+    val ink: Color, val protection: Float, val reason: String,
+    val opticalFinish: SpatialOpticalFinish? = null)
 
 internal const val NOUS_PROCEDURAL_PIXEL_LIMIT = 1_500_000L
 
@@ -93,5 +95,6 @@ internal fun resolvePlan(intent: SurfaceIntent, caps: Capabilities,
         ?: return solid("contrast")
     val protection = if (intent.profile == RenderProfile.Reference && intent.material == SpatialMaterial.Frost)
         maxOf(.80f, glass.scrim.alpha) else glass.scrim.alpha
-    return RenderPlan(Path.Glass, intent.finishId, ink, protection, "glass-eligible")
+    return RenderPlan(Path.Glass, intent.finishId, ink, protection, "glass-eligible",
+        glass.copy(scrim = glass.scrim.copy(alpha = protection)))
 }

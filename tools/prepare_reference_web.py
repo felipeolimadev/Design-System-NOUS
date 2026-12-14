@@ -84,9 +84,26 @@ def prepare(out):
     write("iconography/NousSymbols.kt", (SRC / "iconography/NousSymbols.kt").read_text())
     glass = (SRC / "materials/NousGlass.kt").read_text()
     glass = replace_once(glass, "import android.os.Build\n", "")
+    glass = replace_once(glass, "import android.app.ActivityManager\n", "")
+    glass = replace_once(glass, "import androidx.compose.ui.platform.LocalContext\n", "")
     glass = replace_once(glass, "import androidx.compose.ui.platform.LocalView\n", "")
     glass = replace_once(glass, "Build.VERSION.SDK_INT >= 33 && !LocalReduceTransparency.current &&\n    !LocalInspectionMode.current && LocalView.current.isHardwareAccelerated",
                          "LocalWebOpticalExperiment.current && !LocalReduceTransparency.current && !LocalInspectionMode.current")
+    # I01 candidate: a browser opt-in alone does not establish GPU/host capability.
+    # Keep the A optical adapter unchanged; until B's Skiko capability is measured,
+    # report an unavailable candidate rather than emulate an Android API level.
+    start, end = "@Composable\nprivate fun currentNousRenderHostIdentity()", "/** Place scrollable content in background;"
+    if glass.count(start) != 1 or glass.count(end) != 1:
+        raise ValueError("Render capability boundary changed")
+    glass = glass[:glass.index(start)] + """@Composable
+private fun currentNousRenderHostIdentity(): Any? = null
+
+@Composable
+internal fun rememberNousRenderCapabilities(): Capabilities =
+    Capabilities(optical = false, procedural = false, sameHost = false,
+        accelerated = false, lowMemory = false)
+
+""" + glass[glass.index(end):]
     write("materials/NousGlass.kt", glass)
     # Canonical policies; capability adapters isolated to the web slice.
     policy = (SRC / "materials/NousOpticalPolicy.kt").read_text()

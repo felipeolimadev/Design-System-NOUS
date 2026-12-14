@@ -48,6 +48,8 @@ REQUIRED = {
     PREFIX + "SwitchVisualFixtureTest.light",
     PREFIX + "SwitchVisualFixtureTest.dark",
     PREFIX + "SwitchVisualFixtureTest.rtlLargeTextCustomPalette",
+    PREFIX + "RenderPlanStudyTest.light",
+    PREFIX + "RenderPlanStudyTest.dark",
     PREFIX + "VisualFixtureTest.dark",
     PREFIX + "VisualFixtureTest.light",
     PREFIX + "SwitchHapticContractTest.exactlyOnePulsePerValidChangeAndNoneOnCancelOrDisabled",
