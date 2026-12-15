@@ -94,7 +94,7 @@ private fun BoxScope.Scrim(appear: Animatable<Float, AnimationVector1D>, onDismi
     Box(
         Modifier.fillMaxSize()
             .graphicsLayer { alpha = appear.value.coerceIn(0f, 1f) }
-            .background(Color.Black.copy(alpha = if (c.dark) 0.42f else 0.22f))
+            .background(LocalGlassComponentAppearance.current.scrim ?: Color.Black.copy(alpha = if (c.dark) 0.42f else 0.22f))
             .clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss),
     )
 }
@@ -165,7 +165,7 @@ fun GlassDialog(
                     }
                     if (title != null) {
                         Text(
-                            title, style = if (centered) ClearType.Title.copy(fontSize = 19.sp, lineHeight = 24.sp) else ClearType.Headline, color = c.ink,
+                            title, style = if (centered) (LocalGlassComponentAppearance.current.title ?: ClearType.Title.copy(fontSize = 19.sp, lineHeight = 24.sp)) else (LocalGlassComponentAppearance.current.headline ?: ClearType.Headline), color = c.ink,
                             textAlign = if (centered) TextAlign.Center else TextAlign.Start,
                         )
                         Spacer(Modifier.height(10.dp))
@@ -179,8 +179,8 @@ fun GlassDialog(
                         ) {
                             val each = if (centered) Modifier.weight(1f) else Modifier
                             if (dismiss != null) {
-                                GlassPill(onClick = { (onDismissButton ?: onDismiss)() }, height = 46.dp, modifier = each) {
-                                    Text(dismiss, style = ClearType.BodyStrong, color = c.ink, maxLines = 1)
+                                GlassPill(onClick = { (onDismissButton ?: onDismiss)() }, height = 46.dp, modifier = each, shape = LocalGlassComponentAppearance.current.actionShape ?: ChromeCapsule) {
+                                    Text(dismiss, style = (LocalGlassComponentAppearance.current.bodyStrong ?: ClearType.BodyStrong), color = c.ink, maxLines = 1)
                                 }
                             }
                             if (confirm != null) {
@@ -189,7 +189,8 @@ fun GlassDialog(
                                     tint = if (confirmEnabled) tint else c.inkFaint,
                                     height = 46.dp,
                                     modifier = each,
-                                ) { Text(confirm, style = ClearType.BodyStrong, color = confirmInk, maxLines = 1) }
+                                    shape = LocalGlassComponentAppearance.current.actionShape ?: ChromeCapsule,
+                                ) { Text(confirm, style = (LocalGlassComponentAppearance.current.bodyStrong ?: ClearType.BodyStrong), color = confirmInk, maxLines = 1) }
                             }
                         }
                     }
@@ -285,8 +286,8 @@ fun GlassSheet(
                     Box(Modifier.size(36.dp, 5.dp).clip(Capsule).background(c.inkFaint.copy(alpha = 0.35f)))
                 }
                 if (title != null) {
-                    Text(title, style = ClearType.Headline, color = c.ink, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 14.dp))
-                    if (subtitle != null) Text(subtitle, style = ClearType.Label, color = c.inkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp))
+                    Text(title, style = (LocalGlassComponentAppearance.current.headline ?: ClearType.Headline), color = c.ink, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 14.dp))
+                    if (subtitle != null) Text(subtitle, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = c.inkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                 } else {
                     Spacer(Modifier.height(8.dp))
@@ -327,8 +328,8 @@ fun GlassRow(
             }
             Spacer(Modifier.width(14.dp))
         }
-        Text(label, style = ClearType.BodyStrong, color = if (destructive) Candy.Tomato else c.ink, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (value != null) Text(value, style = ClearType.Label, color = c.inkSoft, modifier = Modifier.padding(start = 8.dp))
+        Text(label, style = (LocalGlassComponentAppearance.current.bodyStrong ?: ClearType.BodyStrong), color = if (destructive) LocalOverlayMaterial.current?.destructive ?: Candy.Tomato else c.ink, modifier = Modifier.weight(1f), maxLines = LocalGlassComponentAppearance.current.rowLabelMaxLines ?: 1, overflow = TextOverflow.Ellipsis)
+        if (value != null) Text(value, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = c.inkSoft, modifier = Modifier.padding(start = 8.dp))
         trailing?.invoke()
     }
 }
@@ -415,7 +416,7 @@ fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.
 internal fun MenuSectionLabel(text: String) {
     Text(
         text,
-        style = ClearType.Eyebrow,
+        style = (LocalGlassComponentAppearance.current.eyebrow ?: ClearType.Eyebrow),
         color = LocalGlassInk.current.copy(alpha = 0.55f),
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 2.dp),
     )
@@ -446,7 +447,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
         }
         Text(
             item.label,
-            style = ClearType.Body,
+            style = (LocalGlassComponentAppearance.current.body ?: ClearType.Body),
             color = if (item.destructive) destructive else ink,
             modifier = Modifier.weight(1f),
             maxLines = 2,
@@ -650,7 +651,7 @@ fun GlassTextField(
         onValueChange = onValueChange,
         singleLine = singleLine,
         enabled = enabled,
-        textStyle = ClearType.Body.copy(color = c.ink),
+        textStyle = (LocalGlassComponentAppearance.current.body ?: ClearType.Body).copy(color = c.ink),
         cursorBrush = SolidColor(accent),
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = keyboardOptions,
@@ -658,14 +659,14 @@ fun GlassTextField(
         modifier = modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().clip(RoundedRectangle(16.dp))
+                Modifier.fillMaxWidth().clip(LocalGlassComponentAppearance.current.fieldShape ?: RoundedRectangle(16.dp))
                     .background(if (containerColor == Color.Unspecified) {
                         if (c.dark) Color.White.copy(alpha = 0.07f) else c.ink.copy(alpha = 0.05f)
                     } else containerColor)
                     .then(if (error) Modifier.background(errorColor.copy(alpha = 0.12f)) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                if (value.isEmpty()) Text(placeholder, style = ClearType.Body, color = if (error) errorColor else c.inkSoft)
+                if (value.isEmpty()) Text(placeholder, style = (LocalGlassComponentAppearance.current.body ?: ClearType.Body), color = if (error) errorColor else c.inkSoft)
                 inner()
             }
         },
@@ -699,11 +700,11 @@ fun GlassToast(text: String, action: String?, onAction: () -> Unit, modifier: Mo
             .padding(start = 20.dp, end = if (action != null) 6.dp else 20.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = ClearType.Label, color = ink, modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp), maxLines = 3)
+        Text(text, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = ink, modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp), maxLines = 3)
         if (action != null) {
             Spacer(Modifier.width(10.dp))
             GlassPill(onClick = onAction, tint = Candy.Sky, height = 38.dp, horizontalPadding = 14.dp) {
-                Text(action, style = ClearType.Label, color = Color.White)
+                Text(action, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = Color.White)
             }
         }
     }

@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -34,6 +36,7 @@ class MainActivity : ComponentActivity() {
 private fun Catalog() {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
+    var customAppearance by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf(true) }
     var value by remember { mutableFloatStateOf(.5f) }
     var selected by remember { mutableIntStateOf(0) }
@@ -58,6 +61,14 @@ private fun Catalog() {
         ToolbarAction("check", "Check", LucideIcons.Check)
     ) }
     NousTheme(theme, cleanAppearance = clean) {
+        val appearance = if (customAppearance) GlassComponentAppearance(
+            body = ClearType.Body.copy(fontFamily = FontFamily.SansSerif),
+            bodyStrong = ClearType.BodyStrong.copy(fontFamily = FontFamily.SansSerif),
+            headline = ClearType.Headline.copy(fontFamily = FontFamily.Serif),
+            fieldShape = RoundedCornerShape(8.dp), actionShape = RoundedCornerShape(12.dp),
+            rowLabelMaxLines = 2, scrim = Color.Black.copy(alpha = .30f),
+        ) else GlassComponentAppearance()
+        CompositionLocalProvider(LocalGlassComponentAppearance provides appearance) {
         GlassStage(
             wallpaper = { Aurora(AuroraMoods.Desk, Modifier.fillMaxSize()) },
             screens = {
@@ -79,6 +90,8 @@ private fun Catalog() {
                                     GlassChip(onClick = { checked = !checked }) { Text("Filter", color = LocalGlassInk.current) }
                                     GlassRow("Toggle", {}, trailing = { GlassToggle(checked, { checked = it }) })
                                     GlassSlider(value, { value = it })
+                                    GlassRow("Consumer appearance override", { customAppearance = !customAppearance },
+                                        trailing = { GlassToggle(customAppearance, { customAppearance = it }) })
                                     GlassTextField(text, { text = it }, "Type something")
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         GlassRadio(checked, { checked = !checked })
@@ -151,5 +164,6 @@ private fun Catalog() {
                 toast?.let { GlassToast(it, "Dismiss", { toast = null }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) }
             },
         )
+        }
     }
 }

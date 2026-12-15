@@ -51,3 +51,7 @@ A biblioteca é distribuída exclusivamente como artefatos Maven imutáveis no G
 - [ ] Executar testes, lint, build e validações visuais/device aplicáveis.
 - [ ] Não criar gatilho de build cruzado nem avançar pins automaticamente.
 - [ ] Registrar evidências e pendências sem declarar aprovação física não realizada.
+
+## Aparência opcional dos componentes contextuais (.14)
+
+`GlassComponentAppearance` permite que um consumidor forneça estilos tipográficos (body, bodyStrong, headline, title, label, eyebrow), shape de campo e ações de diálogo, scrim e limite de linhas via `LocalGlassComponentAppearance`. Cada propriedade é opcional (null = comportamento anterior). Forneça acima de `GlassStage` para que os overlays portados herdem os valores. Continue usando `LocalClearColors`, `LocalPdfColors`, `LocalOverlayMaterial`, `MaterialTheme` e os parâmetros explícitos de cor. Não copie o renderer. Exemplo interativo no catálogo, Controls > Consumer appearance override. Validação visual e aprovação física permanecem distintas dos testes JVM/publicação. Nenhum consumidor é atualizado automaticamente.
