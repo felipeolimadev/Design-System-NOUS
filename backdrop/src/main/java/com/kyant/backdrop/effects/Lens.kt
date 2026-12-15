@@ -20,6 +20,9 @@ import com.kyant.backdrop.cachedEffect
 import com.kyant.backdrop.GlassDiagnostics
 import com.kyant.backdrop.RoundedRectRefractionShaderString
 import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
+import com.kyant.backdrop.ScaledDispersionShaderString
+import com.kyant.backdrop.OpticalResolution
+import com.kyant.backdrop.logicalSpreadMultiplier
 import com.kyant.shapes.RoundedRectangularShape
 
 fun BackdropEffectScope.lens(
@@ -38,6 +41,15 @@ internal fun BackdropEffectScope.scaledLens(
     resolution: com.kyant.backdrop.OpticalResolution,
 ) {
     applyLens(refractionHeight, refractionAmount, false, false, resolution.fraction)
+}
+
+/** Explicit reduced-raster dispersion, preserving logical branch thresholds. */
+internal fun BackdropEffectScope.scaledDispersiveLens(
+    refractionHeight: Float,
+    refractionAmount: Float,
+    resolution: OpticalResolution,
+) {
+    applyLens(refractionHeight, refractionAmount, false, true, resolution.fraction)
 }
 
 private fun BackdropEffectScope.applyLens(
@@ -62,18 +74,22 @@ private fun BackdropEffectScope.applyLens(
     val rasterPadding = padding * rasterScale
     val rasterRefractionHeight = refractionHeight * rasterScale
     val rasterRefractionAmount = refractionAmount * rasterScale
+    val scaledDispersion = chromaticAberration && rasterScale != 1f
     val input = renderEffect
     // All uniforms and the preceding effect participate in equality. No rounding
     // or optical approximation; the shader is only mutated on a cache miss.
     renderEffect = cachedEffect(LensKey(rasterWidth, rasterHeight, rasterPadding,
         cornerRadii[0], cornerRadii[1], cornerRadii[2], cornerRadii[3],
-        rasterRefractionHeight, rasterRefractionAmount, depthEffect, chromaticAberration, input)) {
+        rasterRefractionHeight, rasterRefractionAmount, depthEffect, chromaticAberration,
+        if (scaledDispersion) rasterScale else 1f, input)) {
             val shader =
                 if (!chromaticAberration) {
                     obtainRuntimeShader(
                         "Refraction",
                         RoundedRectRefractionShaderString
                     )
+                } else if (scaledDispersion) {
+                    obtainRuntimeShader("ScaledRefractionWithDispersion", ScaledDispersionShaderString)
                 } else {
                     obtainRuntimeShader(
                         "RefractionWithDispersion",
@@ -81,6 +97,7 @@ private fun BackdropEffectScope.applyLens(
                     )
                 }
             GlassDiagnostics.count(GlassDiagnostics.Event.LensUniformBatch)
+            if (chromaticAberration) GlassDiagnostics.count(GlassDiagnostics.Event.DispersionUniformBatch)
             measureEffectUniforms {
                 shader.apply {
                     setFloatUniform("size", rasterWidth, rasterHeight)
@@ -91,6 +108,9 @@ private fun BackdropEffectScope.applyLens(
                     setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
                     if (chromaticAberration) {
                         setFloatUniform("chromaticAberration", 1f)
+                        if (scaledDispersion) {
+                            setFloatUniform("logicalSpreadMultiplier", logicalSpreadMultiplier(rasterScale))
+                        }
                     }
                 }
             }
@@ -103,7 +123,7 @@ private data class LensKey(
     val width: Float, val height: Float, val padding: Float,
     val topLeft: Float, val topRight: Float, val bottomRight: Float, val bottomLeft: Float,
     val heightPx: Float, val amount: Float, val depth: Boolean, val dispersion: Boolean,
-    val input: RenderEffect?
+    val dispersionRasterScale: Float, val input: RenderEffect?
 )
 
 private val BackdropEffectScope.cornerRadii: FloatArray?

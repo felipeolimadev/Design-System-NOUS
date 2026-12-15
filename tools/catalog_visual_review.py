@@ -151,11 +151,11 @@ def capture_invalidation(theme):
     assert candidate["wash_native"]<baseline["wash_native"], "No reduction in native effect creation"
     assert baseline["optical_updates"]>=4 and candidate["optical_updates"]>=4, "Optical state changes must still be observed"
 
-def capture_resolution(theme, refractive=False):
-    name = "lens-resolution" if refractive else "resolution"
-    launch_lab(theme,"lens_resolution_lab" if refractive else "resolution_lab",("Run 100%","Run 75%","Run 50%","Run 25%"))
+def capture_resolution(theme, refractive=False, dispersive=False):
+    name = "dispersion" if dispersive else "lens-resolution" if refractive else "resolution"
+    launch_lab(theme,"dispersion_lab" if dispersive else "lens_resolution_lab" if refractive else "resolution_lab",("Run 100%","Run 75%","Run 50%","Run 25%"))
     results={}
-    pattern=re.compile(r"Scale: (\d+) \| Captures: (\d+) \| Pixels: (\d+) \| Scaled: (\d+) \| Logical: (\d+)(?: \| Lens: (\d+))?")
+    pattern=re.compile(r"Scale: (\d+) \| Captures: (\d+) \| Pixels: (\d+) \| Scaled: (\d+) \| Logical: (\d+)(?: \| Lens: (\d+))?(?: \| Dispersion: (\d+))?")
     native_bounds=None
     for percent in (100,75,50,25):
         ui.tap_text("Run "+str(percent)+"%",timeout=60)
@@ -167,9 +167,12 @@ def capture_resolution(theme, refractive=False):
                 match=pattern.fullmatch(node.get("text",""))
                 if match and int(match.group(1))==percent:
                     results[percent]=dict(zip(("captures","pixels","scaled","logical"),map(int,match.groups()[1:5])))
-                    if refractive:
+                    if refractive or dispersive:
                         assert match.group(6) is not None, "Missing lens activity metric"
                         results[percent]["lens_uniform_batches"]=int(match.group(6))
+                    if dispersive:
+                        assert match.group(7) is not None, "Missing dispersion activity metric"
+                        results[percent]["dispersion_uniform_batches"]=int(match.group(7))
                     break
             if percent in results:
                 break
@@ -177,8 +180,10 @@ def capture_resolution(theme, refractive=False):
         assert percent in results, "No completed resolution measurement: "+str(percent)
         current=results[percent]
         assert current["captures"]>0 and current["pixels"]>0
-        if refractive:
+        if refractive or dispersive:
             assert current["lens_uniform_batches"]>0, "No lens shader updates observed"
+        if dispersive:
+            assert current["dispersion_uniform_batches"]==current["lens_uniform_batches"], "Dispersion path was not used for every lens update"
         prefix=theme+"-"+name+"-"+str(percent)
         ui.capture(prefix)
         root=ui.ET.parse(ui.out/(prefix+".txt"))
@@ -390,6 +395,9 @@ def main():
         return
     if "--material" in sys.argv:
         run_labs(capture_material,"material")
+        return
+    if "--dispersion" in sys.argv:
+        run_labs(lambda theme: capture_resolution(theme, dispersive=True),"dispersion")
         return
     if "--lens-resolution" in sys.argv:
         run_labs(lambda theme: capture_resolution(theme, refractive=True),"lens-resolution")

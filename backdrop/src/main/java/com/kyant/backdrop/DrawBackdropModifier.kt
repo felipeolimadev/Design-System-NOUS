@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.scaledLens
+import com.kyant.backdrop.effects.scaledDispersiveLens
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.highlight.HighlightElement
 import com.kyant.backdrop.shadow.InnerShadow
@@ -247,6 +248,43 @@ fun Modifier.drawScaledRefractiveBackdrop(
             effects = {
                 blur(radius.toPx() * effective.fraction)
                 scaledLens(refractionHeight.toPx(), refractionAmount.toPx(), effective)
+            },
+            layerBlock = null,
+            exportedBackdrop = null,
+            onDrawBehind = null,
+            onDrawBackdrop = DefaultOnDrawBackdrop,
+            onDrawSurface = null,
+            onDrawFront = null,
+            opticalResolution = effective,
+        )
+    )
+}
+
+/**
+ * Experimental reduced target with the original 1/3/7-sample dispersion.
+ * Thresholds are expressed in logical pixels, with raster-space sample offsets.
+ * No depth, export, padding, transforms or callbacks; full resolution uses
+ * the existing dispersive shader. API <33 falls back to full-size blur.
+ */
+fun Modifier.drawScaledDispersiveBackdrop(
+    backdrop: LayerBackdrop,
+    shape: () -> Shape,
+    radius: Dp,
+    refractionHeight: Dp,
+    refractionAmount: Dp,
+    resolution: OpticalResolution,
+): Modifier {
+    require(radius.value.isFinite() && radius.value >= 0f &&
+        refractionHeight.value.isFinite() && refractionHeight.value >= 0f &&
+        refractionAmount.value.isFinite() && refractionAmount.value >= 0f)
+    val effective = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) resolution else OpticalResolution.Full
+    return this.then(
+        DrawBackdropElement(
+            backdrop = backdrop,
+            shapeProvider = ShapeProvider(shape),
+            effects = {
+                blur(radius.toPx() * effective.fraction)
+                scaledDispersiveLens(refractionHeight.toPx(), refractionAmount.toPx(), effective)
             },
             layerBlock = null,
             exportedBackdrop = null,

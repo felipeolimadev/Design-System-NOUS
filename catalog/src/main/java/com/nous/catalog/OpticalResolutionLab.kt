@@ -20,13 +20,14 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawScaledFrostedBackdrop
 import com.kyant.backdrop.drawScaledRefractiveBackdrop
+import com.kyant.backdrop.drawScaledDispersiveBackdrop
 import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.theme.*
 import kotlinx.coroutines.delay
 
 /** Compare actual requested layer bounds, not estimated GPU utilization. */
 @Composable
-internal fun OpticalResolutionLab(refractive: Boolean = false, onExit: () -> Unit) {
+internal fun OpticalResolutionLab(refractive: Boolean = false, dispersive: Boolean = false, onExit: () -> Unit) {
     var resolution by remember { mutableStateOf(OpticalResolution.Full) }
     var phase by remember { mutableIntStateOf(0) }
     var run by remember { mutableIntStateOf(0) }
@@ -44,7 +45,8 @@ internal fun OpticalResolutionLab(refractive: Boolean = false, onExit: () -> Uni
             delay(350)
             val stats = GlassDiagnostics.stop()
             result = "Scale: ${(resolution.fraction * 100).toInt()} | Captures: ${stats["BackdropCapture"]} | Pixels: ${stats["BackdropCapturePixels"]} | Scaled: ${stats["ScaledBackdropCapture"]} | Logical: ${stats["ScaledBackdropLogicalPixels"]}"
-            if (refractive) result += " | Lens: ${stats["LensUniformBatch"]}"
+            if (refractive || dispersive) result += " | Lens: ${stats["LensUniformBatch"]}"
+            if (dispersive) result += " | Dispersion: ${stats["DispersionUniformBatch"]}"
         } finally {
             GlassDiagnostics.stop()
             busy = false
@@ -54,8 +56,8 @@ internal fun OpticalResolutionLab(refractive: Boolean = false, onExit: () -> Uni
         LabSystemBars(clear.dark)
         Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(if (refractive) "Lens resolution lab" else "Optical resolution lab", color = clear.ink, style = ClearType.Headline)
-            Text(if (refractive) "Single lens. Native text and silhouette." else "Clamp blur only. Native text and silhouette.", color = clear.ink, style = ClearType.Body)
+            Text(if (dispersive) "Dispersion resolution lab" else if (refractive) "Lens resolution lab" else "Optical resolution lab", color = clear.ink, style = ClearType.Headline)
+            Text(if (dispersive) "Logical dispersion thresholds. Native text." else if (refractive) "Single lens. Native text and silhouette." else "Clamp blur only. Native text and silhouette.", color = clear.ink, style = ClearType.Body)
             OpticalResolution.entries.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { mode ->
@@ -68,7 +70,7 @@ internal fun OpticalResolutionLab(refractive: Boolean = false, onExit: () -> Uni
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().height(64.dp)) {
+            Box(Modifier.fillMaxWidth().height(if (dispersive) 84.dp else 64.dp)) {
                 Text(result, color = clear.ink, style = ClearType.Label)
             }
             Box(Modifier.fillMaxWidth().height(300.dp)) {
@@ -85,7 +87,9 @@ internal fun OpticalResolutionLab(refractive: Boolean = false, onExit: () -> Uni
                         drawLine(Color.White.copy(alpha = .8f), Offset(0f, y), Offset(size.width, y), 3f)
                     }
                 }
-                val optical = if (refractive)
+                val optical = if (dispersive)
+                    Modifier.drawScaledDispersiveBackdrop(source, { shape }, 2.dp, 20.dp, 32.dp, resolution)
+                else if (refractive)
                     Modifier.drawScaledRefractiveBackdrop(source, { shape }, 2.dp, 20.dp, 32.dp, resolution)
                 else Modifier.drawScaledFrostedBackdrop(source, { shape }, 12.dp, resolution)
                 Box(Modifier.align(Alignment.Center).size((248 + phase % 2 * 4).dp, 176.dp)

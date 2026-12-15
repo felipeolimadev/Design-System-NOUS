@@ -102,3 +102,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## PE-P1.4/P1.5 — rodada 017
 - .29 publicada; A/B por camada 49673967230 em execução. Morph .28 49672263254 bloqueado pelo ANR externo confirmado; correção do harness para janela visível sem campo de foco, sem alterar módulos. Repetir review e avaliar; P1.2/validação física continuam pendentes.
+
+## PE-P1.2/P1.4/P1.5 — rodada 018
+- Morph .28 aprovado no emulador nos cenários de ciclo de vida; validação de continuidade/foco/redução de movimento pendente. Tabs .29 reprovado em performance nos dois temas, eliminação tonal confirmada; manter opt-in, investigar registros por frame deduplicado.
+- .30 candidata estende a API explícita de raster reduzido à dispersão, preservando classificação lógica de 1/3/7 amostras, dois testes JVM e laboratório dedicado. Próxima rodada: verificar CI, executar dispersion_review=true, inspecionar PNGs e medir diferenças; validar custo por frame das abas independentemente. Sem mudanças nos consumidores.

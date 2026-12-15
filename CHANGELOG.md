@@ -122,3 +122,5 @@
 - [nous-perf-engineering-014] [main] **Melhorias:** Instrumenta as fontes ópticas das camadas do GlassTabs e a decoração tonal opaca, adiciona teste de contagem e repete benchmark contrabalançado com área e duração de registro. Documenta reprovação do A/B .27 e preserva opt-in. Versão pareada .29 candidata, CI pendente.
 
 - [nous-catalog-review-003] [main] **Correções:** Recupera ANR externo do launcher confirmado por janela ativa quando dump não traz foco, preserva diagnósticos e rejeita ANR do catálogo. Registra CI/Maven .29 aprovados e review morph bloqueado. Bibliotecas permanecem imutáveis.
+
+- [nous-perf-engineering-015] [main] **Melhorias:** Adiciona variante explícita de dispersão cromática em raster reduzido, preservando limiares lógicos de 1/3/7 amostras, testes e laboratório de quatro escalas. Registra ciclo de vida morph aprovado e reprovação de performance Tabs .29. Versão pareada .30 candidata; CI e previews pendentes.

@@ -23,6 +23,7 @@ object GlassDiagnostics {
         EffectUniformBatch, EffectUniformCpuNs, ExportBackdropReuse,
         ScaledBackdropCapture, ScaledBackdropLogicalPixels,
         PrimarySourceDraw, SecondarySourceDraw, SelectionSourceDraw, StaticSecondaryDraw,
+        DispersionUniformBatch,
     }
     private val counters = AtomicLongArray(Event.entries.size)
     @Volatile private var enabled = false

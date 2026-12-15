@@ -177,6 +177,19 @@ half4 main(float2 coord) {
     return color;
 }"""
 
+/**
+ * Only the reduced-raster variant converts the squared dispersion to logical
+ * pixels before choosing the 1/3/7 sample branch. Sample coordinates remain
+ * in raster pixels. The full-resolution shader is untouched.
+ */
+@Language("AGSL")
+internal val ScaledDispersionShaderString =
+    "uniform float logicalSpreadMultiplier;\n" +
+        RoundedRectRefractionWithDispersionShaderString.replace(
+            "float spread = dot(dispersedCoord, dispersedCoord);",
+            "float spread = dot(dispersedCoord, dispersedCoord) * logicalSpreadMultiplier;",
+        )
+
 @Language("AGSL")
 internal const val DefaultHighlightShaderString = """
 uniform float2 size;

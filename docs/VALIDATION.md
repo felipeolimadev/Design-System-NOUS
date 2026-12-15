@@ -44,3 +44,5 @@
 - Catálogo .28 aprovado 49670989409. Morph review 49672263254 disparado. Tabs .27 49671005062: semântica e tap aprovados no claro, ROI RGB idêntica, gate de performance falhou (67→109 capturas, 153→59 criações). .29 atribui invocações de fonte por camada, acrescenta teste e coleta contrabalançada B/C/C/B em ambos os temas antes de avaliar gate; não reclassifica reprovação como sucesso.
 
 - .29 CI/Maven 49672748977/49672749085 aprovados. Morph .28 49672263254 bloqueado por Quickstep visível, sem mCurrentFocus no dump; recuperação reforçada e teste adicional. A/B por camada 49673967230 pendente.
+
+- Morph .28 review 49674170492 aprovado claro/escuro (três conclusões, uma ação). Tabs .29 49673967230 reprovado em performance apesar de semântica aprovada e tonal zerada; ver PERFORMANCE-ENGINEERING.md. .30 dispersion_review=true verifica atividade de uniforms dispersivos, área solicitada e geometria nativa do texto, dois testes de conversão/estrutura preparados. GPU física pendente.

@@ -13,3 +13,6 @@ internal fun OpticalResolution.captureExtent(logical: IntSize): IntSize {
         ceil(value.toDouble() * fraction).toInt().coerceAtLeast(1)
     return IntSize(extent(logical.width), extent(logical.height))
 }
+
+/** Squared raster distance converted to squared logical-pixel distance. */
+internal fun logicalSpreadMultiplier(rasterScale: Float): Float = 1f / (rasterScale * rasterScale)
