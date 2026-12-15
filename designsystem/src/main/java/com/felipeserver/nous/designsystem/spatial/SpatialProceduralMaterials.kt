@@ -88,15 +88,17 @@ object SpatialProceduralMaterials {
     /** Source-over sRGB reference bound, not a measurement of hardware pixels. */
     internal fun safeAlpha(base:Color, title:Color, caption:Color, white:Boolean):Int {
         val v=if(white)1f else 0f
-        fun ratio(a:Color,b:Color):Float {
-            val x=a.luminance();val y=b.luminance()
-            return (max(x,y)+.05f)/(min(x,y)+.05f)
-        }
+        // The foregrounds do not change during the alpha search.
+        val titleLuminance=title.luminance()
+        val captionLuminance=caption.luminance()
+        fun ratio(x:Float,y:Float):Float =
+            (max(x,y)+.05f)/(min(x,y)+.05f)
         var safe=0
         for(a in 0..255){
             val f=a/255f
             val c=Color(base.red*(1-f)+v*f,base.green*(1-f)+v*f,base.blue*(1-f)+v*f)
-            if(min(ratio(title,c),ratio(caption,c))<4.55f)break
+            val luminance=c.luminance()
+            if(min(ratio(titleLuminance,luminance),ratio(captionLuminance,luminance))<4.55f)break
             safe=a
         }
         return safe

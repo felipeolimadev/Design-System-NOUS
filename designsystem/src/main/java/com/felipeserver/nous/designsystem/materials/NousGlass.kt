@@ -142,7 +142,10 @@ private fun opticalEffect(state: HazeState, shape: RoundedCornerShape, material:
         NousOpticalQuality.Balanced -> HazePerformanceMode.Balanced
         NousOpticalQuality.Opaque, null -> HazePerformanceMode.Default
     }
-    return Modifier.hazeGlass(input = HazeInput.Sources(state), style = style, performanceMode = performance)
+    // Reuse the same modifier and source input for unchanged optical parameters.
+    return remember(state, style, performance) {
+        Modifier.hazeGlass(input = HazeInput.Sources(state), style = style, performanceMode = performance)
+    }
 }
 
 @Composable

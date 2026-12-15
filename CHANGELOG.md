@@ -288,3 +288,5 @@
 - [organic-v04-switch-detent-r82] [experiment/organic-spatial] **Design:** O sinal do interruptor acompanha o disco durante a transição; o anel sai antes de o check entrar.
 - [organic-v05-destination-symbols-r83] [experiment/organic-spatial] **Design:** Biblioteca, Exemplos e Laboratório ganham símbolos próprios para distinguir os destinos na barra e no rail.
 - [organic-reuse-r131] [experiment/organic-spatial] **Melhorias:** Documenta a comparação dos motores de vidro, a estratégia de contraste, os testes de interação e o plano para as 37 famílias. Nenhuma mudança no aplicativo nesta rodada.
+
+- [organic-perf-i02-001] [experiment/organic-spatial] **Desempenho:** Reutiliza a configuração óptica estável e evita recalcular luminâncias constantes na proteção de contraste procedural, sem mudar os parâmetros de qualidade. Validação pendente.
