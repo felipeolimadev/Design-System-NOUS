@@ -94,3 +94,5 @@
 - [nous-foundation-r1-001] [main] **Melhorias:** Adiciona configuração semântica opt-in para formas, cores e tipografia de ações, cards e campos, com bridge para aparência contextual legada; demonstra dois escopos no Theme foundation lab e prepara testes/preview. Versão candidata .18; sem migração de consumidores ou alterações ópticas.
 
 - [nous-export-lab-review-001] [main] **Correções:** Registra A/B de exportação .17 (24→16 registros por tema, região de lente idêntica no estado capturado), corrige contraste do fundo do laboratório escuro. Sem mudança da biblioteca ou ganho físico alegado.
+
+- [nous-perf-engineering-004] [main] **Correções:** Cache de programas AGSL passa a identificar nome e fonte exatos, limitar retenção a 16 entradas LRU por thread e evitar compartilhamento de instâncias entre threads pelo cache. Quatro testes de identidade, reuso, expulsão e falha de criação. Versão candidata .19; sem alterar shaders, uniforms ou perfis. CI pendente.

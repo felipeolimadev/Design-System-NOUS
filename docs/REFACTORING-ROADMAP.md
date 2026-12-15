@@ -48,3 +48,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 - Próxima rodada verificar CI e A/B .17, capturar tema .18, avaliar contraste/legibilidade, compatibilidade de defaults e corrigir antes de ampliar cobertura. PE-P0.2/3/4 continuam.
 
 - Review A/B .17 concluído (49636880239): oito reusos e 24→16 capturas por tema, zero diferenças RGB na região do espécime. Corrigido fundo do harness escuro; recaptura pendente. Ver PERFORMANCE-ENGINEERING.md. R1.1 .18 em CI.
+
+## R1.1 / PE-P0.3 — rodada 004
+- .18 compilada e publicada; correção de contraste do laboratório óptico compilada/publicada no APK 49637688116. Capturas temáticas e recaptura A/B disparadas (49639334096 / 49639339230), pendentes.
+- .19 candidata corrige identidade e limita cache de programas AGSL por thread, com quatro testes JVM; nenhuma mudança na qualidade ou nos consumidores. Ver PERFORMANCE-ENGINEERING.md. Próxima rodada: verificar as capturas e CI .19, corrigir eventuais regressões, ampliar tema semântico e evoluir invalidação/medição controlada.

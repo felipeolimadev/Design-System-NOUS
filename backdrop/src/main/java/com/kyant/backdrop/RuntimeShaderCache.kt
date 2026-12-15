@@ -21,20 +21,23 @@ sealed interface RuntimeShaderCache {
 }
 
 /**
- * Every glass node asks for the same few shaders, and a [RuntimeShader] compiles its AGSL on the
- * calling (UI) thread, so they are built once for the whole process instead of once per node: a
- * fan of chips, or a page of cards, used to compile two shaders each, the prismatic lens being the
- * dearest. Sharing is safe because an effect or paint snapshots the uniforms the moment it is made,
- * and every node sets its uniforms and makes its effect in one go on the UI thread.
+ * Share compiled programs on the calling thread, including idle warmup on UI.
+ * Match both label and full AGSL source; keep at most 16 cached programs per
+ * participating thread. A custom program cannot replace a built-in by label.
+ * Uniforms remain mutable: callers must configure all relevant uniforms before
+ * creating an effect or paint, and must not transfer shader instances across
+ * threads. No change to shader code, effect order, or uniform values here.
  */
-private val sharedRuntimeShaders = HashMap<String, RuntimeShader>()
+private val threadShaders = object : ThreadLocal<ShaderProgramCache<RuntimeShader>>() {
+    override fun initialValue() = ShaderProgramCache<RuntimeShader>(16)
+}
 
 internal class RuntimeShaderCacheImpl : RuntimeShaderCache {
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun obtainRuntimeShader(key: String, string: String): RuntimeShader {
         GlassDiagnostics.count(GlassDiagnostics.Event.ShaderLookup)
-        return sharedRuntimeShaders.getOrPut(key) {
+        return requireNotNull(threadShaders.get()).obtain(key, string) {
             GlassDiagnostics.count(GlassDiagnostics.Event.ShaderCompile)
             val started = GlassDiagnostics.beginTiming()
             try {
