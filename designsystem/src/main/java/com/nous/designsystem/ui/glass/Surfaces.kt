@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.theme.clear
+import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.drawBackdrop
 
@@ -188,8 +189,8 @@ fun GlassListPanel(modifier: Modifier = Modifier, shape: Shape = RoundedRectangl
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedRectangle(28.dp),
-    wash: Color = clear.glass,
+    shape: Shape = LocalNousThemeConfig.current.shapes.card ?: RoundedRectangle(28.dp),
+    wash: Color = LocalNousThemeConfig.current.colors.surfaceWash ?: clear.glass,
     blur: Dp = 8.dp,
     styleOverride: GlassStyle? = null,
     luminance: GlassLuminance? = null,

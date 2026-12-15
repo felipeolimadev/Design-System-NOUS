@@ -50,6 +50,21 @@ def capture_export(theme):
     assert results["candidate"]["reused"] > 0
     assert results["candidate"]["reused"] <= results["candidate"]["exports"]
 
+def capture_theme(theme):
+    ui.shell("am","force-stop",ui.pkg)
+    ui.shell("pm","clear",ui.pkg)
+    ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
+    ui.shell("am","start","-W","-n",ui.activity,"--ez","theme_lab","true")
+    time.sleep(12)
+    deadline = time.monotonic()+90
+    while time.monotonic()<deadline:
+        if ui.find_label("Editorial") is not None and ui.find_label("Spatial") is not None:
+            ui.capture(theme+"-theme-foundation")
+            return
+        time.sleep(2)
+    ui.capture(theme+"-theme-foundation-failure")
+    raise AssertionError("Both independent semantic fixtures must be visible")
+
 def main():
     ui.out = pathlib.Path(sys.argv[1])
     ui.out.mkdir(parents=True, exist_ok=True)
@@ -60,6 +75,10 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--theme" in sys.argv:
+        for theme in ("light","dark"):
+            capture_theme(theme)
+        return
     if "--export" in sys.argv:
         for theme in ("light","dark"):
             capture_export(theme)

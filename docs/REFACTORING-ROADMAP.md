@@ -41,3 +41,8 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R3 / PE-P0.2 — rodada 003
 - .16 validada e publicada. Captura .15 comparada à baseline .14; controles/diálogos próximos, custom não conclusivo devido à variação, detalhes em PERFORMANCE-ENGINEERING.md. Candidato de reuso intra-draw .17 implementado apenas por API explícita e fixture isolada; workflow A/B preparado. Nenhuma migração de app, padrão visual ou shader. Próxima rodada verificar CI e executar review com export_review=true para o SHA exato .17; se não houver reuso ou imagens corretas, corrigir antes de expandir. R1 permanece em paralelo.
+
+## R1.1 — primeira fatia de Foundation
+- .17 validada e publicada (49635381318, 49635381368). A/B óptico disparado em 49636880239; resultado pendente no início desta rodada.
+- .18 candidata introduz escopo semântico opt-in de cores de ação/superfície, tipografia de ação/corpo e formas de ação/card/campo. Bridge com API .14 e defaults preservados por fallback. Theme foundation lab e captura dedicada. Ver FOUNDATION.md. R1 em andamento, não é tema completo; isolamento de estado global pendente.
+- Próxima rodada verificar CI e A/B .17, capturar tema .18, avaliar contraste/legibilidade, compatibilidade de defaults e corrigir antes de ampliar cobertura. PE-P0.2/3/4 continuam.

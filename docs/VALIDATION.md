@@ -16,3 +16,5 @@
 - Baseline JVM Backdrop .15 extraída do AAR real no artifact 16921882523, run 49628135088, commit 40e60fdc9f18f17770bb1aa5fa7719d655fc634e. SHA-256 defaebb1eed01074b17c8faa74e78100089751483e4c4791cc3b12499871d9fa; 55 classes e 460 declarações visíveis. Snapshot docs/baselines/backdrop-artefact.15-jvm.json, namespace com/kyant/backdrop/. Comparação informativa no CI; sem inferir compatibilidade integral. Comparação do DS .15 contra .14 indica mudanças apenas no modelo interno FrameReport.Result. A partir da .16, ambos os módulos terão testes JVM explícitos nos workflows.
 
 - Candidato .17: Catalog visual review com export_review=true exige dois cenários e ambos os temas, salva contagens e PNGs reais de lentes encadeadas. Captura Controls padrão continua independente. Ver PERFORMANCE-ENGINEERING.md; não confundir reuso CPU com benefício GPU.
+
+- R1.1: Theme foundation lab e captura manual theme_review=true. Comparar dois escopos e caminho legado, sem atribuir conformidade a testes de modelo isolados; revisar API/ABI e capturas de ambos os temas.

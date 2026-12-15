@@ -44,6 +44,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.nous.designsystem.ui.foundation.contextualAppearance
+import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -179,8 +181,8 @@ fun GlassDialog(
                         ) {
                             val each = if (centered) Modifier.weight(1f) else Modifier
                             if (dismiss != null) {
-                                GlassPill(onClick = { (onDismissButton ?: onDismiss)() }, height = 46.dp, modifier = each, shape = LocalGlassComponentAppearance.current.actionShape ?: ChromeCapsule) {
-                                    Text(dismiss, style = (LocalGlassComponentAppearance.current.bodyStrong ?: ClearType.BodyStrong), color = c.ink, maxLines = 1)
+                                GlassPill(onClick = { (onDismissButton ?: onDismiss)() }, height = 46.dp, modifier = each, shape = contextualAppearance().actionShape ?: ChromeCapsule) {
+                                    Text(dismiss, style = (contextualAppearance().bodyStrong ?: ClearType.BodyStrong), color = c.ink, maxLines = 1)
                                 }
                             }
                             if (confirm != null) {
@@ -189,8 +191,8 @@ fun GlassDialog(
                                     tint = if (confirmEnabled) tint else c.inkFaint,
                                     height = 46.dp,
                                     modifier = each,
-                                    shape = LocalGlassComponentAppearance.current.actionShape ?: ChromeCapsule,
-                                ) { Text(confirm, style = (LocalGlassComponentAppearance.current.bodyStrong ?: ClearType.BodyStrong), color = confirmInk, maxLines = 1) }
+                                    shape = contextualAppearance().actionShape ?: ChromeCapsule,
+                                ) { Text(confirm, style = (contextualAppearance().bodyStrong ?: ClearType.BodyStrong), color = confirmInk, maxLines = 1) }
                             }
                         }
                     }
@@ -328,7 +330,7 @@ fun GlassRow(
             }
             Spacer(Modifier.width(14.dp))
         }
-        Text(label, style = (LocalGlassComponentAppearance.current.bodyStrong ?: ClearType.BodyStrong), color = if (destructive) LocalOverlayMaterial.current?.destructive ?: Candy.Tomato else c.ink, modifier = Modifier.weight(1f), maxLines = LocalGlassComponentAppearance.current.rowLabelMaxLines ?: 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = (contextualAppearance().bodyStrong ?: ClearType.BodyStrong), color = if (destructive) LocalOverlayMaterial.current?.destructive ?: Candy.Tomato else c.ink, modifier = Modifier.weight(1f), maxLines = LocalGlassComponentAppearance.current.rowLabelMaxLines ?: 1, overflow = TextOverflow.Ellipsis)
         if (value != null) Text(value, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = c.inkSoft, modifier = Modifier.padding(start = 8.dp))
         trailing?.invoke()
     }
@@ -640,7 +642,7 @@ fun GlassTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = true,
     enabled: Boolean = true,
-    accent: Color = Candy.Sky,
+    accent: Color = LocalNousThemeConfig.current.colors.actionPrimary ?: Candy.Sky,
     errorColor: Color = Candy.Tomato,
     /** Transparent when the field lives inside an existing glass bar. */
     containerColor: Color = Color.Unspecified,
@@ -651,7 +653,7 @@ fun GlassTextField(
         onValueChange = onValueChange,
         singleLine = singleLine,
         enabled = enabled,
-        textStyle = (LocalGlassComponentAppearance.current.body ?: ClearType.Body).copy(color = c.ink),
+        textStyle = (contextualAppearance().body ?: ClearType.Body).copy(color = c.ink),
         cursorBrush = SolidColor(accent),
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = keyboardOptions,
@@ -659,14 +661,14 @@ fun GlassTextField(
         modifier = modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
         decorationBox = { inner ->
             Box(
-                Modifier.fillMaxWidth().clip(LocalGlassComponentAppearance.current.fieldShape ?: RoundedRectangle(16.dp))
+                Modifier.fillMaxWidth().clip(contextualAppearance().fieldShape ?: RoundedRectangle(16.dp))
                     .background(if (containerColor == Color.Unspecified) {
                         if (c.dark) Color.White.copy(alpha = 0.07f) else c.ink.copy(alpha = 0.05f)
                     } else containerColor)
                     .then(if (error) Modifier.background(errorColor.copy(alpha = 0.12f)) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                if (value.isEmpty()) Text(placeholder, style = (LocalGlassComponentAppearance.current.body ?: ClearType.Body), color = if (error) errorColor else c.inkSoft)
+                if (value.isEmpty()) Text(placeholder, style = (contextualAppearance().body ?: ClearType.Body), color = if (error) errorColor else c.inkSoft)
                 inner()
             }
         },

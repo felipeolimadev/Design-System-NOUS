@@ -31,13 +31,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var exportLab by remember { mutableStateOf(intent.getBooleanExtra("export_lab", false)) }
+            var themeLab by remember { mutableStateOf(intent.getBooleanExtra("theme_lab", false)) }
             if (exportLab) ExportCaptureLab { exportLab = false }
-            else Catalog(onExportLab = { exportLab = true })
+            else if (themeLab) ThemeFoundationLab { themeLab = false }
+            else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true })
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit) {
+private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -152,6 +154,7 @@ private fun Catalog(onExportLab: () -> Unit) {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Grape, "Settings row", { sheet = true }, chevron = true)
                             }
                             GlassTextAction("Optical export lab", onExportLab)
+                            GlassTextAction("Theme foundation lab", onThemeLab)
                             SettingsSection("Sobre")
                             SettingsPanel {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)

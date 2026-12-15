@@ -27,3 +27,21 @@ fun NousTheme(choice: ThemeChoice = ThemeChoice.System, cleanAppearance: Boolean
         }
     }
 }
+
+
+/** Semantic theme entry point. Existing NousTheme calls remain unchanged.
+ * Preferences and wallpaper still follow the existing host; the new semantic
+ * config is local to this composition and does not write preferences.
+ */
+@Composable
+fun NousTheme(
+    config: com.nous.designsystem.ui.foundation.NousThemeConfig,
+    choice: ThemeChoice = ThemeChoice.System,
+    cleanAppearance: Boolean = com.nous.designsystem.ui.theme.savedCleanAppearance(LocalContext.current),
+    systemFontOverride: Boolean? = null,
+    content: @Composable () -> Unit,
+) {
+    NousTheme(choice, cleanAppearance, systemFontOverride) {
+        com.nous.designsystem.ui.foundation.ProvideNousTheme(config, content)
+    }
+}

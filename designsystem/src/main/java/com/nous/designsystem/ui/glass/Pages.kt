@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.theme.Candy
 import com.nous.designsystem.ui.theme.clear
+import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
 
 /**
  * A screen of its own (a tool, the pages, a signature) standing on the app's wallpaper, as a glass
@@ -34,7 +35,7 @@ fun AuroraScreen(mood: AuroraMood = AuroraMoods.Tools, content: @Composable () -
  * can't be used. It presses and springs as Settings ▸ Liquid glass & motion says.
  */
 @Composable
-fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, primary: Boolean = false, accent: Color = Candy.Sky) {
+fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, primary: Boolean = false, accent: Color = LocalNousThemeConfig.current.colors.actionPrimary ?: Candy.Sky) {
     val c = clear
     GlassPill(
         onClick = { if (enabled) onClick() },
@@ -45,7 +46,7 @@ fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Mod
         label = label,
     ) {
         androidx.compose.material3.Text(
-            label, style = com.nous.designsystem.ui.theme.ClearType.BodyStrong, maxLines = 1,
+            label, style = LocalNousThemeConfig.current.typography.actionLabel ?: com.nous.designsystem.ui.theme.ClearType.BodyStrong, maxLines = 1,
             color = when {
                 primary && enabled -> Color.White
                 enabled -> c.ink

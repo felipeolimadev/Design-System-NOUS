@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.theme.clear
+import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import androidx.compose.foundation.shape.CircleShape
@@ -272,7 +273,7 @@ fun GlassPill(
     label: String? = null,
     tintAt: (() -> Color)? = null,
     tap: Feel? = Feel.Tap,
-    shape: Shape = ChromeCapsule,
+    shape: Shape = LocalNousThemeConfig.current.shapes.action ?: ChromeCapsule,
     content: @Composable RowScope.() -> Unit,
 ) {
     val candy = tint.isSpecified || tintAt != null
