@@ -5,6 +5,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.MessageQueue
+import android.os.PowerManager
+import android.os.SystemClock
 import android.view.FrameMetrics
 import android.view.Window
 import androidx.compose.runtime.Composable
@@ -71,7 +73,9 @@ internal class GlassPerformanceState(val profile: GlassPerformanceProfile) {
     private val motions = mutableSetOf<Any>()
     private var moving by mutableStateOf(false)
     var pressured by mutableStateOf(false)
-    val tier: GlassRenderTier get() = resolveGlassTier(profile, moving, pressured)
+    var thermalPressured by mutableStateOf(false)
+    var thermalStatus by mutableStateOf<Int?>(null)
+    val tier: GlassRenderTier get() = resolveGlassTier(profile, moving, pressured || thermalPressured)
     val throttle: Boolean get() = profile != GlassPerformanceProfile.Quality && moving
 
     fun setMoving(source: Any, active: Boolean) {
@@ -113,6 +117,13 @@ fun ObserveGlassQuality(onLevel: (GlassQualityLevel) -> Unit) {
     }
 }
 
+/** Thermal signal exposed only when a thermal-aware host has a valid Android reading. */
+@Composable
+fun currentGlassThermalStatus(): Int? = LocalGlassPerformance.current?.thermalStatus
+
+@Composable
+fun currentGlassThermalPressure(): Boolean = LocalGlassPerformance.current?.thermalPressured ?: false
+
 /** Consumers that do not opt in retain the upstream visual behavior. */
 @Composable
 internal fun performanceStyle(base: GlassStyle): GlassStyle =
@@ -148,7 +159,7 @@ fun GlassPerformanceHost(
     window: Window? = null,
     content: @Composable () -> Unit,
 ) {
-    GlassPerformanceHostImpl(profile, window, deadlineAware = false, content = content)
+    GlassPerformanceHostImpl(profile, window, deadlineAware = false, thermalAware = false, content = content)
 }
 
 /**
@@ -162,7 +173,24 @@ fun GlassDeadlinePerformanceHost(
     window: Window? = null,
     content: @Composable () -> Unit,
 ) {
-    GlassPerformanceHostImpl(profile, window, deadlineAware = true, content = content)
+    GlassPerformanceHostImpl(profile, window, deadlineAware = true, thermalAware = false, content = content)
+}
+
+/**
+ * Optional thermal constraint for the experimental deadline host.
+ * Only Adaptive reacts to thermal pressure; Quality and Performance remain fixed.
+ */
+enum class GlassThermalPolicy { Ignore, ReduceAtSevere }
+
+@Composable
+fun GlassDeadlinePerformanceHost(
+    thermalPolicy: GlassThermalPolicy,
+    profile: GlassPerformanceProfile = GlassPerformanceProfile.Adaptive,
+    window: Window? = null,
+    content: @Composable () -> Unit,
+) {
+    GlassPerformanceHostImpl(profile, window, deadlineAware = true,
+        thermalAware = thermalPolicy == GlassThermalPolicy.ReduceAtSevere, content = content)
 }
 
 @Composable
@@ -170,9 +198,10 @@ private fun GlassPerformanceHostImpl(
     profile: GlassPerformanceProfile,
     window: Window?,
     deadlineAware: Boolean,
+    thermalAware: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val state = remember(profile, deadlineAware) { GlassPerformanceState(profile) }
+    val state = remember(profile, deadlineAware, thermalAware) { GlassPerformanceState(profile) }
     val inspection = LocalInspectionMode.current
     DisposableEffect(window, state, inspection, deadlineAware) {
         val handler = Handler(Looper.getMainLooper())
@@ -213,6 +242,47 @@ private fun GlassPerformanceHostImpl(
         onDispose {
             if (registered) window?.removeOnFrameMetricsAvailableListener(listener)
             handler.removeCallbacks(recover)
+        }
+    }
+    // Separate thermal recovery from frame recovery. A quiet frame stream must
+    // not clear a device thermal constraint. Register only for explicit Adaptive hosts.
+    if (thermalAware && profile == GlassPerformanceProfile.Adaptive && !inspection && window != null) {
+        DisposableEffect(window, state) {
+            val manager = window.context.getSystemService(PowerManager::class.java)
+            val handler = Handler(Looper.getMainLooper())
+            val policy = ThermalPressure()
+            var disposed = false
+            val recover = object : Runnable {
+                override fun run() {
+                    if (disposed) return
+                    // Re-read current status instead of trusting an old cool callback.
+                    val status = runCatching { manager?.currentThermalStatus }.getOrNull() ?: -1
+                    val now = SystemClock.elapsedRealtime()
+                    state.thermalPressured = policy.update(status, now)
+                    state.thermalStatus = policy.status
+                    policy.remainingRecoveryMs(now)?.let { handler.postDelayed(this, it.coerceAtLeast(1L)) }
+                }
+            }
+            fun accept(status: Int) {
+                if (disposed) return
+                val now = SystemClock.elapsedRealtime()
+                state.thermalPressured = policy.update(status, now)
+                state.thermalStatus = policy.status
+                handler.removeCallbacks(recover)
+                policy.remainingRecoveryMs(now)?.let { handler.postDelayed(recover, it.coerceAtLeast(1L)) }
+            }
+            val listener = PowerManager.OnThermalStatusChangedListener { status -> accept(status) }
+            val registered = manager != null && runCatching {
+                manager.addThermalStatusListener(window.context.mainExecutor, listener)
+            }.isSuccess
+            if (registered) accept(runCatching { manager?.currentThermalStatus }.getOrNull() ?: -1)
+            onDispose {
+                disposed = true
+                handler.removeCallbacks(recover)
+                if (registered) runCatching { manager?.removeThermalStatusListener(listener) }
+                state.thermalStatus = null
+                state.thermalPressured = false
+            }
         }
     }
     DisposableEffect(inspection) {

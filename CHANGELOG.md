@@ -106,3 +106,5 @@
 - [nous-perf-engineering-007] [main] **Melhorias:** Registra A/B de invalidação seletiva e exportação aprovados; acrescenta percentis e sinais de pressão por fase no relatório offline, observação opt-in de qualidade e laboratório de perfis com scroll real. Versão pareada .22 candidata; CI e previews pendentes. Defaults e consumidores preservados.
 
 - [nous-perf-engineering-008] [main] **Melhorias:** Candidato de resolução óptica explícita para blur clamp em LayerBackdrop, quatro escalas, raio compensado e conteúdo nativo. Adiciona contadores de área e laboratório de comparação; versão pareada .23 candidata. Sem ativação por perfil ou migração de consumidor. CI, capturas e ganho físico pendentes.
+
+- [nous-perf-engineering-009] [main] **Melhorias:** Adiciona política térmica opt-in para Adaptive, recuperação com histerese, sinal independente de deadlines e diagnóstico no laboratório; registra validação dos perfis .22 e publicação .23. Versão pareada .24 candidata; CI e validação física pendentes. Nenhum consumidor alterado.

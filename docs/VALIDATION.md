@@ -28,3 +28,5 @@
 - .21 aprovada 49646210459/49646211204. Invalidação A/B 49645886206: 24→0 criações wash, 12→12 blur, zero diferenças RGB em ROI de 768.000 pixels/tema. Exportação .19 aprovada 49646238742. .22 prepara três testes de fase e captura deadline_review=true; Quality Full, Performance Economy, Adaptive observado sem expectativa fixa. Relatório frame-phases.json não reconstrói caminho crítico.
 
 - .22 CI/publicação aprovados; deadline_review 49659121931 pendente. .23 prepara testes de dimensões e workflow resolution_review=true, valida relação de área solicitada nos quatro alvos, registra imagens em claro/escuro; comparar texto e recorte, verificar GPU/Perfetto separadamente.
+
+- .23 CI/publicação aprovados (49659599475/49659599737); resolution_review 49661274314 pendente. .22 review 49659121931 confirmou níveis fixos e transição por scroll nos dois temas, não Economy automático. .24 prepara quatro testes térmicos e observação real do status no Deadline Quality Lab; validação física pendente.

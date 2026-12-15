@@ -72,3 +72,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P0.4 / P1.1 — rodada 009
 - .22 publicada e validada (49657764313/49657764302). Review dos perfis 49659121931 disparado.
 - .23 candidata: primeiro caminho explícito de alvo óptico reduzido limitado a blur clamp, quatro escalas, contadores de área e Optical Resolution Lab. Não altera os shaders de lente, defaults nem consumidores. Testes e evidências Android pendentes. Avaliar screenshots e área solicitada, não confundir com área efetivamente rasterizada ou FPS.
+
+## PE-P0.4 / P1.1 — rodada 010
+- .23 aprovada/publicada; review da resolução 49661274314 disparado, pendente. Review .22 49659121931 aprovado: Full→Moving→Full por scroll, perfis fixos preservados, sem evidência de pressão sustentada no Adaptive.
+- .24 candidata: pressão térmica opt-in independente da pressão de deadline, histerese e testes, diagnóstico no laboratório. Próxima rodada: revisar CI, resolução e preview térmico; decidir extensão óptica somente após evidência. Sem alterações em consumidores.

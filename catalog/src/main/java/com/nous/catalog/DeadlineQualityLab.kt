@@ -25,7 +25,7 @@ internal fun DeadlineQualityLab(onExit: () -> Unit) {
     NousTheme {
         val dark = clear.dark
         LabSystemBars(dark)
-        GlassDeadlinePerformanceHost(profile, window) {
+        GlassDeadlinePerformanceHost(GlassThermalPolicy.ReduceAtSevere, profile, window) {
             val level = currentGlassQualityLevel()
             var observed by remember(profile) { mutableStateOf(emptyList<GlassQualityLevel>()) }
             ObserveGlassQuality { observed = (observed + it).takeLast(8) }
@@ -49,6 +49,10 @@ internal fun DeadlineQualityLab(onExit: () -> Unit) {
                             }
                         }
                         Text("Level: ${level.name}", color = clear.ink, style = ClearType.Title)
+                        val thermalStatus = currentGlassThermalStatus()
+                        val thermalPressure = currentGlassThermalPressure()
+                        Text("Thermal: ${thermalStatus?.toString() ?: "Unavailable"} | Pressure: ${if (thermalPressure) "Yes" else "No"}",
+                            color = clear.inkSoft, style = ClearType.Label)
                         Text("Observed: " + observed.joinToString(" → ") { it.name },
                             color = clear.inkSoft, style = ClearType.Label)
                         Text("Scroll to exercise actual motion and window deadlines.", color = clear.inkSoft, style = ClearType.Body)
