@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceAtMost
 import com.kyant.backdrop.BackdropEffectScope
+import com.kyant.backdrop.measureNativeEffect
+import com.kyant.backdrop.measureEffectUniforms
 import com.kyant.backdrop.cachedEffect
 import com.kyant.backdrop.GlassDiagnostics
 import com.kyant.backdrop.RoundedRectRefractionShaderString
@@ -54,19 +56,21 @@ fun BackdropEffectScope.lens(
                     )
                 }
             GlassDiagnostics.count(GlassDiagnostics.Event.LensUniformBatch)
-            shader.apply {
-                setFloatUniform("size", size.width, size.height)
-                setFloatUniform("offset", -padding, -padding)
-                setFloatUniform("cornerRadii", cornerRadii)
-                setFloatUniform("refractionHeight", refractionHeight)
-                setFloatUniform("refractionAmount", -refractionAmount)
-                setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
-                if (chromaticAberration) {
-                    setFloatUniform("chromaticAberration", 1f)
+            measureEffectUniforms {
+                shader.apply {
+                    setFloatUniform("size", size.width, size.height)
+                    setFloatUniform("offset", -padding, -padding)
+                    setFloatUniform("cornerRadii", cornerRadii)
+                    setFloatUniform("refractionHeight", refractionHeight)
+                    setFloatUniform("refractionAmount", -refractionAmount)
+                    setFloatUniform("depthEffect", if (depthEffect) 1f else 0f)
+                    if (chromaticAberration) {
+                        setFloatUniform("chromaticAberration", 1f)
+                    }
                 }
             }
-            val effect = RenderEffect.createRuntimeShaderEffect(shader, "content")
-            if (input != null) RenderEffect.createChainEffect(effect, input) else effect
+            val effect = measureNativeEffect { RenderEffect.createRuntimeShaderEffect(shader, "content") }
+            if (input != null) measureNativeEffect { RenderEffect.createChainEffect(effect, input) } else effect
     }
 }
 

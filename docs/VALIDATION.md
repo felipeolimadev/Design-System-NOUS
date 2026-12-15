@@ -12,3 +12,5 @@
 - Comando: `python3 tools/inspect_jvm_api.py CANDIDATO.aar --baseline docs/baselines/designsystem-artefact.14-jvm.json --output review/api.json --report review/diff.json`.
 
 - Baseline visual .14: run 49625367041, artifact 16919897879, seis PNGs reais, temas claro/escuro, Controls, diálogo e custom appearance. Ver PERFORMANCE-ENGINEERING.md para a metodologia A/B e limites das novas métricas.
+
+- Baseline JVM Backdrop .15 extraída do AAR real no artifact 16921882523, run 49628135088, commit 40e60fdc9f18f17770bb1aa5fa7719d655fc634e. SHA-256 defaebb1eed01074b17c8faa74e78100089751483e4c4791cc3b12499871d9fa; 55 classes e 460 declarações visíveis. Snapshot docs/baselines/backdrop-artefact.15-jvm.json, namespace com/kyant/backdrop/. Comparação informativa no CI; sem inferir compatibilidade integral. Comparação do DS .15 contra .14 indica mudanças apenas no modelo interno FrameReport.Result. A partir da .16, ambos os módulos terão testes JVM explícitos nos workflows.

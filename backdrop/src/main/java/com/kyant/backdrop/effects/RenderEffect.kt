@@ -10,6 +10,8 @@ import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.os.Build
 import com.kyant.backdrop.BackdropEffectScope
+import com.kyant.backdrop.measureNativeEffect
+import com.kyant.backdrop.measureEffectUniforms
 import org.intellij.lang.annotations.Language
 
 fun BackdropEffectScope.effect(effect: RenderEffect) {
@@ -18,7 +20,7 @@ fun BackdropEffectScope.effect(effect: RenderEffect) {
     val currentEffect = renderEffect
     renderEffect =
         if (currentEffect != null) {
-            RenderEffect.createChainEffect(effect, currentEffect)
+            measureNativeEffect { RenderEffect.createChainEffect(effect, currentEffect) }
         } else {
             effect
         }
@@ -43,6 +45,7 @@ fun BackdropEffectScope.runtimeShaderEffect(
 ) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
 
-    val shader = obtainRuntimeShader(key, shaderString).apply(block)
-    effect(RenderEffect.createRuntimeShaderEffect(shader, uniformShaderName))
+    val shader = obtainRuntimeShader(key, shaderString)
+    measureEffectUniforms { shader.apply(block) }
+    effect(measureNativeEffect { RenderEffect.createRuntimeShaderEffect(shader, uniformShaderName) })
 }

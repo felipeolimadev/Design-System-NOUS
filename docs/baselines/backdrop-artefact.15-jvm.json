@@ -1,0 +1,576 @@
+{
+  "schema": 1,
+  "aar_sha256": "defaebb1eed01074b17c8faa74e78100089751483e4c4791cc3b12499871d9fa",
+  "classes": {
+    "public abstract class com.kyant.backdrop.BackdropEffectScopeImpl implements com.kyant.backdrop.BackdropEffectScope,com.kyant.backdrop.RuntimeShaderCache": [
+      "public android.graphics.RenderEffect getRenderEffect(); descriptor: ()Landroid/graphics/RenderEffect;",
+      "public android.graphics.RuntimeShader obtainRuntimeShader(java.lang.String, java.lang.String); descriptor: (Ljava/lang/String;Ljava/lang/String;)Landroid/graphics/RuntimeShader;",
+      "public androidx.compose.ui.geometry.Rect toRect(androidx.compose.ui.unit.DpRect); descriptor: (Landroidx/compose/ui/unit/DpRect;)Landroidx/compose/ui/geometry/Rect;",
+      "public androidx.compose.ui.unit.LayoutDirection getLayoutDirection(); descriptor: ()Landroidx/compose/ui/unit/LayoutDirection;",
+      "public com.kyant.backdrop.BackdropEffectScopeImpl(); descriptor: ()V",
+      "public final android.graphics.RenderEffect memoizeEffect(java.lang.Object, kotlin.jvm.functions.Function0<android.graphics.RenderEffect>); descriptor: (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Landroid/graphics/RenderEffect;",
+      "public final boolean update(androidx.compose.ui.graphics.drawscope.DrawScope); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;)Z",
+      "public final void apply(kotlin.jvm.functions.Function1<? super com.kyant.backdrop.BackdropEffectScope, kotlin.Unit>); descriptor: (Lkotlin/jvm/functions/Function1;)V",
+      "public final void reset(); descriptor: ()V",
+      "public float getDensity(); descriptor: ()F",
+      "public float getFontScale(); descriptor: ()F",
+      "public float getPadding(); descriptor: ()F",
+      "public float toDp-GaN1DYA(long); descriptor: (J)F",
+      "public float toDp-u2uoSUM(float); descriptor: (F)F",
+      "public float toDp-u2uoSUM(int); descriptor: (I)F",
+      "public float toPx--R2X_6o(long); descriptor: (J)F",
+      "public float toPx-0680j_4(float); descriptor: (F)F",
+      "public int roundToPx--R2X_6o(long); descriptor: (J)I",
+      "public int roundToPx-0680j_4(float); descriptor: (F)I",
+      "public long getSize-NH-jbRc(); descriptor: ()J",
+      "public long toDpSize-k-rfVVM(long); descriptor: (J)J",
+      "public long toSize-XkaWNTQ(long); descriptor: (J)J",
+      "public long toSp-0xMU5do(float); descriptor: (F)J",
+      "public long toSp-kPz2Gy4(float); descriptor: (F)J",
+      "public long toSp-kPz2Gy4(int); descriptor: (I)J",
+      "public static final int $stable; descriptor: I",
+      "public void setDensity(float); descriptor: (F)V",
+      "public void setFontScale(float); descriptor: (F)V",
+      "public void setLayoutDirection(androidx.compose.ui.unit.LayoutDirection); descriptor: (Landroidx/compose/ui/unit/LayoutDirection;)V",
+      "public void setPadding(float); descriptor: (F)V",
+      "public void setRenderEffect(android.graphics.RenderEffect); descriptor: (Landroid/graphics/RenderEffect;)V",
+      "public void setSize-uvyYCjk(long); descriptor: (J)V"
+    ],
+    "public final class com.kyant.backdrop.Backdrop$DefaultImpls": [
+      "public static long positionKey(com.kyant.backdrop.Backdrop, androidx.compose.ui.layout.LayoutCoordinates); descriptor: (Lcom/kyant/backdrop/Backdrop;Landroidx/compose/ui/layout/LayoutCoordinates;)J",
+      "public static void drawBackdrop$default(com.kyant.backdrop.Backdrop, androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.unit.Density, androidx.compose.ui.layout.LayoutCoordinates, kotlin.jvm.functions.Function1, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/Backdrop;Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/layout/LayoutCoordinates;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V"
+    ],
+    "public final class com.kyant.backdrop.BackdropEffectScope$DefaultImpls": [
+      "public static androidx.compose.ui.geometry.Rect toRect(com.kyant.backdrop.BackdropEffectScope, androidx.compose.ui.unit.DpRect); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Landroidx/compose/ui/unit/DpRect;)Landroidx/compose/ui/geometry/Rect;",
+      "public static float toDp-GaN1DYA(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)F",
+      "public static float toDp-u2uoSUM(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)F",
+      "public static float toDp-u2uoSUM(com.kyant.backdrop.BackdropEffectScope, int); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;I)F",
+      "public static float toPx--R2X_6o(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)F",
+      "public static float toPx-0680j_4(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)F",
+      "public static int roundToPx--R2X_6o(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)I",
+      "public static int roundToPx-0680j_4(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)I",
+      "public static long toDpSize-k-rfVVM(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)J",
+      "public static long toSize-XkaWNTQ(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)J",
+      "public static long toSp-0xMU5do(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)J",
+      "public static long toSp-kPz2Gy4(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)J",
+      "public static long toSp-kPz2Gy4(com.kyant.backdrop.BackdropEffectScope, int); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;I)J"
+    ],
+    "public final class com.kyant.backdrop.BackdropEffectScopeKt": [
+      "public static final android.graphics.RenderEffect cachedEffect(com.kyant.backdrop.BackdropEffectScope, java.lang.Object, kotlin.jvm.functions.Function0<android.graphics.RenderEffect>); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Landroid/graphics/RenderEffect;"
+    ],
+    "public final class com.kyant.backdrop.BackdropKt": [
+      "public static final long UnknownPosition; descriptor: J",
+      "public static final long mixPositionKeys(long, long); descriptor: (JJ)J"
+    ],
+    "public final class com.kyant.backdrop.BackdropThrottleKt": [
+      "public static final androidx.compose.ui.Modifier throttleBackdrops(androidx.compose.ui.Modifier, kotlin.jvm.functions.Function0<java.lang.Boolean>); descriptor: (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/Modifier;",
+      "public static final com.kyant.backdrop.ThrottleBackdropsNode findBackdropThrottle(androidx.compose.ui.Modifier$Node); descriptor: (Landroidx/compose/ui/Modifier$Node;)Lcom/kyant/backdrop/ThrottleBackdropsNode;"
+    ],
+    "public final class com.kyant.backdrop.DrawBackdropModifierKt": [
+      "public static androidx.compose.ui.Modifier drawBackdrop$default(androidx.compose.ui.Modifier, com.kyant.backdrop.Backdrop, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, com.kyant.backdrop.backdrops.LayerBackdrop, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, int, java.lang.Object); descriptor: (Landroidx/compose/ui/Modifier;Lcom/kyant/backdrop/Backdrop;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lcom/kyant/backdrop/backdrops/LayerBackdrop;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;",
+      "public static androidx.compose.ui.Modifier drawPlainBackdrop$default(androidx.compose.ui.Modifier, com.kyant.backdrop.Backdrop, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, com.kyant.backdrop.backdrops.LayerBackdrop, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, int, java.lang.Object); descriptor: (Landroidx/compose/ui/Modifier;Lcom/kyant/backdrop/Backdrop;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/kyant/backdrop/backdrops/LayerBackdrop;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/Modifier;",
+      "public static final androidx.compose.ui.Modifier drawBackdrop(androidx.compose.ui.Modifier, com.kyant.backdrop.Backdrop, kotlin.jvm.functions.Function0<? extends androidx.compose.ui.graphics.Shape>, kotlin.jvm.functions.Function1<? super com.kyant.backdrop.BackdropEffectScope, kotlin.Unit>, kotlin.jvm.functions.Function0<com.kyant.backdrop.highlight.Highlight>, kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.Shadow>, kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.InnerShadow>, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.GraphicsLayerScope, kotlin.Unit>, com.kyant.backdrop.backdrops.LayerBackdrop, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.ui.graphics.drawscope.DrawScope, ? super kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, kotlin.Unit>, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/Modifier;Lcom/kyant/backdrop/Backdrop;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lcom/kyant/backdrop/backdrops/LayerBackdrop;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;",
+      "public static final androidx.compose.ui.Modifier drawPlainBackdrop(androidx.compose.ui.Modifier, com.kyant.backdrop.Backdrop, kotlin.jvm.functions.Function0<? extends androidx.compose.ui.graphics.Shape>, kotlin.jvm.functions.Function1<? super com.kyant.backdrop.BackdropEffectScope, kotlin.Unit>, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.GraphicsLayerScope, kotlin.Unit>, com.kyant.backdrop.backdrops.LayerBackdrop, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, kotlin.jvm.functions.Function2<? super androidx.compose.ui.graphics.drawscope.DrawScope, ? super kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, kotlin.Unit>, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/Modifier;Lcom/kyant/backdrop/Backdrop;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/kyant/backdrop/backdrops/LayerBackdrop;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;"
+    ],
+    "public final class com.kyant.backdrop.FloatingLayerKt": [
+      "public static final androidx.compose.ui.Modifier floatingLayer(androidx.compose.ui.Modifier, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.GraphicsLayerScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/Modifier;"
+    ],
+    "public final class com.kyant.backdrop.GlassDiagnostics": [
+      "public final com.kyant.backdrop.GlassExperiments getExperiments(); descriptor: ()Lcom/kyant/backdrop/GlassExperiments;",
+      "public final java.util.Map<java.lang.String, java.lang.Long> stop(); descriptor: ()Ljava/util/Map;",
+      "public final long beginTiming$backdrop(); descriptor: ()J",
+      "public final void configure(com.kyant.backdrop.GlassExperiments); descriptor: (Lcom/kyant/backdrop/GlassExperiments;)V",
+      "public final void count$backdrop(com.kyant.backdrop.GlassDiagnostics$Event); descriptor: (Lcom/kyant/backdrop/GlassDiagnostics$Event;)V",
+      "public final void endTiming$backdrop(com.kyant.backdrop.GlassDiagnostics$Event, long); descriptor: (Lcom/kyant/backdrop/GlassDiagnostics$Event;J)V",
+      "public final void pixels$backdrop(com.kyant.backdrop.GlassDiagnostics$Event, int, int); descriptor: (Lcom/kyant/backdrop/GlassDiagnostics$Event;II)V",
+      "public final void start(); descriptor: ()V",
+      "public static final com.kyant.backdrop.GlassDiagnostics INSTANCE; descriptor: Lcom/kyant/backdrop/GlassDiagnostics;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.GlassDiagnostics$Event extends java.lang.Enum<com.kyant.backdrop.GlassDiagnostics$Event>": [
+      "public static com.kyant.backdrop.GlassDiagnostics$Event valueOf(java.lang.String); descriptor: (Ljava/lang/String;)Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static com.kyant.backdrop.GlassDiagnostics$Event[] values(); descriptor: ()[Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event BackdropCapture; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event BackdropCapturePixels; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event BackdropRecordCpuNs; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event EffectHit; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event EffectMiss; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event EffectUpdate; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event EffectUpdateCpuNs; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event ExportCapture; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event ExportCapturePixels; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event ExportRecordCpuNs; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event LensUniformBatch; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event ShaderCompile; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event ShaderCompileCpuNs; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event ShaderLookup; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event StageCapture; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event StageCapturePixels; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static final com.kyant.backdrop.GlassDiagnostics$Event StageRecordCpuNs; descriptor: Lcom/kyant/backdrop/GlassDiagnostics$Event;",
+      "public static kotlin.enums.EnumEntries<com.kyant.backdrop.GlassDiagnostics$Event> getEntries(); descriptor: ()Lkotlin/enums/EnumEntries;"
+    ],
+    "public final class com.kyant.backdrop.GlassExperiments": [
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.GlassExperiments(); descriptor: ()V",
+      "public com.kyant.backdrop.GlassExperiments(boolean, boolean, boolean); descriptor: (ZZZ)V",
+      "public com.kyant.backdrop.GlassExperiments(boolean, boolean, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final boolean component1(); descriptor: ()Z",
+      "public final boolean component2(); descriptor: ()Z",
+      "public final boolean component3(); descriptor: ()Z",
+      "public final boolean getEffectCache(); descriptor: ()Z",
+      "public final boolean getRecordedStage(); descriptor: ()Z",
+      "public final boolean getSelectiveInvalidation(); descriptor: ()Z",
+      "public final com.kyant.backdrop.GlassExperiments copy(boolean, boolean, boolean); descriptor: (ZZZ)Lcom/kyant/backdrop/GlassExperiments;",
+      "public int hashCode(); descriptor: ()I",
+      "public java.lang.String toString(); descriptor: ()Ljava/lang/String;",
+      "public static com.kyant.backdrop.GlassExperiments copy$default(com.kyant.backdrop.GlassExperiments, boolean, boolean, boolean, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/GlassExperiments;ZZZILjava/lang/Object;)Lcom/kyant/backdrop/GlassExperiments;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.GlassShaderWarmup": [
+      "public final boolean next(); descriptor: ()Z",
+      "public static final com.kyant.backdrop.GlassShaderWarmup INSTANCE; descriptor: Lcom/kyant/backdrop/GlassShaderWarmup;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.InverseLayerScope implements androidx.compose.ui.graphics.GraphicsLayerScope": [
+      "public androidx.compose.ui.geometry.Rect toRect(androidx.compose.ui.unit.DpRect); descriptor: (Landroidx/compose/ui/unit/DpRect;)Landroidx/compose/ui/geometry/Rect;",
+      "public androidx.compose.ui.graphics.ColorFilter getColorFilter(); descriptor: ()Landroidx/compose/ui/graphics/ColorFilter;",
+      "public androidx.compose.ui.graphics.LayerOutsets getOutsets(); descriptor: ()Landroidx/compose/ui/graphics/LayerOutsets;",
+      "public androidx.compose.ui.graphics.RenderEffect getRenderEffect(); descriptor: ()Landroidx/compose/ui/graphics/RenderEffect;",
+      "public androidx.compose.ui.graphics.Shape getShape(); descriptor: ()Landroidx/compose/ui/graphics/Shape;",
+      "public boolean getClip(); descriptor: ()Z",
+      "public com.kyant.backdrop.InverseLayerScope(); descriptor: ()V",
+      "public final void inverseTransform(androidx.compose.ui.graphics.drawscope.DrawTransform, androidx.compose.ui.unit.Density, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.GraphicsLayerScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawTransform;Landroidx/compose/ui/unit/Density;Lkotlin/jvm/functions/Function1;)V",
+      "public final void reset(); descriptor: ()V",
+      "public float getAlpha(); descriptor: ()F",
+      "public float getCameraDistance(); descriptor: ()F",
+      "public float getDensity(); descriptor: ()F",
+      "public float getFontScale(); descriptor: ()F",
+      "public float getRotationX(); descriptor: ()F",
+      "public float getRotationY(); descriptor: ()F",
+      "public float getRotationZ(); descriptor: ()F",
+      "public float getScaleX(); descriptor: ()F",
+      "public float getScaleY(); descriptor: ()F",
+      "public float getShadowElevation(); descriptor: ()F",
+      "public float getTranslationX(); descriptor: ()F",
+      "public float getTranslationY(); descriptor: ()F",
+      "public float toDp-GaN1DYA(long); descriptor: (J)F",
+      "public float toDp-u2uoSUM(float); descriptor: (F)F",
+      "public float toDp-u2uoSUM(int); descriptor: (I)F",
+      "public float toPx--R2X_6o(long); descriptor: (J)F",
+      "public float toPx-0680j_4(float); descriptor: (F)F",
+      "public int getBlendMode-0nO6VwU(); descriptor: ()I",
+      "public int getCompositingStrategy--NrFUSI(); descriptor: ()I",
+      "public int roundToPx--R2X_6o(long); descriptor: (J)I",
+      "public int roundToPx-0680j_4(float); descriptor: (F)I",
+      "public long getAmbientShadowColor-0d7_KjU(); descriptor: ()J",
+      "public long getSize-NH-jbRc(); descriptor: ()J",
+      "public long getSpotShadowColor-0d7_KjU(); descriptor: ()J",
+      "public long getTransformOrigin-SzJe1aQ(); descriptor: ()J",
+      "public long toDpSize-k-rfVVM(long); descriptor: (J)J",
+      "public long toSize-XkaWNTQ(long); descriptor: (J)J",
+      "public long toSp-0xMU5do(float); descriptor: (F)J",
+      "public long toSp-kPz2Gy4(float); descriptor: (F)J",
+      "public long toSp-kPz2Gy4(int); descriptor: (I)J",
+      "public static final int $stable; descriptor: I",
+      "public void setAlpha(float); descriptor: (F)V",
+      "public void setAmbientShadowColor-8_81llA(long); descriptor: (J)V",
+      "public void setBlendMode-s9anfk8(int); descriptor: (I)V",
+      "public void setCameraDistance(float); descriptor: (F)V",
+      "public void setClip(boolean); descriptor: (Z)V",
+      "public void setColorFilter(androidx.compose.ui.graphics.ColorFilter); descriptor: (Landroidx/compose/ui/graphics/ColorFilter;)V",
+      "public void setCompositingStrategy-aDBOjCE(int); descriptor: (I)V",
+      "public void setDensity(float); descriptor: (F)V",
+      "public void setFontScale(float); descriptor: (F)V",
+      "public void setOutsets(androidx.compose.ui.graphics.LayerOutsets); descriptor: (Landroidx/compose/ui/graphics/LayerOutsets;)V",
+      "public void setRenderEffect(androidx.compose.ui.graphics.RenderEffect); descriptor: (Landroidx/compose/ui/graphics/RenderEffect;)V",
+      "public void setRotationX(float); descriptor: (F)V",
+      "public void setRotationY(float); descriptor: (F)V",
+      "public void setRotationZ(float); descriptor: (F)V",
+      "public void setScaleX(float); descriptor: (F)V",
+      "public void setScaleY(float); descriptor: (F)V",
+      "public void setShadowElevation(float); descriptor: (F)V",
+      "public void setShape(androidx.compose.ui.graphics.Shape); descriptor: (Landroidx/compose/ui/graphics/Shape;)V",
+      "public void setSize-uvyYCjk(long); descriptor: (J)V",
+      "public void setSpotShadowColor-8_81llA(long); descriptor: (J)V",
+      "public void setTransformOrigin-__ExYCQ(long); descriptor: (J)V",
+      "public void setTranslationX(float); descriptor: (F)V",
+      "public void setTranslationY(float); descriptor: (F)V"
+    ],
+    "public final class com.kyant.backdrop.LayerRecorderKt": [
+      "public static final void recordLayer-TdoYBX4(androidx.compose.ui.node.DelegatableNode, androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.graphics.layer.GraphicsLayer, long, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/node/DelegatableNode;Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/graphics/layer/GraphicsLayer;JLkotlin/jvm/functions/Function1;)V",
+      "public static void recordLayer-TdoYBX4$default(androidx.compose.ui.node.DelegatableNode, androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.graphics.layer.GraphicsLayer, long, kotlin.jvm.functions.Function1, int, java.lang.Object); descriptor: (Landroidx/compose/ui/node/DelegatableNode;Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/graphics/layer/GraphicsLayer;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)V"
+    ],
+    "public final class com.kyant.backdrop.OutlineKt": [
+      "public static final void clipOutline(androidx.compose.ui.graphics.Canvas, androidx.compose.ui.graphics.Outline, androidx.compose.ui.graphics.Path); descriptor: (Landroidx/compose/ui/graphics/Canvas;Landroidx/compose/ui/graphics/Outline;Landroidx/compose/ui/graphics/Path;)V"
+    ],
+    "public final class com.kyant.backdrop.RuntimeShaderCacheImpl implements com.kyant.backdrop.RuntimeShaderCache": [
+      "public android.graphics.RuntimeShader obtainRuntimeShader(java.lang.String, java.lang.String); descriptor: (Ljava/lang/String;Ljava/lang/String;)Landroid/graphics/RuntimeShader;",
+      "public com.kyant.backdrop.RuntimeShaderCacheImpl(); descriptor: ()V",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.RuntimeShaderCacheKt": [
+      "public static final java.util.HashMap access$getSharedRuntimeShaders$p(); descriptor: ()Ljava/util/HashMap;"
+    ],
+    "public final class com.kyant.backdrop.ShadersKt": [
+      "public static final java.lang.String AmbientHighlightShaderString; descriptor: Ljava/lang/String;",
+      "public static final java.lang.String DefaultHighlightShaderString; descriptor: Ljava/lang/String;",
+      "public static final java.lang.String GammaAdjustmentShaderString; descriptor: Ljava/lang/String;",
+      "public static final java.lang.String RoundedRectRefractionShaderString; descriptor: Ljava/lang/String;",
+      "public static final java.lang.String getRoundedRectRefractionWithDispersionShaderString(); descriptor: ()Ljava/lang/String;"
+    ],
+    "public final class com.kyant.backdrop.ShapeProvider": [
+      "public com.kyant.backdrop.ShapeProvider(kotlin.jvm.functions.Function0<? extends androidx.compose.ui.graphics.Shape>); descriptor: (Lkotlin/jvm/functions/Function0;)V",
+      "public final androidx.compose.ui.graphics.Shape getInnerShape(); descriptor: ()Landroidx/compose/ui/graphics/Shape;",
+      "public final androidx.compose.ui.graphics.Shape getShape(); descriptor: ()Landroidx/compose/ui/graphics/Shape;",
+      "public final kotlin.jvm.functions.Function0<androidx.compose.ui.graphics.Shape> getShapeBlock(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public static final androidx.compose.ui.graphics.Outline access$get_outline$p(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)Landroidx/compose/ui/graphics/Outline;",
+      "public static final androidx.compose.ui.graphics.Shape access$get_shape$p(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)Landroidx/compose/ui/graphics/Shape;",
+      "public static final androidx.compose.ui.unit.LayoutDirection access$get_layoutDirection$p(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)Landroidx/compose/ui/unit/LayoutDirection;",
+      "public static final int $stable; descriptor: I",
+      "public static final java.lang.Float access$get_density$p(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)Ljava/lang/Float;",
+      "public static final java.lang.Float access$get_fontScale$p(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)Ljava/lang/Float;",
+      "public static final long access$get_size$p(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)J",
+      "public static final void access$set_density$p(com.kyant.backdrop.ShapeProvider, java.lang.Float); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Ljava/lang/Float;)V",
+      "public static final void access$set_fontScale$p(com.kyant.backdrop.ShapeProvider, java.lang.Float); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Ljava/lang/Float;)V",
+      "public static final void access$set_layoutDirection$p(com.kyant.backdrop.ShapeProvider, androidx.compose.ui.unit.LayoutDirection); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Landroidx/compose/ui/unit/LayoutDirection;)V",
+      "public static final void access$set_outline$p(com.kyant.backdrop.ShapeProvider, androidx.compose.ui.graphics.Outline); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Landroidx/compose/ui/graphics/Outline;)V",
+      "public static final void access$set_shape$p(com.kyant.backdrop.ShapeProvider, androidx.compose.ui.graphics.Shape); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Landroidx/compose/ui/graphics/Shape;)V",
+      "public static final void access$set_size$p(com.kyant.backdrop.ShapeProvider, long); descriptor: (Lcom/kyant/backdrop/ShapeProvider;J)V"
+    ],
+    "public final class com.kyant.backdrop.ThrottleBackdropsNode extends androidx.compose.ui.Modifier$Node implements androidx.compose.ui.node.TraversableNode": [
+      "public com.kyant.backdrop.ThrottleBackdropsNode(kotlin.jvm.functions.Function0<java.lang.Boolean>); descriptor: (Lkotlin/jvm/functions/Function0;)V",
+      "public final kotlin.jvm.functions.Function0<java.lang.Boolean> getMoving(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public final void setMoving(kotlin.jvm.functions.Function0<java.lang.Boolean>); descriptor: (Lkotlin/jvm/functions/Function0;)V",
+      "public java.lang.Object getTraverseKey(); descriptor: ()Ljava/lang/Object;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.backdrops.BackdropKt": [
+      "public static final com.kyant.backdrop.Backdrop rememberBackdrop(com.kyant.backdrop.Backdrop, kotlin.jvm.functions.Function2<? super androidx.compose.ui.graphics.drawscope.DrawScope, ? super kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, kotlin.Unit>, androidx.compose.runtime.Composer, int); descriptor: (Lcom/kyant/backdrop/Backdrop;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)Lcom/kyant/backdrop/Backdrop;"
+    ],
+    "public final class com.kyant.backdrop.backdrops.CanvasBackdropKt": [
+      "public static final com.kyant.backdrop.Backdrop rememberCanvasBackdrop(kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.DrawScope, kotlin.Unit>, androidx.compose.runtime.Composer, int); descriptor: (Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Lcom/kyant/backdrop/Backdrop;"
+    ],
+    "public final class com.kyant.backdrop.backdrops.CombinedBackdropKt": [
+      "public static final com.kyant.backdrop.Backdrop rememberCombinedBackdrop(com.kyant.backdrop.Backdrop, com.kyant.backdrop.Backdrop, androidx.compose.runtime.Composer, int); descriptor: (Lcom/kyant/backdrop/Backdrop;Lcom/kyant/backdrop/Backdrop;Landroidx/compose/runtime/Composer;I)Lcom/kyant/backdrop/Backdrop;",
+      "public static final com.kyant.backdrop.Backdrop rememberCombinedBackdrop(com.kyant.backdrop.Backdrop, com.kyant.backdrop.Backdrop, com.kyant.backdrop.Backdrop, androidx.compose.runtime.Composer, int); descriptor: (Lcom/kyant/backdrop/Backdrop;Lcom/kyant/backdrop/Backdrop;Lcom/kyant/backdrop/Backdrop;Landroidx/compose/runtime/Composer;I)Lcom/kyant/backdrop/Backdrop;",
+      "public static final com.kyant.backdrop.Backdrop rememberCombinedBackdrop(com.kyant.backdrop.Backdrop[], androidx.compose.runtime.Composer, int); descriptor: ([Lcom/kyant/backdrop/Backdrop;Landroidx/compose/runtime/Composer;I)Lcom/kyant/backdrop/Backdrop;"
+    ],
+    "public final class com.kyant.backdrop.backdrops.EmptyBackdropKt": [
+      "public static final com.kyant.backdrop.Backdrop emptyBackdrop(); descriptor: ()Lcom/kyant/backdrop/Backdrop;"
+    ],
+    "public final class com.kyant.backdrop.backdrops.LayerBackdrop implements com.kyant.backdrop.Backdrop": [
+      "public boolean isCoordinatesDependent(); descriptor: ()Z",
+      "public com.kyant.backdrop.backdrops.LayerBackdrop(androidx.compose.ui.graphics.layer.GraphicsLayer, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.ContentDrawScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/graphics/layer/GraphicsLayer;Lkotlin/jvm/functions/Function1;)V",
+      "public final androidx.compose.ui.graphics.layer.GraphicsLayer getGraphicsLayer(); descriptor: ()Landroidx/compose/ui/graphics/layer/GraphicsLayer;",
+      "public final androidx.compose.ui.layout.LayoutCoordinates getLayerCoordinates$backdrop(); descriptor: ()Landroidx/compose/ui/layout/LayoutCoordinates;",
+      "public final kotlin.jvm.functions.Function1<androidx.compose.ui.graphics.drawscope.ContentDrawScope, kotlin.Unit> getOnDraw$backdrop(); descriptor: ()Lkotlin/jvm/functions/Function1;",
+      "public final void setLayerCoordinates$backdrop(androidx.compose.ui.layout.LayoutCoordinates); descriptor: (Landroidx/compose/ui/layout/LayoutCoordinates;)V",
+      "public long positionKey(androidx.compose.ui.layout.LayoutCoordinates); descriptor: (Landroidx/compose/ui/layout/LayoutCoordinates;)J",
+      "public static final int $stable; descriptor: I",
+      "public void drawBackdrop(androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.unit.Density, androidx.compose.ui.layout.LayoutCoordinates, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.GraphicsLayerScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/layout/LayoutCoordinates;Lkotlin/jvm/functions/Function1;)V"
+    ],
+    "public final class com.kyant.backdrop.backdrops.LayerBackdropKt": [
+      "public static final com.kyant.backdrop.backdrops.LayerBackdrop rememberLayerBackdrop(androidx.compose.ui.graphics.layer.GraphicsLayer, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.drawscope.ContentDrawScope, kotlin.Unit>, androidx.compose.runtime.Composer, int, int); descriptor: (Landroidx/compose/ui/graphics/layer/GraphicsLayer;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/kyant/backdrop/backdrops/LayerBackdrop;"
+    ],
+    "public final class com.kyant.backdrop.backdrops.LayerBackdropModifierKt": [
+      "public static final androidx.compose.ui.Modifier layerBackdrop(androidx.compose.ui.Modifier, com.kyant.backdrop.backdrops.LayerBackdrop); descriptor: (Landroidx/compose/ui/Modifier;Lcom/kyant/backdrop/backdrops/LayerBackdrop;)Landroidx/compose/ui/Modifier;",
+      "public static final androidx.compose.ui.Modifier recordedLayerBackdrop(androidx.compose.ui.Modifier, com.kyant.backdrop.backdrops.LayerBackdrop); descriptor: (Landroidx/compose/ui/Modifier;Lcom/kyant/backdrop/backdrops/LayerBackdrop;)Landroidx/compose/ui/Modifier;"
+    ],
+    "public final class com.kyant.backdrop.effects.BlurKt": [
+      "public static final void blur-3YTHUZs(com.kyant.backdrop.BackdropEffectScope, float, int); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;FI)V",
+      "public static void blur-3YTHUZs$default(com.kyant.backdrop.BackdropEffectScope, float, int, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;FIILjava/lang/Object;)V"
+    ],
+    "public final class com.kyant.backdrop.effects.ColorFilterKt": [
+      "public static final void colorControls(com.kyant.backdrop.BackdropEffectScope, float, float, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;FFF)V",
+      "public static final void colorFilter(com.kyant.backdrop.BackdropEffectScope, android.graphics.ColorFilter); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Landroid/graphics/ColorFilter;)V",
+      "public static final void colorFilter(com.kyant.backdrop.BackdropEffectScope, androidx.compose.ui.graphics.ColorFilter); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Landroidx/compose/ui/graphics/ColorFilter;)V",
+      "public static final void exposureAdjustment(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)V",
+      "public static final void gammaAdjustment(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)V",
+      "public static final void opacity(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)V",
+      "public static final void vibrancy(com.kyant.backdrop.BackdropEffectScope); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;)V",
+      "public static void colorControls$default(com.kyant.backdrop.BackdropEffectScope, float, float, float, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;FFFILjava/lang/Object;)V"
+    ],
+    "public final class com.kyant.backdrop.effects.LensKt": [
+      "public static final void lens(com.kyant.backdrop.BackdropEffectScope, float, float, boolean, boolean); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;FFZZ)V",
+      "public static void lens$default(com.kyant.backdrop.BackdropEffectScope, float, float, boolean, boolean, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;FFZZILjava/lang/Object;)V"
+    ],
+    "public final class com.kyant.backdrop.effects.RenderEffectKt": [
+      "public static final void effect(com.kyant.backdrop.BackdropEffectScope, android.graphics.RenderEffect); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Landroid/graphics/RenderEffect;)V",
+      "public static final void effect(com.kyant.backdrop.BackdropEffectScope, androidx.compose.ui.graphics.RenderEffect); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Landroidx/compose/ui/graphics/RenderEffect;)V",
+      "public static final void runtimeShaderEffect(com.kyant.backdrop.BackdropEffectScope, java.lang.String, java.lang.String, java.lang.String, kotlin.jvm.functions.Function1<? super android.graphics.RuntimeShader, kotlin.Unit>); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V"
+    ],
+    "public final class com.kyant.backdrop.highlight.Highlight": [
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.highlight.Highlight(float, float, float, com.kyant.backdrop.highlight.HighlightStyle, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FFFLcom/kyant/backdrop/highlight/HighlightStyle;ILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public com.kyant.backdrop.highlight.Highlight(float, float, float, com.kyant.backdrop.highlight.HighlightStyle, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FFFLcom/kyant/backdrop/highlight/HighlightStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.highlight.Highlight copy-i1RSzL4(float, float, float, com.kyant.backdrop.highlight.HighlightStyle); descriptor: (FFFLcom/kyant/backdrop/highlight/HighlightStyle;)Lcom/kyant/backdrop/highlight/Highlight;",
+      "public final com.kyant.backdrop.highlight.HighlightStyle component4(); descriptor: ()Lcom/kyant/backdrop/highlight/HighlightStyle;",
+      "public final com.kyant.backdrop.highlight.HighlightStyle getStyle(); descriptor: ()Lcom/kyant/backdrop/highlight/HighlightStyle;",
+      "public final float component1-D9Ej5fM(); descriptor: ()F",
+      "public final float component2-D9Ej5fM(); descriptor: ()F",
+      "public final float component3(); descriptor: ()F",
+      "public final float getAlpha(); descriptor: ()F",
+      "public final float getBlurRadius-D9Ej5fM(); descriptor: ()F",
+      "public final float getWidth-D9Ej5fM(); descriptor: ()F",
+      "public int hashCode(); descriptor: ()I",
+      "public java.lang.String toString(); descriptor: ()Ljava/lang/String;",
+      "public static com.kyant.backdrop.highlight.Highlight copy-i1RSzL4$default(com.kyant.backdrop.highlight.Highlight, float, float, float, com.kyant.backdrop.highlight.HighlightStyle, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/highlight/Highlight;FFFLcom/kyant/backdrop/highlight/HighlightStyle;ILjava/lang/Object;)Lcom/kyant/backdrop/highlight/Highlight;",
+      "public static final com.kyant.backdrop.highlight.Highlight access$getAmbient$cp(); descriptor: ()Lcom/kyant/backdrop/highlight/Highlight;",
+      "public static final com.kyant.backdrop.highlight.Highlight access$getDefault$cp(); descriptor: ()Lcom/kyant/backdrop/highlight/Highlight;",
+      "public static final com.kyant.backdrop.highlight.Highlight access$getPlain$cp(); descriptor: ()Lcom/kyant/backdrop/highlight/Highlight;",
+      "public static final com.kyant.backdrop.highlight.Highlight$Companion Companion; descriptor: Lcom/kyant/backdrop/highlight/Highlight$Companion;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.highlight.Highlight$Companion": [
+      "public com.kyant.backdrop.highlight.Highlight$Companion(kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.highlight.Highlight getAmbient(); descriptor: ()Lcom/kyant/backdrop/highlight/Highlight;",
+      "public final com.kyant.backdrop.highlight.Highlight getDefault(); descriptor: ()Lcom/kyant/backdrop/highlight/Highlight;",
+      "public final com.kyant.backdrop.highlight.Highlight getPlain(); descriptor: ()Lcom/kyant/backdrop/highlight/Highlight;",
+      "public static void getAmbient$annotations(); descriptor: ()V",
+      "public static void getDefault$annotations(); descriptor: ()V",
+      "public static void getPlain$annotations(); descriptor: ()V"
+    ],
+    "public final class com.kyant.backdrop.highlight.HighlightElement extends androidx.compose.ui.node.ModifierNodeElement<com.kyant.backdrop.highlight.HighlightNode>": [
+      "public androidx.compose.ui.Modifier$Node create(); descriptor: ()Landroidx/compose/ui/Modifier$Node;",
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.highlight.HighlightElement(com.kyant.backdrop.ShapeProvider, kotlin.jvm.functions.Function0<com.kyant.backdrop.highlight.Highlight>); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Lkotlin/jvm/functions/Function0;)V",
+      "public com.kyant.backdrop.highlight.HighlightNode create(); descriptor: ()Lcom/kyant/backdrop/highlight/HighlightNode;",
+      "public final com.kyant.backdrop.ShapeProvider getShapeProvider(); descriptor: ()Lcom/kyant/backdrop/ShapeProvider;",
+      "public final kotlin.jvm.functions.Function0<com.kyant.backdrop.highlight.Highlight> getHighlight(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public int hashCode(); descriptor: ()I",
+      "public static final int $stable; descriptor: I",
+      "public void inspectableProperties(androidx.compose.ui.platform.InspectorInfo); descriptor: (Landroidx/compose/ui/platform/InspectorInfo;)V",
+      "public void update(androidx.compose.ui.Modifier$Node); descriptor: (Landroidx/compose/ui/Modifier$Node;)V",
+      "public void update(com.kyant.backdrop.highlight.HighlightNode); descriptor: (Lcom/kyant/backdrop/highlight/HighlightNode;)V"
+    ],
+    "public final class com.kyant.backdrop.highlight.HighlightNode extends androidx.compose.ui.Modifier$Node implements androidx.compose.ui.node.DrawModifierNode": [
+      "public boolean getShouldAutoInvalidate(); descriptor: ()Z",
+      "public com.kyant.backdrop.highlight.HighlightNode(com.kyant.backdrop.ShapeProvider, kotlin.jvm.functions.Function0<com.kyant.backdrop.highlight.Highlight>); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Lkotlin/jvm/functions/Function0;)V",
+      "public final com.kyant.backdrop.ShapeProvider getShapeProvider(); descriptor: ()Lcom/kyant/backdrop/ShapeProvider;",
+      "public final kotlin.jvm.functions.Function0<com.kyant.backdrop.highlight.Highlight> getHighlight(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public final void setHighlight(kotlin.jvm.functions.Function0<com.kyant.backdrop.highlight.Highlight>); descriptor: (Lkotlin/jvm/functions/Function0;)V",
+      "public final void setShapeProvider(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)V",
+      "public static final int $stable; descriptor: I",
+      "public void draw(androidx.compose.ui.graphics.drawscope.ContentDrawScope); descriptor: (Landroidx/compose/ui/graphics/drawscope/ContentDrawScope;)V",
+      "public void onAttach(); descriptor: ()V",
+      "public void onDetach(); descriptor: ()V",
+      "public void onMeasureResultChanged(); descriptor: ()V"
+    ],
+    "public final class com.kyant.backdrop.highlight.HighlightStyle$Ambient implements com.kyant.backdrop.highlight.HighlightStyle": [
+      "public android.graphics.Shader createShader(androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.graphics.Shape, com.kyant.backdrop.RuntimeShaderCache); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/graphics/Shape;Lcom/kyant/backdrop/RuntimeShaderCache;)Landroid/graphics/Shader;",
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Ambient(); descriptor: ()V",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Ambient(float); descriptor: (F)V",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Ambient(float, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.highlight.HighlightStyle$Ambient copy(float); descriptor: (F)Lcom/kyant/backdrop/highlight/HighlightStyle$Ambient;",
+      "public final float component1(); descriptor: ()F",
+      "public final float getIntensity(); descriptor: ()F",
+      "public int getBlendMode-0nO6VwU(); descriptor: ()I",
+      "public int hashCode(); descriptor: ()I",
+      "public java.lang.String toString(); descriptor: ()Ljava/lang/String;",
+      "public long getColor-0d7_KjU(); descriptor: ()J",
+      "public static com.kyant.backdrop.highlight.HighlightStyle$Ambient copy$default(com.kyant.backdrop.highlight.HighlightStyle$Ambient, float, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/highlight/HighlightStyle$Ambient;FILjava/lang/Object;)Lcom/kyant/backdrop/highlight/HighlightStyle$Ambient;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.highlight.HighlightStyle$Companion": [
+      "public final com.kyant.backdrop.highlight.HighlightStyle$Ambient getAmbient(); descriptor: ()Lcom/kyant/backdrop/highlight/HighlightStyle$Ambient;",
+      "public final com.kyant.backdrop.highlight.HighlightStyle$Default getDefault(); descriptor: ()Lcom/kyant/backdrop/highlight/HighlightStyle$Default;",
+      "public final com.kyant.backdrop.highlight.HighlightStyle$Plain getPlain(); descriptor: ()Lcom/kyant/backdrop/highlight/HighlightStyle$Plain;",
+      "public static void getAmbient$annotations(); descriptor: ()V",
+      "public static void getDefault$annotations(); descriptor: ()V",
+      "public static void getPlain$annotations(); descriptor: ()V"
+    ],
+    "public final class com.kyant.backdrop.highlight.HighlightStyle$Default implements com.kyant.backdrop.highlight.HighlightStyle": [
+      "public android.graphics.Shader createShader(androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.graphics.Shape, com.kyant.backdrop.RuntimeShaderCache); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/graphics/Shape;Lcom/kyant/backdrop/RuntimeShaderCache;)Landroid/graphics/Shader;",
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Default(float, float, float); descriptor: (FFF)V",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Default(float, float, float, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FFFILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Default(long, int, float, float, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (JIFFILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Default(long, int, float, float, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (JIFFLkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.highlight.HighlightStyle$Default copy-UVf8vpc(long, int, float, float); descriptor: (JIFF)Lcom/kyant/backdrop/highlight/HighlightStyle$Default;",
+      "public final float component3(); descriptor: ()F",
+      "public final float component4(); descriptor: ()F",
+      "public final float getAngle(); descriptor: ()F",
+      "public final float getFalloff(); descriptor: ()F",
+      "public final int component2-0nO6VwU(); descriptor: ()I",
+      "public final long component1-0d7_KjU(); descriptor: ()J",
+      "public int getBlendMode-0nO6VwU(); descriptor: ()I",
+      "public int hashCode(); descriptor: ()I",
+      "public java.lang.String toString(); descriptor: ()Ljava/lang/String;",
+      "public long getColor-0d7_KjU(); descriptor: ()J",
+      "public static com.kyant.backdrop.highlight.HighlightStyle$Default copy-UVf8vpc$default(com.kyant.backdrop.highlight.HighlightStyle$Default, long, int, float, float, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/highlight/HighlightStyle$Default;JIFFILjava/lang/Object;)Lcom/kyant/backdrop/highlight/HighlightStyle$Default;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.highlight.HighlightStyle$Plain implements com.kyant.backdrop.highlight.HighlightStyle": [
+      "public android.graphics.Shader createShader(androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.graphics.Shape, com.kyant.backdrop.RuntimeShaderCache); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/graphics/Shape;Lcom/kyant/backdrop/RuntimeShaderCache;)Landroid/graphics/Shader;",
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Plain(long, int, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (JIILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public com.kyant.backdrop.highlight.HighlightStyle$Plain(long, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (JILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.highlight.HighlightStyle$Plain copy-xETnrds(long, int); descriptor: (JI)Lcom/kyant/backdrop/highlight/HighlightStyle$Plain;",
+      "public final int component2-0nO6VwU(); descriptor: ()I",
+      "public final long component1-0d7_KjU(); descriptor: ()J",
+      "public int getBlendMode-0nO6VwU(); descriptor: ()I",
+      "public int hashCode(); descriptor: ()I",
+      "public java.lang.String toString(); descriptor: ()Ljava/lang/String;",
+      "public long getColor-0d7_KjU(); descriptor: ()J",
+      "public static com.kyant.backdrop.highlight.HighlightStyle$Plain copy-xETnrds$default(com.kyant.backdrop.highlight.HighlightStyle$Plain, long, int, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/highlight/HighlightStyle$Plain;JIILjava/lang/Object;)Lcom/kyant/backdrop/highlight/HighlightStyle$Plain;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.highlight.HighlightStyleKt": [
+      "public static final float[] access$getCornerRadii(androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.graphics.Shape); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/graphics/Shape;)[F"
+    ],
+    "public final class com.kyant.backdrop.shadow.InnerShadow": [
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.shadow.InnerShadow(float, long, long, float, int, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FJJFIILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public com.kyant.backdrop.shadow.InnerShadow(float, long, long, float, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FJJFILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.shadow.InnerShadow copy-Qp58iTY(float, long, long, float, int); descriptor: (FJJFI)Lcom/kyant/backdrop/shadow/InnerShadow;",
+      "public final float component1-D9Ej5fM(); descriptor: ()F",
+      "public final float component4(); descriptor: ()F",
+      "public final float getAlpha(); descriptor: ()F",
+      "public final float getRadius-D9Ej5fM(); descriptor: ()F",
+      "public final int component5-0nO6VwU(); descriptor: ()I",
+      "public final int getBlendMode-0nO6VwU(); descriptor: ()I",
+      "public final long component2-RKDOV3M(); descriptor: ()J",
+      "public final long component3-0d7_KjU(); descriptor: ()J",
+      "public final long getColor-0d7_KjU(); descriptor: ()J",
+      "public final long getOffset-RKDOV3M(); descriptor: ()J",
+      "public int hashCode(); descriptor: ()I",
+      "public java.lang.String toString(); descriptor: ()Ljava/lang/String;",
+      "public static com.kyant.backdrop.shadow.InnerShadow copy-Qp58iTY$default(com.kyant.backdrop.shadow.InnerShadow, float, long, long, float, int, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/shadow/InnerShadow;FJJFIILjava/lang/Object;)Lcom/kyant/backdrop/shadow/InnerShadow;",
+      "public static final com.kyant.backdrop.shadow.InnerShadow access$getDefault$cp(); descriptor: ()Lcom/kyant/backdrop/shadow/InnerShadow;",
+      "public static final com.kyant.backdrop.shadow.InnerShadow$Companion Companion; descriptor: Lcom/kyant/backdrop/shadow/InnerShadow$Companion;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.shadow.InnerShadow$Companion": [
+      "public com.kyant.backdrop.shadow.InnerShadow$Companion(kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.shadow.InnerShadow getDefault(); descriptor: ()Lcom/kyant/backdrop/shadow/InnerShadow;",
+      "public static void getDefault$annotations(); descriptor: ()V"
+    ],
+    "public final class com.kyant.backdrop.shadow.InnerShadowElement extends androidx.compose.ui.node.ModifierNodeElement<com.kyant.backdrop.shadow.InnerShadowNode>": [
+      "public androidx.compose.ui.Modifier$Node create(); descriptor: ()Landroidx/compose/ui/Modifier$Node;",
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.shadow.InnerShadowElement(com.kyant.backdrop.ShapeProvider, kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.InnerShadow>); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Lkotlin/jvm/functions/Function0;)V",
+      "public com.kyant.backdrop.shadow.InnerShadowNode create(); descriptor: ()Lcom/kyant/backdrop/shadow/InnerShadowNode;",
+      "public final com.kyant.backdrop.ShapeProvider getShapeProvider(); descriptor: ()Lcom/kyant/backdrop/ShapeProvider;",
+      "public final kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.InnerShadow> getShadow(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public int hashCode(); descriptor: ()I",
+      "public static final int $stable; descriptor: I",
+      "public void inspectableProperties(androidx.compose.ui.platform.InspectorInfo); descriptor: (Landroidx/compose/ui/platform/InspectorInfo;)V",
+      "public void update(androidx.compose.ui.Modifier$Node); descriptor: (Landroidx/compose/ui/Modifier$Node;)V",
+      "public void update(com.kyant.backdrop.shadow.InnerShadowNode); descriptor: (Lcom/kyant/backdrop/shadow/InnerShadowNode;)V"
+    ],
+    "public final class com.kyant.backdrop.shadow.InnerShadowKt": [
+      "public static final com.kyant.backdrop.shadow.InnerShadow lerp(com.kyant.backdrop.shadow.InnerShadow, com.kyant.backdrop.shadow.InnerShadow, float); descriptor: (Lcom/kyant/backdrop/shadow/InnerShadow;Lcom/kyant/backdrop/shadow/InnerShadow;F)Lcom/kyant/backdrop/shadow/InnerShadow;"
+    ],
+    "public final class com.kyant.backdrop.shadow.InnerShadowModifierKt": [
+      "public static final androidx.compose.ui.graphics.Paint access$getShadowMaskPaint$p(); descriptor: ()Landroidx/compose/ui/graphics/Paint;"
+    ],
+    "public final class com.kyant.backdrop.shadow.InnerShadowNode extends androidx.compose.ui.Modifier$Node implements androidx.compose.ui.node.DrawModifierNode": [
+      "public boolean getShouldAutoInvalidate(); descriptor: ()Z",
+      "public com.kyant.backdrop.shadow.InnerShadowNode(com.kyant.backdrop.ShapeProvider, kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.InnerShadow>); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Lkotlin/jvm/functions/Function0;)V",
+      "public final com.kyant.backdrop.ShapeProvider getShapeProvider(); descriptor: ()Lcom/kyant/backdrop/ShapeProvider;",
+      "public final kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.InnerShadow> getShadow(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public final void setShadow(kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.InnerShadow>); descriptor: (Lkotlin/jvm/functions/Function0;)V",
+      "public final void setShapeProvider(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)V",
+      "public static final int $stable; descriptor: I",
+      "public void draw(androidx.compose.ui.graphics.drawscope.ContentDrawScope); descriptor: (Landroidx/compose/ui/graphics/drawscope/ContentDrawScope;)V",
+      "public void onAttach(); descriptor: ()V",
+      "public void onDetach(); descriptor: ()V",
+      "public void onMeasureResultChanged(); descriptor: ()V"
+    ],
+    "public final class com.kyant.backdrop.shadow.Shadow": [
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.shadow.Shadow(float, long, long, float, int, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FJJFIILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public com.kyant.backdrop.shadow.Shadow(float, long, long, float, int, kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (FJJFILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.shadow.Shadow copy-Qp58iTY(float, long, long, float, int); descriptor: (FJJFI)Lcom/kyant/backdrop/shadow/Shadow;",
+      "public final float component1-D9Ej5fM(); descriptor: ()F",
+      "public final float component4(); descriptor: ()F",
+      "public final float getAlpha(); descriptor: ()F",
+      "public final float getRadius-D9Ej5fM(); descriptor: ()F",
+      "public final int component5-0nO6VwU(); descriptor: ()I",
+      "public final int getBlendMode-0nO6VwU(); descriptor: ()I",
+      "public final long component2-RKDOV3M(); descriptor: ()J",
+      "public final long component3-0d7_KjU(); descriptor: ()J",
+      "public final long getColor-0d7_KjU(); descriptor: ()J",
+      "public final long getOffset-RKDOV3M(); descriptor: ()J",
+      "public int hashCode(); descriptor: ()I",
+      "public java.lang.String toString(); descriptor: ()Ljava/lang/String;",
+      "public static com.kyant.backdrop.shadow.Shadow copy-Qp58iTY$default(com.kyant.backdrop.shadow.Shadow, float, long, long, float, int, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/shadow/Shadow;FJJFIILjava/lang/Object;)Lcom/kyant/backdrop/shadow/Shadow;",
+      "public static final com.kyant.backdrop.shadow.Shadow access$getDefault$cp(); descriptor: ()Lcom/kyant/backdrop/shadow/Shadow;",
+      "public static final com.kyant.backdrop.shadow.Shadow$Companion Companion; descriptor: Lcom/kyant/backdrop/shadow/Shadow$Companion;",
+      "public static final int $stable; descriptor: I"
+    ],
+    "public final class com.kyant.backdrop.shadow.Shadow$Companion": [
+      "public com.kyant.backdrop.shadow.Shadow$Companion(kotlin.jvm.internal.DefaultConstructorMarker); descriptor: (Lkotlin/jvm/internal/DefaultConstructorMarker;)V",
+      "public final com.kyant.backdrop.shadow.Shadow getDefault(); descriptor: ()Lcom/kyant/backdrop/shadow/Shadow;",
+      "public static void getDefault$annotations(); descriptor: ()V"
+    ],
+    "public final class com.kyant.backdrop.shadow.ShadowElement extends androidx.compose.ui.node.ModifierNodeElement<com.kyant.backdrop.shadow.ShadowNode>": [
+      "public androidx.compose.ui.Modifier$Node create(); descriptor: ()Landroidx/compose/ui/Modifier$Node;",
+      "public boolean equals(java.lang.Object); descriptor: (Ljava/lang/Object;)Z",
+      "public com.kyant.backdrop.shadow.ShadowElement(com.kyant.backdrop.ShapeProvider, kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.Shadow>); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Lkotlin/jvm/functions/Function0;)V",
+      "public com.kyant.backdrop.shadow.ShadowNode create(); descriptor: ()Lcom/kyant/backdrop/shadow/ShadowNode;",
+      "public final com.kyant.backdrop.ShapeProvider getShapeProvider(); descriptor: ()Lcom/kyant/backdrop/ShapeProvider;",
+      "public final kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.Shadow> getShadow(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public int hashCode(); descriptor: ()I",
+      "public static final int $stable; descriptor: I",
+      "public void inspectableProperties(androidx.compose.ui.platform.InspectorInfo); descriptor: (Landroidx/compose/ui/platform/InspectorInfo;)V",
+      "public void update(androidx.compose.ui.Modifier$Node); descriptor: (Landroidx/compose/ui/Modifier$Node;)V",
+      "public void update(com.kyant.backdrop.shadow.ShadowNode); descriptor: (Lcom/kyant/backdrop/shadow/ShadowNode;)V"
+    ],
+    "public final class com.kyant.backdrop.shadow.ShadowModifierKt": [
+      "public static final androidx.compose.ui.graphics.Paint access$getShadowMaskPaint$p(); descriptor: ()Landroidx/compose/ui/graphics/Paint;"
+    ],
+    "public final class com.kyant.backdrop.shadow.ShadowNode extends androidx.compose.ui.Modifier$Node implements androidx.compose.ui.node.DrawModifierNode": [
+      "public boolean getShouldAutoInvalidate(); descriptor: ()Z",
+      "public com.kyant.backdrop.shadow.ShadowNode(com.kyant.backdrop.ShapeProvider, kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.Shadow>); descriptor: (Lcom/kyant/backdrop/ShapeProvider;Lkotlin/jvm/functions/Function0;)V",
+      "public final com.kyant.backdrop.ShapeProvider getShapeProvider(); descriptor: ()Lcom/kyant/backdrop/ShapeProvider;",
+      "public final kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.Shadow> getShadow(); descriptor: ()Lkotlin/jvm/functions/Function0;",
+      "public final void setShadow(kotlin.jvm.functions.Function0<com.kyant.backdrop.shadow.Shadow>); descriptor: (Lkotlin/jvm/functions/Function0;)V",
+      "public final void setShapeProvider(com.kyant.backdrop.ShapeProvider); descriptor: (Lcom/kyant/backdrop/ShapeProvider;)V",
+      "public static final int $stable; descriptor: I",
+      "public void draw(androidx.compose.ui.graphics.drawscope.ContentDrawScope); descriptor: (Landroidx/compose/ui/graphics/drawscope/ContentDrawScope;)V",
+      "public void onAttach(); descriptor: ()V",
+      "public void onDetach(); descriptor: ()V",
+      "public void onMeasureResultChanged(); descriptor: ()V"
+    ],
+    "public interface com.kyant.backdrop.Backdrop": [
+      "public abstract boolean isCoordinatesDependent(); descriptor: ()Z",
+      "public abstract void drawBackdrop(androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.unit.Density, androidx.compose.ui.layout.LayoutCoordinates, kotlin.jvm.functions.Function1<? super androidx.compose.ui.graphics.GraphicsLayerScope, kotlin.Unit>); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/layout/LayoutCoordinates;Lkotlin/jvm/functions/Function1;)V",
+      "public default long positionKey(androidx.compose.ui.layout.LayoutCoordinates); descriptor: (Landroidx/compose/ui/layout/LayoutCoordinates;)J",
+      "public static long access$positionKey$jd(com.kyant.backdrop.Backdrop, androidx.compose.ui.layout.LayoutCoordinates); descriptor: (Lcom/kyant/backdrop/Backdrop;Landroidx/compose/ui/layout/LayoutCoordinates;)J",
+      "public static void drawBackdrop$default(com.kyant.backdrop.Backdrop, androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.unit.Density, androidx.compose.ui.layout.LayoutCoordinates, kotlin.jvm.functions.Function1, int, java.lang.Object); descriptor: (Lcom/kyant/backdrop/Backdrop;Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/layout/LayoutCoordinates;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V"
+    ],
+    "public interface com.kyant.backdrop.BackdropEffectScope extends androidx.compose.ui.unit.Density,com.kyant.backdrop.RuntimeShaderCache": [
+      "public abstract android.graphics.RenderEffect getRenderEffect(); descriptor: ()Landroid/graphics/RenderEffect;",
+      "public abstract androidx.compose.ui.graphics.Shape getShape(); descriptor: ()Landroidx/compose/ui/graphics/Shape;",
+      "public abstract androidx.compose.ui.unit.LayoutDirection getLayoutDirection(); descriptor: ()Landroidx/compose/ui/unit/LayoutDirection;",
+      "public abstract float getPadding(); descriptor: ()F",
+      "public abstract long getSize-NH-jbRc(); descriptor: ()J",
+      "public abstract void setPadding(float); descriptor: (F)V",
+      "public abstract void setRenderEffect(android.graphics.RenderEffect); descriptor: (Landroid/graphics/RenderEffect;)V",
+      "public static androidx.compose.ui.geometry.Rect access$toRect$jd(com.kyant.backdrop.BackdropEffectScope, androidx.compose.ui.unit.DpRect); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;Landroidx/compose/ui/unit/DpRect;)Landroidx/compose/ui/geometry/Rect;",
+      "public static float access$toDp-GaN1DYA$jd(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)F",
+      "public static float access$toDp-u2uoSUM$jd(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)F",
+      "public static float access$toDp-u2uoSUM$jd(com.kyant.backdrop.BackdropEffectScope, int); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;I)F",
+      "public static float access$toPx--R2X_6o$jd(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)F",
+      "public static float access$toPx-0680j_4$jd(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)F",
+      "public static int access$roundToPx--R2X_6o$jd(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)I",
+      "public static int access$roundToPx-0680j_4$jd(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)I",
+      "public static long access$toDpSize-k-rfVVM$jd(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)J",
+      "public static long access$toSize-XkaWNTQ$jd(com.kyant.backdrop.BackdropEffectScope, long); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;J)J",
+      "public static long access$toSp-0xMU5do$jd(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)J",
+      "public static long access$toSp-kPz2Gy4$jd(com.kyant.backdrop.BackdropEffectScope, float); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;F)J",
+      "public static long access$toSp-kPz2Gy4$jd(com.kyant.backdrop.BackdropEffectScope, int); descriptor: (Lcom/kyant/backdrop/BackdropEffectScope;I)J"
+    ],
+    "public interface com.kyant.backdrop.RuntimeShaderCache": [
+      "public abstract android.graphics.RuntimeShader obtainRuntimeShader(java.lang.String, java.lang.String); descriptor: (Ljava/lang/String;Ljava/lang/String;)Landroid/graphics/RuntimeShader;"
+    ],
+    "public interface com.kyant.backdrop.highlight.HighlightStyle": [
+      "public abstract android.graphics.Shader createShader(androidx.compose.ui.graphics.drawscope.DrawScope, androidx.compose.ui.graphics.Shape, com.kyant.backdrop.RuntimeShaderCache); descriptor: (Landroidx/compose/ui/graphics/drawscope/DrawScope;Landroidx/compose/ui/graphics/Shape;Lcom/kyant/backdrop/RuntimeShaderCache;)Landroid/graphics/Shader;",
+      "public abstract int getBlendMode-0nO6VwU(); descriptor: ()I",
+      "public abstract long getColor-0d7_KjU(); descriptor: ()J",
+      "public static final com.kyant.backdrop.highlight.HighlightStyle$Companion Companion; descriptor: Lcom/kyant/backdrop/highlight/HighlightStyle$Companion;"
+    ]
+  }
+}

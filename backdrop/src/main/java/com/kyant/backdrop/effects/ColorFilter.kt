@@ -14,6 +14,8 @@ import android.os.Build
 import androidx.annotation.FloatRange
 import androidx.compose.ui.graphics.asAndroidColorFilter
 import com.kyant.backdrop.BackdropEffectScope
+import com.kyant.backdrop.measureNativeEffect
+import com.kyant.backdrop.measureEffectUniforms
 import com.kyant.backdrop.cachedEffect
 import com.kyant.backdrop.GammaAdjustmentShaderString
 import kotlin.math.pow
@@ -24,9 +26,9 @@ fun BackdropEffectScope.colorFilter(colorFilter: ColorFilter) {
     val currentEffect = renderEffect
     renderEffect =
         if (currentEffect != null) {
-            RenderEffect.createColorFilterEffect(colorFilter, currentEffect)
+            measureNativeEffect { RenderEffect.createColorFilterEffect(colorFilter, currentEffect) }
         } else {
-            RenderEffect.createColorFilterEffect(colorFilter)
+            measureNativeEffect { RenderEffect.createColorFilterEffect(colorFilter) }
         }
 }
 
@@ -59,8 +61,8 @@ fun BackdropEffectScope.colorControls(
     val input = renderEffect
     renderEffect = cachedEffect(ColorControlsKey(brightness, contrast, saturation, input)) {
         val filter = colorControlsColorFilter(brightness, contrast, saturation)
-        if (input != null) RenderEffect.createColorFilterEffect(filter, input)
-        else RenderEffect.createColorFilterEffect(filter)
+        if (input != null) measureNativeEffect { RenderEffect.createColorFilterEffect(filter, input) }
+        else measureNativeEffect { RenderEffect.createColorFilterEffect(filter) }
     }
 }
 
@@ -70,8 +72,8 @@ fun BackdropEffectScope.vibrancy() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     val input = renderEffect
     renderEffect = cachedEffect(ColorControlsKey(0f, 1f, 1.5f, input)) {
-        if (input != null) RenderEffect.createColorFilterEffect(VibrantColorFilter, input)
-        else RenderEffect.createColorFilterEffect(VibrantColorFilter)
+        if (input != null) measureNativeEffect { RenderEffect.createColorFilterEffect(VibrantColorFilter, input) }
+        else measureNativeEffect { RenderEffect.createColorFilterEffect(VibrantColorFilter) }
     }
 }
 
@@ -93,10 +95,9 @@ fun BackdropEffectScope.exposureAdjustment(ev: Float) {
 fun BackdropEffectScope.gammaAdjustment(power: Float) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
 
-    val shader = obtainRuntimeShader("GammaAdjustment", GammaAdjustmentShaderString).apply {
-        setFloatUniform("power", power)
-    }
-    effect(RenderEffect.createRuntimeShaderEffect(shader, "content"))
+    val shader = obtainRuntimeShader("GammaAdjustment", GammaAdjustmentShaderString)
+    measureEffectUniforms { shader.setFloatUniform("power", power) }
+    effect(measureNativeEffect { RenderEffect.createRuntimeShaderEffect(shader, "content") })
 }
 
 private fun colorControlsColorFilter(

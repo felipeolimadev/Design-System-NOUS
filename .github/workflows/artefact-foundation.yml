@@ -76,11 +76,12 @@ jobs:
           python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
           echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
           echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
-      - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :backdrop:assembleRelease :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
+      - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :backdrop:assembleRelease :designsystem:assembleRelease :backdrop:testDebugUnitTest :designsystem:testDebugUnitTest :catalog:assembleDebug
       - name: Compare JVM signatures with .14 baseline (advisory)
         run: |
           python3 -m unittest discover -s tools -p test_inspect_jvm_api.py
           python3 tools/inspect_jvm_api.py designsystem/build/outputs/aar/designsystem-release.aar --baseline docs/baselines/designsystem-artefact.14-jvm.json --output catalog/build/reports/api/jvm-signatures.json --report catalog/build/reports/api/jvm-diff.json
+          python3 tools/inspect_jvm_api.py backdrop/build/outputs/aar/backdrop-release.aar --namespace com/kyant/backdrop/ --baseline docs/baselines/backdrop-artefact.15-jvm.json --output catalog/build/reports/api/backdrop-jvm-signatures.json --report catalog/build/reports/api/backdrop-jvm-diff.json
       - name: Prepare single APK
         shell: bash
         run: |

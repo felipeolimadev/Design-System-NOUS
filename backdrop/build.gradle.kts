@@ -37,11 +37,12 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.kyant.shapes)
+    testImplementation(libs.junit)
 }
 
 apply(plugin = "maven-publish")
 group = "com.nous"
-version = "0.1.0-artefact.15"
+version = "0.1.0-artefact.16"
 android { publishing { singleVariant("release") { withSourcesJar() } } }
 afterEvaluate {
     extensions.configure<org.gradle.api.publish.PublishingExtension> {

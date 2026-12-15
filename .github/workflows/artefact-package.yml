@@ -41,4 +41,4 @@ jobs:
             exit 0
           fi
           chmod +x gradlew
-          ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:testDebugUnitTest :backdrop:publishReleasePublicationToGitHubPackagesRepository :designsystem:publishReleasePublicationToGitHubPackagesRepository
+          ./gradlew --build-cache --parallel --no-configuration-cache :backdrop:testDebugUnitTest :designsystem:testDebugUnitTest :backdrop:publishReleasePublicationToGitHubPackagesRepository :designsystem:publishReleasePublicationToGitHubPackagesRepository

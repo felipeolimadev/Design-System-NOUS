@@ -6,6 +6,8 @@ class JvmApiTest(unittest.TestCase):
         self.assertEqual(named_class("com/nous/ui/Foo$Companion.class"),"com.nous.ui.Foo$Companion")
         self.assertIsNone(named_class("com/nous/ui/Foo$draw$1.class"))
         self.assertIsNone(named_class("org/other/Foo.class"))
+        self.assertEqual(named_class("com/kyant/backdrop/Layer.class","com/kyant/backdrop/"),"com.kyant.backdrop.Layer")
+        self.assertIsNone(named_class("com/kyant/backdrop/Layer.class"))
     def test_parse_visible_and_descriptors(self):
         text = """Compiled from "Foo.kt"
 public final class com.nous.Foo {

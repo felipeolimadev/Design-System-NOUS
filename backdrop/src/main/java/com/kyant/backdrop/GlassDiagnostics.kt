@@ -19,6 +19,8 @@ object GlassDiagnostics {
         StageCapture, BackdropCapture, EffectHit, EffectMiss, EffectUpdate, ShaderCompile, ShaderLookup, LensUniformBatch,
         ExportCapture, StageCapturePixels, BackdropCapturePixels, ExportCapturePixels,
         StageRecordCpuNs, BackdropRecordCpuNs, ExportRecordCpuNs, EffectUpdateCpuNs, ShaderCompileCpuNs,
+        NativeEffectCreate, NativeEffectCreateCpuNs, EffectLayerAssignment, EffectLayerAssignmentCpuNs,
+        EffectUniformBatch, EffectUniformCpuNs,
     }
     private val counters = AtomicLongArray(Event.entries.size)
     @Volatile private var enabled = false
@@ -36,5 +38,25 @@ object GlassDiagnostics {
     }
     internal fun pixels(event: Event, width: Int, height: Int) {
         if (enabled) counters.addAndGet(event.ordinal, width.coerceAtLeast(0).toLong() * height.coerceAtLeast(0).toLong())
+    }
+}
+
+/** CPU-side duration only. Counts each native factory call, including chain creation. */
+internal inline fun <T> measureNativeEffect(create: () -> T): T {
+    val started = GlassDiagnostics.beginTiming()
+    try {
+        return create().also { GlassDiagnostics.count(GlassDiagnostics.Event.NativeEffectCreate) }
+    } finally {
+        GlassDiagnostics.endTiming(GlassDiagnostics.Event.NativeEffectCreateCpuNs, started)
+    }
+}
+
+/** Uniform configuration on the caller thread, excluding native effect creation. */
+internal inline fun <T> measureEffectUniforms(configure: () -> T): T {
+    val started = GlassDiagnostics.beginTiming()
+    try {
+        return configure().also { GlassDiagnostics.count(GlassDiagnostics.Event.EffectUniformBatch) }
+    } finally {
+        GlassDiagnostics.endTiming(GlassDiagnostics.Event.EffectUniformCpuNs, started)
     }
 }

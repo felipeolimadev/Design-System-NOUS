@@ -452,7 +452,15 @@ private class DrawBackdropNode(
                 effectScope.apply(effects)
                 val effect = effectScope.renderEffect
                 if (effect !== appliedEffect) {
-                    graphicsLayer?.renderEffect = effect?.asComposeRenderEffect()
+                    graphicsLayer?.let { layer ->
+                        val assignmentStarted = GlassDiagnostics.beginTiming()
+                        try {
+                            layer.renderEffect = effect?.asComposeRenderEffect()
+                            GlassDiagnostics.count(GlassDiagnostics.Event.EffectLayerAssignment)
+                        } finally {
+                            GlassDiagnostics.endTiming(GlassDiagnostics.Event.EffectLayerAssignmentCpuNs, assignmentStarted)
+                        }
+                    }
                     appliedEffect = effect
                 }
                 padding = effectScope.padding

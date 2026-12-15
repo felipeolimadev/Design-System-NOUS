@@ -8,8 +8,8 @@ import subprocess
 import tempfile
 import zipfile
 
-def named_class(entry):
-    if not (entry.startswith("com/nous/") and entry.endswith(".class")):
+def named_class(entry, namespace="com/nous/"):
+    if not (entry.startswith(namespace) and entry.endswith(".class")):
         return None
     name = entry[:-6].replace("/", ".")
     # Exclude usual compiler-generated lambdas/local classes. Keep named nested
@@ -41,14 +41,14 @@ def parse_javap(output):
                 declaration = None
     return {k: sorted(v) for k,v in sorted(classes.items())}
 
-def snapshot(aar):
+def snapshot(aar, namespace="com/nous/"):
     aar = pathlib.Path(aar)
     with tempfile.TemporaryDirectory() as tmp:
         jar = pathlib.Path(tmp) / "classes.jar"
         with zipfile.ZipFile(aar) as archive:
             jar.write_bytes(archive.read("classes.jar"))
         with zipfile.ZipFile(jar) as archive:
-            names = sorted({n for e in archive.namelist() if (n := named_class(e))})
+            names = sorted({n for e in archive.namelist() if (n := named_class(e, namespace))})
         if not names:
             raise ValueError("No NOUS classes found in AAR")
         classes = {}
@@ -79,8 +79,9 @@ def main():
     parser.add_argument("--output",type=pathlib.Path,required=True)
     parser.add_argument("--baseline",type=pathlib.Path)
     parser.add_argument("--report",type=pathlib.Path)
+    parser.add_argument("--namespace", choices=["com/nous/", "com/kyant/backdrop/"], default="com/nous/")
     args=parser.parse_args()
-    data=snapshot(args.aar)
+    data=snapshot(args.aar, args.namespace)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n")
     print(f"{len(data['classes'])} visible named classes; {sum(map(len,data['classes'].values()))} member declarations")
