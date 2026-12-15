@@ -22,6 +22,7 @@ import com.nous.designsystem.ui.theme.*
 internal fun ThemeFoundationLab(onExit: () -> Unit) {
     NousTheme {
         val dark = clear.dark
+        LabSystemBars(dark)
         val editorial = NousThemeConfig(
             colors = NousColors(actionPrimary = Color(0xFF45684D), surfaceWash = if (dark) Color(0xFFB7CEB3).copy(alpha = .14f) else Color(0xFFF0F2E4).copy(alpha = .78f)),
             typography = NousTypography(actionLabel = ClearType.BodyStrong.copy(fontFamily = FontFamily.Serif), body = ClearType.Body.copy(fontFamily = FontFamily.Serif)),
@@ -44,8 +45,8 @@ internal fun ThemeFoundationLab(onExit: () -> Unit) {
                     .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Theme foundation", color = clear.ink, style = ClearType.Headline)
                     Text("One renderer. Two independent scopes.", color = clear.inkSoft, style = ClearType.Body)
-                    ThemeSpecimen("Editorial", "Warm geometry · serif", editorial)
-                    ThemeSpecimen("Spatial", "Cool geometry · sans", spatial)
+                    ThemeSpecimen("Editorial", "Warm geometry · serif", editorial, FontFamily.Serif)
+                    ThemeSpecimen("Spatial", "Cool geometry · sans", spatial, FontFamily.SansSerif)
                     GlassTextAction("Back to catalog", onExit)
                 }
             },
@@ -55,18 +56,23 @@ internal fun ThemeFoundationLab(onExit: () -> Unit) {
 }
 
 @Composable
-private fun ThemeSpecimen(title: String, subtitle: String, config: NousThemeConfig) {
+private fun ThemeSpecimen(title: String, subtitle: String, config: NousThemeConfig, family: FontFamily) {
     var input by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(false) }
     ProvideNousTheme(config) {
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(title, color = clear.ink, style = ClearType.Title)
-                Text(subtitle, color = clear.inkSoft, style = ClearType.Label)
-                GlassTextField(input, { input = it }, "Search sample")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassTextAction(if (selected) "Selected" else "Select", { selected = !selected }, primary = true)
-                    GlassTextAction("Cancel", { selected = false })
+        ProvideNousEditorialTypography(NousEditorialTypography(
+            title = ClearType.Title.copy(fontFamily = family),
+            label = ClearType.Label.copy(fontFamily = family),
+        )) {
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(title, color = clear.ink, style = nousTextStyle(NousTextRole.Title))
+                    Text(subtitle, color = clear.inkSoft, style = nousTextStyle(NousTextRole.Label))
+                    GlassTextField(input, { input = it }, "Search sample")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassTextAction(if (selected) "Selected" else "Select", { selected = !selected }, primary = true)
+                        GlassTextAction("Cancel", { selected = false })
+                    }
                 }
             }
         }

@@ -52,6 +52,7 @@ internal fun ExportCaptureLab(onExit: () -> Unit) {
         }
     }
     NousTheme {
+        LabSystemBars(clear.dark)
         Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Optical export lab", color = clear.ink)

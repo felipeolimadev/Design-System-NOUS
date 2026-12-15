@@ -33,4 +33,24 @@ class NousThemeConfigTest {
         val config = NousThemeConfig(shapes = NousShapes(field = RoundedCornerShape(24.dp)))
         assertEquals(legacy.fieldShape, resolveContextualAppearance(legacy, config).fieldShape)
     }
+
+    @Test fun editorialRolesPreserveExplicitLegacyAndFillMissing() {
+        val legacy = GlassComponentAppearance(title = TextStyle(fontSize = 24.sp))
+        val editorial = NousEditorialTypography(
+            title = TextStyle(fontSize = 20.sp),
+            headline = TextStyle(fontSize = 30.sp),
+            label = TextStyle(fontSize = 14.sp),
+        )
+        val resolved = resolveContextualAppearance(legacy, NousThemeConfig(), editorial)
+        assertEquals(legacy.title, resolved.title)
+        assertEquals(editorial.headline, resolved.headline)
+        assertEquals(editorial.label, resolved.label)
+        assertNull(resolved.body)
+        assertNull(resolved.eyebrow)
+    }
+
+    @Test fun emptyEditorialAndSemanticScopesKeepOriginalInstance() {
+        val legacy = GlassComponentAppearance(scrim = Color.Black)
+        assertSame(legacy, resolveContextualAppearance(legacy, NousThemeConfig(), NousEditorialTypography()))
+    }
 }

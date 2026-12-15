@@ -52,3 +52,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R1.1 / PE-P0.3 — rodada 004
 - .18 compilada e publicada; correção de contraste do laboratório óptico compilada/publicada no APK 49637688116. Capturas temáticas e recaptura A/B disparadas (49639334096 / 49639339230), pendentes.
 - .19 candidata corrige identidade e limita cache de programas AGSL por thread, com quatro testes JVM; nenhuma mudança na qualidade ou nos consumidores. Ver PERFORMANCE-ENGINEERING.md. Próxima rodada: verificar as capturas e CI .19, corrigir eventuais regressões, ampliar tema semântico e evoluir invalidação/medição controlada.
+
+## R1.2 / PE-P0.3 — rodada 005
+- .19 validada e publicada. Previews .18 de Foundation e exportação aprovados para verificação funcional; inspeção detectou hierarquia tipográfica incompleta e contraste de barras do sistema. A/B repetido confirma 24→16 registros, zero diferenças RGB na região óptica. Novo A/B .19 em execução (49641598266).
+- .20 candidata: papéis editoriais e resolver explícito, bridge de overlays, testes e ajustes do catálogo. Sem alterar consumidores, IDs, assinatura ou renderização de vidro. Revisar CI, capturar claro/escuro e contrastes antes de ampliar. PE-P0.3 ainda exige isolamento/medição da invalidação de efeitos; R1/R2 seguem em paralelo.

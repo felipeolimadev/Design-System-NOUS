@@ -167,7 +167,7 @@ fun GlassDialog(
                     }
                     if (title != null) {
                         Text(
-                            title, style = if (centered) (LocalGlassComponentAppearance.current.title ?: ClearType.Title.copy(fontSize = 19.sp, lineHeight = 24.sp)) else (LocalGlassComponentAppearance.current.headline ?: ClearType.Headline), color = c.ink,
+                            title, style = if (centered) (contextualAppearance().title ?: ClearType.Title.copy(fontSize = 19.sp, lineHeight = 24.sp)) else (contextualAppearance().headline ?: ClearType.Headline), color = c.ink,
                             textAlign = if (centered) TextAlign.Center else TextAlign.Start,
                         )
                         Spacer(Modifier.height(10.dp))
@@ -288,8 +288,8 @@ fun GlassSheet(
                     Box(Modifier.size(36.dp, 5.dp).clip(Capsule).background(c.inkFaint.copy(alpha = 0.35f)))
                 }
                 if (title != null) {
-                    Text(title, style = (LocalGlassComponentAppearance.current.headline ?: ClearType.Headline), color = c.ink, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 14.dp))
-                    if (subtitle != null) Text(subtitle, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = c.inkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp))
+                    Text(title, style = (contextualAppearance().headline ?: ClearType.Headline), color = c.ink, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 14.dp))
+                    if (subtitle != null) Text(subtitle, style = (contextualAppearance().label ?: ClearType.Label), color = c.inkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp))
                     Spacer(Modifier.height(10.dp))
                 } else {
                     Spacer(Modifier.height(8.dp))
@@ -331,7 +331,7 @@ fun GlassRow(
             Spacer(Modifier.width(14.dp))
         }
         Text(label, style = (contextualAppearance().bodyStrong ?: ClearType.BodyStrong), color = if (destructive) LocalOverlayMaterial.current?.destructive ?: Candy.Tomato else c.ink, modifier = Modifier.weight(1f), maxLines = LocalGlassComponentAppearance.current.rowLabelMaxLines ?: 1, overflow = TextOverflow.Ellipsis)
-        if (value != null) Text(value, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = c.inkSoft, modifier = Modifier.padding(start = 8.dp))
+        if (value != null) Text(value, style = (contextualAppearance().label ?: ClearType.Label), color = c.inkSoft, modifier = Modifier.padding(start = 8.dp))
         trailing?.invoke()
     }
 }
@@ -418,7 +418,7 @@ fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.
 internal fun MenuSectionLabel(text: String) {
     Text(
         text,
-        style = (LocalGlassComponentAppearance.current.eyebrow ?: ClearType.Eyebrow),
+        style = (contextualAppearance().eyebrow ?: ClearType.Eyebrow),
         color = LocalGlassInk.current.copy(alpha = 0.55f),
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 2.dp),
     )
@@ -702,11 +702,11 @@ fun GlassToast(text: String, action: String?, onAction: () -> Unit, modifier: Mo
             .padding(start = 20.dp, end = if (action != null) 6.dp else 20.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = ink, modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp), maxLines = 3)
+        Text(text, style = (contextualAppearance().label ?: ClearType.Label), color = ink, modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp), maxLines = 3)
         if (action != null) {
             Spacer(Modifier.width(10.dp))
             GlassPill(onClick = onAction, tint = Candy.Sky, height = 38.dp, horizontalPadding = 14.dp) {
-                Text(action, style = (LocalGlassComponentAppearance.current.label ?: ClearType.Label), color = Color.White)
+                Text(action, style = (contextualAppearance().label ?: ClearType.Label), color = Color.White)
             }
         }
     }

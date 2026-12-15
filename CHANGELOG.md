@@ -96,3 +96,5 @@
 - [nous-export-lab-review-001] [main] **Correções:** Registra A/B de exportação .17 (24→16 registros por tema, região de lente idêntica no estado capturado), corrige contraste do fundo do laboratório escuro. Sem mudança da biblioteca ou ganho físico alegado.
 
 - [nous-perf-engineering-004] [main] **Correções:** Cache de programas AGSL passa a identificar nome e fonte exatos, limitar retenção a 16 entradas LRU por thread e evitar compartilhamento de instâncias entre threads pelo cache. Quatro testes de identidade, reuso, expulsão e falha de criação. Versão candidata .19; sem alterar shaders, uniforms ou perfis. CI pendente.
+
+- [nous-foundation-r1-002] [main] **Melhorias:** Adiciona papéis tipográficos editoriais e resolver semântico para textos, integra ao bridge contextual sem substituir APIs .18; refina tipografia dos espécimes e corrige contraste das barras de sistema nos laboratórios. Registra evidência visual .18 e validação .19; .20 candidata com CI pendente.

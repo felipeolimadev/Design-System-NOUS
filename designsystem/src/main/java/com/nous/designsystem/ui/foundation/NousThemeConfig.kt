@@ -61,13 +61,27 @@ internal fun resolveContextualAppearance(
     legacy: GlassComponentAppearance,
     config: NousThemeConfig,
 ): GlassComponentAppearance {
+    return resolveContextualAppearance(legacy, config, NousEditorialTypography())
+}
+
+internal fun resolveContextualAppearance(
+    legacy: GlassComponentAppearance,
+    config: NousThemeConfig,
+    editorial: NousEditorialTypography,
+): GlassComponentAppearance {
     if (config.typography.body == null && config.typography.actionLabel == null &&
-        config.shapes.action == null && config.shapes.field == null) return legacy
+        config.shapes.action == null && config.shapes.field == null &&
+        editorial.headline == null && editorial.title == null &&
+        editorial.label == null && editorial.eyebrow == null) return legacy
     return legacy.copy(
         body = legacy.body ?: config.typography.body,
         bodyStrong = legacy.bodyStrong ?: config.typography.actionLabel,
         actionShape = legacy.actionShape ?: config.shapes.action,
         fieldShape = legacy.fieldShape ?: config.shapes.field,
+        headline = legacy.headline ?: editorial.headline,
+        title = legacy.title ?: editorial.title,
+        label = legacy.label ?: editorial.label,
+        eyebrow = legacy.eyebrow ?: editorial.eyebrow,
     )
 }
 
@@ -75,5 +89,6 @@ internal fun resolveContextualAppearance(
 internal fun contextualAppearance(): GlassComponentAppearance {
     val legacy = LocalGlassComponentAppearance.current
     val config = LocalNousThemeConfig.current
-    return remember(legacy, config) { resolveContextualAppearance(legacy, config) }
+    val editorial = LocalNousEditorialTypography.current
+    return remember(legacy, config, editorial) { resolveContextualAppearance(legacy, config, editorial) }
 }
