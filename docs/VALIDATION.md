@@ -36,3 +36,5 @@
 - .25 CI/Maven 49663569594/49663569498 aprovados. Lens review 49665173086 pendente. Review térmico 49663267956 aprovado, transição Full→Economy→Moving→Full observada; sem prova física de aquecimento. .26 material_review=true verifica fonte ativa, ausência de trabalho óptico em três modos não ópticos, presença de blur e lens nos modos apropriados; três testes de resolução preparados.
 
 - .26 CI/Maven 49665549041/49665549205 aprovados. Lens review 49665173086 aprovado; ROI mostra perda importante a 25%, não adotar automaticamente. Material review 49666987815 pendente. .27 tabs_review=true mede sequência animada, captura estado final e taps, exige três alvos acessíveis únicos e seleção final equivalente; teste de elegibilidade impede caminho opaco para alpha <1. CI e revisão pendentes.
+
+- .27 CI/Maven 49667371876/49667371579 aprovados. Material review 49666987815 aprovado, ver contadores em PERFORMANCE-ENGINEERING.md. Tabs review 49668750210 pendente. .28 morph_review=true testa Back, ação única e solicitação de interrupção com exatamente um callback de conclusão por portal; quatro testes de gate preparados. Não substitui validação de animação física.

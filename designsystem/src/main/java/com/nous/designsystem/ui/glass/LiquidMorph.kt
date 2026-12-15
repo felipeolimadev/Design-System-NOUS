@@ -197,8 +197,10 @@ internal fun LiquidMorphSurface(
     ghost: Boolean,
     body: @Composable androidx.compose.foundation.layout.ColumnScope.(shut: Boolean, choose: (() -> Unit) -> Unit) -> Unit,
 ) {
-    val gone by rememberUpdatedState(onGone)
+    val latestGone by rememberUpdatedState(onGone)
     GlassOverlay(animatesOut = true) {
+        val completion = remember { MorphCompletion() }
+        val gone = { completion.complete(latestGone) }
         val presence = LocalOverlayPresence.current
         val shut = !open || presence?.leaving == true
         // removed from the portal for good (finished or cut short): the button is back either way

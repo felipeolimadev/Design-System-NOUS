@@ -243,6 +243,36 @@ def capture_tabs(theme):
     assert candidate["captures"]<baseline["captures"], "No reduction in observed captures"
     assert candidate["native_effects"]<baseline["native_effects"], "No reduction in native effects"
 
+def capture_morph(theme):
+    launch_lab(theme,"morph_lab",("Morph lifecycle lab","Open morph"))
+    ui.capture(theme+"-morph-idle")
+    def closed(expected):
+        deadline=time.monotonic()+45
+        while time.monotonic()<deadline:
+            nodes=list(ui.tree().iter("node"))
+            if any(n.get("package")==ui.pkg and n.get("text")==expected for n in nodes):
+                time.sleep(2)  # catch late disposal and duplicated callbacks
+                assert ui.find_label(expected) is not None,"Completion changed after disposal"
+                assert ui.find_label("Apply action") is None,"Menu still exposed after close"
+                return
+            time.sleep(1)
+        raise AssertionError("Expected lifecycle state: "+expected)
+    ui.tap_text("Open morph")
+    time.sleep(2)
+    assert ui.find_label("Apply action") is not None
+    ui.capture(theme+"-morph-open")
+    ui.shell("input","keyevent","4")
+    closed("Gone: 1 | Actions: 0")
+    ui.capture(theme+"-morph-dismissed")
+    ui.tap_text("Open morph")
+    time.sleep(2)
+    ui.tap_text("Apply action")
+    closed("Gone: 2 | Actions: 1")
+    ui.capture(theme+"-morph-action")
+    ui.tap_text("Interrupt opening")
+    closed("Gone: 3 | Actions: 1")
+    ui.capture(theme+"-morph-interrupted")
+
 def capture_deadline(theme):
     launch_lab(theme,"deadline_lab",("Deadline quality lab","Level: Full"))
     ui.capture(theme+"-deadline-quality")
@@ -286,6 +316,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--morph" in sys.argv:
+        run_labs(capture_morph,"morph")
+        return
     if "--tabs" in sys.argv:
         run_labs(capture_tabs,"tabs")
         return

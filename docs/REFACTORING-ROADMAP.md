@@ -88,3 +88,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.4 — rodada 013
 - .26 publicada; review material 49666987815 disparado. Review lente .25 aprovado com bounds invariantes, 25% apresenta perda visual substancial e não deve ser integrado automaticamente; detalhes em PERFORMANCE-ENGINEERING.md.
 - .27 candidata restringe otimização GlassTabs a preenchimento exatamente opaco com provider explícito, conserva highlight, fonte tonal e cápsula. Fixture e teste de elegibilidade preparados. Próxima rodada: verificar CI, material review, executar tabs_review=true, avaliar semântica e equivalência visual; validar arraste e transições antes de ampliar. P1.2 dispersão e P1.5 morph continuam pendentes.
+
+## PE-P1.3 / P1.5 — rodada 014
+- .27 publicada; tabs_review 49668750210 em execução. Material review .26 aprovado: três caminhos não ópticos sem capturas/criações/lente; fosco só blur, refrativo com lente; fonte ativa. Inspeção identifica necessidade de contraste do estático sobre fundo complexo.
+- .28 candidata corrige duplicação de callback de conclusão no morph líquido e fallback retangular, com gate por sessão, quatro testes JVM e laboratório de ciclo de vida. Próxima rodada: verificar CI e tabs_review, executar morph_review=true, revisar capturas e comportamento de fechamento/interrupção. Próximas fatias: continuidade visual, custo do handoff, foco e redução de movimento, P1.2 de dispersão; não ativar experimento automaticamente.

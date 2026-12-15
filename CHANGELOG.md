@@ -114,3 +114,5 @@
 - [nous-perf-engineering-011] [main] **Melhorias:** Introduz quatro materiais semânticos explícitos, caminhos não ópticos e fallback opaco prioritário, laboratório de comparação e testes de resolução de papel. Versão pareada .26 candidata; CI e previews pendentes. Registra publicação .25 e review térmico .24; sem migrar consumidores.
 
 - [nous-perf-engineering-012] [main] **Melhorias:** Registra evidência da lente reduzida, preserva escala integral por padrão e acrescenta candidato opt-in que evita a captura tonal redundante de GlassTabs somente com seleção totalmente opaca. Laboratório A/B, teste de elegibilidade e verificações de semântica preparados. Versão pareada .27 candidata; CI e previews pendentes.
+
+- [nous-perf-engineering-013] [main] **Correções:** Impede duplicação de onGone no fechamento de morph líquido e retangular, com quatro testes de ciclo de vida e laboratório de portal real. Registra evidência dos materiais semânticos e publicação .27. Versão pareada .28 candidata; CI e revisão Android pendentes.
