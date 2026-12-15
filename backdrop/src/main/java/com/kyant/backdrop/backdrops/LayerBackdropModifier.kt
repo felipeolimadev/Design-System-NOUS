@@ -16,6 +16,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import com.kyant.backdrop.recordLayer
+import com.kyant.backdrop.GlassDiagnostics
 
 fun Modifier.layerBackdrop(backdrop: LayerBackdrop): Modifier =
     this then LayerBackdropElement(backdrop, false)
@@ -73,6 +74,7 @@ private class LayerBackdropNode(
         // Preserve the original separate display/capture path for filtered backdrops.
         // The stage's full-screen content uses the identical recording for both purposes.
         if (!renderRecorded) drawContent()
+        GlassDiagnostics.count(GlassDiagnostics.Event.StageCapture)
         recordLayer(backdrop.graphicsLayer) { backdrop.onDraw(this@draw) }
         if (renderRecorded) drawLayer(backdrop.graphicsLayer)
     }

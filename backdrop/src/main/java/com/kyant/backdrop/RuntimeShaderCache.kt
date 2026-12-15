@@ -33,7 +33,11 @@ internal class RuntimeShaderCacheImpl : RuntimeShaderCache {
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun obtainRuntimeShader(key: String, string: String): RuntimeShader {
-        return sharedRuntimeShaders.getOrPut(key) { RuntimeShader(string) }
+        GlassDiagnostics.count(GlassDiagnostics.Event.ShaderLookup)
+        return sharedRuntimeShaders.getOrPut(key) {
+            GlassDiagnostics.count(GlassDiagnostics.Event.ShaderCompile)
+            RuntimeShader(string)
+        }
     }
 }
 

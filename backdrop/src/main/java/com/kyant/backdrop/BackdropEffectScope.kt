@@ -48,9 +48,16 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
 
     fun memoizeEffect(key: Any, create: () -> RenderEffect): RenderEffect {
         val index = effectIndex++
-        if (index >= 8) return create()
+        if (!GlassDiagnostics.experiments.effectCache || index >= 8) {
+            GlassDiagnostics.count(GlassDiagnostics.Event.EffectMiss)
+            return create()
+        }
         val previous = effectCache.getOrNull(index)
-        if (previous != null && previous.key == key) return previous.value
+        if (previous != null && previous.key == key) {
+            GlassDiagnostics.count(GlassDiagnostics.Event.EffectHit)
+            return previous.value
+        }
+        GlassDiagnostics.count(GlassDiagnostics.Event.EffectMiss)
         val result = create()
         val cached = CachedEffect(key, result)
         if (index < effectCache.size) effectCache[index] = cached else effectCache.add(cached)
@@ -87,6 +94,7 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
         padding = 0f
         renderEffect = null
         effectIndex = 0
+        if (!GlassDiagnostics.experiments.effectCache) effectCache.clear()
         effects()
         while (effectCache.size > effectIndex) effectCache.removeAt(effectCache.lastIndex)
     }

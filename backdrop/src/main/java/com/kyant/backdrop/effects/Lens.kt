@@ -15,6 +15,7 @@ import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceAtMost
 import com.kyant.backdrop.BackdropEffectScope
 import com.kyant.backdrop.cachedEffect
+import com.kyant.backdrop.GlassDiagnostics
 import com.kyant.backdrop.RoundedRectRefractionShaderString
 import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
 import com.kyant.shapes.RoundedRectangularShape
@@ -52,6 +53,7 @@ fun BackdropEffectScope.lens(
                         RoundedRectRefractionWithDispersionShaderString
                     )
                 }
+            GlassDiagnostics.count(GlassDiagnostics.Event.LensUniformBatch)
             shader.apply {
                 setFloatUniform("size", size.width, size.height)
                 setFloatUniform("offset", -padding, -padding)

@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.IntSize
 import com.nous.designsystem.ui.theme.clear
 import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.GlassDiagnostics
 import com.kyant.backdrop.backdrops.emptyBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
@@ -327,7 +328,9 @@ fun GlassStage(
             ) {
                 Box(Modifier.fillMaxSize().layerBackdrop(wall), content = wallpaper)
                 CompositionLocalProvider(LocalBackdrop provides wall) {
-                    Box(Modifier.fillMaxSize().recordedLayerBackdrop(screensLayer), content = screens)
+                    val source = if (GlassDiagnostics.experiments.recordedStage)
+                        Modifier.recordedLayerBackdrop(screensLayer) else Modifier.layerBackdrop(screensLayer)
+                    Box(Modifier.fillMaxSize().then(source), content = screens)
                 }
             }
             Box(

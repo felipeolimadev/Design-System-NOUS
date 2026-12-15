@@ -66,3 +66,5 @@
 - [artefact-optical-review-004] [experiment/artefact-foundation] **Correções:** Evita interferência do Pixel Launcher observada no run 49529967074 usando emulador AOSP offline; reconhece e fecha somente o ANR de launcher identificado, preservando evidências e falhas do catálogo.
 
 - [artefact-optical-review-005] [experiment/artefact-foundation] **Correções:** Trata a árvore nula do UiAutomator registrada no run 49536115688 com tentativas limitadas e remoção de XML antigo; aguarda foco e composição inicial, registra falhas do sistema e testa a recuperação sem emulador.
+
+- [artefact-performance-lab-001] [experiment/artefact-foundation] **Novidades:** Adiciona coleta manual limitada de frames, GPU, memória, GC, temperatura, contadores ópticos e trace do sistema opcional; três experimentos independentes desligados por padrão. Exportação ZIP local. Validação pendente.

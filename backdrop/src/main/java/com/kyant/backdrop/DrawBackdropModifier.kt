@@ -200,7 +200,7 @@ private class DrawBackdropElement(
         node.onDrawFront = onDrawFront
         // Wash, foreground callbacks and source changes do not alter optical uniforms.
         // Compose still invalidates drawing/layout as required by the updated element.
-        if (opticalInputsChanged) node.invalidateDrawCache()
+        if (!GlassDiagnostics.experiments.selectiveInvalidation || opticalInputsChanged) node.invalidateDrawCache()
     }
 
     override fun InspectorInfo.inspectableProperties() {
@@ -304,6 +304,7 @@ private class DrawBackdropNode(
         if (layer != null) {
             val padding = padding
 
+            GlassDiagnostics.count(GlassDiagnostics.Event.BackdropCapture)
             recordLayer(
                 layer,
                 size = IntSize(
@@ -435,6 +436,7 @@ private class DrawBackdropNode(
 
     private fun updateEffects() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            GlassDiagnostics.count(GlassDiagnostics.Event.EffectUpdate)
             effectScope.apply(effects)
             val effect = effectScope.renderEffect
             if (effect !== appliedEffect) {
