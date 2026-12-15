@@ -32,3 +32,5 @@
 - .23 CI/publicação aprovados (49659599475/49659599737); resolution_review 49661274314 pendente. .22 review 49659121931 confirmou níveis fixos e transição por scroll nos dois temas, não Economy automático. .24 prepara quatro testes térmicos e observação real do status no Deadline Quality Lab; validação física pendente.
 
 - .24 CI/Maven aprovados 49661612069/49661612030. Review .23 49661274314: área solicitada 2.662.000/1.498.464/665.984/166.980, oito registros em cada escala/tema. Texto e recorte preservados no estado final, blur difere; ver PERFORMANCE-ENGINEERING.md. .25 lens_resolution_review=true verifica uniforms e geometria do texto além de área; pendente.
+
+- .25 CI/Maven 49663569594/49663569498 aprovados. Lens review 49665173086 pendente. Review térmico 49663267956 aprovado, transição Full→Economy→Moving→Full observada; sem prova física de aquecimento. .26 material_review=true verifica fonte ativa, ausência de trabalho óptico em três modos não ópticos, presença de blur e lens nos modos apropriados; três testes de resolução preparados.

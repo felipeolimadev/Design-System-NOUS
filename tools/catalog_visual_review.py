@@ -174,6 +174,39 @@ def capture_resolution(theme, refractive=False):
             ratio=current["pixels"]/current["logical"]
             assert abs(ratio-(percent/100)**2)<.02, "Unexpected requested layer area ratio"
 
+def capture_material(theme):
+    modes=(("Editorial","Editorial"),("Static","Static"),("Frosted","Frosted"),("Refractive","Refractive"),("Opaque fallback","Opaque"))
+    launch_lab(theme,"material_lab",tuple("Run "+label for label,_ in modes))
+    results={}
+    pattern=re.compile(r"Mode: (\w+) \| Capture: (\d+) \| Native: (\d+) \| Lens: (\d+) \| Source: (\d+)")
+    for label,key in modes:
+        ui.tap_text("Run "+label,timeout=60)
+        deadline=time.monotonic()+100
+        while time.monotonic()<deadline:
+            for node in ui.tree().iter("node"):
+                if node.get("package")!=ui.pkg:
+                    continue
+                match=pattern.fullmatch(node.get("text",""))
+                if match and match.group(1)==key:
+                    results[key]=dict(zip(("captures","native_effects","lens_updates","source_captures"),map(int,match.groups()[1:])))
+                    break
+            if key in results:
+                break
+            time.sleep(2)
+        assert key in results,"No completed material measurement: "+key
+        ui.capture(theme+"-material-"+key.lower())
+        (ui.out/(theme+"-material-results.json")).write_text(json.dumps(results,indent=2))
+        current=results[key]
+        assert current["source_captures"]>0,"Background source must actually update"
+        if key in ("Editorial","Static","Opaque"):
+            assert current["captures"]==current["native_effects"]==current["lens_updates"]==0,"Non-optical material installed optical work"
+        else:
+            assert current["captures"]>0 and current["native_effects"]>0,"Optical material not measured"
+            if key=="Frosted":
+                assert current["lens_updates"]==0,"Frosted material unexpectedly refracts"
+            else:
+                assert current["lens_updates"]>0,"Refractive material did not update lens"
+
 def capture_deadline(theme):
     launch_lab(theme,"deadline_lab",("Deadline quality lab","Level: Full"))
     ui.capture(theme+"-deadline-quality")
@@ -217,6 +250,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--material" in sys.argv:
+        run_labs(capture_material,"material")
+        return
     if "--lens-resolution" in sys.argv:
         run_labs(lambda theme: capture_resolution(theme, refractive=True),"lens-resolution")
         return

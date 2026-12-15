@@ -36,19 +36,21 @@ class MainActivity : ComponentActivity() {
             var deadlineLab by remember { mutableStateOf(intent.getBooleanExtra("deadline_lab", false)) }
             var resolutionLab by remember { mutableStateOf(intent.getBooleanExtra("resolution_lab", false)) }
             var lensResolutionLab by remember { mutableStateOf(intent.getBooleanExtra("lens_resolution_lab", false)) }
+            var materialLab by remember { mutableStateOf(intent.getBooleanExtra("material_lab", false)) }
             if (exportLab) ExportCaptureLab { exportLab = false }
             else if (themeLab) ThemeFoundationLab { themeLab = false }
             else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
             else if (deadlineLab) DeadlineQualityLab { deadlineLab = false }
             else if (resolutionLab) OpticalResolutionLab { resolutionLab = false }
             else if (lensResolutionLab) OpticalResolutionLab(refractive = true) { lensResolutionLab = false }
+            else if (materialLab) MaterialPolicyLab { materialLab = false }
             else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
-                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true })
+                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true })
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit) {
+private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -168,6 +170,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                             GlassTextAction("Deadline quality lab", onDeadlineLab)
                             GlassTextAction("Optical resolution lab", onResolutionLab)
                             GlassTextAction("Lens resolution lab", onLensResolutionLab)
+                            GlassTextAction("Material policy lab", onMaterialLab)
                             SettingsSection("Sobre")
                             SettingsPanel {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)

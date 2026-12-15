@@ -80,3 +80,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.1 / P0.4 — rodada 011
 - .24 aprovada/publicada; review térmico 49663267956 disparado. Review .23 49661274314 aprovado, oito capturas por nível em cada tema, 50% solicita aproximadamente 25% da área, texto e geometria preservados no espécime. Diferenças de blur existem, 25% não recomendado como default.
 - .25 candidata estende o experimento somente a lente não dispersiva com compensação de uniforms, mantém APIs anteriores e cria captura de quatro escalas com atividade de lente e bounds nativos. CI/review pendentes. Próxima rodada: revisar CI, review térmico e lens_resolution_review=true, comparar PNGs; não ativar automaticamente e não confundir área com ganho físico.
+
+## PE-P1.3 / R1.3 — rodada 012
+- .25 publicada; A/B da lente 49665173086 disparado. Review térmico .24 49663267956 aprovado, Adaptive Full→Economy→Moving→Full, status 0 no estado final, transição térmica severa não validada.
+- .26 candidata introduz quatro papéis de material explícitos, fallback opaco e laboratório de cinco modos; três testes JVM preparados. Sem migração de componentes, apps ou defaults. Próxima rodada: revisar CI e evidência da lente, executar material_review=true, inspecionar contraste/contornos e contadores; ampliar somente após validação. P1.2/P1.4/P1.5 seguem pendentes.

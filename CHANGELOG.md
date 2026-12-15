@@ -110,3 +110,5 @@
 - [nous-perf-engineering-009] [main] **Melhorias:** Adiciona política térmica opt-in para Adaptive, recuperação com histerese, sinal independente de deadlines e diagnóstico no laboratório; registra validação dos perfis .22 e publicação .23. Versão pareada .24 candidata; CI e validação física pendentes. Nenhum consumidor alterado.
 
 - [nous-perf-engineering-010] [main] **Melhorias:** Registra validação do fosco em quatro escalas e acrescenta candidato explícito de lente não dispersiva em raster reduzido, com compensação de uniforms e laboratório dedicado. Versão pareada .25 candidata, CI e review pendentes; sem ativação por perfil ou mudança de consumidores.
+
+- [nous-perf-engineering-011] [main] **Melhorias:** Introduz quatro materiais semânticos explícitos, caminhos não ópticos e fallback opaco prioritário, laboratório de comparação e testes de resolução de papel. Versão pareada .26 candidata; CI e previews pendentes. Registra publicação .25 e review térmico .24; sem migrar consumidores.
