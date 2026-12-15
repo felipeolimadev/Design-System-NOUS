@@ -38,3 +38,5 @@
 - .26 CI/Maven 49665549041/49665549205 aprovados. Lens review 49665173086 aprovado; ROI mostra perda importante a 25%, não adotar automaticamente. Material review 49666987815 pendente. .27 tabs_review=true mede sequência animada, captura estado final e taps, exige três alvos acessíveis únicos e seleção final equivalente; teste de elegibilidade impede caminho opaco para alpha <1. CI e revisão pendentes.
 
 - .27 CI/Maven 49667371876/49667371579 aprovados. Material review 49666987815 aprovado, ver contadores em PERFORMANCE-ENGINEERING.md. Tabs review 49668750210 pendente. .28 morph_review=true testa Back, ação única e solicitação de interrupção com exatamente um callback de conclusão por portal; quatro testes de gate preparados. Não substitui validação de animação física.
+
+- .28 Maven 49669112169 aprovado; catálogo 49669112256 falhou por import ausente, corrigido sem republicar módulos. Tabs 49668750210 falhou no verificador, não demonstrou defeito do componente: árvore XML tem ação/seleção no pai focável de mesmo bounds. Novo gate valida alvos e seleção após tap, quatro testes Python adicionais.

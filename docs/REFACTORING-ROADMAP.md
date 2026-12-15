@@ -92,3 +92,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.3 / P1.5 — rodada 014
 - .27 publicada; tabs_review 49668750210 em execução. Material review .26 aprovado: três caminhos não ópticos sem capturas/criações/lente; fosco só blur, refrativo com lente; fonte ativa. Inspeção identifica necessidade de contraste do estático sobre fundo complexo.
 - .28 candidata corrige duplicação de callback de conclusão no morph líquido e fallback retangular, com gate por sessão, quatro testes JVM e laboratório de ciclo de vida. Próxima rodada: verificar CI e tabs_review, executar morph_review=true, revisar capturas e comportamento de fechamento/interrupção. Próximas fatias: continuidade visual, custo do handoff, foco e redução de movimento, P1.2 de dispersão; não ativar experimento automaticamente.
+
+## PE-P1.4/P1.5 — rodada 015
+- .28 Maven publicado, catálogo falhou por import de LucideIcons; corrigido apenas catálogo. Tabs baseline .27 mostrou ações/seleção no pai virtual, gate original incorreto; harness atualizado e testes preparados. Sem mudar bibliotecas/pins. Próximo: executar tabs_review no SHA .27 com harness corrigido, verificar CI do catálogo e executar morph_review no novo SHA, corrigir falhas antes de expandir.

@@ -207,6 +207,33 @@ def capture_material(theme):
             else:
                 assert current["lens_updates"]>0,"Refractive material did not update lens"
 
+def verify_tab_semantics(tree, selected):
+    """Compose may export role/action and description on separate virtual nodes.
+    Resolve a unique, same-bounds focusable ancestor for each tab label.
+    Never count the non-actionable tonal copy as an accessibility target.
+    """
+    labels=("Read","Notes","Index")
+    parents={child:parent for parent in tree.iter("node") for child in parent if child.tag=="node"}
+    targets={}
+    for label in labels:
+        matches=[n for n in tree.iter("node") if n.get("package")==ui.pkg
+                 and label in n.get("content-desc","").split(", ")]
+        assert len(matches)==1, "Missing or duplicated accessibility label: "+label
+        node=matches[0]
+        bounds=node.get("bounds")
+        while node is not None and node.get("package")==ui.pkg and node.get("bounds")==bounds:
+            if node.get("focusable")=="true":
+                break
+            node=parents.get(node)
+        assert node is not None and node.get("package")==ui.pkg and node.get("bounds")==bounds and node.get("focusable")=="true", "Missing focusable tab target: "+label
+        assert node.get("enabled")=="true", "Tab unexpectedly disabled: "+label
+        assert (node.get("selected")=="true")== (label==selected), "Wrong tab selection: "+label
+        if label!=selected:
+            assert node.get("clickable")=="true", "Unselected tab must be actionable: "+label
+        targets[label]=node
+    assert len(set(targets.values()))==3,"Tab action targets must be distinct"
+    return targets
+
 def capture_tabs(theme):
     launch_lab(theme,"tabs_lab",("Run baseline","Run candidate"))
     results={}
@@ -229,14 +256,14 @@ def capture_tabs(theme):
         prefix=theme+"-tabs-"+mode
         ui.capture(prefix)
         tree=ui.ET.parse(ui.out/(prefix+".txt"))
-        visible=[n for n in tree.iter("node") if n.get("package")==ui.pkg and n.get("clickable")=="true" and n.get("content-desc") in ("Read","Notes","Index")]
-        assert len(visible)==3, "Tab accessibility targets must remain unique"
-        assert [n.get("content-desc") for n in visible if n.get("selected")=="true"]==["Read"], "Final selected tab differs"
         (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
+        verify_tab_semantics(tree, "Read")
         # Exercise real taps independently of the timed programmatic sequence.
         ui.tap_text("Notes",timeout=30)
         time.sleep(2)
-        ui.capture(theme+"-tabs-"+mode+"-tap")
+        tap_prefix=theme+"-tabs-"+mode+"-tap"
+        ui.capture(tap_prefix)
+        verify_tab_semantics(ui.ET.parse(ui.out/(tap_prefix+".txt")), "Notes")
     baseline,candidate=results["baseline"],results["candidate"]
     assert baseline["source_captures"]>0 and candidate["source_captures"]>0
     assert candidate["captures"]>0, "Visible optical path must remain active"

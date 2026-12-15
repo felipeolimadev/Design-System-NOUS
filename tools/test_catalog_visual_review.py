@@ -21,5 +21,37 @@ class LabLaunchTest(unittest.TestCase):
             for name in ("logcat","activity","window"):
                 self.assertTrue((pathlib.Path(tmp)/("failure-"+name+".txt")).is_file())
 
+class TabSemanticsTest(unittest.TestCase):
+    def tree(self, selected="Read"):
+        root=ET.Element("hierarchy")
+        for i,label in enumerate(("Read","Notes","Index")):
+            bounds=f"[{i*100},0][{(i+1)*100},100]"
+            parent=ET.SubElement(root,"node",{"package":lab.ui.pkg,"bounds":bounds,
+                "focusable":"true","enabled":"true","selected":str(label==selected).lower(),
+                "clickable":str(label!=selected).lower()})
+            ET.SubElement(parent,"node",{"package":lab.ui.pkg,"bounds":bounds,"content-desc":label,
+                "focusable":"false","selected":"false","clickable":"false"})
+        return root
+
+    def test_split_virtual_nodes_resolve_real_actions(self):
+        self.assertEqual(set(lab.verify_tab_semantics(self.tree(),"Read")),{"Read","Notes","Index"})
+        lab.verify_tab_semantics(self.tree("Notes"),"Notes")
+
+    def test_duplicate_label_rejected(self):
+        root=self.tree()
+        ET.SubElement(root,"node",{"package":lab.ui.pkg,"content-desc":"Read"})
+        with self.assertRaises(AssertionError):
+            lab.verify_tab_semantics(root,"Read")
+
+    def test_missing_click_action_rejected(self):
+        root=self.tree()
+        root[1].set("clickable","false")
+        with self.assertRaises(AssertionError):
+            lab.verify_tab_semantics(root,"Read")
+
+    def test_wrong_selection_rejected(self):
+        with self.assertRaises(AssertionError):
+            lab.verify_tab_semantics(self.tree("Notes"),"Read")
+
 if __name__=="__main__":
     unittest.main()

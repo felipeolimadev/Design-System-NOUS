@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.NousTheme
+import com.nous.designsystem.ui.LucideIcons
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
 import kotlinx.coroutines.delay
