@@ -50,7 +50,7 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
         val index = effectIndex++
         if (index >= 8) return create()
         val previous = effectCache.getOrNull(index)
-        if (previous?.key == key) return previous.value
+        if (previous != null && previous.key == key) return previous.value
         val result = create()
         val cached = CachedEffect(key, result)
         if (index < effectCache.size) effectCache[index] = cached else effectCache.add(cached)

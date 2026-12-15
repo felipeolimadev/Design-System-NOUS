@@ -54,3 +54,5 @@
 - [artefact-perf-invalidation-001] [experiment/artefact-foundation] **Desempenho:** Evita reconstruir efeitos ópticos quando só mudam callbacks de desenho, conserva cache de contorno e remove observação de movimento sem efeito no perfil Qualidade. Validação pendente.
 
 - [artefact-perf-effects-001] [experiment/artefact-foundation] **Desempenho:** Reutiliza efeitos nativos de cor, desfoque e refração por parâmetros exatos e entrada, com cache limitado por nó e sem simplificar o perfil Qualidade. Validação pendente.
+
+- [artefact-perf-effect-assignment-001] [experiment/artefact-foundation] **Desempenho:** Evita recriar o adaptador Compose e atribuir novamente um efeito nativo idêntico à camada gráfica. Validação pendente.

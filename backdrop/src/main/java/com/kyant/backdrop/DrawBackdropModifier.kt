@@ -266,6 +266,7 @@ private class DrawBackdropNode(
         }
 
     private var graphicsLayer: GraphicsLayer? = null
+    private var appliedEffect: android.graphics.RenderEffect? = null
 
     private val layoutLayerBlock: GraphicsLayerScope.() -> Unit = {
         clip = true
@@ -435,7 +436,11 @@ private class DrawBackdropNode(
     private fun updateEffects() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             effectScope.apply(effects)
-            graphicsLayer?.renderEffect = effectScope.renderEffect?.asComposeRenderEffect()
+            val effect = effectScope.renderEffect
+            if (effect !== appliedEffect) {
+                graphicsLayer?.renderEffect = effect?.asComposeRenderEffect()
+                appliedEffect = effect
+            }
             padding = effectScope.padding
         }
     }
@@ -455,6 +460,7 @@ private class DrawBackdropNode(
         }
 
         effectScope.reset()
+        appliedEffect = null
         settleJob = null
         pendingCoordinates = null
         throttle = null
