@@ -84,3 +84,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.3 / R1.3 — rodada 012
 - .25 publicada; A/B da lente 49665173086 disparado. Review térmico .24 49663267956 aprovado, Adaptive Full→Economy→Moving→Full, status 0 no estado final, transição térmica severa não validada.
 - .26 candidata introduz quatro papéis de material explícitos, fallback opaco e laboratório de cinco modos; três testes JVM preparados. Sem migração de componentes, apps ou defaults. Próxima rodada: revisar CI e evidência da lente, executar material_review=true, inspecionar contraste/contornos e contadores; ampliar somente após validação. P1.2/P1.4/P1.5 seguem pendentes.
+
+## PE-P1.4 — rodada 013
+- .26 publicada; review material 49666987815 disparado. Review lente .25 aprovado com bounds invariantes, 25% apresenta perda visual substancial e não deve ser integrado automaticamente; detalhes em PERFORMANCE-ENGINEERING.md.
+- .27 candidata restringe otimização GlassTabs a preenchimento exatamente opaco com provider explícito, conserva highlight, fonte tonal e cápsula. Fixture e teste de elegibilidade preparados. Próxima rodada: verificar CI, material review, executar tabs_review=true, avaliar semântica e equivalência visual; validar arraste e transições antes de ampliar. P1.2 dispersão e P1.5 morph continuam pendentes.

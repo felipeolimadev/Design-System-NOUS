@@ -70,6 +70,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.drawOpaqueSurface
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
@@ -144,6 +145,7 @@ fun GlassTabs(
     val inner = (height - 8.dp).coerceAtLeast(0.dp)
     val accent by animateColorAsState(tabs.getOrNull(selected)?.accent ?: c.ink, GlassMotion.settle(), label = "tabAccent")
     val tabsLayer = rememberLayerBackdrop()
+    val skipHiddenOptics = skipTabSelectionOptics(selectedSurface)
     val select by rememberUpdatedState(onSelect)
     val selectedNow by rememberUpdatedState(selected)
 
@@ -248,33 +250,43 @@ fun GlassTabs(
             verticalAlignment = Alignment.CenterVertically,
         ) { Cells(tinted = false) }
 
-        // the same choices in the chosen candy, recorded (not shown) for the blob's lens to reveal
+        // The hidden selection source is still recorded for the moving capsule.
+        // Only an explicitly opaque base makes its underlying optical pass invisible.
+        val hiddenSurface = if (skipHiddenOptics) {
+            Modifier.drawOpaqueSurface(
+                shape = { Capsule },
+                base = selectedSurface,
+                highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
+                decoration = {
+                    drawRect(accent.copy(alpha = selectedTintAlpha ?: if (c.dark) 0.10f else 0.24f))
+                },
+            )
+        } else {
+            Modifier.drawBackdrop(
+                backdrop = backdrop,
+                shape = { Capsule },
+                shadow = null,
+                effects = {
+                    val p = drag.pressProgress
+                    val style = opticalStyle
+                    vibrancy()
+                    blur(selectedBlur.toPx() * style.blur)
+                    lens(24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionHeight, 24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionAmount)
+                },
+                highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
+                onDrawSurface = {
+                    drawRect(selectedSurface)
+                    drawRect(accent.copy(alpha = selectedTintAlpha ?: if (c.dark) 0.10f else 0.24f))
+                },
+            )
+        }
         Row(
             Modifier
                 .clearAndSetSemantics {}
                 .alpha(0f)
                 .layerBackdrop(tabsLayer)
                 .graphicsLayer { translationX = panelOffset }
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { Capsule },
-                    shadow = null,
-                    effects = {
-                        val p = drag.pressProgress
-                        val style = opticalStyle
-                        vibrancy()
-                        blur(selectedBlur.toPx() * style.blur)
-                        lens(24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionHeight, 24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionAmount)
-                    },
-                    highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
-                    // the chosen pill: near-solid white with a breath of the tab's candy
-                    // (in the light theme a white pill vanished into the light bar: its candy shows more there,
-                    // a pale pink or blue that still keeps the dark label at well over 4.5:1)
-                    onDrawSurface = {
-                        drawRect(selectedSurface)
-                        drawRect(accent.copy(alpha = selectedTintAlpha ?: if (c.dark) 0.10f else 0.24f))
-                    },
-                )
+                .then(hiddenSurface)
                 .height(inner)
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),

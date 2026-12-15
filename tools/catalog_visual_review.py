@@ -207,6 +207,42 @@ def capture_material(theme):
             else:
                 assert current["lens_updates"]>0,"Refractive material did not update lens"
 
+def capture_tabs(theme):
+    launch_lab(theme,"tabs_lab",("Run baseline","Run candidate"))
+    results={}
+    pattern=re.compile(r"Mode: (baseline|candidate) \| Captures: (\d+) \| Native: (\d+) \| Source: (\d+)")
+    for mode in ("baseline","candidate"):
+        ui.tap_text("Run "+mode,timeout=60)
+        deadline=time.monotonic()+110
+        while time.monotonic()<deadline:
+            for node in ui.tree().iter("node"):
+                if node.get("package")!=ui.pkg:
+                    continue
+                match=pattern.fullmatch(node.get("text",""))
+                if match and match.group(1)==mode:
+                    results[mode]=dict(zip(("captures","native_effects","source_captures"),map(int,match.groups()[1:])))
+                    break
+            if mode in results:
+                break
+            time.sleep(2)
+        assert mode in results, "No completed tabs measurement: "+mode
+        prefix=theme+"-tabs-"+mode
+        ui.capture(prefix)
+        tree=ui.ET.parse(ui.out/(prefix+".txt"))
+        visible=[n for n in tree.iter("node") if n.get("package")==ui.pkg and n.get("clickable")=="true" and n.get("content-desc") in ("Read","Notes","Index")]
+        assert len(visible)==3, "Tab accessibility targets must remain unique"
+        assert [n.get("content-desc") for n in visible if n.get("selected")=="true"]==["Read"], "Final selected tab differs"
+        (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
+        # Exercise real taps independently of the timed programmatic sequence.
+        ui.tap_text("Notes",timeout=30)
+        time.sleep(2)
+        ui.capture(theme+"-tabs-"+mode+"-tap")
+    baseline,candidate=results["baseline"],results["candidate"]
+    assert baseline["source_captures"]>0 and candidate["source_captures"]>0
+    assert candidate["captures"]>0, "Visible optical path must remain active"
+    assert candidate["captures"]<baseline["captures"], "No reduction in observed captures"
+    assert candidate["native_effects"]<baseline["native_effects"], "No reduction in native effects"
+
 def capture_deadline(theme):
     launch_lab(theme,"deadline_lab",("Deadline quality lab","Level: Full"))
     ui.capture(theme+"-deadline-quality")
@@ -250,6 +286,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--tabs" in sys.argv:
+        run_labs(capture_tabs,"tabs")
+        return
     if "--material" in sys.argv:
         run_labs(capture_material,"material")
         return

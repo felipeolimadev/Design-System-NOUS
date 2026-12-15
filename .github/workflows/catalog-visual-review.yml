@@ -47,6 +47,11 @@ on:
         required: false
         default: false
         type: boolean
+      tabs_review:
+        description: Compare opt-in opaque selection rendering in GlassTabs
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -88,7 +93,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 tools/catalog_visual_review.py review ${{ inputs.export_review && '--export' || '' }} ${{ inputs.theme_review && '--theme' || '' }} ${{ inputs.invalidation_review && '--invalidation' || '' }} ${{ inputs.deadline_review && '--deadline' || '' }} ${{ inputs.resolution_review && '--resolution' || '' }} ${{ inputs.lens_resolution_review && '--lens-resolution' || '' }} ${{ inputs.material_review && '--material' || '' }}
+          script: python3 tools/catalog_visual_review.py review ${{ inputs.export_review && '--export' || '' }} ${{ inputs.theme_review && '--theme' || '' }} ${{ inputs.invalidation_review && '--invalidation' || '' }} ${{ inputs.deadline_review && '--deadline' || '' }} ${{ inputs.resolution_review && '--resolution' || '' }} ${{ inputs.lens_resolution_review && '--lens-resolution' || '' }} ${{ inputs.material_review && '--material' || '' }} ${{ inputs.tabs_review && '--tabs' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

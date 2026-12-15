@@ -34,3 +34,5 @@
 - .24 CI/Maven aprovados 49661612069/49661612030. Review .23 49661274314: área solicitada 2.662.000/1.498.464/665.984/166.980, oito registros em cada escala/tema. Texto e recorte preservados no estado final, blur difere; ver PERFORMANCE-ENGINEERING.md. .25 lens_resolution_review=true verifica uniforms e geometria do texto além de área; pendente.
 
 - .25 CI/Maven 49663569594/49663569498 aprovados. Lens review 49665173086 pendente. Review térmico 49663267956 aprovado, transição Full→Economy→Moving→Full observada; sem prova física de aquecimento. .26 material_review=true verifica fonte ativa, ausência de trabalho óptico em três modos não ópticos, presença de blur e lens nos modos apropriados; três testes de resolução preparados.
+
+- .26 CI/Maven 49665549041/49665549205 aprovados. Lens review 49665173086 aprovado; ROI mostra perda importante a 25%, não adotar automaticamente. Material review 49666987815 pendente. .27 tabs_review=true mede sequência animada, captura estado final e taps, exige três alvos acessíveis únicos e seleção final equivalente; teste de elegibilidade impede caminho opaco para alpha <1. CI e revisão pendentes.
