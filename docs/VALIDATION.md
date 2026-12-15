@@ -20,3 +20,5 @@
 - R1.1: Theme foundation lab e captura manual theme_review=true. Comparar dois escopos e caminho legado, sem atribuir conformidade a testes de modelo isolados; revisar API/ABI e capturas de ambos os temas.
 
 - R1.1: review 49639334096 (artifact 16925483133), dois escopos em claro/escuro funcionam visualmente no estado capturado. Correção de tipografia e barras de sistema na .20 candidata; não assumir conformidade de acessibilidade. A/B .18 repetido 49639339230 (artifact 16926808426): 24→16 registros e ROI idêntica por tema. A/B .19 49641598266 pendente.
+
+- Harness dos laboratórios: launch verifica marcadores do pacote; em falha tenta guardar PNG, árvore, logcat, atividade, janela e progresso independentemente. Testes Python 7/7. Novo modo invalidation_review=true compara wash-only versus alterações de blur, sem confundir contagem de atualizações com FPS. Evidência Android pendente.

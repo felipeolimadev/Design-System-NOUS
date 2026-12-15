@@ -16,12 +16,60 @@ def seek(label):
         time.sleep(2)
     raise AssertionError("Missing catalog control: " + label)
 
-def capture_export(theme):
+def save_diagnostics(prefix):
+    # Independent attempts: a broken accessibility tree must not prevent logcat.
+    for suffix, operation in (
+        ("screenshot", lambda: ui.capture(prefix)),
+        ("logcat.txt", lambda: (ui.out/(prefix+"-logcat.txt")).write_text(ui.adb("logcat","-d","-t","1500"))),
+        ("activity.txt", lambda: (ui.out/(prefix+"-activity.txt")).write_text(ui.shell("dumpsys","activity","activities"))),
+        ("window.txt", lambda: (ui.out/(prefix+"-window.txt")).write_text(ui.shell("dumpsys","window","windows"))),
+    ):
+        try:
+            operation()
+        except Exception as exc:
+            print("Diagnostic", suffix, "failed:", exc, flush=True)
+
+def launch_lab(theme, extra, expected):
+    prefix = theme+"-"+extra
     ui.shell("am","force-stop",ui.pkg)
     ui.shell("pm","clear",ui.pkg)
     ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-    ui.shell("am","start","-W","-n",ui.activity,"--ez","export_lab","true")
+    ui.shell("input","keyevent","82")
+    def start():
+        result = ui.shell("am","start","-W","-n",ui.activity,"--ez",extra,"true")
+        with (ui.out/(prefix+"-launch.txt")).open("a") as log:
+            log.write(result+"\n")
+        assert "Error:" not in result, result
+    start()
     time.sleep(12)
+    deadline = time.monotonic()+120
+    while time.monotonic()<deadline:
+        try:
+            tree = ui.tree(timeout=20)
+        except RuntimeError:
+            continue
+        nodes = list(tree.iter("node"))
+        if all(any(n.get("package")==ui.pkg and ui.matches(n,label) for n in nodes) for label in expected):
+            return
+        # Recover only from a positively identified unrelated launcher ANR.
+        launcher_anr = any(n.get("package")=="android" and n.get("resource-id")=="android:id/alertTitle"
+            and n.get("text") in ("Pixel Launcher isn't responding","Launcher3 isn't responding") for n in nodes)
+        if launcher_anr:
+            for n in nodes:
+                if n.get("package")=="android" and n.get("resource-id")=="android:id/aerr_close":
+                    (ui.out/(prefix+"-launcher-anr.txt")).write_text(ui.ET.tostring(tree,encoding="unicode"))
+                    x1,y1,x2,y2 = map(int,re.findall(r"\d+",n.attrib["bounds"]))
+                    ui.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+                    time.sleep(3)
+                    start()  # preserve the lab extra
+                    break
+            continue
+        # Never dismiss an ANR of the catalog itself.
+        time.sleep(2)
+    raise AssertionError("Lab did not become visible: "+extra)
+
+def capture_export(theme):
+    launch_lab(theme,"export_lab",("Run baseline","Run candidate"))
     results = {}
     for mode in ("baseline","candidate"):
         ui.tap_text("Run "+mode,timeout=90)
@@ -50,20 +98,50 @@ def capture_export(theme):
     assert results["candidate"]["reused"] > 0
     assert results["candidate"]["reused"] <= results["candidate"]["exports"]
 
+def capture_invalidation(theme):
+    launch_lab(theme,"invalidation_lab",("Run baseline","Run candidate"))
+    results={}
+    pattern = re.compile(r"Wash updates: (\d+) \| Optical updates: (\d+) \| Wash native: (\d+) \| Optical native: (\d+)")
+    for mode in ("baseline","candidate"):
+        ui.tap_text("Run "+mode,timeout=60)
+        deadline=time.monotonic()+100
+        while time.monotonic()<deadline:
+            for node in ui.tree().iter("node"):
+                if node.get("package") != ui.pkg:
+                    continue
+                match=pattern.fullmatch(node.get("text",""))
+                if match:
+                    results[mode]=dict(zip(("wash_updates","optical_updates","wash_native","optical_native"),map(int,match.groups())))
+                    break
+            if mode in results:
+                break
+            time.sleep(2)
+        assert mode in results, "No completed invalidation measurement: "+mode
+        ui.capture(theme+"-invalidation-"+mode)
+        (ui.out/(theme+"-invalidation-results.json")).write_text(json.dumps(results,indent=2))
+    baseline,candidate=results["baseline"],results["candidate"]
+    assert baseline["wash_updates"]>0, "Baseline must observe wash-only recomposition"
+    assert candidate["wash_updates"]<baseline["wash_updates"], "No reduction in effect updates"
+    assert candidate["wash_native"]<baseline["wash_native"], "No reduction in native effect creation"
+    assert baseline["optical_updates"]>=4 and candidate["optical_updates"]>=4, "Optical state changes must still be observed"
+
 def capture_theme(theme):
-    ui.shell("am","force-stop",ui.pkg)
-    ui.shell("pm","clear",ui.pkg)
-    ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-    ui.shell("am","start","-W","-n",ui.activity,"--ez","theme_lab","true")
-    time.sleep(12)
-    deadline = time.monotonic()+90
-    while time.monotonic()<deadline:
-        if ui.find_label("Editorial") is not None and ui.find_label("Spatial") is not None:
-            ui.capture(theme+"-theme-foundation")
-            return
-        time.sleep(2)
-    ui.capture(theme+"-theme-foundation-failure")
-    raise AssertionError("Both independent semantic fixtures must be visible")
+    launch_lab(theme,"theme_lab",("Editorial","Spatial"))
+    ui.capture(theme+"-theme-foundation")
+
+def run_labs(capture, name):
+    completed=[]
+    for theme in ("light","dark"):
+        try:
+            capture(theme)
+            completed.append(theme)
+        except Exception:
+            save_diagnostics(theme+"-"+name+"-failure")
+            raise
+        finally:
+            (ui.out/(name+"-capture-status.json")).write_text(json.dumps({
+                "completed_themes":completed,"environment":"Android emulator API 35 / software GPU"
+            },indent=2))
 
 def main():
     ui.out = pathlib.Path(sys.argv[1])
@@ -75,13 +153,14 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--invalidation" in sys.argv:
+        run_labs(capture_invalidation,"invalidation")
+        return
     if "--theme" in sys.argv:
-        for theme in ("light","dark"):
-            capture_theme(theme)
+        run_labs(capture_theme,"theme")
         return
     if "--export" in sys.argv:
-        for theme in ("light","dark"):
-            capture_export(theme)
+        run_labs(capture_export,"export")
         return
     evidence=[]
     for theme in ("light","dark"):

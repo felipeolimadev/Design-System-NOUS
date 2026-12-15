@@ -56,3 +56,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R1.2 / PE-P0.3 — rodada 005
 - .19 validada e publicada. Previews .18 de Foundation e exportação aprovados para verificação funcional; inspeção detectou hierarquia tipográfica incompleta e contraste de barras do sistema. A/B repetido confirma 24→16 registros, zero diferenças RGB na região óptica. Novo A/B .19 em execução (49641598266).
 - .20 candidata: papéis editoriais e resolver explícito, bridge de overlays, testes e ajustes do catálogo. Sem alterar consumidores, IDs, assinatura ou renderização de vidro. Revisar CI, capturar claro/escuro e contrastes antes de ampliar. PE-P0.3 ainda exige isolamento/medição da invalidação de efeitos; R1/R2 seguem em paralelo.
+
+## PE-P0.3 — rodada 006
+- .20 publicada (49641861323/49641861377). Previews 49643536512 em andamento. A/B .19 falhou antes da medição (49641598266); corrigir harness antes de repetir, não atribuir causa sem log.
+- Preparado Effect invalidation lab e testes do harness; somente catálogo e ferramentas, sem novo Maven e sem alterar consumidores. Próxima rodada: conferir CI do catálogo, executar invalidation_review=true, revisar redução e equivalência óptica, verificar nova captura .20 e repetir A/B .19 com diagnósticos. Se falhar, corrigir antes de ampliar; R1/R2 em paralelo conforme evidência.

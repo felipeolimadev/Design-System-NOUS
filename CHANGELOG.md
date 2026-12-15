@@ -98,3 +98,5 @@
 - [nous-perf-engineering-004] [main] **Correções:** Cache de programas AGSL passa a identificar nome e fonte exatos, limitar retenção a 16 entradas LRU por thread e evitar compartilhamento de instâncias entre threads pelo cache. Quatro testes de identidade, reuso, expulsão e falha de criação. Versão candidata .19; sem alterar shaders, uniforms ou perfis. CI pendente.
 
 - [nous-foundation-r1-002] [main] **Melhorias:** Adiciona papéis tipográficos editoriais e resolver semântico para textos, integra ao bridge contextual sem substituir APIs .18; refina tipografia dos espécimes e corrige contraste das barras de sistema nos laboratórios. Registra evidência visual .18 e validação .19; .20 candidata com CI pendente.
+
+- [nous-perf-engineering-005] [main] **Melhorias:** Laboratório A/B de invalidação de efeitos com fases de wash e blur, contadores e checks isolados; fortalece diagnóstico e recuperação de ANR externo nas capturas. Sete testes Python aprovados; compilação do catálogo e comparação Android pendentes. Bibliotecas .20 intactas.
