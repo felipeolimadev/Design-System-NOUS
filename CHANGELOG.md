@@ -62,3 +62,5 @@
 - [artefact-optical-review-002] [experiment/artefact-foundation] **Correções:** Integra a opção de revisão óptica ao workflow de validação já registrado no GitHub Actions; mede a aba Controls, com conteúdo rolável.
 
 - [artefact-optical-review-003] [experiment/artefact-foundation] **Correções:** Valida a abertura do catálogo na aba padrão, aguarda conteúdo acessível, dispensa a navegação frágil por Bars e preserva capturas, estado da atividade e logcat em falhas; evita recompilar somente por mudanças no script de revisão.
+
+- [artefact-optical-review-004] [experiment/artefact-foundation] **Correções:** Evita interferência do Pixel Launcher observada no run 49529967074 usando emulador AOSP offline; reconhece e fecha somente o ANR de launcher identificado, preservando evidências e falhas do catálogo.

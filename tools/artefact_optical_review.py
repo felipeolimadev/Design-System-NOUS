@@ -61,7 +61,7 @@ def launch(prefix):
     assert "Error:" not in result, result
     # Controls is the default tab. Avoid switching to a non-scrollable tab or
     # relying on tab text that may be merged by Compose accessibility semantics.
-    deadline = time.monotonic() + 45
+    deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         ui = tree()
         if any(n.get("package")==pkg and any(
@@ -69,6 +69,23 @@ def launch(prefix):
             for text in ("Buttons","Design system","Neutral")
         ) for n in ui.iter("node")):
             return
+        # Confirmed on run 49529967074: unrelated Pixel Launcher ANR covers
+        # the resumed catalog. Never dismiss an ANR belonging to the catalog.
+        launcher_anr = any(
+            n.get("package") == "android" and n.get("resource-id") == "android:id/alertTitle"
+            and n.get("text") in ("Pixel Launcher isn't responding", "Launcher3 isn't responding")
+            for n in ui.iter("node")
+        )
+        if launcher_anr:
+            for n in ui.iter("node"):
+                if n.get("package") == "android" and n.get("resource-id") == "android:id/aerr_close":
+                    (out/(prefix+"-launcher-anr.txt")).write_text(ET.tostring(ui,encoding="unicode"))
+                    x1,y1,x2,y2=map(int,re.findall(r"\d+",n.attrib["bounds"]))
+                    shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+                    time.sleep(3)
+                    shell("am","start","-W","-n",activity)
+                    break
+            continue
         # A first-install Android compatibility or permission dialog can cover
         # the activity. Dismiss only an identified system-owned acknowledgement.
         for n in ui.iter("node"):
@@ -112,7 +129,12 @@ duration_ms: 14000
     return result
 
 assert shell("getprop","ro.kernel.qemu").strip()=="1"
+# Offline catalog: avoid Play services/network initialization during measurement.
+# Both APKs share the same fresh AOSP emulator and display configuration.
+shell("svc","wifi","disable")
+shell("svc","data","disable")
 shell("wm","size","1080x2400"); shell("wm","density","440")
+time.sleep(20)
 results=[]
 for version in ("baseline","candidate"):
     adb("install","-r",str(out/(version+".apk")))
