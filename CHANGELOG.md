@@ -92,3 +92,5 @@
 - [nous-perf-engineering-003] [main] **Desempenho:** Implementa API experimental de reuso de registro óptico dentro da mesma operação draw para exportação simples, fallback por geometria/densidade e contador específico; adiciona Optical export lab e opção de captura A/B. Mantém APIs anteriores e comportamento padrão; versão candidata .17, CI e avaliação A/B pendentes.
 
 - [nous-foundation-r1-001] [main] **Melhorias:** Adiciona configuração semântica opt-in para formas, cores e tipografia de ações, cards e campos, com bridge para aparência contextual legada; demonstra dois escopos no Theme foundation lab e prepara testes/preview. Versão candidata .18; sem migração de consumidores ou alterações ópticas.
+
+- [nous-export-lab-review-001] [main] **Correções:** Registra A/B de exportação .17 (24→16 registros por tema, região de lente idêntica no estado capturado), corrige contraste do fundo do laboratório escuro. Sem mudança da biblioteca ou ganho físico alegado.

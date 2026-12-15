@@ -46,3 +46,5 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 - .17 validada e publicada (49635381318, 49635381368). A/B óptico disparado em 49636880239; resultado pendente no início desta rodada.
 - .18 candidata introduz escopo semântico opt-in de cores de ação/superfície, tipografia de ação/corpo e formas de ação/card/campo. Bridge com API .14 e defaults preservados por fallback. Theme foundation lab e captura dedicada. Ver FOUNDATION.md. R1 em andamento, não é tema completo; isolamento de estado global pendente.
 - Próxima rodada verificar CI e A/B .17, capturar tema .18, avaliar contraste/legibilidade, compatibilidade de defaults e corrigir antes de ampliar cobertura. PE-P0.2/3/4 continuam.
+
+- Review A/B .17 concluído (49636880239): oito reusos e 24→16 capturas por tema, zero diferenças RGB na região do espécime. Corrigido fundo do harness escuro; recaptura pendente. Ver PERFORMANCE-ENGINEERING.md. R1.1 .18 em CI.

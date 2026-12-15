@@ -1,6 +1,7 @@
 package com.nous.catalog
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -51,7 +52,7 @@ internal fun ExportCaptureLab(onExit: () -> Unit) {
         }
     }
     NousTheme {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp),
+        Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Optical export lab", color = clear.ink)
             Text("Same source, same geometry sequence, eight background steps.", color = clear.ink)
