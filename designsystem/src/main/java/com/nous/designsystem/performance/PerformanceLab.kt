@@ -30,7 +30,8 @@ class PerformanceLab(private val activity: Activity) {
     private var listener: Window.OnFrameMetricsAvailableListener? = null
     private var cancellation: CancellationSignal? = null
     private var trace: File? = null
-    private var generation = 0
+    @Volatile private var generation = 0
+    @Volatile private var acceptingFrames = false
     private var startNs = 0L
     private var durationMs = 0L
     private var refreshHz = 60f
@@ -39,7 +40,7 @@ class PerformanceLab(private val activity: Activity) {
     private val lock = Any()
     // Bounded primitive arrays: 30k frames, no row allocation on frame callback.
     private val columns = 8
-    private val frames = LongArray(30_000 * columns)
+    private val frames by lazy { LongArray(30_000 * columns) }
     private var count = 0
     private var dropped = 0L
     private var memory = ArrayList<LongArray>()
@@ -68,9 +69,11 @@ class PerformanceLab(private val activity: Activity) {
         worker = thread
         val handler = Handler(thread.looper)
         recording = true
+        acceptingFrames = true
         GlassDiagnostics.start()
         val callback = Window.OnFrameMetricsAvailableListener { _, metrics, lost ->
             synchronized(lock) {
+                if (!acceptingFrames || generation != session) return@OnFrameMetricsAvailableListener
                 dropped += lost
                 if (count < 30_000) {
                     val i = count++ * columns
@@ -93,6 +96,7 @@ class PerformanceLab(private val activity: Activity) {
                 Debug.getMemoryInfo(sample)
                 val thermal = activity.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: -1
                 synchronized(lock) {
+                    if (!acceptingFrames || generation != session) return
                     memory.add(longArrayOf((SystemClock.elapsedRealtimeNanos()-startNs)/1_000_000,
                         sample.totalPss.toLong(), Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory(),
                         Debug.getRuntimeStat("art.gc.gc-count")?.toLongOrNull() ?: -1,thermal.toLong()))
@@ -121,6 +125,7 @@ class PerformanceLab(private val activity: Activity) {
 
     fun stop() {
         if (!recording) return
+        acceptingFrames = false
         recording = false
         main.removeCallbacks(autoStop)
         durationMs = (SystemClock.elapsedRealtimeNanos()-startNs)/1_000_000
