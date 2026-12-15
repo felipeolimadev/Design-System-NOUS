@@ -12,6 +12,8 @@ on:
       - tools/artefact_optical_review.py
       - tools/test_artefact_optical_review.py
       - tools/catalog_visual_review.py
+      - tools/inspect_jvm_api.py
+      - tools/test_inspect_jvm_api.py
       - .github/workflows/catalog-visual-review.yml
       - .github/workflows/artefact-foundation.yml
       - CHANGELOG.md
@@ -75,6 +77,10 @@ jobs:
           echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
           echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
       - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
+      - name: Compare JVM signatures with .14 baseline (advisory)
+        run: |
+          python3 -m unittest discover -s tools -p test_inspect_jvm_api.py
+          python3 tools/inspect_jvm_api.py designsystem/build/outputs/aar/designsystem-release.aar --baseline docs/baselines/designsystem-artefact.14-jvm.json --output catalog/build/reports/api/jvm-signatures.json --report catalog/build/reports/api/jvm-diff.json
       - name: Prepare single APK
         shell: bash
         run: |
@@ -113,6 +119,7 @@ jobs:
             backdrop/build/outputs/aar/*.aar
             catalog/build/outputs/apk/debug/*.apk
             catalog/build/reports/licenses/
+            catalog/build/reports/api/
 
   compare:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.optical_review

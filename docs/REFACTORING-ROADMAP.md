@@ -25,3 +25,8 @@ R0 captura e revisa catálogo .14. R1 introduz configuração opt-in de papéis 
 - O inventário API-INVENTORY.md é lexical, não dump ABI. Capturas de baseline pendentes no workflow Catalog visual review. Revisar imagens e metadados antes de iniciar mudança visual.
 ## Gates de aceitação
 Defaults legados preservados, temas independentes, acessibilidade (contraste, alvo de toque, fonte ampliada, RTL, teclado/foco, redução de movimento/transparência), ausência de regressão funcional, screenshots claros/escuros reais, API/ABI e versões pareadas. Critérios críticos não compensáveis por média. Físico e aceite de Felipe pendentes nesta janela; evidência JVM/emulador não substitui estes. Releases experimentais claramente rotuladas.
+
+## R0 — rodada 002
+- Extraída a baseline de assinaturas JVM de um AAR real da .14 (116 classes nomeadas visíveis, 1459 membros; ver VALIDATION.md). Comparação de identidade sem diferenças; 5 testes Python aprovados. Ferramenta de comparação e relatório CI preparados. Ainda não é gate ABI completo; Backdrop sem AAR separado no artefato de referência.
+- Captura visual inicial run 49625367041 ainda não concluída no momento da preparação. Não mudar aparência antes de inspecionar as imagens.
+- Próxima ação: verificar run visual e corrigir falha se houver. R1 somente após inspeção ou bloqueio registrado; manter alterações não visuais independentes.

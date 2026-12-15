@@ -82,3 +82,5 @@
 - [nous-consumer-main-contract-001] [main] **Melhorias:** Define o contrato oficial para Hub, Orbit, Lens, Folio e Updates consumirem a main por versões Maven imutáveis, com proveniência verificável, pins manuais e sem builds cruzados automáticos.
 
 - [nous-refactor-r0-001] [main] **Melhorias:** Registra baseline .14, inventário lexical, roadmap e protocolo de refatoração; adiciona workflow manual de captura Android do catálogo assinado por SHA, sem build ou publicação, com evidências claro/escuro. Capturas pendentes de execução. Nenhum código visual, motor ou consumidor alterado.
+
+- [nous-refactor-r0-002] [main] **Melhorias:** Extrai baseline de assinaturas JVM do AAR .14 validado, registra hash e inventário compilado, testa a comparação e prepara relatório informativo de diferenças no CI. Não declara compatibilidade Kotlin/ABI completa nem altera código visual.
