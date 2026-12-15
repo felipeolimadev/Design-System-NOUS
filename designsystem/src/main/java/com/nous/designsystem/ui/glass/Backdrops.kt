@@ -44,6 +44,7 @@ import com.kyant.backdrop.backdrops.emptyBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.backdrops.recordedLayerBackdrop
 import kotlinx.coroutines.launch
 
 /**
@@ -326,7 +327,7 @@ fun GlassStage(
             ) {
                 Box(Modifier.fillMaxSize().layerBackdrop(wall), content = wallpaper)
                 CompositionLocalProvider(LocalBackdrop provides wall) {
-                    Box(Modifier.fillMaxSize().layerBackdrop(screensLayer), content = screens)
+                    Box(Modifier.fillMaxSize().recordedLayerBackdrop(screensLayer), content = screens)
                 }
             }
             Box(

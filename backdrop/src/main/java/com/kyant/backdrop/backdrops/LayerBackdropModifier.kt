@@ -8,6 +8,7 @@ package com.kyant.backdrop.backdrops
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
@@ -17,14 +18,21 @@ import androidx.compose.ui.platform.InspectorInfo
 import com.kyant.backdrop.recordLayer
 
 fun Modifier.layerBackdrop(backdrop: LayerBackdrop): Modifier =
-    this then LayerBackdropElement(backdrop)
+    this then LayerBackdropElement(backdrop, false)
+
+/** Record the default content once and reuse its display list for the visible scene.
+ * Only use for layers that capture their entire visible content without filtering.
+ */
+fun Modifier.recordedLayerBackdrop(backdrop: LayerBackdrop): Modifier =
+    this then LayerBackdropElement(backdrop, true)
 
 private class LayerBackdropElement(
-    val backdrop: LayerBackdrop
+    val backdrop: LayerBackdrop,
+    val renderRecorded: Boolean
 ) : ModifierNodeElement<LayerBackdropNode>() {
 
     override fun create(): LayerBackdropNode {
-        return LayerBackdropNode(backdrop)
+        return LayerBackdropNode(backdrop, renderRecorded)
     }
 
     override fun update(node: LayerBackdropNode) {
@@ -32,35 +40,41 @@ private class LayerBackdropElement(
             node.backdrop.layerCoordinates = null
             node.backdrop = backdrop
         }
+        node.renderRecorded = renderRecorded
         node.invalidateDraw()
     }
 
     override fun InspectorInfo.inspectableProperties() {
         name = "layerBackdrop"
         properties["backdrop"] = backdrop
+        properties["renderRecorded"] = renderRecorded
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is LayerBackdropElement) return false
 
-        if (backdrop != other.backdrop) return false
+        if (backdrop != other.backdrop || renderRecorded != other.renderRecorded) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        return backdrop.hashCode()
+        return 31 * backdrop.hashCode() + renderRecorded.hashCode()
     }
 }
 
 private class LayerBackdropNode(
-    var backdrop: LayerBackdrop
+    var backdrop: LayerBackdrop,
+    var renderRecorded: Boolean
 ) : DrawModifierNode, GlobalPositionAwareModifierNode, Modifier.Node() {
 
     override fun ContentDrawScope.draw() {
-        drawContent()
+        // Preserve the original separate display/capture path for filtered backdrops.
+        // The stage's full-screen content uses the identical recording for both purposes.
+        if (!renderRecorded) drawContent()
         recordLayer(backdrop.graphicsLayer) { backdrop.onDraw(this@draw) }
+        if (renderRecorded) drawLayer(backdrop.graphicsLayer)
     }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
