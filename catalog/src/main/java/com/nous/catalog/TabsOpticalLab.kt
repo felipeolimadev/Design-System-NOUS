@@ -29,6 +29,8 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
     var run by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("Not measured") }
+    var breakdown by remember { mutableStateOf("") }
+    var area by remember { mutableStateOf("") }
     val source = rememberLayerBackdrop()
     val tabs = remember { listOf(
         GlassTab("Read", accent = Color(0xFF647EAA)),
@@ -49,6 +51,8 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
             }
             delay(900)
             val stats = GlassDiagnostics.stop()
+            breakdown = "Primary: ${stats["PrimarySourceDraw"]} | Tonal: ${stats["SecondarySourceDraw"]} | Capsule: ${stats["SelectionSourceDraw"]} | Opaque: ${stats["StaticSecondaryDraw"]}"
+            area = "Pixels: ${stats["BackdropCapturePixels"]} | Record ns: ${stats["BackdropRecordCpuNs"]}"
             result = "Mode: ${if (candidate) "candidate" else "baseline"} | Captures: ${stats["BackdropCapture"]} | Native: ${stats["NativeEffectCreate"]} | Source: ${stats["StageCapture"]}"
         } finally {
             GlassDiagnostics.stop()
@@ -62,10 +66,14 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
             Text("Tabs optical lab", color = clear.ink, style = ClearType.Headline)
             Text("Same fully opaque selection; six animated changes.", color = clear.ink)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = !busy, onClick = { candidate = false; busy = true; result = "Running"; run++ }) { Text("Run baseline") }
-                Button(enabled = !busy, onClick = { candidate = true; busy = true; result = "Running"; run++ }) { Text("Run candidate") }
+                Button(enabled = !busy, onClick = { candidate = false; busy = true; result = "Running"; breakdown = ""; area = ""; run++ }) { Text("Run baseline") }
+                Button(enabled = !busy, onClick = { candidate = true; busy = true; result = "Running"; breakdown = ""; area = ""; run++ }) { Text("Run candidate") }
             }
-            Box(Modifier.fillMaxWidth().height(64.dp)) { Text(result, color = clear.ink, style = ClearType.Label) }
+            Column(Modifier.fillMaxWidth().height(116.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(result, color = clear.ink, style = ClearType.Label)
+                Text(breakdown, color = clear.ink, style = ClearType.Label)
+                Text(area, color = clear.ink, style = ClearType.Label)
+            }
             Box(Modifier.fillMaxWidth().height(300.dp)) {
                 Canvas(Modifier.matchParentSize().layerBackdrop(source)) {
                     drawRect(Color(0xFF193E5B))

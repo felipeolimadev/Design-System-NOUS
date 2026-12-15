@@ -118,3 +118,5 @@
 - [nous-perf-engineering-013] [main] **Correções:** Impede duplicação de onGone no fechamento de morph líquido e retangular, com quatro testes de ciclo de vida e laboratório de portal real. Registra evidência dos materiais semânticos e publicação .27. Versão pareada .28 candidata; CI e revisão Android pendentes.
 
 - [nous-catalog-review-002] [main] **Correções:** Corrige import do laboratório Morph e interpretação dos nós virtuais de acessibilidade das abas; adiciona quatro testes do verificador, valida seleção após toque e salva contadores antes do gate. Bibliotecas .28 permanecem imutáveis; novo APK e reviews pendentes.
+
+- [nous-perf-engineering-014] [main] **Melhorias:** Instrumenta as fontes ópticas das camadas do GlassTabs e a decoração tonal opaca, adiciona teste de contagem e repete benchmark contrabalançado com área e duração de registro. Documenta reprovação do A/B .27 e preserva opt-in. Versão pareada .29 candidata, CI pendente.

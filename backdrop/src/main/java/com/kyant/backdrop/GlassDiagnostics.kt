@@ -22,6 +22,7 @@ object GlassDiagnostics {
         NativeEffectCreate, NativeEffectCreateCpuNs, EffectLayerAssignment, EffectLayerAssignmentCpuNs,
         EffectUniformBatch, EffectUniformCpuNs, ExportBackdropReuse,
         ScaledBackdropCapture, ScaledBackdropLogicalPixels,
+        PrimarySourceDraw, SecondarySourceDraw, SelectionSourceDraw, StaticSecondaryDraw,
     }
     private val counters = AtomicLongArray(Event.entries.size)
     @Volatile private var enabled = false
@@ -31,6 +32,23 @@ object GlassDiagnostics {
         enabled = false
         return Event.entries.associate { it.name to counters.get(it.ordinal) }
     }
+    /**
+     * Opt-in diagnostic labels for composite controls, not effect quality or
+     * actual GPU passes. Call inside the source recording callback (once per
+     * invocation); StaticSecondary is native decoration, not optical capture.
+     */
+    enum class SourceRole { Primary, Secondary, Selection, StaticSecondary }
+
+    fun recordSourceDraw(role: SourceRole) {
+        if (!enabled) return
+        count(when (role) {
+            SourceRole.Primary -> Event.PrimarySourceDraw
+            SourceRole.Secondary -> Event.SecondarySourceDraw
+            SourceRole.Selection -> Event.SelectionSourceDraw
+            SourceRole.StaticSecondary -> Event.StaticSecondaryDraw
+        })
+    }
+
     internal fun count(event: Event) { if (enabled) counters.incrementAndGet(event.ordinal) }
     // No clock read, allocation or atomic update while the recorder is inactive.
     internal fun beginTiming(): Long = if (enabled) System.nanoTime() else 0L

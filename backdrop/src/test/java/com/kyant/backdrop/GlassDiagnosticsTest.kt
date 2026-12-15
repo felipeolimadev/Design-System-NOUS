@@ -42,4 +42,22 @@ class GlassDiagnosticsTest {
         }
         assertEquals(0L, GlassDiagnostics.stop().getValue("NativeEffectCreate"))
     }
+
+    @Test fun compositeSourceRolesAreSeparateAndOptIn() {
+        GlassDiagnostics.stop()
+        GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Primary)
+        GlassDiagnostics.start()
+        repeat(3) { GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Primary) }
+        GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Secondary)
+        repeat(2) { GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Selection) }
+        GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.StaticSecondary)
+        val report = GlassDiagnostics.stop()
+        assertEquals(3L, report.getValue("PrimarySourceDraw"))
+        assertEquals(1L, report.getValue("SecondarySourceDraw"))
+        assertEquals(2L, report.getValue("SelectionSourceDraw"))
+        assertEquals(1L, report.getValue("StaticSecondaryDraw"))
+        assertEquals(0L, report.getValue("BackdropCapture"))
+        GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Secondary)
+        assertEquals(1L, GlassDiagnostics.stop().getValue("SecondarySourceDraw"))
+    }
 }

@@ -69,6 +69,7 @@ import com.nous.designsystem.ui.theme.clear
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.GlassDiagnostics
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.drawOpaqueSurface
 import com.kyant.backdrop.effects.blur
@@ -238,6 +239,10 @@ fun GlassTabs(
                         scaleX = s
                         scaleY = s
                     },
+                    onDrawBackdrop = { drawSource ->
+                        GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Primary)
+                        drawSource()
+                    },
                     onDrawSurface = {
                         drawRect(container.glassTint(GlassSettings.style))
                         drawRect(dim)
@@ -258,6 +263,7 @@ fun GlassTabs(
                 base = selectedSurface,
                 highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
                 decoration = {
+                    GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.StaticSecondary)
                     drawRect(accent.copy(alpha = selectedTintAlpha ?: if (c.dark) 0.10f else 0.24f))
                 },
             )
@@ -274,6 +280,10 @@ fun GlassTabs(
                     lens(24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionHeight, 24f.dp.toPx() * maxOf(p, selectedRestingLens) * style.refractionAmount)
                 },
                 highlight = { glassHighlight(GlassSettings.style.copy(highlight = drag.pressProgress * GlassSettings.style.highlight)) },
+                onDrawBackdrop = { drawSource ->
+                    GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Secondary)
+                    drawSource()
+                },
                 onDrawSurface = {
                     drawRect(selectedSurface)
                     drawRect(accent.copy(alpha = selectedTintAlpha ?: if (c.dark) 0.10f else 0.24f))
@@ -321,6 +331,10 @@ fun GlassTabs(
                         val v = drag.velocity / 10f
                         scaleX /= 1f - (v * 0.75f).fastCoerceIn(-0.2f, 0.2f)
                         scaleY *= 1f - (v * 0.25f).fastCoerceIn(-0.2f, 0.2f)
+                    },
+                    onDrawBackdrop = { drawSource ->
+                        GlassDiagnostics.recordSourceDraw(GlassDiagnostics.SourceRole.Selection)
+                        drawSource()
                     },
                     // the pill under it is already solid: only the lens's own glint while it is held
                     onDrawSurface = { drawRect(Color.White.copy(alpha = 0.04f * drag.pressProgress)) },

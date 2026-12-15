@@ -40,3 +40,5 @@
 - .27 CI/Maven 49667371876/49667371579 aprovados. Material review 49666987815 aprovado, ver contadores em PERFORMANCE-ENGINEERING.md. Tabs review 49668750210 pendente. .28 morph_review=true testa Back, ação única e solicitação de interrupção com exatamente um callback de conclusão por portal; quatro testes de gate preparados. Não substitui validação de animação física.
 
 - .28 Maven 49669112169 aprovado; catálogo 49669112256 falhou por import ausente, corrigido sem republicar módulos. Tabs 49668750210 falhou no verificador, não demonstrou defeito do componente: árvore XML tem ação/seleção no pai focável de mesmo bounds. Novo gate valida alvos e seleção após tap, quatro testes Python adicionais.
+
+- Catálogo .28 aprovado 49670989409. Morph review 49672263254 disparado. Tabs .27 49671005062: semântica e tap aprovados no claro, ROI RGB idêntica, gate de performance falhou (67→109 capturas, 153→59 criações). .29 atribui invocações de fonte por camada, acrescenta teste e coleta contrabalançada B/C/C/B em ambos os temas antes de avaliar gate; não reclassifica reprovação como sucesso.

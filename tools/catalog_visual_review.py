@@ -236,39 +236,52 @@ def verify_tab_semantics(tree, selected):
 
 def capture_tabs(theme):
     launch_lab(theme,"tabs_lab",("Run baseline","Run candidate"))
-    results={}
+    results={"runs":[]}
     pattern=re.compile(r"Mode: (baseline|candidate) \| Captures: (\d+) \| Native: (\d+) \| Source: (\d+)")
-    for mode in ("baseline","candidate"):
+    roles=re.compile(r"Primary: (\d+) \| Tonal: (\d+) \| Capsule: (\d+) \| Opaque: (\d+)")
+    area=re.compile(r"Pixels: (\d+) \| Record ns: (\d+)")
+    # Two counterbalanced pairs per theme, same sequence and warmup.
+    for index,mode in enumerate(("baseline","candidate","candidate","baseline"),1):
         ui.tap_text("Run "+mode,timeout=60)
         deadline=time.monotonic()+110
+        current=None
         while time.monotonic()<deadline:
-            for node in ui.tree().iter("node"):
-                if node.get("package")!=ui.pkg:
-                    continue
-                match=pattern.fullmatch(node.get("text",""))
-                if match and match.group(1)==mode:
-                    results[mode]=dict(zip(("captures","native_effects","source_captures"),map(int,match.groups()[1:])))
-                    break
-            if mode in results:
+            nodes=[n.get("text","") for n in ui.tree().iter("node") if n.get("package")==ui.pkg]
+            summary=next((m for text in nodes if (m:=pattern.fullmatch(text)) and m.group(1)==mode),None)
+            breakdown=next((m for text in nodes if (m:=roles.fullmatch(text))),None)
+            bounds=next((m for text in nodes if (m:=area.fullmatch(text))),None)
+            if summary and breakdown and bounds:
+                current=dict(zip(("captures","native_effects","source_captures"),map(int,summary.groups()[1:])))
+                current.update(zip(("primary","tonal","capsule","opaque"),map(int,breakdown.groups())))
+                current.update(zip(("pixels","record_ns"),map(int,bounds.groups())))
+                current.update(mode=mode, order=index)
                 break
             time.sleep(2)
-        assert mode in results, "No completed tabs measurement: "+mode
-        prefix=theme+"-tabs-"+mode
-        ui.capture(prefix)
-        tree=ui.ET.parse(ui.out/(prefix+".txt"))
+        assert current is not None, "No completed tab measurement: "+mode
+        results["runs"].append(current)
         (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
-        verify_tab_semantics(tree, "Read")
-        # Exercise real taps independently of the timed programmatic sequence.
+        prefix=theme+"-tabs-"+str(index)+"-"+mode
+        ui.capture(prefix)
+        verify_tab_semantics(ui.ET.parse(ui.out/(prefix+".txt")), "Read")
+        assert current["source_captures"]>0 and current["primary"]>0 and current["capsule"]>0
+        assert current["captures"]==current["primary"]+current["tonal"]+current["capsule"], "Optical source attribution incomplete"
+        if mode=="baseline":
+            assert current["tonal"]>0 and current["opaque"]==0, "Original tonal optics not observed"
+        else:
+            assert current["tonal"]==0 and current["opaque"]>0, "Candidate did not skip the secondary optical source"
         ui.tap_text("Notes",timeout=30)
         time.sleep(2)
-        tap_prefix=theme+"-tabs-"+mode+"-tap"
+        tap_prefix=prefix+"-tap"
         ui.capture(tap_prefix)
         verify_tab_semantics(ui.ET.parse(ui.out/(tap_prefix+".txt")), "Notes")
-    baseline,candidate=results["baseline"],results["candidate"]
-    assert baseline["source_captures"]>0 and candidate["source_captures"]>0
-    assert candidate["captures"]>0, "Visible optical path must remain active"
-    assert candidate["captures"]<baseline["captures"], "No reduction in observed captures"
-    assert candidate["native_effects"]<baseline["native_effects"], "No reduction in native effects"
+    totals={mode:{key:sum(run[key] for run in results["runs"] if run["mode"]==mode)
+        for key in ("captures","native_effects","source_captures","primary","tonal","capsule","opaque","pixels","record_ns")}
+        for mode in ("baseline","candidate")}
+    results["totals"]=totals
+    baseline,candidate=totals["baseline"],totals["candidate"]
+    results["performance_passed"]=all(candidate[key]<baseline[key] for key in ("captures","native_effects"))
+    (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
+    return results["performance_passed"]
 
 def capture_morph(theme):
     launch_lab(theme,"morph_lab",("Morph lifecycle lab","Open morph"))
@@ -321,17 +334,21 @@ def capture_theme(theme):
 
 def run_labs(capture, name):
     completed=[]
+    failed_performance=[]
     for theme in ("light","dark"):
         try:
-            capture(theme)
+            if capture(theme) is False:
+                failed_performance.append(theme)
             completed.append(theme)
         except Exception:
             save_diagnostics(theme+"-"+name+"-failure")
             raise
         finally:
             (ui.out/(name+"-capture-status.json")).write_text(json.dumps({
-                "completed_themes":completed,"environment":"Android emulator API 35 / software GPU"
+                "completed_themes":completed,"failed_performance_themes":failed_performance,
+                "environment":"Android emulator API 35 / software GPU"
             },indent=2))
+    assert not failed_performance, "Performance gate failed in: "+", ".join(failed_performance)
 
 def main():
     ui.out = pathlib.Path(sys.argv[1])
