@@ -75,3 +75,5 @@
 - [nous-artefact-credits-001] [experiment/artefact-foundation] **Melhorias:** Catálogo Style → Sobre → Licenças e créditos, inventário de bibliotecas, código reaproveitado, ícones e seis fontes, com licenças integrais offline e atribuições no README.
 
 - [nous-main-artefact-transition-001] [main] **Novidades:** Promove a fundação Artefact à main e arquiva Organic Spatial. Adapta validação, publicação Maven e catálogo assinado, preservando IDs e o canal histórico; Reference provisória documenta a nova fundação. Aprovação física e versão estável pendentes.
+
+- [nous-reference-deploy-transition-002] [main] **Correções:** Separa upload e deploy do índice Reference e restaura a versão de upload comprovada no fluxo anterior após falha de descoberta do artefato no primeiro run.

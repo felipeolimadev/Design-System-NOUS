@@ -13,6 +13,8 @@ on:
       - tools/test_artefact_optical_review.py
       - .github/workflows/artefact-foundation.yml
       - CHANGELOG.md
+      - reference/**
+      - .github/workflows/reference-pages.yml
 concurrency:
   group: nous-catalog-${{ github.ref }}
   cancel-in-progress: false
