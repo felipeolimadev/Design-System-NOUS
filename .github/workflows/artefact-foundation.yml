@@ -38,6 +38,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/experiment/artefact-foundation' }}
+      - name: Check offline credits and record resolved runtime graph
+        run: |
+          python3 tools/verify_credits.py designsystem/src/main/assets/nous_credits
+          mkdir -p catalog/build/reports/licenses
+          bash ./gradlew --no-configuration-cache --console=plain :catalog:dependencies --configuration debugRuntimeClasspath > catalog/build/reports/licenses/debugRuntimeClasspath.txt
       - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
@@ -46,6 +51,7 @@ jobs:
             designsystem/build/outputs/aar/*.aar
             backdrop/build/outputs/aar/*.aar
             catalog/build/outputs/apk/debug/*.apk
+            catalog/build/reports/licenses/
 
   compare:
     if: github.ref == 'refs/heads/experiment/artefact-foundation' && github.event_name == 'workflow_dispatch' && inputs.optical_review

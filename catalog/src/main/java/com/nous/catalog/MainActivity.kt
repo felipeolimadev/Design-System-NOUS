@@ -39,6 +39,7 @@ private fun Catalog() {
     var selected by remember { mutableIntStateOf(0) }
     var page by remember { mutableIntStateOf(0) }
     var sheet by remember { mutableStateOf(false) }
+    var showCredits by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf(false) }
     var toast by remember { mutableStateOf<String?>(null) }
     var text by remember { mutableStateOf("") }
@@ -133,8 +134,13 @@ private fun Catalog() {
                                 ToggleRow(LucideIcons.Check, Candy.Mint, "Reduce transparency", "Opaque controls", GlassSettings.reduceTransparency) { GlassSettings.updateReduceTransparency(context, it) }
                                 SettingRow(LucideIcons.FolderOpen, Candy.Grape, "Settings row", { sheet = true }, chevron = true)
                             }
+                            SettingsSection("Sobre")
+                            SettingsPanel {
+                                SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)
+                            }
                         }
                     }
+                    if (showCredits) CatalogCreditsSheet { showCredits = false }
                     if (sheet) GlassSheet(onDismiss = { sheet = false }, title = "Sheet") { GlassRow("Sheet action", { sheet = false }, icon = LucideIcons.Check) }
                     if (dialog) GlassDialog(onDismiss = { dialog = false }, title = "Glass dialog", confirm = "Done", onConfirm = { dialog = false })
                     menu?.let { GlassMenu(it, { menu = null }, listOf(GlassMenuItem("Open") { sheet = true }, GlassMenuItem("Close", destructive = true) { menu = null })) }

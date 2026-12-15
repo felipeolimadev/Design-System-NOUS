@@ -72,3 +72,4 @@
 - [artefact-performance-lab-package-001] [experiment/artefact-foundation] **Novidades:** Prepara pacote experimental imutável .11 com Performance Lab e opções ópticas desativadas por padrão; gravação limitada a 60 segundos e exportação manual.
 
 - [artefact-performance-lab-schema2] [experiment/artefact-foundation] **Correções:** Registra identidade VSync dos frames e callbacks brutos, deduplica por identidade e separa prazos contraditórios; acrescenta fases de CPU e testes da sumarização. Pacote experimental .12.
+- [nous-artefact-credits-001] [experiment/artefact-foundation] **Melhorias:** Catálogo Style → Sobre → Licenças e créditos, inventário de bibliotecas, código reaproveitado, ícones e seis fontes, com licenças integrais offline e atribuições no README.
