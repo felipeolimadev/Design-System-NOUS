@@ -99,3 +99,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.4/P1.5 — rodada 016
 - .28 catálogo corrigido e aprovado (49670989409); morph_review 49672263254 disparado. Tabs .27 repetição 49671005062: semântica e ROI estática aprovadas no claro, criações 153→59 mas capturas 67→109, gate reprovado; escuro não avaliado.
 - .29 candidata instrumenta fonte de cada camada de GlassTabs e repete A/B contrabalançado nos dois temas; mantém gate de redução, não modifica defaults. Ver PERFORMANCE-ENGINEERING.md. Próxima rodada: revisar CI/morph, executar tabs_review com .29; se regressão persistir, isolar custo e quantidade de frames e corrigir antes de promover. P1.2 e validação física pendentes.
+
+## PE-P1.4/P1.5 — rodada 017
+- .29 publicada; A/B por camada 49673967230 em execução. Morph .28 49672263254 bloqueado pelo ANR externo confirmado; correção do harness para janela visível sem campo de foco, sem alterar módulos. Repetir review e avaliar; P1.2/validação física continuam pendentes.

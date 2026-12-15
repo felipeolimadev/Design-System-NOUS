@@ -42,3 +42,5 @@
 - .28 Maven 49669112169 aprovado; catálogo 49669112256 falhou por import ausente, corrigido sem republicar módulos. Tabs 49668750210 falhou no verificador, não demonstrou defeito do componente: árvore XML tem ação/seleção no pai focável de mesmo bounds. Novo gate valida alvos e seleção após tap, quatro testes Python adicionais.
 
 - Catálogo .28 aprovado 49670989409. Morph review 49672263254 disparado. Tabs .27 49671005062: semântica e tap aprovados no claro, ROI RGB idêntica, gate de performance falhou (67→109 capturas, 153→59 criações). .29 atribui invocações de fonte por camada, acrescenta teste e coleta contrabalançada B/C/C/B em ambos os temas antes de avaliar gate; não reclassifica reprovação como sucesso.
+
+- .29 CI/Maven 49672748977/49672749085 aprovados. Morph .28 49672263254 bloqueado por Quickstep visível, sem mCurrentFocus no dump; recuperação reforçada e teste adicional. A/B por camada 49673967230 pendente.

@@ -29,6 +29,27 @@ def save_diagnostics(prefix):
         except Exception as exc:
             print("Diagnostic", suffix, "failed:", exc, flush=True)
 
+def confirmed_launcher_anr(window_dump):
+    """Accept only allowlisted launcher ANR, never a catalog/app ANR.
+    Some Android dumps omit mCurrentFocus. In that case require exactly one
+    visible, unobscured Android-owned ANR window with a drawn surface.
+    """
+    allowed={"com.android.launcher3","com.google.android.apps.nexuslauncher"}
+    focus=re.findall(r"mCurrentFocus=.*Application Not Responding: ([a-zA-Z0-9_.]+)(?:[ }]|$)",window_dump)
+    if focus:
+        return len(focus)==1 and focus[0] in allowed
+    windows=re.split(r"(?m)^  Window #\d+ Window\{",window_dump)[1:]
+    anrs=[w for w in windows if "Application Not Responding:" in w.splitlines()[0]]
+    if len(anrs)!=1:
+        return False
+    block=anrs[0]
+    match=re.search(r"Application Not Responding: ([a-zA-Z0-9_.]+)\}:",block.splitlines()[0])
+    return bool(match and match.group(1) in allowed
+        and re.search(r"mOwnerUid=1000\b.*\bpackage=android\b",block)
+        and "mObscured=false" in block and "mHasSurface=true" in block
+        and "Surface: shown=true" in block and "isOnScreen=true" in block
+        and "isVisible=true" in block)
+
 def launch_lab(theme, extra, expected):
     prefix = theme+"-"+extra
     ui.shell("am","force-stop",ui.pkg)
@@ -56,12 +77,13 @@ def launch_lab(theme, extra, expected):
             and n.get("text") in ("Pixel Launcher isn't responding","Launcher3 isn't responding","Quickstep isn't responding") for n in nodes)
         if launcher_anr:
             focus = ui.shell("dumpsys","window","windows")
-            if not re.search(r"mCurrentFocus=.*Application Not Responding: com\.android\.launcher3(?:[ }]|$)",focus) and not re.search(r"mCurrentFocus=.*Application Not Responding: com\.google\.android\.apps\.nexuslauncher(?:[ }]|$)",focus):
+            if not confirmed_launcher_anr(focus):
                 time.sleep(2)
                 continue
             for n in nodes:
                 if n.get("package")=="android" and n.get("resource-id")=="android:id/aerr_close":
-                    (ui.out/(prefix+"-launcher-anr.txt")).write_text(ui.ET.tostring(tree,encoding="unicode"))
+                    with (ui.out/(prefix+"-launcher-anr.txt")).open("a") as log:
+                        log.write(ui.ET.tostring(tree,encoding="unicode")+"\n"+focus+"\n")
                     x1,y1,x2,y2 = map(int,re.findall(r"\d+",n.attrib["bounds"]))
                     ui.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
                     time.sleep(3)

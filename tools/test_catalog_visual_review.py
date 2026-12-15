@@ -15,6 +15,21 @@ class LabLaunchTest(unittest.TestCase):
             self.assertEqual(len(starts),2)
             self.assertTrue(all(c[-3:]==("--ez","export_lab","true") for c in starts))
 
+    def test_launcher_anr_window_without_focus(self):
+        dump = """  Window #5 Window{abc u0 Application Not Responding: com.android.launcher3}:
+    mOwnerUid=1000 showForAllUsers=true package=android appop=SYSTEM_ALERT_WINDOW
+    mViewVisibility=0x0 mHaveFrame=true mObscured=false
+    mHasSurface=true isReadyForDisplay()=true
+      Surface: shown=true
+    isOnScreen=true
+    isVisible=true
+"""
+        self.assertTrue(lab.confirmed_launcher_anr(dump))
+        self.assertFalse(lab.confirmed_launcher_anr(dump.replace("com.android.launcher3",lab.ui.pkg)))
+        self.assertFalse(lab.confirmed_launcher_anr(dump.replace("isVisible=true","isVisible=false")))
+        self.assertFalse(lab.confirmed_launcher_anr(dump.replace("mObscured=false","mObscured=true")))
+        self.assertFalse(lab.confirmed_launcher_anr(dump+dump.replace("#5","#6").replace("com.android.launcher3",lab.ui.pkg)))
+
     def test_diagnostics_continue_after_capture_failure(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(lab.ui,"out",pathlib.Path(tmp)), patch.object(lab.ui,"capture",side_effect=RuntimeError("no tree")), patch.object(lab.ui,"adb",return_value="logs"), patch.object(lab.ui,"shell",return_value="state"):
             lab.save_diagnostics("failure")
