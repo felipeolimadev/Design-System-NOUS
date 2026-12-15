@@ -64,3 +64,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P0.3 / P0.4 — rodada 007
 - Catálogo de invalidação compilado/publicado (49643984933), A/B 49645886206 disparado. Repetição .19 falhou com ANR Quickstep confirmado por hierarquia e dumpsys; recuperação corrigida com confirmação de pacote. Foundation .20 preview aprovado para estado estático (49643536512), sem aprovação artística completa.
 - .21 candidata acrescenta host experimental de deadline real e política online com cinco testes, sem mudar comportamento padrão. Próxima rodada: conferir CI, A/B invalidação, repetir exportação .19 com harness atualizado, instrumentar transições/telemetria por gargalo e validar host em fixture. Físico indisponível; não ativar automaticamente.
+
+## PE-P0.3 / P0.4 — rodada 008
+- .21 publicada; A/B invalidação e exportação .19 aprovados (49645886206/49646238742). ROI de invalidação idêntica, 24→0 criações nativas por mudança de wash com alterações de blur preservadas. Evidência restrita; flags permanecem desligadas por padrão.
+- .22 candidata acrescenta relatório de fases offline e observação de níveis de qualidade, fixture com scroll/Window real e captura por perfil, sem alterar políticas existentes. Próxima rodada: revisar CI, executar deadline_review=true, avaliar capturas e medir resolução óptica/thermal em fatias independentes. Sem alterações em consumidores.

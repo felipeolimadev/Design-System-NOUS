@@ -27,6 +27,11 @@ on:
         required: false
         default: false
         type: boolean
+      deadline_review:
+        description: Capture real quality profiles and observed adaptive transitions
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -68,7 +73,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 tools/catalog_visual_review.py review ${{ inputs.export_review && '--export' || '' }} ${{ inputs.theme_review && '--theme' || '' }} ${{ inputs.invalidation_review && '--invalidation' || '' }}
+          script: python3 tools/catalog_visual_review.py review ${{ inputs.export_review && '--export' || '' }} ${{ inputs.theme_review && '--theme' || '' }} ${{ inputs.invalidation_review && '--invalidation' || '' }} ${{ inputs.deadline_review && '--deadline' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

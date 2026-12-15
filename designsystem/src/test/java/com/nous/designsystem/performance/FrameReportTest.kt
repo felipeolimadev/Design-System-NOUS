@@ -48,4 +48,39 @@ class FrameReportTest {
         assertNull(result.p50Ms)
         assertEquals(0, result.deadlineEligible)
     }
+
+    @Test fun phaseReportDeduplicatesAndExcludesUnknownOrConflictingSamples() {
+        val a = row(1, 20_000_000, 16_000_000).apply { this[5] = 18_000_000 }
+        val b = row(2, 12_000_000, 16_000_000).apply { this[5] = -1 }
+        val c = row(3, 20_000_000, 16_000_000).apply { this[5] = 4_000_000 }
+        val conflicting = c.copyOf().apply { this[5] = 5_000_000 }
+        val first = row(4, 30_000_000, 16_000_000).apply { this[7] = 1; this[5] = 20_000_000 }
+        val result = FrameReport.analyzePhases(a + a + b + c + conflicting + first)
+        val gpu = result.phases.getValue("gpu")
+        assertEquals(2, result.validFrames)
+        assertEquals(1, result.missedDeadlineFrames)
+        assertEquals(1, gpu.samples)
+        assertEquals(18.0, gpu.p99Ms!!, .001)
+        assertEquals(1, gpu.lateFramesWithPhase)
+        assertEquals(1, gpu.lateFramesPhaseAtOrAboveDeadline)
+    }
+
+    @Test fun deadlineConflictRetainsPhaseDistributionButNotLateEvidence() {
+        val a = row(1, 20_000_000, 16_000_000).apply { this[5] = 18_000_000 }
+        val b = a.copyOf().apply { this[6] = 40_000_000 }
+        val result = FrameReport.analyzePhases(a + b)
+        assertEquals(1, result.phases.getValue("gpu").samples)
+        assertEquals(0, result.missedDeadlineFrames)
+        assertEquals(0, result.phases.getValue("gpu").lateFramesWithPhase)
+    }
+
+    @Test fun unavailablePhaseHasNullPercentiles() {
+        val result = FrameReport.analyzePhases(row(1, 20_000_000, 16_000_000).apply { this[5] = -1 })
+        val gpu = result.phases.getValue("gpu")
+        assertEquals(0, gpu.samples)
+        assertNull(gpu.p50Ms)
+        assertNull(gpu.p99Ms)
+        assertEquals(0, gpu.lateFramesWithPhase)
+        assertEquals(1, result.missedDeadlineFrames)
+    }
 }

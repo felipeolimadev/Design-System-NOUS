@@ -26,7 +26,9 @@ internal object FrameReport {
     private data class Key(val id: Long, val intended: Long, val actual: Long)
     private data class Group(val row: LongArray, var conflicting: Boolean = false, var deadlineConflict: Boolean = false)
 
-    fun analyze(raw: LongArray): Result {
+    private data class CanonicalGroups(val groups: List<Group>, val duplicates: Int, val conflicts: Int, val missingIdentity: Int)
+
+    private fun canonicalize(raw: LongArray): CanonicalGroups {
         require(raw.size % COLUMNS == 0)
         val groups = LinkedHashMap<Key, Group>()
         val unkeyed = ArrayList<Group>()
@@ -61,7 +63,12 @@ internal object FrameReport {
                 }
             }
         }
-        val all = (groups.values + unkeyed).sortedBy { it.row[0] }
+        return CanonicalGroups((groups.values + unkeyed).sortedBy { it.row[0] }, duplicates, conflicts, unkeyed.size)
+    }
+
+    fun analyze(raw: LongArray): Result {
+        val grouped = canonicalize(raw)
+        val all = grouped.groups
         val valid = all.filter { !it.conflicting && it.row[1] >= 0 && it.row[7] == 0L }
         val eligible = valid.filter { !it.deadlineConflict && it.row[6] > 0 }
         val times = valid.map { it.row[1] }.sorted()
@@ -70,9 +77,9 @@ internal object FrameReport {
             else values[(kotlin.math.ceil(values.size * p).toInt() - 1).coerceAtLeast(0)] / 1e6
         return Result(
             canonical = all.map { it.row },
-            duplicates = duplicates,
-            conflicts = conflicts,
-            missingIdentity = unkeyed.size,
+            duplicates = grouped.duplicates,
+            conflicts = grouped.conflicts,
+            missingIdentity = grouped.missingIdentity,
             deadlineConflicts = all.count { it.deadlineConflict },
             deadlineEligible = eligible.size,
             missedDeadlines = eligible.count { it.row[1] >= it.row[6] },
@@ -81,4 +88,53 @@ internal object FrameReport {
             gpuP50Ms = percentile(gpuTimes, .5),
         )
     }
+
+    /**
+     * Separate phase distributions and deadline signals, never a reconstruction
+     * of the critical path. HWUI stages can overlap; they must not be summed.
+     * A phase duration at/above deadline is evidence of budget pressure,
+     * not proof that a thread is the bottleneck.
+     */
+    internal fun analyzePhases(raw: LongArray): PhaseReport {
+        val valid = canonicalize(raw).groups.filter {
+            !it.conflicting && it.row[1] >= 0 && it.row[7] == 0L
+        }
+        val phases = linkedMapOf(
+            "total" to 1, "layout_measure" to 2, "draw" to 3,
+            "sync" to 4, "gpu" to 5, "unknown_delay" to 11,
+            "input" to 12, "animation" to 13, "command_issue" to 14, "swap_buffers" to 15,
+        )
+        val late = valid.filter { !it.deadlineConflict && it.row[6] > 0 && it.row[1] >= it.row[6] }
+        return PhaseReport(
+            validFrames = valid.size,
+            missedDeadlineFrames = late.size,
+            phases = phases.mapValues { (_, column) ->
+                val values = valid.map { it.row[column] }.filter { it >= 0 }.sorted()
+                fun percentile(p: Double): Double? = values.takeIf { it.isNotEmpty() }?.let {
+                    it[(kotlin.math.ceil(it.size * p).toInt() - 1).coerceAtLeast(0)] / 1e6
+                }
+                val measurableLate = late.filter { it.row[column] >= 0 }
+                PhaseDistribution(
+                    samples = values.size,
+                    p50Ms = percentile(.5), p90Ms = percentile(.9),
+                    p95Ms = percentile(.95), p99Ms = percentile(.99),
+                    lateFramesWithPhase = measurableLate.size,
+                    lateFramesPhaseAtOrAboveDeadline = measurableLate.count { it.row[column] >= it.row[6] },
+                )
+            },
+        )
+    }
+
+    internal data class PhaseReport(
+        val validFrames: Int,
+        val missedDeadlineFrames: Int,
+        val phases: Map<String, PhaseDistribution>,
+    )
+
+    internal data class PhaseDistribution(
+        val samples: Int,
+        val p50Ms: Double?, val p90Ms: Double?, val p95Ms: Double?, val p99Ms: Double?,
+        val lateFramesWithPhase: Int,
+        val lateFramesPhaseAtOrAboveDeadline: Int,
+    )
 }

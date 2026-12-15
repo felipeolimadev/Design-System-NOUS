@@ -33,16 +33,18 @@ class MainActivity : ComponentActivity() {
             var exportLab by remember { mutableStateOf(intent.getBooleanExtra("export_lab", false)) }
             var themeLab by remember { mutableStateOf(intent.getBooleanExtra("theme_lab", false)) }
             var invalidationLab by remember { mutableStateOf(intent.getBooleanExtra("invalidation_lab", false)) }
+            var deadlineLab by remember { mutableStateOf(intent.getBooleanExtra("deadline_lab", false)) }
             if (exportLab) ExportCaptureLab { exportLab = false }
             else if (themeLab) ThemeFoundationLab { themeLab = false }
             else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
+            else if (deadlineLab) DeadlineQualityLab { deadlineLab = false }
             else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
-                onInvalidationLab = { invalidationLab = true })
+                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true })
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit) {
+private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -159,6 +161,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                             GlassTextAction("Optical export lab", onExportLab)
                             GlassTextAction("Theme foundation lab", onThemeLab)
                             GlassTextAction("Effect invalidation lab", onInvalidationLab)
+                            GlassTextAction("Deadline quality lab", onDeadlineLab)
                             SettingsSection("Sobre")
                             SettingsPanel {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)

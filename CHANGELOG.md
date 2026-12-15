@@ -102,3 +102,5 @@
 - [nous-perf-engineering-005] [main] **Melhorias:** Laboratório A/B de invalidação de efeitos com fases de wash e blur, contadores e checks isolados; fortalece diagnóstico e recuperação de ANR externo nas capturas. Sete testes Python aprovados; compilação do catálogo e comparação Android pendentes. Bibliotecas .20 intactas.
 
 - [nous-perf-engineering-006] [main] **Melhorias:** Host experimental de pressão óptica por deadline HWUI real, identidade de frame e histerese, sem alterar host nominal existente. Cinco testes preparados; corrige recuperação do ANR Quickstep identificado no emulador. Versão pareada .21 candidata; CI e A/B pendentes.
+
+- [nous-perf-engineering-007] [main] **Melhorias:** Registra A/B de invalidação seletiva e exportação aprovados; acrescenta percentis e sinais de pressão por fase no relatório offline, observação opt-in de qualidade e laboratório de perfis com scroll real. Versão pareada .22 candidata; CI e previews pendentes. Defaults e consumidores preservados.

@@ -179,6 +179,22 @@ class PerformanceLab(private val activity: Activity) {
                 samples.forEach { appendLine(it.joinToString(",")) }
             })
             entry("glass-engine.json", JSONObject(engine).toString(2))
+            val phaseReport = FrameReport.analyzePhases(data)
+            val phaseJson = JSONObject()
+            phaseReport.phases.forEach { (name, phase) ->
+                phaseJson.put(name, JSONObject()
+                    .put("samples", phase.samples)
+                    .put("p50_ms", phase.p50Ms ?: JSONObject.NULL)
+                    .put("p90_ms", phase.p90Ms ?: JSONObject.NULL)
+                    .put("p95_ms", phase.p95Ms ?: JSONObject.NULL)
+                    .put("p99_ms", phase.p99Ms ?: JSONObject.NULL)
+                    .put("late_frames_with_phase", phase.lateFramesWithPhase)
+                    .put("late_frames_phase_at_or_above_deadline", phase.lateFramesPhaseAtOrAboveDeadline))
+            }
+            entry("frame-phases.json", JSONObject()
+                .put("valid_frames", phaseReport.validFrames)
+                .put("missed_deadline_frames", phaseReport.missedDeadlineFrames)
+                .put("phases", phaseJson).toString(2))
             entry("device.json", JSONObject().put("model",Build.MODEL).put("manufacturer",Build.MANUFACTURER)
                 .put("sdk",Build.VERSION.SDK_INT).put("os",Build.VERSION.RELEASE)
                 .put("refresh_hz",refreshHz.toDouble()).put("app_version",activity.packageManager.getPackageInfo(activity.packageName,0).versionName).toString(2))

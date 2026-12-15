@@ -129,6 +129,21 @@ def capture_invalidation(theme):
     assert candidate["wash_native"]<baseline["wash_native"], "No reduction in native effect creation"
     assert baseline["optical_updates"]>=4 and candidate["optical_updates"]>=4, "Optical state changes must still be observed"
 
+def capture_deadline(theme):
+    launch_lab(theme,"deadline_lab",("Deadline quality lab","Level: Full"))
+    ui.capture(theme+"-deadline-quality")
+    ui.tap_text("Performance")
+    assert ui.find_label("Level: Economy") is not None, "Performance must use Economy"
+    ui.capture(theme+"-deadline-performance")
+    ui.tap_text("Adaptive")
+    ui.shell("input","swipe","520","1750","520","750","350")
+    time.sleep(3)
+    ui.capture(theme+"-deadline-adaptive")
+    ui.tap_text("Quality")
+    assert ui.find_label("Level: Full") is not None, "Quality must restore Full"
+    ui.capture(theme+"-deadline-restored")
+    # Adaptive level is intentionally not asserted: it depends on real motion and deadlines.
+
 def capture_theme(theme):
     launch_lab(theme,"theme_lab",("Editorial","Spatial"))
     ui.capture(theme+"-theme-foundation")
@@ -157,6 +172,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--deadline" in sys.argv:
+        run_labs(capture_deadline,"deadline")
+        return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
         return

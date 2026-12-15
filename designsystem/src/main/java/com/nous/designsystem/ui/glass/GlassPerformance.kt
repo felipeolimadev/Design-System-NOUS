@@ -82,6 +82,37 @@ internal class GlassPerformanceState(val profile: GlassPerformanceProfile) {
 
 private val LocalGlassPerformance = staticCompositionLocalOf<GlassPerformanceState?> { null }
 
+/** Observable quality level for diagnostics; not a request to change render policy. */
+enum class GlassQualityLevel { Full, Moving, Economy }
+
+/** Read inside a performance host. Without a host the original full-quality path is used. */
+@Composable
+fun currentGlassQualityLevel(): GlassQualityLevel = when (LocalGlassPerformance.current?.tier) {
+    GlassRenderTier.Moving -> GlassQualityLevel.Moving
+    GlassRenderTier.Economy -> GlassQualityLevel.Economy
+    else -> GlassQualityLevel.Full
+}
+
+/**
+ * Emit the initial level and subsequent observed transitions, outside composition.
+ * Snapshot coalescing may omit intermediate transitions within one snapshot.
+ * No listener or mutable global state is added to hosts without this observer.
+ */
+@Composable
+fun ObserveGlassQuality(onLevel: (GlassQualityLevel) -> Unit) {
+    val state = LocalGlassPerformance.current
+    val latest by rememberUpdatedState(onLevel)
+    LaunchedEffect(state) {
+        snapshotFlow {
+            when (state?.tier) {
+                GlassRenderTier.Moving -> GlassQualityLevel.Moving
+                GlassRenderTier.Economy -> GlassQualityLevel.Economy
+                else -> GlassQualityLevel.Full
+            }
+        }.collect { latest(it) }
+    }
+}
+
 /** Consumers that do not opt in retain the upstream visual behavior. */
 @Composable
 internal fun performanceStyle(base: GlassStyle): GlassStyle =
