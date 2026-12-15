@@ -50,3 +50,5 @@
 - [artefact-foundation-017] [experiment/artefact-foundation] **Design:** Outfit cobre toda a escala Material; FrauncesText e FrauncesDisplay expõem pesos variáveis e tamanhos ópticos para produtos editoriais. Override de fonte institucional opt-in, preservando o padrão dos outros consumidores.
 
 - [artefact-perf-stage-001] [experiment/artefact-foundation] **Desempenho:** Reaproveitamento experimental da gravação da camada principal da cena no desenho visível e backdrop, sem alterar parâmetros ópticos. Validação física e comparação de desempenho pendentes.
+
+- [artefact-perf-invalidation-001] [experiment/artefact-foundation] **Desempenho:** Evita reconstruir efeitos ópticos quando só mudam callbacks de desenho, conserva cache de contorno e remove observação de movimento sem efeito no perfil Qualidade. Validação pendente.

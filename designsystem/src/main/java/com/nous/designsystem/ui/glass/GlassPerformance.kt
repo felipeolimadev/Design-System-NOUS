@@ -90,6 +90,7 @@ internal fun performanceStyle(base: GlassStyle): GlassStyle =
 @Composable
 fun Modifier.glassPerformanceThrottle(): Modifier {
     val state = LocalGlassPerformance.current ?: return this
+    if (state.profile == GlassPerformanceProfile.Quality) return this
     return this.throttleBackdrops { state.throttle }
 }
 
@@ -97,6 +98,7 @@ fun Modifier.glassPerformanceThrottle(): Modifier {
 @Composable
 fun GlassPerformanceMotion(moving: () -> Boolean) {
     val state = LocalGlassPerformance.current ?: return
+    if (state.profile == GlassPerformanceProfile.Quality) return
     val source = remember { Any() }
     val current by rememberUpdatedState(moving)
     LaunchedEffect(state, source) {

@@ -184,8 +184,10 @@ private class DrawBackdropElement(
     }
 
     override fun update(node: DrawBackdropNode) {
-        node.backdrop = backdrop
-        node.shapeProvider = shapeProvider
+        val opticalInputsChanged = node.shapeProvider.shapeBlock != shapeProvider.shapeBlock ||
+            node.effects != effects
+        if (node.backdrop != backdrop) node.replaceBackdrop(backdrop)
+        if (node.shapeProvider.shapeBlock != shapeProvider.shapeBlock) node.shapeProvider = shapeProvider
         node.effects = effects
         node.layerBlock = layerBlock
         if (node.exportedBackdrop != exportedBackdrop) {
@@ -196,7 +198,9 @@ private class DrawBackdropElement(
         node.onDrawBackdrop = onDrawBackdrop
         node.onDrawSurface = onDrawSurface
         node.onDrawFront = onDrawFront
-        node.invalidateDrawCache()
+        // Wash, foreground callbacks and source changes do not alter optical uniforms.
+        // Compose still invalidates drawing/layout as required by the updated element.
+        if (opticalInputsChanged) node.invalidateDrawCache()
     }
 
     override fun InspectorInfo.inspectableProperties() {
@@ -327,7 +331,8 @@ private class DrawBackdropNode(
 
     override fun ContentDrawScope.draw() {
         if (effectScope.update(this)) {
-            updateEffects()
+            // Refresh snapshot subscriptions when density/size/layout changes.
+            observeEffects()
         }
 
         onDrawBehind?.invoke(this)
@@ -352,6 +357,20 @@ private class DrawBackdropNode(
     private var pendingCoordinates: LayoutCoordinates? = null
     private var settleJob: Job? = null
     private var lastPositionKey = UnknownPosition
+
+    fun replaceBackdrop(value: Backdrop) {
+        backdrop = value
+        lastPositionKey = UnknownPosition
+        settleJob?.cancel()
+        settleJob = null
+        pendingCoordinates = null
+        val coordinates = layoutCoordinates
+        if (value.isCoordinatesDependent && coordinates != null && coordinates.isAttached) {
+            layoutCoordinates = coordinates
+        } else {
+            layoutCoordinates = null
+        }
+    }
 
     private fun publishCoordinates(coordinates: LayoutCoordinates) {
         // moved, but not against what it samples (a chip scrolled with its card): the blur it holds
