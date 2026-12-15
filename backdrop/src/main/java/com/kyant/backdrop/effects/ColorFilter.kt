@@ -14,6 +14,7 @@ import android.os.Build
 import androidx.annotation.FloatRange
 import androidx.compose.ui.graphics.asAndroidColorFilter
 import com.kyant.backdrop.BackdropEffectScope
+import com.kyant.backdrop.cachedEffect
 import com.kyant.backdrop.GammaAdjustmentShaderString
 import kotlin.math.pow
 
@@ -54,11 +55,24 @@ fun BackdropEffectScope.colorControls(
         return
     }
 
-    colorFilter(colorControlsColorFilter(brightness, contrast, saturation))
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val input = renderEffect
+    renderEffect = cachedEffect(ColorControlsKey(brightness, contrast, saturation, input)) {
+        val filter = colorControlsColorFilter(brightness, contrast, saturation)
+        if (input != null) RenderEffect.createColorFilterEffect(filter, input)
+        else RenderEffect.createColorFilterEffect(filter)
+    }
 }
 
+private data class ColorControlsKey(val brightness: Float, val contrast: Float, val saturation: Float, val input: RenderEffect?)
+
 fun BackdropEffectScope.vibrancy() {
-    colorFilter(VibrantColorFilter)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val input = renderEffect
+    renderEffect = cachedEffect(ColorControlsKey(0f, 1f, 1.5f, input)) {
+        if (input != null) RenderEffect.createColorFilterEffect(VibrantColorFilter, input)
+        else RenderEffect.createColorFilterEffect(VibrantColorFilter)
+    }
 }
 
 private val VibrantColorFilter = colorControlsColorFilter(saturation = 1.5f)

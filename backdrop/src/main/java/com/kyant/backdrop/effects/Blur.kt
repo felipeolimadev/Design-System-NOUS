@@ -12,6 +12,9 @@ import androidx.annotation.FloatRange
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.toAndroidTileMode
 import com.kyant.backdrop.BackdropEffectScope
+import com.kyant.backdrop.cachedEffect
+
+private data class BlurKey(val radius: Float, val edge: TileMode, val input: RenderEffect?)
 
 fun BackdropEffectScope.blur(
     @FloatRange(from = 0.0) radius: Float,
@@ -27,7 +30,7 @@ fun BackdropEffectScope.blur(
     }
 
     val currentEffect = renderEffect
-    renderEffect =
+    renderEffect = cachedEffect(BlurKey(radius, edgeTreatment, currentEffect)) {
         if (currentEffect != null) {
             RenderEffect.createBlurEffect(
                 radius,
@@ -42,4 +45,5 @@ fun BackdropEffectScope.blur(
                 edgeTreatment.toAndroidTileMode()
             )
         }
+    }
 }

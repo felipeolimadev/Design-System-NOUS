@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceAtMost
 import com.kyant.backdrop.BackdropEffectScope
+import com.kyant.backdrop.cachedEffect
 import com.kyant.backdrop.RoundedRectRefractionShaderString
 import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
 import com.kyant.shapes.RoundedRectangularShape
@@ -32,8 +33,13 @@ fun BackdropEffectScope.lens(
     }
 
     val cornerRadii = cornerRadii
-    val effect =
-        if (cornerRadii != null) {
+    if (cornerRadii == null) throwUnsupportedSDFException()
+    val input = renderEffect
+    // All uniforms and the preceding effect participate in equality. No rounding
+    // or optical approximation; the shader is only mutated on a cache miss.
+    renderEffect = cachedEffect(LensKey(size.width, size.height, padding,
+        cornerRadii[0], cornerRadii[1], cornerRadii[2], cornerRadii[3],
+        refractionHeight, refractionAmount, depthEffect, chromaticAberration, input)) {
             val shader =
                 if (!chromaticAberration) {
                     obtainRuntimeShader(
@@ -57,12 +63,17 @@ fun BackdropEffectScope.lens(
                     setFloatUniform("chromaticAberration", 1f)
                 }
             }
-            RenderEffect.createRuntimeShaderEffect(shader, "content")
-        } else {
-            throwUnsupportedSDFException()
-        }
-    effect(effect)
+            val effect = RenderEffect.createRuntimeShaderEffect(shader, "content")
+            if (input != null) RenderEffect.createChainEffect(effect, input) else effect
+    }
 }
+
+private data class LensKey(
+    val width: Float, val height: Float, val padding: Float,
+    val topLeft: Float, val topRight: Float, val bottomRight: Float, val bottomLeft: Float,
+    val heightPx: Float, val amount: Float, val depth: Boolean, val dispersion: Boolean,
+    val input: RenderEffect?
+)
 
 private val BackdropEffectScope.cornerRadii: FloatArray?
     get() = when (val shape = shape) {

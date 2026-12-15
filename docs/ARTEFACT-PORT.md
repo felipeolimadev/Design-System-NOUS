@@ -12,3 +12,6 @@ Opt in with GlassPerformanceHost(profile, window), apply Modifier.glassPerforman
 
 ### Experimental stage recording reuse
 The full-screen GlassStage content now records once and draws the same GraphicsLayer display list for the visible scene and the backdrop. Filtered/custom captures keep the original path. This targets duplicate text recording; does not reduce shader quality. Acceptance requires real Android light/dark screenshots, scrolling and overlay comparison, and Perfetto before/after. Do not claim gains or publish before validation.
+
+### Exact-key optical reuse (candidate)
+Per backdrop node, keep at most eight last effect slots. Blur, color controls and lens reuse the native RenderEffect only for identical parameters and preceding effect, preserving order, padding, all uniforms and Quality optics. Clear on detach, discard unused slots. Arbitrary caller effects remain uncached. Draw callbacks no longer alone rebuild the optical chain; size, density, font scale, shape and observed state changes still invalidate it. Quality skips motion tracking and throttling that cannot affect its tier. Requires Android visual and runtime validation; no gain claimed.

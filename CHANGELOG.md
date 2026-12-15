@@ -52,3 +52,5 @@
 - [artefact-perf-stage-001] [experiment/artefact-foundation] **Desempenho:** Reaproveitamento experimental da gravação da camada principal da cena no desenho visível e backdrop, sem alterar parâmetros ópticos. Validação física e comparação de desempenho pendentes.
 
 - [artefact-perf-invalidation-001] [experiment/artefact-foundation] **Desempenho:** Evita reconstruir efeitos ópticos quando só mudam callbacks de desenho, conserva cache de contorno e remove observação de movimento sem efeito no perfil Qualidade. Validação pendente.
+
+- [artefact-perf-effects-001] [experiment/artefact-foundation] **Desempenho:** Reutiliza efeitos nativos de cor, desfoque e refração por parâmetros exatos e entrada, com cache limitado por nó e sem simplificar o perfil Qualidade. Validação pendente.

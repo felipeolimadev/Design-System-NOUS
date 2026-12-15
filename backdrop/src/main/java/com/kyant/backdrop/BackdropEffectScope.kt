@@ -40,6 +40,23 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
 
     private val runtimeShaderCache = RuntimeShaderCacheImpl()
 
+    // Keep only the most recent effect per position in the chain, never a global
+    // cache of mutable shader objects or an unbounded history of animated values.
+    private data class CachedEffect(val key: Any, val value: RenderEffect)
+    private val effectCache = ArrayList<CachedEffect>(8)
+    private var effectIndex = 0
+
+    fun memoizeEffect(key: Any, create: () -> RenderEffect): RenderEffect {
+        val index = effectIndex++
+        if (index >= 8) return create()
+        val previous = effectCache.getOrNull(index)
+        if (previous?.key == key) return previous.value
+        val result = create()
+        val cached = CachedEffect(key, result)
+        if (index < effectCache.size) effectCache[index] = cached else effectCache.add(cached)
+        return result
+    }
+
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun obtainRuntimeShader(key: String, string: String): RuntimeShader {
         return runtimeShaderCache.obtainRuntimeShader(key, string)
@@ -69,10 +86,14 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
     fun apply(effects: BackdropEffectScope.() -> Unit) {
         padding = 0f
         renderEffect = null
+        effectIndex = 0
         effects()
+        while (effectCache.size > effectIndex) effectCache.removeAt(effectCache.lastIndex)
     }
 
     fun reset() {
+        effectCache.clear()
+        effectIndex = 0
         density = 1f
         fontScale = 1f
         size = Size.Unspecified
@@ -81,3 +102,7 @@ internal abstract class BackdropEffectScopeImpl : BackdropEffectScope, RuntimeSh
         renderEffect = null
     }
 }
+
+/** Internal exact-key cache; external effect implementations keep their existing behavior. */
+internal fun BackdropEffectScope.cachedEffect(key: Any, create: () -> RenderEffect): RenderEffect =
+    if (this is BackdropEffectScopeImpl) memoizeEffect(key, create) else create()
