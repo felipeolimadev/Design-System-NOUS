@@ -108,3 +108,5 @@
 - [nous-perf-engineering-008] [main] **Melhorias:** Candidato de resolução óptica explícita para blur clamp em LayerBackdrop, quatro escalas, raio compensado e conteúdo nativo. Adiciona contadores de área e laboratório de comparação; versão pareada .23 candidata. Sem ativação por perfil ou migração de consumidor. CI, capturas e ganho físico pendentes.
 
 - [nous-perf-engineering-009] [main] **Melhorias:** Adiciona política térmica opt-in para Adaptive, recuperação com histerese, sinal independente de deadlines e diagnóstico no laboratório; registra validação dos perfis .22 e publicação .23. Versão pareada .24 candidata; CI e validação física pendentes. Nenhum consumidor alterado.
+
+- [nous-perf-engineering-010] [main] **Melhorias:** Registra validação do fosco em quatro escalas e acrescenta candidato explícito de lente não dispersiva em raster reduzido, com compensação de uniforms e laboratório dedicado. Versão pareada .25 candidata, CI e review pendentes; sem ativação por perfil ou mudança de consumidores.

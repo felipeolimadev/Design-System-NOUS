@@ -30,3 +30,5 @@
 - .22 CI/publicação aprovados; deadline_review 49659121931 pendente. .23 prepara testes de dimensões e workflow resolution_review=true, valida relação de área solicitada nos quatro alvos, registra imagens em claro/escuro; comparar texto e recorte, verificar GPU/Perfetto separadamente.
 
 - .23 CI/publicação aprovados (49659599475/49659599737); resolution_review 49661274314 pendente. .22 review 49659121931 confirmou níveis fixos e transição por scroll nos dois temas, não Economy automático. .24 prepara quatro testes térmicos e observação real do status no Deadline Quality Lab; validação física pendente.
+
+- .24 CI/Maven aprovados 49661612069/49661612030. Review .23 49661274314: área solicitada 2.662.000/1.498.464/665.984/166.980, oito registros em cada escala/tema. Texto e recorte preservados no estado final, blur difere; ver PERFORMANCE-ENGINEERING.md. .25 lens_resolution_review=true verifica uniforms e geometria do texto além de área; pendente.

@@ -129,10 +129,12 @@ def capture_invalidation(theme):
     assert candidate["wash_native"]<baseline["wash_native"], "No reduction in native effect creation"
     assert baseline["optical_updates"]>=4 and candidate["optical_updates"]>=4, "Optical state changes must still be observed"
 
-def capture_resolution(theme):
-    launch_lab(theme,"resolution_lab",("Run 100%","Run 75%","Run 50%","Run 25%"))
+def capture_resolution(theme, refractive=False):
+    name = "lens-resolution" if refractive else "resolution"
+    launch_lab(theme,"lens_resolution_lab" if refractive else "resolution_lab",("Run 100%","Run 75%","Run 50%","Run 25%"))
     results={}
-    pattern=re.compile(r"Scale: (\d+) \| Captures: (\d+) \| Pixels: (\d+) \| Scaled: (\d+) \| Logical: (\d+)")
+    pattern=re.compile(r"Scale: (\d+) \| Captures: (\d+) \| Pixels: (\d+) \| Scaled: (\d+) \| Logical: (\d+)(?: \| Lens: (\d+))?")
+    native_bounds=None
     for percent in (100,75,50,25):
         ui.tap_text("Run "+str(percent)+"%",timeout=60)
         deadline=time.monotonic()+100
@@ -142,7 +144,10 @@ def capture_resolution(theme):
                     continue
                 match=pattern.fullmatch(node.get("text",""))
                 if match and int(match.group(1))==percent:
-                    results[percent]=dict(zip(("captures","pixels","scaled","logical"),map(int,match.groups()[1:])))
+                    results[percent]=dict(zip(("captures","pixels","scaled","logical"),map(int,match.groups()[1:5])))
+                    if refractive:
+                        assert match.group(6) is not None, "Missing lens activity metric"
+                        results[percent]["lens_uniform_batches"]=int(match.group(6))
                     break
             if percent in results:
                 break
@@ -150,8 +155,18 @@ def capture_resolution(theme):
         assert percent in results, "No completed resolution measurement: "+str(percent)
         current=results[percent]
         assert current["captures"]>0 and current["pixels"]>0
-        ui.capture(theme+"-resolution-"+str(percent))
-        (ui.out/(theme+"-resolution-results.json")).write_text(json.dumps(results,indent=2))
+        if refractive:
+            assert current["lens_uniform_batches"]>0, "No lens shader updates observed"
+        prefix=theme+"-"+name+"-"+str(percent)
+        ui.capture(prefix)
+        root=ui.ET.parse(ui.out/(prefix+".txt"))
+        labels=[n for n in root.iter("node") if n.get("package")==ui.pkg and n.get("text")=="Native text"]
+        assert len(labels)==1, "Native foreground not found"
+        current["native_text_bounds"]=labels[0].get("bounds")
+        if native_bounds is None:
+            native_bounds=current["native_text_bounds"]
+        assert native_bounds and current["native_text_bounds"]==native_bounds, "Native text bounds changed"
+        (ui.out/(theme+"-"+name+"-results.json")).write_text(json.dumps(results,indent=2))
         if percent==100:
             assert current["scaled"]==0 and current["logical"]==0
         else:
@@ -202,6 +217,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--lens-resolution" in sys.argv:
+        run_labs(lambda theme: capture_resolution(theme, refractive=True),"lens-resolution")
+        return
     if "--resolution" in sys.argv:
         run_labs(capture_resolution,"resolution")
         return

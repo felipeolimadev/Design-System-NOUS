@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.scaledLens
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.highlight.HighlightElement
 import com.kyant.backdrop.shadow.InnerShadow
@@ -220,6 +221,44 @@ fun Modifier.drawScaledFrostedBackdrop(
     )
 }
 
+/**
+ * Experimental non-dispersive lens on a reduced optical target. The only
+ * effects are clamp blur followed by one lens, so padding remains zero.
+ * The shape must be supported by lens (rounded rectangular/corner-based).
+ * Native foreground/clipping, no export, custom drawing or transforms.
+ * On API <33 uses the original full-size blur fallback without a lens.
+ */
+fun Modifier.drawScaledRefractiveBackdrop(
+    backdrop: LayerBackdrop,
+    shape: () -> Shape,
+    radius: Dp,
+    refractionHeight: Dp,
+    refractionAmount: Dp,
+    resolution: OpticalResolution,
+): Modifier {
+    require(radius.value.isFinite() && radius.value >= 0f &&
+        refractionHeight.value.isFinite() && refractionHeight.value >= 0f &&
+        refractionAmount.value.isFinite() && refractionAmount.value >= 0f)
+    val effective = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) resolution else OpticalResolution.Full
+    return this.then(
+        DrawBackdropElement(
+            backdrop = backdrop,
+            shapeProvider = ShapeProvider(shape),
+            effects = {
+                blur(radius.toPx() * effective.fraction)
+                scaledLens(refractionHeight.toPx(), refractionAmount.toPx(), effective)
+            },
+            layerBlock = null,
+            exportedBackdrop = null,
+            onDrawBehind = null,
+            onDrawBackdrop = DefaultOnDrawBackdrop,
+            onDrawSurface = null,
+            onDrawFront = null,
+            opticalResolution = effective,
+        )
+    )
+}
+
 private class DrawBackdropElement(
     val backdrop: Backdrop,
     val shapeProvider: ShapeProvider,
@@ -384,8 +423,8 @@ private class DrawBackdropNode(
                 size.width.toInt() + padding.toInt() * 2,
                 size.height.toInt() + padding.toInt() * 2
             )
-            // Reduced target is permitted only by the explicit clamp-blur API,
-            // which never requests padding, export, or inverse layer transforms.
+            // Reduced target is permitted only by the explicit restricted APIs,
+            // which never request padding, export, or inverse layer transforms.
             val resolution = opticalResolution
             val target = if (resolution == OpticalResolution.Full) captureSize else resolution.captureExtent(captureSize)
             GlassDiagnostics.pixels(GlassDiagnostics.Event.BackdropCapturePixels, target.width, target.height)

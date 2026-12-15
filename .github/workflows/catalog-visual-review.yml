@@ -37,6 +37,11 @@ on:
         required: false
         default: false
         type: boolean
+      lens_resolution_review:
+        description: Capture restricted non-dispersive lens at four raster target levels
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -78,7 +83,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 tools/catalog_visual_review.py review ${{ inputs.export_review && '--export' || '' }} ${{ inputs.theme_review && '--theme' || '' }} ${{ inputs.invalidation_review && '--invalidation' || '' }} ${{ inputs.deadline_review && '--deadline' || '' }} ${{ inputs.resolution_review && '--resolution' || '' }}
+          script: python3 tools/catalog_visual_review.py review ${{ inputs.export_review && '--export' || '' }} ${{ inputs.theme_review && '--theme' || '' }} ${{ inputs.invalidation_review && '--invalidation' || '' }} ${{ inputs.deadline_review && '--deadline' || '' }} ${{ inputs.resolution_review && '--resolution' || '' }} ${{ inputs.lens_resolution_review && '--lens-resolution' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -76,3 +76,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P0.4 / P1.1 — rodada 010
 - .23 aprovada/publicada; review da resolução 49661274314 disparado, pendente. Review .22 49659121931 aprovado: Full→Moving→Full por scroll, perfis fixos preservados, sem evidência de pressão sustentada no Adaptive.
 - .24 candidata: pressão térmica opt-in independente da pressão de deadline, histerese e testes, diagnóstico no laboratório. Próxima rodada: revisar CI, resolução e preview térmico; decidir extensão óptica somente após evidência. Sem alterações em consumidores.
+
+## PE-P1.1 / P0.4 — rodada 011
+- .24 aprovada/publicada; review térmico 49663267956 disparado. Review .23 49661274314 aprovado, oito capturas por nível em cada tema, 50% solicita aproximadamente 25% da área, texto e geometria preservados no espécime. Diferenças de blur existem, 25% não recomendado como default.
+- .25 candidata estende o experimento somente a lente não dispersiva com compensação de uniforms, mantém APIs anteriores e cria captura de quatro escalas com atividade de lente e bounds nativos. CI/review pendentes. Próxima rodada: revisar CI, review térmico e lens_resolution_review=true, comparar PNGs; não ativar automaticamente e não confundir área com ganho físico.
