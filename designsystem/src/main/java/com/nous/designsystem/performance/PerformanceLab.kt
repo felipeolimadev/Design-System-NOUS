@@ -39,7 +39,7 @@ class PerformanceLab(private val activity: Activity) {
     private var engine = emptyMap<String, Long>()
     private val lock = Any()
     // Bounded primitive arrays: 30k frames, no row allocation on frame callback.
-    private val columns = 8
+    private val columns = FrameReport.COLUMNS
     private val frames by lazy { LongArray(30_000 * columns) }
     private var count = 0
     private var dropped = 0L
@@ -85,6 +85,14 @@ class PerformanceLab(private val activity: Activity) {
                     frames[i+5] = if (Build.VERSION.SDK_INT >= 31) metrics.getMetric(FrameMetrics.GPU_DURATION) else -1
                     frames[i+6] = if (Build.VERSION.SDK_INT >= 31) metrics.getMetric(FrameMetrics.DEADLINE) else -1
                     frames[i+7] = metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME)
+                    frames[i+8] = if (Build.VERSION.SDK_INT >= 36) metrics.getMetric(FrameMetrics.FRAME_TIMELINE_VSYNC_ID) else -1
+                    frames[i+9] = metrics.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP)
+                    frames[i+10] = metrics.getMetric(FrameMetrics.VSYNC_TIMESTAMP)
+                    frames[i+11] = metrics.getMetric(FrameMetrics.UNKNOWN_DELAY_DURATION)
+                    frames[i+12] = metrics.getMetric(FrameMetrics.INPUT_HANDLING_DURATION)
+                    frames[i+13] = metrics.getMetric(FrameMetrics.ANIMATION_DURATION)
+                    frames[i+14] = metrics.getMetric(FrameMetrics.COMMAND_ISSUE_DURATION)
+                    frames[i+15] = metrics.getMetric(FrameMetrics.SWAP_BUFFERS_DURATION)
                 } else dropped++
             }
         }
@@ -153,20 +161,18 @@ class PerformanceLab(private val activity: Activity) {
         val samples: List<LongArray>
         val lost: Long
         synchronized(lock) { data = frames.copyOf(count*columns); samples = memory.toList(); lost = dropped }
-        val times = data.indices.filter { it % columns == 1 && data[it] >= 0 && data[it+6] == 0L }.map { data[it] }.sorted()
-        fun percentile(p: Double): Double? = times.takeIf { it.isNotEmpty() }?.let { it[((it.size-1)*p).toInt()]/1e6 }
-        val total = data.size/columns
-        val missed = (0 until total).count { i ->
-            val j=i*columns
-            data[j+7] == 0L && data[j+1] >= 0 && data[j+1] >= (data[j+6].takeIf { it > 0 } ?: (1e9/refreshHz).toLong())
-        }
+        val report = FrameReport.analyze(data)
         ZipOutputStream(stream).use { zip ->
             fun entry(name: String, body: String) {
                 zip.putNextEntry(ZipEntry(name)); zip.write(body.toByteArray()); zip.closeEntry()
             }
+            entry("frame-callbacks.csv",buildString {
+                appendLine(FrameReport.HEADER)
+                for (i in 0 until data.size / columns) appendLine((0 until columns).joinToString(",") { data[i*columns+it].toString() })
+            })
             entry("frames.csv",buildString {
-                appendLine("elapsed_ns,total_ns,layout_ns,draw_ns,sync_ns,gpu_ns,deadline_ns,first_draw")
-                for (i in 0 until total) appendLine((0 until columns).joinToString(",") { data[i*columns+it].toString() })
+                appendLine(FrameReport.HEADER)
+                report.canonical.forEach { appendLine(it.joinToString(",")) }
             })
             entry("memory.csv",buildString {
                 appendLine("elapsed_ms,pss_kib,java_heap_bytes,gc_count,thermal_status")
@@ -176,9 +182,15 @@ class PerformanceLab(private val activity: Activity) {
             entry("device.json", JSONObject().put("model",Build.MODEL).put("manufacturer",Build.MANUFACTURER)
                 .put("sdk",Build.VERSION.SDK_INT).put("os",Build.VERSION.RELEASE)
                 .put("refresh_hz",refreshHz.toDouble()).put("app_version",activity.packageManager.getPackageInfo(activity.packageName,0).versionName).toString(2))
-            entry("summary.json", context.put("duration_ms",durationMs).put("frames",total).put("dropped_callbacks",lost)
-                .put("missed_deadlines",missed).put("p50_ms",percentile(.5)).put("p95_ms",percentile(.95))
-                .put("p99_ms",percentile(.99)).put("trace_status",traceStatus).toString(2))
+            entry("summary.json", context.put("schema",2).put("duration_ms",durationMs)
+                .put("frames",report.canonical.size).put("raw_callbacks",data.size / columns)
+                .put("duplicate_callbacks",report.duplicates).put("conflicting_callbacks",report.conflicts)
+                .put("frames_without_identity",report.missingIdentity).put("dropped_callbacks",lost)
+                .put("deadline_conflicts",report.deadlineConflicts).put("deadline_eligible_frames",report.deadlineEligible)
+                .put("ambiguous_deadline_frames",report.ambiguousDeadlines).put("missed_deadlines",report.missedDeadlines)
+                .put("p50_ms",report.p50Ms ?: JSONObject.NULL).put("p95_ms",report.p95Ms ?: JSONObject.NULL)
+                .put("p99_ms",report.p99Ms ?: JSONObject.NULL).put("gpu_p50_ms",report.gpuP50Ms ?: JSONObject.NULL)
+                .put("trace_status",traceStatus).toString(2))
             trace?.takeIf { it.isFile }?.let { file ->
                 zip.putNextEntry(ZipEntry("session.perfetto-trace"))
                 file.inputStream().use { it.copyTo(zip) }; zip.closeEntry()

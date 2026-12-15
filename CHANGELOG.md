@@ -70,3 +70,5 @@
 - [artefact-performance-lab-001] [experiment/artefact-foundation] **Novidades:** Adiciona coleta manual limitada de frames, GPU, memória, GC, temperatura, contadores ópticos e trace do sistema opcional; três experimentos independentes desligados por padrão. Exportação ZIP local. Validação pendente.
 
 - [artefact-performance-lab-package-001] [experiment/artefact-foundation] **Novidades:** Prepara pacote experimental imutável .11 com Performance Lab e opções ópticas desativadas por padrão; gravação limitada a 60 segundos e exportação manual.
+
+- [artefact-performance-lab-schema2] [experiment/artefact-foundation] **Correções:** Registra identidade VSync dos frames e callbacks brutos, deduplica por identidade e separa prazos contraditórios; acrescenta fases de CPU e testes da sumarização. Pacote experimental .12.

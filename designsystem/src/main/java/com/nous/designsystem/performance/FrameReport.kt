@@ -1,0 +1,83 @@
+package com.nous.designsystem.performance
+
+/** Offline report builder: retain every raw callback, identify repeated deliveries only by
+ * actual HWUI frame identity, and expose contradictory deadlines rather than hiding them.
+ */
+internal object FrameReport {
+    const val COLUMNS = 16
+    const val HEADER = "elapsed_ns,total_ns,layout_ns,draw_ns,sync_ns,gpu_ns,deadline_ns,first_draw,vsync_id,intended_vsync_ns,vsync_ns,unknown_delay_ns,input_ns,animation_ns,command_issue_ns,swap_ns"
+
+    data class Result(
+        val canonical: List<LongArray>,
+        val duplicates: Int,
+        val conflicts: Int,
+        val missingIdentity: Int,
+        val deadlineConflicts: Int,
+        val deadlineEligible: Int,
+        val missedDeadlines: Int,
+        val ambiguousDeadlines: Int,
+        val p50Ms: Double?,
+        val p95Ms: Double?,
+        val p99Ms: Double?,
+        val gpuP50Ms: Double?,
+    )
+
+    private data class Key(val id: Long, val intended: Long, val actual: Long)
+    private data class Group(val row: LongArray, var conflicting: Boolean = false, var deadlineConflict: Boolean = false)
+
+    fun analyze(raw: LongArray): Result {
+        require(raw.size % COLUMNS == 0)
+        val groups = LinkedHashMap<Key, Group>()
+        val unkeyed = ArrayList<Group>()
+        var duplicates = 0
+        var conflicts = 0
+        for (offset in raw.indices step COLUMNS) {
+            val row = raw.copyOfRange(offset, offset + COLUMNS)
+            val id = row[8]
+            val intended = row[9]
+            val actual = row[10]
+            val key = when {
+                id > 0 -> Key(id, 0, 0)
+                actual > 0 -> Key(0, intended, actual)
+                intended > 0 -> Key(0, intended, 0)
+                else -> null
+            }
+            if (key == null) {
+                unkeyed.add(Group(row))
+                continue
+            }
+            val group = groups[key]
+            if (group == null) groups[key] = Group(row)
+            else {
+                duplicates++
+                // A repeated identity can carry a different deadline on some OEMs.
+                // Preserve first delivery; never count conflicting deadlines as valid jank.
+                if (group.row[6] != row[6]) group.deadlineConflict = true
+                if ((1..7).any { it != 6 && group.row[it] != row[it] } ||
+                    (9 until COLUMNS).any { group.row[it] != row[it] }) {
+                    group.conflicting = true
+                    conflicts++
+                }
+            }
+        }
+        val all = (groups.values + unkeyed).sortedBy { it.row[0] }
+        val valid = all.filter { !it.conflicting && it.row[1] >= 0 && it.row[7] == 0L }
+        val eligible = valid.filter { !it.deadlineConflict && it.row[6] > 0 }
+        val times = valid.map { it.row[1] }.sorted()
+        val gpuTimes = valid.map { it.row[5] }.filter { it >= 0 }.sorted()
+        fun percentile(values: List<Long>, p: Double): Double? = if (values.isEmpty()) null
+            else values[(kotlin.math.ceil(values.size * p).toInt() - 1).coerceAtLeast(0)] / 1e6
+        return Result(
+            canonical = all.map { it.row },
+            duplicates = duplicates,
+            conflicts = conflicts,
+            missingIdentity = unkeyed.size,
+            deadlineConflicts = all.count { it.deadlineConflict },
+            deadlineEligible = eligible.size,
+            missedDeadlines = eligible.count { it.row[1] >= it.row[6] },
+            ambiguousDeadlines = valid.count { it.deadlineConflict || it.row[6] <= 0 },
+            p50Ms = percentile(times, .5), p95Ms = percentile(times, .95), p99Ms = percentile(times, .99),
+            gpuP50Ms = percentile(gpuTimes, .5),
+        )
+    }
+}
