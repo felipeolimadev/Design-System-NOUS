@@ -13,6 +13,11 @@ on:
       - tools/test_artefact_optical_review.py
       - .github/workflows/artefact-foundation.yml
       - CHANGELOG.md
+      - AGENTS.md
+      - README.md
+      - THIRD_PARTY.md
+      - docs/**
+      - reference/**
       - reference/**
       - .github/workflows/reference-pages.yml
 concurrency:

@@ -7,3 +7,5 @@ Decisão do responsável em 15/12/2026: promover Artefact Foundation à main, de
 - P1: reconstruir Reference com demonstrações reais; o índice HTML provisório não é uma portabilidade Wasm nem evidência visual.
 - P2: validar individualmente as famílias, registrar maturidade por critérios com evidências; preparar release estável somente após aprovação.
 - P2: migração manual de consumidores por versão imutável; sem disparos automáticos. Folio já usa versão experimental.
+
+- Integração dos aplicativos consumidores segue o contrato central em [CONSUMER-INTEGRATION.md](CONSUMER-INTEGRATION.md): pins imutáveis, atualização deliberada por aplicativo e nenhum build cruzado automático.

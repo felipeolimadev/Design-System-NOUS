@@ -3,3 +3,8 @@ A main é a fundação oficial do NOUS, baseada no Artefact Foundation; não é 
 Filosofia: Extensions of the mind. Preserve a direção editorial, espacial, tátil, Floating UI, Morphing UI e o conteúdo como protagonista. Preserve o comportamento óptico original, licenças e proveniência. Leia docs/ARTEFACT-PORT.md e docs/ROADMAP.md.
 Não crie branches sem autorização expressa de Felipe. Preserve alterações concorrentes. Mantenha estado de domínio fora da biblioteca; use callbacks e dados genéricos. Cada componente deve ter exemplo no catálogo e evidências reais Android claro/escuro, acessibilidade, redução de transparência e fallbacks. Diferencie compilação, testes, publicação e aprovação física.
 Publique versões Maven imutáveis de designsystem e backdrop no GitHub Packages, sem disparar builds ou migração automática dos consumidores. Não publique versões estáveis sem aprovação. Preserve identificadores Android e assinatura oficial NOUS. APKs de distribuição devem ser verificados e publicados diretamente em Releases, com changelog e metadados. Não publique APK debug assinado com chave genérica. Mantenha CHANGELOG.md com entradas factuais em português e trailer Changelog.
+
+
+## Consumer integration contract
+
+All NOUS applications must follow [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-INTEGRATION.md). The official source is main; use exact immutable `com.nous` Maven coordinates. Existing consumer pins are not migrated automatically. No cross-repository consumer builds or pin updates on Design System publication.
