@@ -82,6 +82,8 @@ for version in ("baseline","candidate"):
         tap_text("Bars")
         prefix=version+"-"+theme
         capture(prefix+"-bars")
+        tap_text("Controls")
+        capture(prefix+"-controls")
         results.append(dict(version=version,theme=theme,**measure(prefix)))
         capture(prefix+"-scroll")
         # The Bars tab exposes the create dock and the More action.
