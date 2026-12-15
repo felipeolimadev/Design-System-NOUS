@@ -157,6 +157,35 @@ fun Modifier.drawBackdrop(
         )
 }
 
+/**
+ * Experimental, explicitly opt-in export of a plain, single LayerBackdrop source.
+ * No custom draw callbacks or layer transforms: only the recorded optical layer
+ * may be reused within the same draw invocation. Never caches across frames.
+ * The exported layer still excludes interactive child content, as in drawPlainBackdrop.
+ */
+fun Modifier.drawPlainBackdropSharedExport(
+    backdrop: LayerBackdrop,
+    shape: () -> Shape,
+    effects: BackdropEffectScope.() -> Unit,
+    exportedBackdrop: LayerBackdrop,
+): Modifier {
+    require(backdrop.graphicsLayer !== exportedBackdrop.graphicsLayer) { "Backdrop cannot export into its own source" }
+    return this.then(
+        DrawBackdropElement(
+            backdrop = backdrop,
+            shapeProvider = ShapeProvider(shape),
+            effects = effects,
+            layerBlock = null,
+            exportedBackdrop = exportedBackdrop,
+            onDrawBehind = null,
+            onDrawBackdrop = DefaultOnDrawBackdrop,
+            onDrawSurface = null,
+            onDrawFront = null,
+            reuseExportCapture = true,
+        )
+    )
+}
+
 private class DrawBackdropElement(
     val backdrop: Backdrop,
     val shapeProvider: ShapeProvider,
@@ -166,7 +195,8 @@ private class DrawBackdropElement(
     val onDrawBehind: (DrawScope.() -> Unit)?,
     val onDrawBackdrop: DrawScope.(drawBackdrop: DrawScope.() -> Unit) -> Unit,
     val onDrawSurface: (DrawScope.() -> Unit)?,
-    val onDrawFront: (DrawScope.() -> Unit)?
+    val onDrawFront: (DrawScope.() -> Unit)?,
+    val reuseExportCapture: Boolean = false,
 ) : ModifierNodeElement<DrawBackdropNode>() {
 
     override fun create(): DrawBackdropNode {
@@ -179,7 +209,8 @@ private class DrawBackdropElement(
             onDrawBehind = onDrawBehind,
             onDrawBackdrop = onDrawBackdrop,
             onDrawSurface = onDrawSurface,
-            onDrawFront = onDrawFront
+            onDrawFront = onDrawFront,
+            reuseExportCapture = reuseExportCapture,
         )
     }
 
@@ -198,6 +229,7 @@ private class DrawBackdropElement(
         node.onDrawBackdrop = onDrawBackdrop
         node.onDrawSurface = onDrawSurface
         node.onDrawFront = onDrawFront
+        node.reuseExportCapture = reuseExportCapture
         // Wash, foreground callbacks and source changes do not alter optical uniforms.
         // Compose still invalidates drawing/layout as required by the updated element.
         if (!GlassDiagnostics.experiments.selectiveInvalidation || opticalInputsChanged) node.invalidateDrawCache()
@@ -229,6 +261,7 @@ private class DrawBackdropElement(
         if (onDrawBackdrop != other.onDrawBackdrop) return false
         if (onDrawSurface != other.onDrawSurface) return false
         if (onDrawFront != other.onDrawFront) return false
+        if (reuseExportCapture != other.reuseExportCapture) return false
 
         return true
     }
@@ -243,6 +276,7 @@ private class DrawBackdropElement(
         result = 31 * result + onDrawBackdrop.hashCode()
         result = 31 * result + (onDrawSurface?.hashCode() ?: 0)
         result = 31 * result + (onDrawFront?.hashCode() ?: 0)
+        result = 31 * result + reuseExportCapture.hashCode()
         return result
     }
 }
@@ -256,7 +290,8 @@ private class DrawBackdropNode(
     var onDrawBehind: (DrawScope.() -> Unit)?,
     var onDrawBackdrop: DrawScope.(drawBackdrop: DrawScope.() -> Unit) -> Unit,
     var onDrawSurface: (DrawScope.() -> Unit)?,
-    var onDrawFront: (DrawScope.() -> Unit)?
+    var onDrawFront: (DrawScope.() -> Unit)?,
+    var reuseExportCapture: Boolean,
 ) : LayoutModifierNode, DrawModifierNode, GlobalPositionAwareModifierNode, ObserverModifierNode, Modifier.Node() {
 
     private val effectScope =
@@ -340,6 +375,12 @@ private class DrawBackdropNode(
             observeEffects()
         }
 
+        val recorded = if (reuseExportCapture) graphicsLayer else null
+        val recordedSize = if (recorded != null) size else null
+        val recordedPadding = if (recorded != null) padding else 0f
+        val recordedDensity = if (recorded != null) density else 0f
+        val recordedFontScale = if (recorded != null) fontScale else 0f
+        val recordedDirection = if (recorded != null) layoutDirection else null
         onDrawBehind?.invoke(this)
         drawBackdropLayer()
         onDrawSurface?.invoke(this)
@@ -353,7 +394,18 @@ private class DrawBackdropNode(
             try {
                 recordLayer(layer) {
                     onDrawBehind?.invoke(this)
-                    drawBackdropLayer()
+                    // The source has already been recorded in this draw invocation.
+                    // Fall back if the export scope has different geometry or density.
+                    if (recorded != null && recorded === graphicsLayer && recorded !== layer &&
+                        size == recordedSize && padding == recordedPadding &&
+                        density == recordedDensity && fontScale == recordedFontScale &&
+                        layoutDirection == recordedDirection
+                    ) {
+                        GlassDiagnostics.count(GlassDiagnostics.Event.ExportBackdropReuse)
+                        drawLayer(recorded)
+                    } else {
+                        drawBackdropLayer()
+                    }
                     onDrawSurface?.invoke(this)
                     onDrawFront?.invoke(this)
                 }

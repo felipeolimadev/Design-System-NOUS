@@ -29,11 +29,15 @@ import com.nous.designsystem.ui.mascot.*
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Catalog() }
+        setContent {
+            var exportLab by remember { mutableStateOf(intent.getBooleanExtra("export_lab", false)) }
+            if (exportLab) ExportCaptureLab { exportLab = false }
+            else Catalog(onExportLab = { exportLab = true })
+        }
     }
 }
 @Composable
-private fun Catalog() {
+private fun Catalog(onExportLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -147,6 +151,7 @@ private fun Catalog() {
                                 ToggleRow(LucideIcons.Check, Candy.Mint, "Reduce transparency", "Opaque controls", GlassSettings.reduceTransparency) { GlassSettings.updateReduceTransparency(context, it) }
                                 SettingRow(LucideIcons.FolderOpen, Candy.Grape, "Settings row", { sheet = true }, chevron = true)
                             }
+                            GlassTextAction("Optical export lab", onExportLab)
                             SettingsSection("Sobre")
                             SettingsPanel {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)

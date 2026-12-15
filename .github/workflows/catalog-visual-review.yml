@@ -12,6 +12,11 @@ on:
         required: true
         default: '0c1c64aaa3ea272dc7844fbed27d1c4a936147cc'
         type: string
+      export_review:
+        description: Run isolated export capture A/B specimen instead of normal catalog capture
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -53,7 +58,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
-          script: python3 tools/catalog_visual_review.py review
+          script: python3 tools/catalog_visual_review.py review ${{ inputs.export_review && '--export' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -38,3 +38,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R3 / PE-P0.1 — rodada 002
 - .15 validada, Maven e APK publicados. Ver PERFORMANCE-ENGINEERING.md. Baseline JVM Backdrop .15 extraída; instrumentação adicional .16 e testes preparados, CI pendente. Nenhuma alteração de aparência. R1 continua independente. Próxima rodada verificar .16 e iniciar candidato de reuso intra-draw com fixture isolada.
+
+## R3 / PE-P0.2 — rodada 003
+- .16 validada e publicada. Captura .15 comparada à baseline .14; controles/diálogos próximos, custom não conclusivo devido à variação, detalhes em PERFORMANCE-ENGINEERING.md. Candidato de reuso intra-draw .17 implementado apenas por API explícita e fixture isolada; workflow A/B preparado. Nenhuma migração de app, padrão visual ou shader. Próxima rodada verificar CI e executar review com export_review=true para o SHA exato .17; se não houver reuso ou imagens corretas, corrigir antes de expandir. R1 permanece em paralelo.

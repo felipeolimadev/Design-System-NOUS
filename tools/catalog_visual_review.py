@@ -2,6 +2,7 @@
 import contextlib
 import json
 import pathlib
+import re
 import sys
 import time
 import artefact_optical_review as ui
@@ -15,6 +16,40 @@ def seek(label):
         time.sleep(2)
     raise AssertionError("Missing catalog control: " + label)
 
+def capture_export(theme):
+    ui.shell("am","force-stop",ui.pkg)
+    ui.shell("pm","clear",ui.pkg)
+    ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
+    ui.shell("am","start","-W","-n",ui.activity,"--ez","export_lab","true")
+    time.sleep(12)
+    results = {}
+    for mode in ("baseline","candidate"):
+        ui.tap_text("Run "+mode,timeout=90)
+        deadline = time.monotonic()+100
+        while time.monotonic()<deadline:
+            for node in ui.tree().iter("node"):
+                if node.get("package") != ui.pkg:
+                    continue
+                match = re.search(r"Captures: (\d+) \| Exports: (\d+) \| Reused: (\d+)",node.get("text",""))
+                if match:
+                    if mode == "candidate" and match.group(3) == "0":
+                        continue
+                    counts = list(map(int,match.groups()))
+                    if counts[1] > 0:
+                        results[mode] = dict(captures=counts[0],exports=counts[1],reused=counts[2])
+                        break
+            if mode in results:
+                break
+            time.sleep(2)
+        if mode not in results:
+            ui.capture(theme+"-export-"+mode+"-failure")
+            raise AssertionError("No completed export measurement: "+mode)
+        ui.capture(theme+"-export-"+mode)
+    (ui.out/(theme+"-export-results.json")).write_text(json.dumps(results,indent=2))
+    assert results["baseline"]["reused"] == 0
+    assert results["candidate"]["reused"] > 0
+    assert results["candidate"]["reused"] <= results["candidate"]["exports"]
+
 def main():
     ui.out = pathlib.Path(sys.argv[1])
     ui.out.mkdir(parents=True, exist_ok=True)
@@ -25,6 +60,10 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--export" in sys.argv:
+        for theme in ("light","dark"):
+            capture_export(theme)
+        return
     evidence=[]
     for theme in ("light","dark"):
         try:
@@ -40,6 +79,9 @@ def main():
             ui.tap_text("Done")
             ui.launch(theme+"-reset")
             seek("Consumer appearance override")
+            time.sleep(4)
+            switches = [n for n in ui.tree().iter("node") if n.get("package")==ui.pkg and n.get("checkable")=="true"]
+            assert len(switches)>=2 and switches[1].get("checked")=="true", "Custom appearance switch not checked"
             ui.capture(theme+"-custom")
             evidence.append(theme)
         except Exception:
