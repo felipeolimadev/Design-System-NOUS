@@ -8,3 +8,6 @@ Publique versões Maven imutáveis de designsystem e backdrop no GitHub Packages
 ## Consumer integration contract
 
 All NOUS applications must follow [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-INTEGRATION.md). The official source is main; use exact immutable `com.nous` Maven coordinates. Existing consumer pins are not migrated automatically. No cross-repository consumer builds or pin updates on Design System publication.
+
+## Refatoração autônoma
+Consulte docs/REFACTORING-ROADMAP.md e docs/VALIDATION.md. “Continue aqui” retoma a próxima fatia autorizada após revisar CI e previews reais; sem dispositivo físico, mantenha validação física pendente. Preserve a aparência do Folio e pins de consumidores. Não declare 10/10 sem evidências ou aprovação final.

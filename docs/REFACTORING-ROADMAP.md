@@ -1,0 +1,27 @@
+# Refatoração NOUS — execução autônoma
+Autorização do proprietário em 15/12/2026. Trabalho exclusivamente na main do Design System. A versão de referência .14 e seus artefatos são imutáveis. Sem dispositivo físico nesta jornada; não bloquear tarefas independentes, não declarar óptica, performance ou aprovação física concluída. Não modificar apps nem pins, sobretudo Folio. Não reintroduzir Organic Spatial. Preservar licenças, IDs, assinatura e defaults.
+## Protocolo Continue aqui
+Em cada rodada: ler AGENTS e este arquivo, atualizar HEAD, verificar CI, screenshots e alterações concorrentes; corrigir primeiro falhas da rodada anterior; avançar próxima fatia independente; avaliar visualmente legibilidade, hierarquia, proporção, materiais, movimento e consistência. Registrar SHA, evidência, limitações e próximo passo. Não atribuir 10/10 sem critérios/evidências; aprovação artística final é de Felipe. Não sobrescrever goldens para ocultar regressão. Não criar branches nem builds cruzados.
+## Backlog
+| ID | Entrega | Estado inicial |
+|---|---|---|
+| R0 | Baseline .14, inventário textual, captura Android e contratos | Em andamento |
+| R1 | Tema semântico opt-in; adaptadores compatíveis, estado isolado por composição/janela | Pendente |
+| R2 | Resolver tokens em superfícies, ações, campos, seleção, navegação, overlays, barras, conteúdo e instrumentos | Pendente |
+| R3 | Materiais semânticos e perfil óptico; manter baseline; benchmarks físicos aguardam acesso | Pendente |
+| R4 | Motion, interrupção, gestos, háptica e reduced motion | Pendente |
+| R5 | Consolidar famílias essenciais, evitar duplicação e domínio upstream | Pendente |
+| R6 | JVM, screenshots, semântica, instrumentação, acessibilidade; trabalho contínuo | Em andamento |
+| R7 | Catálogo por componente, Theme/Material/Motion Labs, Reference web honesta | Pendente |
+| R8 | Gates de lint/API/versão/proveniência; publicação imutável; trabalho contínuo | Pendente |
+| R9 | Validação em consumidores apenas em escopo autorizado; release estável e aprovação física/artística | Bloqueado para físico e migração não autorizada |
+## Sequência de fatias
+R0 captura e revisa catálogo .14. R1 introduz configuração opt-in de papéis semânticos sem mudar chamadas antigas, depois prova em uma família e duas fixtures neutras visualmente distintas. R2 aplica precedência explícito > configuração de produto > tema base > defaults legados, testando igualdade do caminho antigo. Manter assinaturas e pacotes Kotlin públicos; adicionar overloads/adaptadores em vez de substituir ABI. R3/R4 não alterar efeitos globais sem evidência; experimentos desligados. R5/R7 expandir depois da fundação. R6/R8 desde o início.
+## Baseline 15/12
+- DS: 0c1c64aaa3ea272dc7844fbed27d1c4a936147cc, Maven 0.1.0-artefact.14, validação 49615477864, publicação 49615477744.
+- Folio branch de trabalho experiment/artefact-foundation, HEAD 4c0b05aa35d3d3917ca7d488c4e3fb963dd046e8, pin .13; fast feedback 49619681781 aprovado. Preservar aparência e pin, não modificar repo.
+- Orbit main 0ef776cb216f34acf55e3d73fd56bd14a23b79ef, pin .14; revalidar CI antes de inferir estado.
+- A comparação de GPU por software 49537018350 apresentou regressão e divergência visual. Não extrapolar para hardware. Performance Lab schema 2 permanece.
+- O inventário API-INVENTORY.md é lexical, não dump ABI. Capturas de baseline pendentes no workflow Catalog visual review. Revisar imagens e metadados antes de iniciar mudança visual.
+## Gates de aceitação
+Defaults legados preservados, temas independentes, acessibilidade (contraste, alvo de toque, fonte ampliada, RTL, teclado/foco, redução de movimento/transparência), ausência de regressão funcional, screenshots claros/escuros reais, API/ABI e versões pareadas. Critérios críticos não compensáveis por média. Físico e aceite de Felipe pendentes nesta janela; evidência JVM/emulador não substitui estes. Releases experimentais claramente rotuladas.

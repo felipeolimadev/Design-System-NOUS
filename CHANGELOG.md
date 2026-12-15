@@ -80,3 +80,5 @@
 - [nous-reference-deploy-transition-002] [main] **Correções:** Separa upload e deploy do índice Reference e restaura a versão de upload comprovada no fluxo anterior após falha de descoberta do artefato no primeiro run.
 
 - [nous-consumer-main-contract-001] [main] **Melhorias:** Define o contrato oficial para Hub, Orbit, Lens, Folio e Updates consumirem a main por versões Maven imutáveis, com proveniência verificável, pins manuais e sem builds cruzados automáticos.
+
+- [nous-refactor-r0-001] [main] **Melhorias:** Registra baseline .14, inventário lexical, roadmap e protocolo de refatoração; adiciona workflow manual de captura Android do catálogo assinado por SHA, sem build ou publicação, com evidências claro/escuro. Capturas pendentes de execução. Nenhum código visual, motor ou consumidor alterado.

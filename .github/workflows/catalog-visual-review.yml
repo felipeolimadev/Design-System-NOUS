@@ -1,0 +1,66 @@
+name: Catalog visual review
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Artefact Foundation Validation run ID
+        required: true
+        default: '49615477864'
+        type: string
+      source_sha:
+        description: Exact source SHA of the signed catalog
+        required: true
+        default: '0c1c64aaa3ea272dc7844fbed27d1c4a936147cc'
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve exact successful signed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p review
+          gh run view "$RUN_ID" --json conclusion,headSha,headBranch,workflowName,url > review/source.json
+          jq -e --arg sha "$SOURCE_SHA" '.conclusion=="success" and .headSha==$sha and .headBranch=="main" and .workflowName=="Artefact Foundation Validation"' review/source.json
+          gh run download "$RUN_ID" -n signed-catalog -D review
+          test -s review/Design-System.apk
+          mv review/Design-System.apk review/catalog.apk
+          sha256sum review/catalog.apk > review/apk-sha256.txt
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Capture native catalog
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: false
+          script: python3 tools/catalog_visual_review.py review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalog-visual-evidence
+          path: |
+            review/*.png
+            review/*.txt
+            review/*.json
+          if-no-files-found: error
+          retention-days: 30

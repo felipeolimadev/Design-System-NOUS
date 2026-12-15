@@ -9,3 +9,5 @@ Decisão do responsável em 15/12/2026: promover Artefact Foundation à main, de
 - P2: migração manual de consumidores por versão imutável; sem disparos automáticos. Folio já usa versão experimental.
 
 - Integração dos aplicativos consumidores segue o contrato central em [CONSUMER-INTEGRATION.md](CONSUMER-INTEGRATION.md): pins imutáveis, atualização deliberada por aplicativo e nenhum build cruzado automático.
+
+- Execução da refatoração aprovada: [REFACTORING-ROADMAP.md](REFACTORING-ROADMAP.md) e [VALIDATION.md](VALIDATION.md).
