@@ -56,3 +56,5 @@
 - [artefact-perf-effects-001] [experiment/artefact-foundation] **Desempenho:** Reutiliza efeitos nativos de cor, desfoque e refração por parâmetros exatos e entrada, com cache limitado por nó e sem simplificar o perfil Qualidade. Validação pendente.
 
 - [artefact-perf-effect-assignment-001] [experiment/artefact-foundation] **Desempenho:** Evita recriar o adaptador Compose e atribuir novamente um efeito nativo idêntico à camada gráfica. Validação pendente.
+
+- [artefact-optical-review-001] [experiment/artefact-foundation] **Desempenho:** Acrescenta comparação manual de catálogos Android de referência e candidato, com temas claro/escuro, rolagem, diálogo e traces Perfetto; sem publicação de pacote ou release.
