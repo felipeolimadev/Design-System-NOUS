@@ -106,3 +106,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.2/P1.4/P1.5 — rodada 018
 - Morph .28 aprovado no emulador nos cenários de ciclo de vida; validação de continuidade/foco/redução de movimento pendente. Tabs .29 reprovado em performance nos dois temas, eliminação tonal confirmada; manter opt-in, investigar registros por frame deduplicado.
 - .30 candidata estende a API explícita de raster reduzido à dispersão, preservando classificação lógica de 1/3/7 amostras, dois testes JVM e laboratório dedicado. Próxima rodada: verificar CI, executar dispersion_review=true, inspecionar PNGs e medir diferenças; validar custo por frame das abas independentemente. Sem mudanças nos consumidores.
+
+## PE-P1.4 — rodada 019
+- .30 publicada, review de dispersão 49676913654 em execução. Catálogo prepara benchmark Tabs com normalização baseada no FrameReport já existente, denominador conservador e testes. Próxima: conferir CI/catalogo, review dispersão e executar tabs_review no SHA do novo APK; interpretar taxas apenas se denominador completo, manter opt-in até evidência suficiente. Sem alterar biblioteca ou pins.

@@ -124,3 +124,5 @@
 - [nous-catalog-review-003] [main] **Correções:** Recupera ANR externo do launcher confirmado por janela ativa quando dump não traz foco, preserva diagnósticos e rejeita ANR do catálogo. Registra CI/Maven .29 aprovados e review morph bloqueado. Bibliotecas permanecem imutáveis.
 
 - [nous-perf-engineering-015] [main] **Melhorias:** Adiciona variante explícita de dispersão cromática em raster reduzido, preservando limiares lógicos de 1/3/7 amostras, testes e laboratório de quatro escalas. Registra ciclo de vida morph aprovado e reprovação de performance Tabs .29. Versão pareada .30 candidata; CI e previews pendentes.
+
+- [nous-catalog-review-004] [main] **Melhorias:** Acrescenta ao benchmark GlassTabs métricas de FrameMetrics deduplicadas e taxas por frame válido, com validação conservadora do denominador e três testes Python. Mantém gate anterior e versões Maven .30 imutáveis.

@@ -46,3 +46,5 @@
 - .29 CI/Maven 49672748977/49672749085 aprovados. Morph .28 49672263254 bloqueado por Quickstep visível, sem mCurrentFocus no dump; recuperação reforçada e teste adicional. A/B por camada 49673967230 pendente.
 
 - Morph .28 review 49674170492 aprovado claro/escuro (três conclusões, uma ação). Tabs .29 49673967230 reprovado em performance apesar de semântica aprovada e tonal zerada; ver PERFORMANCE-ENGINEERING.md. .30 dispersion_review=true verifica atividade de uniforms dispersivos, área solicitada e geometria nativa do texto, dois testes de conversão/estrutura preparados. GPU física pendente.
+
+- .30 CI/Maven aprovados 49675627126/49675627260; dispersão review 49676913654 pendente. Tabs usa export schema 2 do PerformanceLab e normaliza por frames canônicos válidos com identidade completa; três testes Python de denominador preparados. Gate agregado preservado; não equivale a apresentação física de frames.

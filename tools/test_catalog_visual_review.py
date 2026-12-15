@@ -68,5 +68,30 @@ class TabSemanticsTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             lab.verify_tab_semantics(self.tree("Notes"),"Read")
 
+class TabFrameRatesTest(unittest.TestCase):
+    def sample(self):
+        return dict(valid_frames=10,raw_callbacks=20,duplicate_callbacks=10,lost_callbacks=0,
+            missing_identity=0,conflicts=0,canonical_frames=10,captures=30,native_effects=50,
+            pixels=1000,record_ns=100,primary=10,tonal=10,capsule=10)
+
+    def test_counts_canonical_frames_not_raw_callbacks(self):
+        result=lab.tab_frame_rates(self.sample())
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["per_valid_window_frame"]["captures"],3)
+
+    def test_refuses_incomplete_or_conflicting_denominator(self):
+        for key in ("lost_callbacks","missing_identity","conflicts"):
+            row=self.sample()
+            row[key]=1
+            result=lab.tab_frame_rates(row)
+            self.assertFalse(result["complete"])
+            self.assertIsNone(result["per_valid_window_frame"])
+
+    def test_refuses_first_draw_or_missing_callback_counts(self):
+        for key in ("valid_frames","canonical_frames","raw_callbacks"):
+            row=self.sample()
+            row[key]-=1
+            self.assertFalse(lab.tab_frame_rates(row)["complete"])
+
 if __name__=="__main__":
     unittest.main()

@@ -261,12 +261,26 @@ def verify_tab_semantics(tree, selected):
     assert len(set(targets.values()))==3,"Tab action targets must be distinct"
     return targets
 
+def tab_frame_rates(run):
+    """Session aggregates per valid identified window frame, not per-control attribution."""
+    complete=(run["valid_frames"]>0 and run["missing_identity"]==0
+        and run["conflicts"]==0 and run["lost_callbacks"]==0
+        and run["canonical_frames"]==run["valid_frames"]
+        and run["raw_callbacks"]-run["duplicate_callbacks"]==run["canonical_frames"])
+    keys=("captures","native_effects","pixels","record_ns","primary","tonal","capsule")
+    return {"complete":complete, "per_valid_window_frame":{
+        key:run[key]/run["valid_frames"] for key in keys
+    } if complete else None}
+
 def capture_tabs(theme):
     launch_lab(theme,"tabs_lab",("Run baseline","Run candidate"))
     results={"runs":[]}
     pattern=re.compile(r"Mode: (baseline|candidate) \| Captures: (\d+) \| Native: (\d+) \| Source: (\d+)")
     roles=re.compile(r"Primary: (\d+) \| Tonal: (\d+) \| Capsule: (\d+) \| Opaque: (\d+)")
     area=re.compile(r"Pixels: (\d+) \| Record ns: (\d+)")
+    frames=re.compile(r"Frames: (\d+) \| Raw: (\d+) \| Duplicate: (\d+) \| Lost: (\d+)")
+    identity=re.compile(r"Missing: (\d+) \| Conflicts: (\d+) \| Canonical: (\d+)")
+    timing=re.compile(r"P95 us: (-?\d+) \| GPU p50 us: (-?\d+) \| Late: (\d+) \| Eligible: (\d+)")
     # Two counterbalanced pairs per theme, same sequence and warmup.
     for index,mode in enumerate(("baseline","candidate","candidate","baseline"),1):
         ui.tap_text("Run "+mode,timeout=60)
@@ -277,10 +291,17 @@ def capture_tabs(theme):
             summary=next((m for text in nodes if (m:=pattern.fullmatch(text)) and m.group(1)==mode),None)
             breakdown=next((m for text in nodes if (m:=roles.fullmatch(text))),None)
             bounds=next((m for text in nodes if (m:=area.fullmatch(text))),None)
-            if summary and breakdown and bounds:
+            frame=next((m for text in nodes if (m:=frames.fullmatch(text))),None)
+            ids=next((m for text in nodes if (m:=identity.fullmatch(text))),None)
+            times=next((m for text in nodes if (m:=timing.fullmatch(text))),None)
+            if summary and breakdown and bounds and frame and ids and times:
                 current=dict(zip(("captures","native_effects","source_captures"),map(int,summary.groups()[1:])))
                 current.update(zip(("primary","tonal","capsule","opaque"),map(int,breakdown.groups())))
                 current.update(zip(("pixels","record_ns"),map(int,bounds.groups())))
+                current.update(zip(("valid_frames","raw_callbacks","duplicate_callbacks","lost_callbacks"),map(int,frame.groups())))
+                current.update(zip(("missing_identity","conflicts","canonical_frames"),map(int,ids.groups())))
+                current.update(zip(("p95_us","gpu_p50_us","late","eligible"),map(int,times.groups())))
+                current.update(tab_frame_rates(current))
                 current.update(mode=mode, order=index)
                 break
             time.sleep(2)
@@ -307,6 +328,18 @@ def capture_tabs(theme):
     results["totals"]=totals
     baseline,candidate=totals["baseline"],totals["candidate"]
     results["performance_passed"]=all(candidate[key]<baseline[key] for key in ("captures","native_effects"))
+    results["frame_normalization_complete"]=all(run["complete"] for run in results["runs"])
+    if results["frame_normalization_complete"]:
+        results["weighted_per_valid_window_frame"]={}
+        for mode in ("baseline","candidate"):
+            runs=[r for r in results["runs"] if r["mode"]==mode]
+            count=sum(r["valid_frames"] for r in runs)
+            results["weighted_per_valid_window_frame"][mode]={
+                key:sum(r[key] for r in runs)/count
+                for key in ("captures","native_effects","pixels","record_ns","primary","tonal","capsule")
+            }
+    else:
+        results["weighted_per_valid_window_frame"]=None
     (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
     return results["performance_passed"]
 

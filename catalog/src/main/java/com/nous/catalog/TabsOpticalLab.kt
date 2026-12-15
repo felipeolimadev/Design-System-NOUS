@@ -13,7 +13,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.GlassDiagnostics
+import androidx.compose.ui.platform.LocalView
+import com.nous.designsystem.performance.PerformanceLab
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.nous.designsystem.ui.NousTheme
@@ -31,6 +34,13 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
     var result by remember { mutableStateOf("Not measured") }
     var breakdown by remember { mutableStateOf("") }
     var area by remember { mutableStateOf("") }
+    var frames by remember { mutableStateOf("") }
+    var identities by remember { mutableStateOf("") }
+    var timings by remember { mutableStateOf("") }
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val activity = requireNotNull(LocalView.current.context.findActivity())
+    val lab = remember(activity) { PerformanceLab(activity) }
+    DisposableEffect(lab) { onDispose { lab.close() } }
     val source = rememberLayerBackdrop()
     val tabs = remember { listOf(
         GlassTab("Read", accent = Color(0xFF647EAA)),
@@ -42,7 +52,7 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
         phase = 0
         selected = 0
         delay(1200)
-        GlassDiagnostics.start()
+        lab.start(systemTrace = false, profile = "TabsAB", opaque = false, theme = if (dark) "dark" else "light")
         try {
             repeat(6) { i ->
                 selected = (i + 1) % 3
@@ -50,12 +60,17 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
                 delay(650)
             }
             delay(900)
-            val stats = GlassDiagnostics.stop()
+            lab.stop()
+            val sample = withContext(Dispatchers.IO) { TabsFrameSample.read(lab) }
+            val stats = sample.engine
+            frames = sample.frameLine
+            identities = sample.identityLine
+            timings = sample.timingLine
             breakdown = "Primary: ${stats["PrimarySourceDraw"]} | Tonal: ${stats["SecondarySourceDraw"]} | Capsule: ${stats["SelectionSourceDraw"]} | Opaque: ${stats["StaticSecondaryDraw"]}"
             area = "Pixels: ${stats["BackdropCapturePixels"]} | Record ns: ${stats["BackdropRecordCpuNs"]}"
             result = "Mode: ${if (candidate) "candidate" else "baseline"} | Captures: ${stats["BackdropCapture"]} | Native: ${stats["NativeEffectCreate"]} | Source: ${stats["StageCapture"]}"
         } finally {
-            GlassDiagnostics.stop()
+            lab.stop()
             busy = false
         }
     }
@@ -66,13 +81,16 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
             Text("Tabs optical lab", color = clear.ink, style = ClearType.Headline)
             Text("Same fully opaque selection; six animated changes.", color = clear.ink)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(enabled = !busy, onClick = { candidate = false; busy = true; result = "Running"; breakdown = ""; area = ""; run++ }) { Text("Run baseline") }
-                Button(enabled = !busy, onClick = { candidate = true; busy = true; result = "Running"; breakdown = ""; area = ""; run++ }) { Text("Run candidate") }
+                Button(enabled = !busy, onClick = { candidate = false; busy = true; result = "Running"; breakdown = ""; area = ""; frames = ""; identities = ""; timings = ""; run++ }) { Text("Run baseline") }
+                Button(enabled = !busy, onClick = { candidate = true; busy = true; result = "Running"; breakdown = ""; area = ""; frames = ""; identities = ""; timings = ""; run++ }) { Text("Run candidate") }
             }
-            Column(Modifier.fillMaxWidth().height(116.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.fillMaxWidth().height(190.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(result, color = clear.ink, style = ClearType.Label)
                 Text(breakdown, color = clear.ink, style = ClearType.Label)
                 Text(area, color = clear.ink, style = ClearType.Label)
+                Text(frames, color = clear.ink, style = ClearType.Label)
+                Text(identities, color = clear.ink, style = ClearType.Label)
+                Text(timings, color = clear.ink, style = ClearType.Label)
             }
             Box(Modifier.fillMaxWidth().height(300.dp)) {
                 Canvas(Modifier.matchParentSize().layerBackdrop(source)) {
