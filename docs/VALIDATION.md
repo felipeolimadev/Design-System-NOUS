@@ -22,3 +22,5 @@
 - R1.1: review 49639334096 (artifact 16925483133), dois escopos em claro/escuro funcionam visualmente no estado capturado. Correção de tipografia e barras de sistema na .20 candidata; não assumir conformidade de acessibilidade. A/B .18 repetido 49639339230 (artifact 16926808426): 24→16 registros e ROI idêntica por tema. A/B .19 49641598266 pendente.
 
 - Harness dos laboratórios: launch verifica marcadores do pacote; em falha tenta guardar PNG, árvore, logcat, atividade, janela e progresso independentemente. Testes Python 7/7. Novo modo invalidation_review=true compara wash-only versus alterações de blur, sem confundir contagem de atualizações com FPS. Evidência Android pendente.
+
+- DeadlinePressureTest: cinco testes JVM de deadline exato, histerese, duplicatas adjacentes, conflito, telemetria ausente e perda/ordem regressiva. .21 candidata ainda sem aprovação Android; host opt-in, não é substituição automática. Quickstep ANR confirmado em 49644014712 (artifact 16930195362); novo harness verifica foco do launcher.

@@ -117,19 +117,61 @@ fun GlassPerformanceHost(
     window: Window? = null,
     content: @Composable () -> Unit,
 ) {
-    val state = remember(profile) { GlassPerformanceState(profile) }
+    GlassPerformanceHostImpl(profile, window, deadlineAware = false, content = content)
+}
+
+/**
+ * Experimental opt-in Adaptive host using observed HWUI deadlines on Android 12+.
+ * No deadline evidence on older releases; motion adaptation remains available.
+ * Quality and Performance retain their existing tier behavior.
+ */
+@Composable
+fun GlassDeadlinePerformanceHost(
+    profile: GlassPerformanceProfile = GlassPerformanceProfile.Adaptive,
+    window: Window? = null,
+    content: @Composable () -> Unit,
+) {
+    GlassPerformanceHostImpl(profile, window, deadlineAware = true, content = content)
+}
+
+@Composable
+private fun GlassPerformanceHostImpl(
+    profile: GlassPerformanceProfile,
+    window: Window?,
+    deadlineAware: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val state = remember(profile, deadlineAware) { GlassPerformanceState(profile) }
     val inspection = LocalInspectionMode.current
-    DisposableEffect(window, state, inspection) {
+    DisposableEffect(window, state, inspection, deadlineAware) {
         val handler = Handler(Looper.getMainLooper())
         val budget = GlassFrameBudget()
-        val recover = Runnable { budget.reset(); state.pressured = false }
-        val listener = Window.OnFrameMetricsAvailableListener { _, metrics, _ ->
+        val deadlineBudget = DeadlinePressure()
+        val recover = Runnable { budget.reset(); deadlineBudget.reset(); state.pressured = false }
+        val listener = Window.OnFrameMetricsAvailableListener { _, metrics, dropped ->
             if (metrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 0L) {
-                val refresh = window?.decorView?.display?.refreshRate?.takeIf { it >= 30f } ?: 60f
-                val target = (1_000_000_000.0 / refresh).toLong()
                 val duration = metrics.getMetric(FrameMetrics.TOTAL_DURATION)
-                state.pressured = budget.report(duration, target)
-                if (duration > target * 1.15) {
+                val late = if (deadlineAware) {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        // Use a single identity domain throughout the host lifetime.
+                        // Vsync ID is available on API 36; on earlier versions use actual vsync timestamp.
+                        val identity = if (Build.VERSION.SDK_INT >= 36)
+                            metrics.getMetric(FrameMetrics.FRAME_TIMELINE_VSYNC_ID)
+                        else metrics.getMetric(FrameMetrics.VSYNC_TIMESTAMP)
+                        val decision = deadlineBudget.offer(
+                            DeadlinePressure.Frame(identity, duration, metrics.getMetric(FrameMetrics.DEADLINE)),
+                            dropped,
+                        )
+                        state.pressured = decision.pressured
+                        decision.late == true
+                    } else false
+                } else {
+                    val refresh = window?.decorView?.display?.refreshRate?.takeIf { it >= 30f } ?: 60f
+                    val target = (1_000_000_000.0 / refresh).toLong()
+                    state.pressured = budget.report(duration, target)
+                    duration > target * 1.15
+                }
+                if (late) {
                     handler.removeCallbacks(recover)
                     handler.postDelayed(recover, 700L)
                 }

@@ -100,3 +100,5 @@
 - [nous-foundation-r1-002] [main] **Melhorias:** Adiciona papéis tipográficos editoriais e resolver semântico para textos, integra ao bridge contextual sem substituir APIs .18; refina tipografia dos espécimes e corrige contraste das barras de sistema nos laboratórios. Registra evidência visual .18 e validação .19; .20 candidata com CI pendente.
 
 - [nous-perf-engineering-005] [main] **Melhorias:** Laboratório A/B de invalidação de efeitos com fases de wash e blur, contadores e checks isolados; fortalece diagnóstico e recuperação de ANR externo nas capturas. Sete testes Python aprovados; compilação do catálogo e comparação Android pendentes. Bibliotecas .20 intactas.
+
+- [nous-perf-engineering-006] [main] **Melhorias:** Host experimental de pressão óptica por deadline HWUI real, identidade de frame e histerese, sem alterar host nominal existente. Cinco testes preparados; corrige recuperação do ANR Quickstep identificado no emulador. Versão pareada .21 candidata; CI e A/B pendentes.

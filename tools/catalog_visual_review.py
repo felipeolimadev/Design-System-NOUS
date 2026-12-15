@@ -53,8 +53,12 @@ def launch_lab(theme, extra, expected):
             return
         # Recover only from a positively identified unrelated launcher ANR.
         launcher_anr = any(n.get("package")=="android" and n.get("resource-id")=="android:id/alertTitle"
-            and n.get("text") in ("Pixel Launcher isn't responding","Launcher3 isn't responding") for n in nodes)
+            and n.get("text") in ("Pixel Launcher isn't responding","Launcher3 isn't responding","Quickstep isn't responding") for n in nodes)
         if launcher_anr:
+            focus = ui.shell("dumpsys","window","windows")
+            if not re.search(r"mCurrentFocus=.*Application Not Responding: com\.android\.launcher3(?:[ }]|$)",focus) and not re.search(r"mCurrentFocus=.*Application Not Responding: com\.google\.android\.apps\.nexuslauncher(?:[ }]|$)",focus):
+                time.sleep(2)
+                continue
             for n in nodes:
                 if n.get("package")=="android" and n.get("resource-id")=="android:id/aerr_close":
                     (ui.out/(prefix+"-launcher-anr.txt")).write_text(ui.ET.tostring(tree,encoding="unicode"))
