@@ -1,3 +1,5 @@
+> Atualização de 15/12/2026: Artefact é a fundação oficial da main. As restrições de migração e estabilidade continuam válidas; as referências à branch experimental abaixo registram o histórico da extração. Leia ROADMAP.md.
+
 # Extraction scope
 Pinned upstream: e6367a501728683c88e4838b10f0fcf2b1ad8afa.
 Imported all 18 ui/glass files, ClearTheme, Theme, Components, Adaptive, icon facades, mascots, generic card primitives, Backdrop module and BackdropStatsTest. Namespace changed; shared preference names isolated; required strings translated from source. Preserve optical parameters and upstream motion; do not redesign before device evaluation.

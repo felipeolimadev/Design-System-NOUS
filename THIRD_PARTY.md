@@ -1,6 +1,6 @@
 # Atribuições de terceiros — NOUS Design System
 
-Inventário da branch `experiment/artefact-foundation`, baseado nas dependências declaradas, fontes e código efetivamente reaproveitado. Os créditos não alteram a licença dos trabalhos de origem nem concedem nova licença sobre código próprio do NOUS.
+Inventário da fundação oficial (main), baseado nas dependências declaradas, fontes e código efetivamente reaproveitado. Os créditos não alteram a licença dos trabalhos de origem nem concedem nova licença sobre código próprio do NOUS.
 
 | Componente | Autores / créditos | Licença |
 |---|---|---|

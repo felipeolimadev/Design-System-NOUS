@@ -1,0 +1,9 @@
+# NOUS — roadmap da fundação oficial
+Decisão do responsável em 15/12/2026: promover Artefact Foundation à main, descontinuar Organic Spatial sem misturar arquiteturas. Tags de recuperação: archive/main-pre-artefact-2026-12-15 e archive/organic-spatial-2026-12-15.
+- P0: medir Performance Lab schema 2 em dispositivo físico; preservar baseline, manter experimentos desligados por padrão. Comparação por software apresentou regressão e divergência visual; não inferir ganhos.
+- P0: validar fallback, acessibilidade, redução de movimento/transparência, telas claro/escuro e desempenho real.
+- P1: completar APIs genéricas de recorder morph, seleção/cards de documentos e editores; ampliar o catálogo Controls, Cards, Bars, Style.
+- P1: refinar identidade NOUS, tipografia, materiais, motion e padrões de produto. Não copiar domínio de PDF do upstream.
+- P1: reconstruir Reference com demonstrações reais; o índice HTML provisório não é uma portabilidade Wasm nem evidência visual.
+- P2: validar individualmente as famílias, registrar maturidade por critérios com evidências; preparar release estável somente após aprovação.
+- P2: migração manual de consumidores por versão imutável; sem disparos automáticos. Folio já usa versão experimental.

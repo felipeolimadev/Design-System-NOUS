@@ -1,8 +1,8 @@
-name: Artefact Experimental Package
-# Immutable experimental package v10: shared editorial type families.
+name: NOUS Library Package
+# Immutable paired library coordinates; .13 was already published before promotion.
 on:
   push:
-    branches: [experiment/artefact-foundation]
+    branches: [main]
     # A workflow-only optimization must not republish an immutable Maven version.
     paths: ['designsystem/build.gradle.kts', 'backdrop/build.gradle.kts']
 permissions:
@@ -27,10 +27,18 @@ jobs:
       - name: Restore and save Gradle task cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/experiment/artefact-foundation' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Validate and publish experimental Maven coordinates
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
+          ds=$(sed -n 's/^version = "\([^"]*\)"/\1/p' designsystem/build.gradle.kts)
+          backdrop=$(sed -n 's/^version = "\([^"]*\)"/\1/p' backdrop/build.gradle.kts)
+          test -n "$ds" && test "$ds" = "$backdrop"
+          if [[ "$ds" == "0.1.0-artefact.13" ]]; then
+            echo "Already published before promotion; immutable version not republished."
+            exit 0
+          fi
           chmod +x gradlew
           ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:testDebugUnitTest :backdrop:publishReleasePublicationToGitHubPackagesRepository :designsystem:publishReleasePublicationToGitHubPackagesRepository

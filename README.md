@@ -1,5 +1,5 @@
-# NOUS — Artefact foundation (experimental)
-A fresh Android Jetpack Compose design library extracted from [Artefact](https://github.com/ArtefactApp/Artefact), upstream commit e6367a501728683c88e4838b10f0fcf2b1ad8afa. Not a PDF application or a replacement for the existing stable NOUS branch yet.
+# NOUS Design System — Extensions of the mind
+Official Android Jetpack Compose foundation, extracted from [Artefact](https://github.com/ArtefactApp/Artefact), upstream commit e6367a501728683c88e4838b10f0fcf2b1ad8afa. The official main branch uses this foundation; stable production approval remains pending. Organic Spatial is archived.
 
 - `:designsystem`: glass components, optical adaptation, motion, haptics, themes, icons, typography, shared sheet primitives, adaptive layout, mascots and card primitives.
 - `:backdrop`: upstream AndroidLiquidGlass backend, retained as a separate transitive library.
@@ -8,7 +8,7 @@ A fresh Android Jetpack Compose design library extracted from [Artefact](https:/
 
 Use as a Gradle composite/module dependency: `implementation(project(":designsystem"))`. Call `NousTheme { GlassStage(...) }` and import `com.nous.designsystem.ui.glass.*`.
 Build: `./gradlew :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug`.
-Experimental local Maven publication: `./gradlew :backdrop:publishToMavenLocal :designsystem:publishToMavenLocal`; do not pin consumers until validated.
+Local Maven publication: `./gradlew :backdrop:publishToMavenLocal :designsystem:publishToMavenLocal`; Consumers must explicitly select an immutable GitHub Packages version; no automatic consumer builds.
 
 Original copyrights and third-party licenses remain in LICENSE-MIT, LICENSE-APACHE, NOTICE, ATTRIBUTION.md, backdrop/LICENSE and the library's asset licences. Original visual code is used under MIT OR Apache-2.0. NOUS changes are marked in extracted files. No upstream engine, signing credentials, document data or app identities are included.
 See [migration scope](docs/ARTEFACT-PORT.md).
@@ -36,3 +36,10 @@ See [migration scope](docs/ARTEFACT-PORT.md).
 | [DM Serif Display (regular + italic)](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) | Adobe / Google LLC (conforme OFL distribuída) | OFL-1.1 |
 
 Full attributions, scope and offline license texts: [THIRD_PARTY.md](THIRD_PARTY.md). In the catalog, open **Style → Sobre → Licenças e créditos**. The original [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md) remain intact.
+
+## Distribuição e transição
+
+- Biblioteca: `com.nous:designsystem:0.1.0-artefact.13` (Backdrop transitivo), versão experimental já publicada.
+- Catálogo Android: [Design-System.apk](https://github.com/felipeolimadev/Design-System-NOUS/releases/tag/artefact-catalog-main), novo canal com ID existente `com.nous.catalog.artefact`; o canal histórico `main` mantém seu identificador original. O canal novo só existe após CI de publicação aprovado.
+- [Reference](https://felipeolimadev.github.io/Design-System-NOUS/) — índice provisório; demos nativas no catálogo Android.
+- [Roadmap](docs/ROADMAP.md) · [Histórico Organic Spatial](https://github.com/felipeolimadev/Design-System-NOUS/tree/archive/organic-spatial-2026-12-15).

@@ -7,12 +7,15 @@ on:
         default: false
         description: Compare validated catalog APKs without rebuilding
   push:
-    branches: [experiment/artefact-foundation]
+    branches: [main]
     paths-ignore:
       - tools/artefact_optical_review.py
       - tools/test_artefact_optical_review.py
       - .github/workflows/artefact-foundation.yml
       - CHANGELOG.md
+concurrency:
+  group: nous-catalog-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
   actions: read
@@ -37,13 +40,63 @@ jobs:
       - name: Restore and save Gradle task cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/experiment/artefact-foundation' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Check offline credits and record resolved runtime graph
         run: |
           python3 tools/verify_credits.py designsystem/src/main/assets/nous_credits
           mkdir -p catalog/build/reports/licenses
           bash ./gradlew --no-configuration-cache --console=plain :catalog:dependencies --configuration debugRuntimeClasspath > catalog/build/reports/licenses/debugRuntimeClasspath.txt
+      - name: Retrieve NOUS signing secrets from Bitwarden
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3
+        with:
+          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            7cf9150f-a199-46b0-a602-b51c00d50740 > NOUS_SIGNING_KEYSTORE_BASE64
+            264d5538-e35a-4f86-83db-b51c00d530e9 > NOUS_SIGNING_STORE_PASSWORD
+            6166bf5c-3e93-4597-8e9e-b51c00d553db > NOUS_SIGNING_KEY_ALIAS
+            f6a91f67-e8d2-42a2-a4db-b51c00d581cc > NOUS_SIGNING_KEY_PASSWORD
+            6fe0977c-29d7-4b51-a3db-b51c00d5b7fa > NOUS_SIGNING_SHA256
+            98af6278-4b21-4368-8cf3-b51c00d5caf4 > NOUS_SIGNING_SHA1
+      - name: Prepare and verify unified signing key
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
+          echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
+          echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
       - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
+      - name: Prepare single APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(catalog/build/outputs/apk/debug/*.apk)
+          if (( ${#apks[@]} != 1 )); then
+            echo "::error::Expected exactly one APK, found ${#apks[@]}"
+            exit 1
+          fi
+          cp -- "${apks[0]}" "$RUNNER_TEMP/Design-System.apk"
+      - name: Verify universal catalog certificate
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          python3 tools/nous_signing.py verify "$RUNNER_TEMP/Design-System.apk" "$apksigner"
+      - name: Remove temporary unified signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "$RUNNER_TEMP/nous-signing"
+          for name in NOUS_SIGNING_KEYSTORE_BASE64 NOUS_SIGNING_STORE_PASSWORD NOUS_SIGNING_KEY_PASSWORD NOUS_SIGNING_KEYSTORE_PATH; do echo "$name=" >> "$GITHUB_ENV"; done
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: signed-catalog
+          path: ${{ runner.temp }}/Design-System.apk
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: nous-artefact-foundation
@@ -54,7 +107,7 @@ jobs:
             catalog/build/reports/licenses/
 
   compare:
-    if: github.ref == 'refs/heads/experiment/artefact-foundation' && github.event_name == 'workflow_dispatch' && inputs.optical_review
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.optical_review
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -103,3 +156,25 @@ jobs:
             review/*.perfetto-trace
           if-no-files-found: error
           retention-days: 14
+
+  publish-catalog:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-catalog
+          path: ${{ runner.temp }}/catalog-release
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;36.0.0
+      - name: Publish verified catalog prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish-ci-apk.sh Design-System "$RUNNER_TEMP/catalog-release/Design-System.apk"
