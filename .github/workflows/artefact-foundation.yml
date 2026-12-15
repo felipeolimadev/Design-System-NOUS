@@ -8,6 +8,10 @@ on:
         description: Compare validated catalog APKs without rebuilding
   push:
     branches: [experiment/artefact-foundation]
+    paths-ignore:
+      - tools/artefact_optical_review.py
+      - .github/workflows/artefact-foundation.yml
+      - CHANGELOG.md
 permissions:
   contents: read
   actions: read

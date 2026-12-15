@@ -60,3 +60,5 @@
 - [artefact-optical-review-001] [experiment/artefact-foundation] **Desempenho:** Acrescenta comparação manual de catálogos Android de referência e candidato, com temas claro/escuro, rolagem, diálogo e traces Perfetto; sem publicação de pacote ou release.
 
 - [artefact-optical-review-002] [experiment/artefact-foundation] **Correções:** Integra a opção de revisão óptica ao workflow de validação já registrado no GitHub Actions; mede a aba Controls, com conteúdo rolável.
+
+- [artefact-optical-review-003] [experiment/artefact-foundation] **Correções:** Valida a abertura do catálogo na aba padrão, aguarda conteúdo acessível, dispensa a navegação frágil por Bars e preserva capturas, estado da atividade e logcat em falhas; evita recompilar somente por mudanças no script de revisão.

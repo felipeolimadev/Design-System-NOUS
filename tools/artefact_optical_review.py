@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+import contextlib
 
 out = pathlib.Path(sys.argv[1])
 pkg = "com.nous.catalog.artefact"
@@ -21,13 +22,29 @@ def tree():
     shell("uiautomator", "dump", "/sdcard/artefact.xml")
     return ET.fromstring(shell("cat", "/sdcard/artefact.xml"))
 
-def tap_text(label):
+def labels(node):
+    return [node.get("text", ""), node.get("content-desc", "")]
+
+def matches(node, label):
+    return any(label == value or label in value.split(", ") for value in labels(node))
+
+def find_label(label):
     for node in tree().iter("node"):
-        if node.get("text") == label or node.get("content-desc") == label:
+        if matches(node, label) and node.get("package") == pkg:
+            return node
+    return None
+
+def tap_text(label, timeout=25):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        node = find_label(label)
+        if node is not None:
             x1,y1,x2,y2 = map(int,re.findall(r"\d+",node.attrib["bounds"]))
-            shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
-            time.sleep(2)
-            return
+            if x2 > x1 and y2 > y1:
+                shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+                time.sleep(2)
+                return
+        time.sleep(1)
     raise AssertionError("Missing visible action: "+label)
 
 def capture(name):
@@ -35,6 +52,32 @@ def capture(name):
     assert data.startswith(b"\x89PNG")
     (out/(name+".png")).write_bytes(data)
     (out/(name+".txt")).write_text(ET.tostring(tree(),encoding="unicode"))
+
+def launch(prefix):
+    shell("am","force-stop",pkg)
+    shell("input","keyevent","82")
+    result = shell("am","start","-W","-n",activity)
+    (out/(prefix+"-launch.txt")).write_text(result)
+    assert "Error:" not in result, result
+    # Controls is the default tab. Avoid switching to a non-scrollable tab or
+    # relying on tab text that may be merged by Compose accessibility semantics.
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        ui = tree()
+        if any(n.get("package")==pkg and any(
+            text in value for value in labels(n)
+            for text in ("Buttons","Design system","Neutral")
+        ) for n in ui.iter("node")):
+            return
+        # A first-install Android compatibility or permission dialog can cover
+        # the activity. Dismiss only an identified system-owned acknowledgement.
+        for n in ui.iter("node"):
+            if n.get("package") in ("android","com.android.permissioncontroller") and n.get("text") in ("OK","Got it"):
+                x1,y1,x2,y2=map(int,re.findall(r"\d+",n.attrib["bounds"]))
+                shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+                break
+        time.sleep(2)
+    raise AssertionError("Catalog Controls did not become visible")
 
 def measure(name):
     remote="/data/misc/perfetto-traces/"+name
@@ -74,33 +117,36 @@ results=[]
 for version in ("baseline","candidate"):
     adb("install","-r",str(out/(version+".apk")))
     for theme in ("light","dark"):
-        shell("am","force-stop",pkg)
-        shell("pm","clear",pkg)
-        shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-        shell("am","start","-W","-n",activity)
-        time.sleep(8)
-        tap_text("Bars")
         prefix=version+"-"+theme
-        capture(prefix+"-bars")
-        tap_text("Controls")
-        capture(prefix+"-controls")
-        results.append(dict(version=version,theme=theme,**measure(prefix)))
-        capture(prefix+"-scroll")
-        # The Bars tab exposes the create dock and the More action.
-        shell("am","force-stop",pkg)
-        shell("am","start","-W","-n",activity)
-        time.sleep(5)
-        # The Controls tab has a dialog action; scroll if initially below viewport.
-        for i in range(5):
-            if any(n.get("text")=="Open dialog" for n in tree().iter("node")):
-                tap_text("Open dialog")
-                break
-            shell("input","swipe","520","1850","520","650","400")
-        else: raise AssertionError("Dialog action unavailable")
-        assert any(n.get("text")=="Glass dialog" for n in tree().iter("node"))
-        capture(prefix+"-dialog")
-        tap_text("Done")
-        capture(prefix+"-dismissed")
-    # Only the disposable emulator is cleared between signed debug artifacts.
+        try:
+            shell("am","force-stop",pkg)
+            shell("pm","clear",pkg)
+            shell("cmd","uimode","night","yes" if theme=="dark" else "no")
+            launch(prefix)
+            capture(prefix+"-controls")
+            results.append(dict(version=version,theme=theme,**measure(prefix)))
+            (out/"results.json").write_text(json.dumps(results,indent=2))
+            capture(prefix+"-scroll")
+            launch(prefix+"-restart")
+            # Seek the dialog from the default Controls tab.
+            for i in range(6):
+                if find_label("Open dialog") is not None:
+                    tap_text("Open dialog")
+                    break
+                shell("input","swipe","520","1850","520","650","400")
+                time.sleep(2)
+            else: raise AssertionError("Dialog action unavailable")
+            capture(prefix+"-dialog")
+            assert find_label("Glass dialog") is not None
+            tap_text("Done")
+            capture(prefix+"-dismissed")
+        except Exception:
+            with contextlib.suppress(Exception):
+                capture(prefix+"-failure")
+            raise
+        finally:
+            with contextlib.suppress(Exception):
+                (out/(prefix+"-logcat.txt")).write_text(adb("logcat","-d","-t","800"))
+                (out/(prefix+"-activity.txt")).write_text(shell("dumpsys","activity","activities"))
+    # Only the disposable emulator is cleared between debug artifacts.
     adb("uninstall",pkg)
-    (out/"results.json").write_text(json.dumps(results,indent=2))
