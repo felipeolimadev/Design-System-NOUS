@@ -8,7 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 import contextlib
 
-out = pathlib.Path(sys.argv[1])
+out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("review")
 pkg = "com.nous.catalog.artefact"
 activity = pkg + "/com.nous.catalog.MainActivity"
 
@@ -18,9 +18,25 @@ def adb(*args, binary=False, timeout=90):
 def shell(*args):
     return adb("shell", *args)
 
-def tree():
-    shell("uiautomator", "dump", "/sdcard/artefact.xml")
-    return ET.fromstring(shell("cat", "/sdcard/artefact.xml"))
+def tree(timeout=35):
+    # UiAutomator may report success but produce no XML while the root window
+    # is still attaching. Never reuse a previous dump or accept an empty tree.
+    deadline = time.monotonic() + timeout
+    last_error = None
+    while True:
+        try:
+            shell("rm", "-f", "/sdcard/artefact.xml")
+            status = shell("uiautomator", "dump", "/sdcard/artefact.xml")
+            root = ET.fromstring(shell("cat", "/sdcard/artefact.xml"))
+            if root.tag != "hierarchy" or root.find("node") is None:
+                raise ValueError("UiAutomator returned an empty hierarchy")
+            return root
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ET.ParseError, ValueError) as exc:
+            last_error = exc
+            print("Transient UI dump failure:", exc, flush=True)
+        if time.monotonic() >= deadline:
+            raise RuntimeError("No valid accessibility tree after bounded retries") from last_error
+        time.sleep(3)
 
 def labels(node):
     return [node.get("text", ""), node.get("content-desc", "")]
@@ -61,9 +77,14 @@ def launch(prefix):
     assert "Error:" not in result, result
     # Controls is the default tab. Avoid switching to a non-scrollable tab or
     # relying on tab text that may be merged by Compose accessibility semantics.
-    deadline = time.monotonic() + 90
+    time.sleep(12)  # allow first composition and window focus to settle
+    deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
-        ui = tree()
+        try:
+            ui = tree(timeout=20)
+        except RuntimeError:
+            time.sleep(2)
+            continue
         if any(n.get("package")==pkg and any(
             text in value for value in labels(n)
             for text in ("Buttons","Design system","Neutral")
@@ -128,47 +149,54 @@ duration_ms: 14000
     assert result.get("frames",0)>10
     return result
 
-assert shell("getprop","ro.kernel.qemu").strip()=="1"
-# Offline catalog: avoid Play services/network initialization during measurement.
-# Both APKs share the same fresh AOSP emulator and display configuration.
-shell("svc","wifi","disable")
-shell("svc","data","disable")
-shell("wm","size","1080x2400"); shell("wm","density","440")
-time.sleep(20)
-results=[]
-for version in ("baseline","candidate"):
-    adb("install","-r",str(out/(version+".apk")))
-    for theme in ("light","dark"):
-        prefix=version+"-"+theme
-        try:
-            shell("am","force-stop",pkg)
-            shell("pm","clear",pkg)
-            shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-            launch(prefix)
-            capture(prefix+"-controls")
-            results.append(dict(version=version,theme=theme,**measure(prefix)))
-            (out/"results.json").write_text(json.dumps(results,indent=2))
-            capture(prefix+"-scroll")
-            launch(prefix+"-restart")
-            # Seek the dialog from the default Controls tab.
-            for i in range(6):
-                if find_label("Open dialog") is not None:
-                    tap_text("Open dialog")
-                    break
-                shell("input","swipe","520","1850","520","650","400")
-                time.sleep(2)
-            else: raise AssertionError("Dialog action unavailable")
-            capture(prefix+"-dialog")
-            assert find_label("Glass dialog") is not None
-            tap_text("Done")
-            capture(prefix+"-dismissed")
-        except Exception:
-            with contextlib.suppress(Exception):
-                capture(prefix+"-failure")
-            raise
-        finally:
-            with contextlib.suppress(Exception):
-                (out/(prefix+"-logcat.txt")).write_text(adb("logcat","-d","-t","800"))
-                (out/(prefix+"-activity.txt")).write_text(shell("dumpsys","activity","activities"))
-    # Only the disposable emulator is cleared between debug artifacts.
-    adb("uninstall",pkg)
+def main():
+    assert shell("getprop","ro.kernel.qemu").strip()=="1"
+    # Offline catalog: avoid Play services/network initialization during measurement.
+    # Both APKs share the same fresh AOSP emulator and display configuration.
+    shell("svc","wifi","disable")
+    shell("svc","data","disable")
+    shell("wm","size","1080x2400"); shell("wm","density","440")
+    time.sleep(20)
+    results=[]
+    for version in ("baseline","candidate"):
+        adb("install","-r",str(out/(version+".apk")))
+        for theme in ("light","dark"):
+            prefix=version+"-"+theme
+            try:
+                shell("am","force-stop",pkg)
+                shell("pm","clear",pkg)
+                shell("cmd","uimode","night","yes" if theme=="dark" else "no")
+                launch(prefix)
+                capture(prefix+"-controls")
+                results.append(dict(version=version,theme=theme,**measure(prefix)))
+                (out/"results.json").write_text(json.dumps(results,indent=2))
+                capture(prefix+"-scroll")
+                launch(prefix+"-restart")
+                # Seek the dialog from the default Controls tab.
+                for i in range(6):
+                    if find_label("Open dialog") is not None:
+                        tap_text("Open dialog")
+                        break
+                    shell("input","swipe","520","1850","520","650","400")
+                    time.sleep(2)
+                else: raise AssertionError("Dialog action unavailable")
+                capture(prefix+"-dialog")
+                assert find_label("Glass dialog") is not None
+                tap_text("Done")
+                capture(prefix+"-dismissed")
+            except Exception:
+                with contextlib.suppress(Exception):
+                    capture(prefix+"-failure")
+                raise
+            finally:
+                with contextlib.suppress(Exception):
+                    (out/(prefix+"-logcat.txt")).write_text(adb("logcat","-d","-t","800"))
+                    (out/(prefix+"-activity.txt")).write_text(shell("dumpsys","activity","activities"))
+                    (out/(prefix+"-window.txt")).write_text(shell("dumpsys","window"))
+                    (out/(prefix+"-crash.txt")).write_text(adb("logcat","-b","crash","-d"))
+        # Only the disposable emulator is cleared between debug artifacts.
+        adb("uninstall",pkg)
+
+
+if __name__ == "__main__":
+    main()

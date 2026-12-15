@@ -10,6 +10,7 @@ on:
     branches: [experiment/artefact-foundation]
     paths-ignore:
       - tools/artefact_optical_review.py
+      - tools/test_artefact_optical_review.py
       - .github/workflows/artefact-foundation.yml
       - CHANGELOG.md
 permissions:
@@ -54,6 +55,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Test optical review error recovery
+        run: python3 -m unittest discover -s tools -p test_artefact_optical_review.py
       - name: Download validated reference and candidate catalogs
         env:
           GH_TOKEN: ${{ github.token }}
