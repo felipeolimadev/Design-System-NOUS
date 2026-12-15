@@ -68,3 +68,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P0.3 / P0.4 — rodada 008
 - .21 publicada; A/B invalidação e exportação .19 aprovados (49645886206/49646238742). ROI de invalidação idêntica, 24→0 criações nativas por mudança de wash com alterações de blur preservadas. Evidência restrita; flags permanecem desligadas por padrão.
 - .22 candidata acrescenta relatório de fases offline e observação de níveis de qualidade, fixture com scroll/Window real e captura por perfil, sem alterar políticas existentes. Próxima rodada: revisar CI, executar deadline_review=true, avaliar capturas e medir resolução óptica/thermal em fatias independentes. Sem alterações em consumidores.
+
+## PE-P0.4 / P1.1 — rodada 009
+- .22 publicada e validada (49657764313/49657764302). Review dos perfis 49659121931 disparado.
+- .23 candidata: primeiro caminho explícito de alvo óptico reduzido limitado a blur clamp, quatro escalas, contadores de área e Optical Resolution Lab. Não altera os shaders de lente, defaults nem consumidores. Testes e evidências Android pendentes. Avaliar screenshots e área solicitada, não confundir com área efetivamente rasterizada ou FPS.

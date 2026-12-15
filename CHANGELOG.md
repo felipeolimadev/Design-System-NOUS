@@ -104,3 +104,5 @@
 - [nous-perf-engineering-006] [main] **Melhorias:** Host experimental de pressão óptica por deadline HWUI real, identidade de frame e histerese, sem alterar host nominal existente. Cinco testes preparados; corrige recuperação do ANR Quickstep identificado no emulador. Versão pareada .21 candidata; CI e A/B pendentes.
 
 - [nous-perf-engineering-007] [main] **Melhorias:** Registra A/B de invalidação seletiva e exportação aprovados; acrescenta percentis e sinais de pressão por fase no relatório offline, observação opt-in de qualidade e laboratório de perfis com scroll real. Versão pareada .22 candidata; CI e previews pendentes. Defaults e consumidores preservados.
+
+- [nous-perf-engineering-008] [main] **Melhorias:** Candidato de resolução óptica explícita para blur clamp em LayerBackdrop, quatro escalas, raio compensado e conteúdo nativo. Adiciona contadores de área e laboratório de comparação; versão pareada .23 candidata. Sem ativação por perfil ou migração de consumidor. CI, capturas e ganho físico pendentes.

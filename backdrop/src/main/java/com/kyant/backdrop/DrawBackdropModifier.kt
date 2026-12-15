@@ -14,11 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -35,9 +37,11 @@ import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.kyant.backdrop.backdrops.LayerBackdrop
+import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.highlight.HighlightElement
 import com.kyant.backdrop.shadow.InnerShadow
@@ -186,6 +190,36 @@ fun Modifier.drawPlainBackdropSharedExport(
     )
 }
 
+/**
+ * Experimental lower-resolution frosted surface. Only a single LayerBackdrop
+ * and clamp blur are supported: no lens, export, custom callbacks or layer
+ * transforms. Foreground children and shape clipping remain at native resolution.
+ * API <31 uses the full-size unblurred legacy fallback.
+ */
+fun Modifier.drawScaledFrostedBackdrop(
+    backdrop: LayerBackdrop,
+    shape: () -> Shape,
+    radius: Dp,
+    resolution: OpticalResolution,
+): Modifier {
+    require(radius.value.isFinite() && radius.value >= 0f)
+    val effective = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) resolution else OpticalResolution.Full
+    return this.then(
+        DrawBackdropElement(
+            backdrop = backdrop,
+            shapeProvider = ShapeProvider(shape),
+            effects = { blur(radius.toPx() * effective.fraction) },
+            layerBlock = null,
+            exportedBackdrop = null,
+            onDrawBehind = null,
+            onDrawBackdrop = DefaultOnDrawBackdrop,
+            onDrawSurface = null,
+            onDrawFront = null,
+            opticalResolution = effective,
+        )
+    )
+}
+
 private class DrawBackdropElement(
     val backdrop: Backdrop,
     val shapeProvider: ShapeProvider,
@@ -197,6 +231,7 @@ private class DrawBackdropElement(
     val onDrawSurface: (DrawScope.() -> Unit)?,
     val onDrawFront: (DrawScope.() -> Unit)?,
     val reuseExportCapture: Boolean = false,
+    val opticalResolution: OpticalResolution = OpticalResolution.Full,
 ) : ModifierNodeElement<DrawBackdropNode>() {
 
     override fun create(): DrawBackdropNode {
@@ -211,12 +246,13 @@ private class DrawBackdropElement(
             onDrawSurface = onDrawSurface,
             onDrawFront = onDrawFront,
             reuseExportCapture = reuseExportCapture,
+            opticalResolution = opticalResolution,
         )
     }
 
     override fun update(node: DrawBackdropNode) {
         val opticalInputsChanged = node.shapeProvider.shapeBlock != shapeProvider.shapeBlock ||
-            node.effects != effects
+            node.effects != effects || node.opticalResolution != opticalResolution
         if (node.backdrop != backdrop) node.replaceBackdrop(backdrop)
         if (node.shapeProvider.shapeBlock != shapeProvider.shapeBlock) node.shapeProvider = shapeProvider
         node.effects = effects
@@ -230,6 +266,7 @@ private class DrawBackdropElement(
         node.onDrawSurface = onDrawSurface
         node.onDrawFront = onDrawFront
         node.reuseExportCapture = reuseExportCapture
+        node.opticalResolution = opticalResolution
         // Wash, foreground callbacks and source changes do not alter optical uniforms.
         // Compose still invalidates drawing/layout as required by the updated element.
         if (!GlassDiagnostics.experiments.selectiveInvalidation || opticalInputsChanged) node.invalidateDrawCache()
@@ -262,6 +299,7 @@ private class DrawBackdropElement(
         if (onDrawSurface != other.onDrawSurface) return false
         if (onDrawFront != other.onDrawFront) return false
         if (reuseExportCapture != other.reuseExportCapture) return false
+        if (opticalResolution != other.opticalResolution) return false
 
         return true
     }
@@ -277,6 +315,7 @@ private class DrawBackdropElement(
         result = 31 * result + (onDrawSurface?.hashCode() ?: 0)
         result = 31 * result + (onDrawFront?.hashCode() ?: 0)
         result = 31 * result + reuseExportCapture.hashCode()
+        result = 31 * result + opticalResolution.hashCode()
         return result
     }
 }
@@ -292,6 +331,7 @@ private class DrawBackdropNode(
     var onDrawSurface: (DrawScope.() -> Unit)?,
     var onDrawFront: (DrawScope.() -> Unit)?,
     var reuseExportCapture: Boolean,
+    var opticalResolution: OpticalResolution,
 ) : LayoutModifierNode, DrawModifierNode, GlobalPositionAwareModifierNode, ObserverModifierNode, Modifier.Node() {
 
     private val effectScope =
@@ -344,10 +384,24 @@ private class DrawBackdropNode(
                 size.width.toInt() + padding.toInt() * 2,
                 size.height.toInt() + padding.toInt() * 2
             )
-            GlassDiagnostics.pixels(GlassDiagnostics.Event.BackdropCapturePixels, captureSize.width, captureSize.height)
+            // Reduced target is permitted only by the explicit clamp-blur API,
+            // which never requests padding, export, or inverse layer transforms.
+            val resolution = opticalResolution
+            val target = if (resolution == OpticalResolution.Full) captureSize else resolution.captureExtent(captureSize)
+            GlassDiagnostics.pixels(GlassDiagnostics.Event.BackdropCapturePixels, target.width, target.height)
             val started = GlassDiagnostics.beginTiming()
             try {
-                recordLayer(layer, size = captureSize, block = recordBackdropBlock)
+                if (resolution == OpticalResolution.Full) {
+                    recordLayer(layer, size = captureSize, block = recordBackdropBlock)
+                } else {
+                    GlassDiagnostics.count(GlassDiagnostics.Event.ScaledBackdropCapture)
+                    GlassDiagnostics.pixels(GlassDiagnostics.Event.ScaledBackdropLogicalPixels, captureSize.width, captureSize.height)
+                    recordLayer(layer, size = target) {
+                        scale(resolution.fraction, resolution.fraction, pivot = Offset.Zero) {
+                            recordBackdropBlock()
+                        }
+                    }
+                }
             } finally {
                 GlassDiagnostics.endTiming(GlassDiagnostics.Event.BackdropRecordCpuNs, started)
             }
@@ -355,7 +409,12 @@ private class DrawBackdropNode(
             layer.topLeft =
                 if (padding != 0f) IntOffset(-padding.toInt(), -padding.toInt())
                 else IntOffset.Zero
-            drawLayer(layer)
+            if (resolution == OpticalResolution.Full) {
+                drawLayer(layer)
+            } else {
+                val inverse = 1f / resolution.fraction
+                scale(inverse, inverse, pivot = Offset.Zero) { drawLayer(layer) }
+            }
         }
     }
 

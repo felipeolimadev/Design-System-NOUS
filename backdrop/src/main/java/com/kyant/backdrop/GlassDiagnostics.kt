@@ -21,6 +21,7 @@ object GlassDiagnostics {
         StageRecordCpuNs, BackdropRecordCpuNs, ExportRecordCpuNs, EffectUpdateCpuNs, ShaderCompileCpuNs,
         NativeEffectCreate, NativeEffectCreateCpuNs, EffectLayerAssignment, EffectLayerAssignmentCpuNs,
         EffectUniformBatch, EffectUniformCpuNs, ExportBackdropReuse,
+        ScaledBackdropCapture, ScaledBackdropLogicalPixels,
     }
     private val counters = AtomicLongArray(Event.entries.size)
     @Volatile private var enabled = false

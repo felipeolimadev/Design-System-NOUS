@@ -34,17 +34,19 @@ class MainActivity : ComponentActivity() {
             var themeLab by remember { mutableStateOf(intent.getBooleanExtra("theme_lab", false)) }
             var invalidationLab by remember { mutableStateOf(intent.getBooleanExtra("invalidation_lab", false)) }
             var deadlineLab by remember { mutableStateOf(intent.getBooleanExtra("deadline_lab", false)) }
+            var resolutionLab by remember { mutableStateOf(intent.getBooleanExtra("resolution_lab", false)) }
             if (exportLab) ExportCaptureLab { exportLab = false }
             else if (themeLab) ThemeFoundationLab { themeLab = false }
             else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
             else if (deadlineLab) DeadlineQualityLab { deadlineLab = false }
+            else if (resolutionLab) OpticalResolutionLab { resolutionLab = false }
             else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
-                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true })
+                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true })
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit) {
+private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -162,6 +164,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                             GlassTextAction("Theme foundation lab", onThemeLab)
                             GlassTextAction("Effect invalidation lab", onInvalidationLab)
                             GlassTextAction("Deadline quality lab", onDeadlineLab)
+                            GlassTextAction("Optical resolution lab", onResolutionLab)
                             SettingsSection("Sobre")
                             SettingsPanel {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)

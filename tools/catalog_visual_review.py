@@ -129,6 +129,36 @@ def capture_invalidation(theme):
     assert candidate["wash_native"]<baseline["wash_native"], "No reduction in native effect creation"
     assert baseline["optical_updates"]>=4 and candidate["optical_updates"]>=4, "Optical state changes must still be observed"
 
+def capture_resolution(theme):
+    launch_lab(theme,"resolution_lab",("Run 100%","Run 75%","Run 50%","Run 25%"))
+    results={}
+    pattern=re.compile(r"Scale: (\d+) \| Captures: (\d+) \| Pixels: (\d+) \| Scaled: (\d+) \| Logical: (\d+)")
+    for percent in (100,75,50,25):
+        ui.tap_text("Run "+str(percent)+"%",timeout=60)
+        deadline=time.monotonic()+100
+        while time.monotonic()<deadline:
+            for node in ui.tree().iter("node"):
+                if node.get("package") != ui.pkg:
+                    continue
+                match=pattern.fullmatch(node.get("text",""))
+                if match and int(match.group(1))==percent:
+                    results[percent]=dict(zip(("captures","pixels","scaled","logical"),map(int,match.groups()[1:])))
+                    break
+            if percent in results:
+                break
+            time.sleep(2)
+        assert percent in results, "No completed resolution measurement: "+str(percent)
+        current=results[percent]
+        assert current["captures"]>0 and current["pixels"]>0
+        ui.capture(theme+"-resolution-"+str(percent))
+        (ui.out/(theme+"-resolution-results.json")).write_text(json.dumps(results,indent=2))
+        if percent==100:
+            assert current["scaled"]==0 and current["logical"]==0
+        else:
+            assert current["scaled"]==current["captures"] and current["logical"]>0
+            ratio=current["pixels"]/current["logical"]
+            assert abs(ratio-(percent/100)**2)<.02, "Unexpected requested layer area ratio"
+
 def capture_deadline(theme):
     launch_lab(theme,"deadline_lab",("Deadline quality lab","Level: Full"))
     ui.capture(theme+"-deadline-quality")
@@ -172,6 +202,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--resolution" in sys.argv:
+        run_labs(capture_resolution,"resolution")
+        return
     if "--deadline" in sys.argv:
         run_labs(capture_deadline,"deadline")
         return
