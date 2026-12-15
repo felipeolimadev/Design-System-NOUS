@@ -8,6 +8,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import com.nous.designsystem.ui.LucideIcons
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -45,8 +47,10 @@ internal fun ThemeFoundationLab(onExit: () -> Unit) {
                     .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Theme foundation", color = clear.ink, style = ClearType.Headline)
                     Text("One renderer. Two independent scopes.", color = clear.inkSoft, style = ClearType.Body)
-                    ThemeSpecimen("Editorial", "Warm geometry · serif", editorial, FontFamily.Serif)
-                    ThemeSpecimen("Spatial", "Cool geometry · sans", spatial, FontFamily.SansSerif)
+                    ThemeSpecimen("Editorial", "Warm geometry · compact rhythm", editorial, FontFamily.Serif,
+                        NousSpacing(rowHorizontal = 12.dp, rowVertical = 6.dp, rowIconGap = 10.dp, fieldHorizontal = 12.dp, fieldVertical = 9.dp, rowMinHeight = 48.dp, fieldMinHeight = 48.dp))
+                    ThemeSpecimen("Spatial", "Cool geometry · generous rhythm", spatial, FontFamily.SansSerif,
+                        NousSpacing(rowHorizontal = 20.dp, rowVertical = 13.dp, rowIconGap = 16.dp, fieldHorizontal = 20.dp, fieldVertical = 15.dp, rowMinHeight = 60.dp, fieldMinHeight = 60.dp))
                     GlassTextAction("Back to catalog", onExit)
                 }
             },
@@ -56,22 +60,33 @@ internal fun ThemeFoundationLab(onExit: () -> Unit) {
 }
 
 @Composable
-private fun ThemeSpecimen(title: String, subtitle: String, config: NousThemeConfig, family: FontFamily) {
+private fun ThemeSpecimen(title: String, subtitle: String, config: NousThemeConfig, family: FontFamily, spacing: NousSpacing) {
     var input by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(false) }
+    var rowHeight by remember { mutableIntStateOf(0) }
+    var fieldHeight by remember { mutableIntStateOf(0) }
     ProvideNousTheme(config) {
-        ProvideNousEditorialTypography(NousEditorialTypography(
-            title = ClearType.Title.copy(fontFamily = family),
-            label = ClearType.Label.copy(fontFamily = family),
-        )) {
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(title, color = clear.ink, style = nousTextStyle(NousTextRole.Title))
-                    Text(subtitle, color = clear.inkSoft, style = nousTextStyle(NousTextRole.Label))
-                    GlassTextField(input, { input = it }, "Search sample")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GlassTextAction(if (selected) "Selected" else "Select", { selected = !selected }, primary = true)
-                        GlassTextAction("Cancel", { selected = false })
+        ProvideNousSpacing(spacing) {
+            ProvideNousEditorialTypography(NousEditorialTypography(
+                title = ClearType.Title.copy(fontFamily = family),
+                label = ClearType.Label.copy(fontFamily = family),
+            )) {
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(title, color = clear.ink, style = nousTextStyle(NousTextRole.Title))
+                        Text(subtitle, color = clear.inkSoft, style = nousTextStyle(NousTextRole.Label))
+                        GlassTextField(input, { input = it }, "$title search",
+                            modifier = Modifier.onSizeChanged { fieldHeight = it.height })
+                        GlassRow("$title library", { selected = !selected },
+                            modifier = Modifier.onSizeChanged { rowHeight = it.height },
+                            icon = LucideIcons.Bookmark, accent = config.colors.actionPrimary ?: clear.ink,
+                            value = if (selected) "Selected" else "12")
+                        Text("$title row: $rowHeight px | field: $fieldHeight px",
+                            color = clear.inkSoft, style = nousTextStyle(NousTextRole.Label))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            GlassTextAction(if (selected) "Selected" else "Select", { selected = !selected }, primary = true)
+                            GlassTextAction("Cancel", { selected = false })
+                        }
                     }
                 }
             }

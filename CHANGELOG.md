@@ -126,3 +126,5 @@
 - [nous-perf-engineering-015] [main] **Melhorias:** Adiciona variante explícita de dispersão cromática em raster reduzido, preservando limiares lógicos de 1/3/7 amostras, testes e laboratório de quatro escalas. Registra ciclo de vida morph aprovado e reprovação de performance Tabs .29. Versão pareada .30 candidata; CI e previews pendentes.
 
 - [nous-catalog-review-004] [main] **Melhorias:** Acrescenta ao benchmark GlassTabs métricas de FrameMetrics deduplicadas e taxas por frame válido, com validação conservadora do denominador e três testes Python. Mantém gate anterior e versões Maven .30 imutáveis.
+
+- [nous-foundation-004] [main] **Melhorias:** Acrescenta espaçamento semântico independente de linha e campo, mínimos de altura opcionais e demonstração de ritmos distintos no catálogo, mantendo defaults e APIs existentes. Registra evidência de dispersão .30 e execução do benchmark normalizado. Versão pareada .31 candidata, CI e previews pendentes.

@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.nous.designsystem.ui.foundation.contextualAppearance
 import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
+import com.nous.designsystem.ui.foundation.LocalNousSpacing
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -319,8 +320,11 @@ fun GlassRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = clear
+    val spacing = LocalNousSpacing.current
     Row(
-        modifier.fillMaxWidth().pressable(onClick).padding(horizontal = 18.dp, vertical = 9.dp),
+        modifier.fillMaxWidth().pressable(onClick)
+            .then(spacing.rowMinHeight?.let { Modifier.heightIn(min = it) } ?: Modifier)
+            .padding(horizontal = spacing.rowHorizontal, vertical = spacing.rowVertical),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
@@ -328,10 +332,10 @@ fun GlassRow(
             Box(Modifier.size(34.dp).clip(RoundedRectangle(11.dp)).background(blob.copy(alpha = if (c.dark) 0.26f else 0.16f)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = blob, modifier = Modifier.size(19.dp))
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(spacing.rowIconGap))
         }
         Text(label, style = (contextualAppearance().bodyStrong ?: ClearType.BodyStrong), color = if (destructive) LocalOverlayMaterial.current?.destructive ?: Candy.Tomato else c.ink, modifier = Modifier.weight(1f), maxLines = LocalGlassComponentAppearance.current.rowLabelMaxLines ?: 1, overflow = TextOverflow.Ellipsis)
-        if (value != null) Text(value, style = (contextualAppearance().label ?: ClearType.Label), color = c.inkSoft, modifier = Modifier.padding(start = 8.dp))
+        if (value != null) Text(value, style = (contextualAppearance().label ?: ClearType.Label), color = c.inkSoft, modifier = Modifier.padding(start = spacing.rowValueGap))
         trailing?.invoke()
     }
 }
@@ -648,6 +652,7 @@ fun GlassTextField(
     containerColor: Color = Color.Unspecified,
 ) {
     val c = clear
+    val spacing = LocalNousSpacing.current
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -666,7 +671,9 @@ fun GlassTextField(
                         if (c.dark) Color.White.copy(alpha = 0.07f) else c.ink.copy(alpha = 0.05f)
                     } else containerColor)
                     .then(if (error) Modifier.background(errorColor.copy(alpha = 0.12f)) else Modifier)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .then(spacing.fieldMinHeight?.let { Modifier.heightIn(min = it) } ?: Modifier)
+                    .padding(horizontal = spacing.fieldHorizontal, vertical = spacing.fieldVertical),
+                contentAlignment = if (spacing.fieldMinHeight != null) Alignment.CenterStart else Alignment.TopStart,
             ) {
                 if (value.isEmpty()) Text(placeholder, style = (contextualAppearance().body ?: ClearType.Body), color = if (error) errorColor else c.inkSoft)
                 inner()

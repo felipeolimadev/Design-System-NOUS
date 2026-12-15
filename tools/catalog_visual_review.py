@@ -392,6 +392,31 @@ def capture_theme(theme):
     launch_lab(theme,"theme_lab",("Editorial","Spatial"))
     ui.capture(theme+"-theme-foundation")
 
+def capture_spacing(theme):
+    launch_lab(theme,"theme_lab",("Editorial","Spatial"))
+    ui.capture(theme+"-spacing-foundation")
+    heights={}
+    pattern=re.compile(r"(Editorial|Spatial) row: (\d+) px \| field: (\d+) px")
+    for _ in range(5):
+        for node in ui.tree().iter("node"):
+            if node.get("package")!=ui.pkg:
+                continue
+            match=pattern.fullmatch(node.get("text",""))
+            if match:
+                heights[match.group(1)]={"row":int(match.group(2)),"field":int(match.group(3))}
+        if len(heights)==2:
+            break
+        ui.shell("input","swipe","520","1850","520","850","400")
+        time.sleep(2)
+    (ui.out/(theme+"-spacing-results.json")).write_text(json.dumps(heights,indent=2))
+    assert set(heights)=={"Editorial","Spatial"}, "Missing measured layout"
+    # Fixture density fixed to 440 dpi = 2.75 px/dp.
+    assert all(heights["Editorial"][key]>=132 and heights["Spatial"][key]>=165
+               for key in ("row","field")), "Minimum target height not met"
+    assert all(heights["Spatial"][key]>heights["Editorial"][key]
+               for key in ("row","field")), "Spacing scopes did not produce distinct layout"
+    ui.capture(theme+"-spacing-measured")
+
 def run_labs(capture, name):
     completed=[]
     failed_performance=[]
@@ -443,6 +468,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--spacing" in sys.argv:
+        run_labs(capture_spacing,"spacing")
         return
     if "--theme" in sys.argv:
         run_labs(capture_theme,"theme")

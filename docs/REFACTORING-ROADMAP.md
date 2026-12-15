@@ -109,3 +109,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## PE-P1.4 — rodada 019
 - .30 publicada, review de dispersão 49676913654 em execução. Catálogo prepara benchmark Tabs com normalização baseada no FrameReport já existente, denominador conservador e testes. Próxima: conferir CI/catalogo, review dispersão e executar tabs_review no SHA do novo APK; interpretar taxas apenas se denominador completo, manter opt-in até evidência suficiente. Sem alterar biblioteca ou pins.
+
+## PE-P1.2 / R1.4 — rodada 020
+- .30 dispersion review 49676913654 aprovado, 75/50 candidatos no espécime e 25% inadequado como default; GPU pendente. Catálogo normalizado aprovado 49677133532, Tabs review 49678354194 disparado.
+- .31 candidata introduz spacing semântico para linhas/campos preservando defaults e assinaturas, três testes JVM e medição de dois escopos 48/60dp. Próxima: revisar CI, benchmark Tabs normalizado e spacing_review=true; comparar PNGs e manter validação física/artística em aberto.
