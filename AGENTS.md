@@ -11,3 +11,6 @@ All NOUS applications must follow [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-I
 
 ## Refatoração autônoma
 Consulte docs/REFACTORING-ROADMAP.md e docs/VALIDATION.md. “Continue aqui” retoma a próxima fatia autorizada após revisar CI e previews reais; sem dispositivo físico, mantenha validação física pendente. Preserve a aparência do Folio e pins de consumidores. Não declare 10/10 sem evidências ou aprovação final.
+
+## Performance Engineering
+Leia docs/PERFORMANCE-ENGINEERING.md junto ao roadmap. A missão PE-P0.1–PE-P2 é prioritária e contínua em R3/R4. “Continue” e “Continue aqui” acionam o mesmo protocolo autônomo. Reduzir trabalho redundante antes de qualidade; preservar defaults, perfis e identidade dos apps. Não ativar experimentos sem evidência A/B, nem declarar ganhos físicos com SwiftShader. Dispositivo físico indisponível: registre bloqueio e avance tarefas independentes.

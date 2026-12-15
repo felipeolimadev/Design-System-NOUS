@@ -84,3 +84,5 @@
 - [nous-refactor-r0-001] [main] **Melhorias:** Registra baseline .14, inventário lexical, roadmap e protocolo de refatoração; adiciona workflow manual de captura Android do catálogo assinado por SHA, sem build ou publicação, com evidências claro/escuro. Capturas pendentes de execução. Nenhum código visual, motor ou consumidor alterado.
 
 - [nous-refactor-r0-002] [main] **Melhorias:** Extrai baseline de assinaturas JVM do AAR .14 validado, registra hash e inventário compilado, testa a comparação e prepara relatório informativo de diferenças no CI. Não declara compatibilidade Kotlin/ABI completa nem altera código visual.
+
+- [nous-perf-engineering-001] [main] **Desempenho:** Integra a missão óptica R3/R4 e registra baseline visual .14; instrumenta registros de stage/backdrop/exportação, dimensões solicitadas, tempos inclusivos de registro/atualização de efeitos/compilação de shaders, e P90 no Performance Lab schema 2. Prepara versão pareada .15 e teste de P90. Efeitos e defaults preservados; CI e validação física pendentes.

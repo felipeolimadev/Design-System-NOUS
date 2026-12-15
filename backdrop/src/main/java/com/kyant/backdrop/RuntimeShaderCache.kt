@@ -36,7 +36,12 @@ internal class RuntimeShaderCacheImpl : RuntimeShaderCache {
         GlassDiagnostics.count(GlassDiagnostics.Event.ShaderLookup)
         return sharedRuntimeShaders.getOrPut(key) {
             GlassDiagnostics.count(GlassDiagnostics.Event.ShaderCompile)
-            RuntimeShader(string)
+            val started = GlassDiagnostics.beginTiming()
+            try {
+                RuntimeShader(string)
+            } finally {
+                GlassDiagnostics.endTiming(GlassDiagnostics.Event.ShaderCompileCpuNs, started)
+            }
         }
     }
 }

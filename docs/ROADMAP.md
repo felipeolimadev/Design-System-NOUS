@@ -11,3 +11,5 @@ Decisão do responsável em 15/12/2026: promover Artefact Foundation à main, de
 - Integração dos aplicativos consumidores segue o contrato central em [CONSUMER-INTEGRATION.md](CONSUMER-INTEGRATION.md): pins imutáveis, atualização deliberada por aplicativo e nenhum build cruzado automático.
 
 - Execução da refatoração aprovada: [REFACTORING-ROADMAP.md](REFACTORING-ROADMAP.md) e [VALIDATION.md](VALIDATION.md).
+
+- P0: [Performance Engineering](PERFORMANCE-ENGINEERING.md) integra instrumentação, captura, cache e política adaptativa; P1 inclui resolução óptica, shaders, materiais, barras e morphing; P2 validação integrada. Mantidas R1/R2 e demais obrigações.

@@ -305,14 +305,17 @@ private class DrawBackdropNode(
             val padding = padding
 
             GlassDiagnostics.count(GlassDiagnostics.Event.BackdropCapture)
-            recordLayer(
-                layer,
-                size = IntSize(
-                    size.width.toInt() + padding.toInt() * 2,
-                    size.height.toInt() + padding.toInt() * 2
-                ),
-                block = recordBackdropBlock
+            val captureSize = IntSize(
+                size.width.toInt() + padding.toInt() * 2,
+                size.height.toInt() + padding.toInt() * 2
             )
+            GlassDiagnostics.pixels(GlassDiagnostics.Event.BackdropCapturePixels, captureSize.width, captureSize.height)
+            val started = GlassDiagnostics.beginTiming()
+            try {
+                recordLayer(layer, size = captureSize, block = recordBackdropBlock)
+            } finally {
+                GlassDiagnostics.endTiming(GlassDiagnostics.Event.BackdropRecordCpuNs, started)
+            }
 
             layer.topLeft =
                 if (padding != 0f) IntOffset(-padding.toInt(), -padding.toInt())
@@ -344,11 +347,18 @@ private class DrawBackdropNode(
         onDrawFront?.invoke(this)
 
         exportedBackdrop?.graphicsLayer?.let { layer ->
-            recordLayer(layer) {
-                onDrawBehind?.invoke(this)
-                drawBackdropLayer()
-                onDrawSurface?.invoke(this)
-                onDrawFront?.invoke(this)
+            GlassDiagnostics.count(GlassDiagnostics.Event.ExportCapture)
+            GlassDiagnostics.pixels(GlassDiagnostics.Event.ExportCapturePixels, size.width.toInt(), size.height.toInt())
+            val started = GlassDiagnostics.beginTiming()
+            try {
+                recordLayer(layer) {
+                    onDrawBehind?.invoke(this)
+                    drawBackdropLayer()
+                    onDrawSurface?.invoke(this)
+                    onDrawFront?.invoke(this)
+                }
+            } finally {
+                GlassDiagnostics.endTiming(GlassDiagnostics.Event.ExportRecordCpuNs, started)
             }
         }
     }
@@ -437,13 +447,18 @@ private class DrawBackdropNode(
     private fun updateEffects() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             GlassDiagnostics.count(GlassDiagnostics.Event.EffectUpdate)
-            effectScope.apply(effects)
-            val effect = effectScope.renderEffect
-            if (effect !== appliedEffect) {
-                graphicsLayer?.renderEffect = effect?.asComposeRenderEffect()
-                appliedEffect = effect
+            val started = GlassDiagnostics.beginTiming()
+            try {
+                effectScope.apply(effects)
+                val effect = effectScope.renderEffect
+                if (effect !== appliedEffect) {
+                    graphicsLayer?.renderEffect = effect?.asComposeRenderEffect()
+                    appliedEffect = effect
+                }
+                padding = effectScope.padding
+            } finally {
+                GlassDiagnostics.endTiming(GlassDiagnostics.Event.EffectUpdateCpuNs, started)
             }
-            padding = effectScope.padding
         }
     }
 

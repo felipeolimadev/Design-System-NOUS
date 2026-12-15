@@ -33,6 +33,15 @@ class FrameReportTest {
         assertEquals(0, result.deadlineEligible)
     }
 
+    @Test fun p90UsesCanonicalValidFrames() {
+        val raw = (1L..10L).map { row(it, it * 1_000_000L, 16_000_000L) }.reduce { a, b -> a + b }
+        val result = FrameReport.analyze(raw + row(10, 10_000_000L, 16_000_000L))
+        assertEquals(10, result.canonical.size)
+        assertEquals(1, result.duplicates)
+        assertEquals(9.0, result.p90Ms!!, .001)
+        assertEquals(10.0, result.p95Ms!!, .001)
+    }
+
     @Test fun inconsistentTimingForSameIdentityIsExcluded() {
         val result = FrameReport.analyze(row(1, 12_000_000, 16_000_000) + row(1, 20_000_000, 16_000_000))
         assertEquals(1, result.conflicts)

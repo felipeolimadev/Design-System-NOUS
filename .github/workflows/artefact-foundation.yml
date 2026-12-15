@@ -76,7 +76,7 @@ jobs:
           python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
           echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
           echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
-      - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
+      - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :backdrop:assembleRelease :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug
       - name: Compare JVM signatures with .14 baseline (advisory)
         run: |
           python3 -m unittest discover -s tools -p test_inspect_jvm_api.py

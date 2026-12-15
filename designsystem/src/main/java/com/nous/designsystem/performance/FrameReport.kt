@@ -17,6 +17,7 @@ internal object FrameReport {
         val missedDeadlines: Int,
         val ambiguousDeadlines: Int,
         val p50Ms: Double?,
+        val p90Ms: Double?,
         val p95Ms: Double?,
         val p99Ms: Double?,
         val gpuP50Ms: Double?,
@@ -76,7 +77,7 @@ internal object FrameReport {
             deadlineEligible = eligible.size,
             missedDeadlines = eligible.count { it.row[1] >= it.row[6] },
             ambiguousDeadlines = valid.count { it.deadlineConflict || it.row[6] <= 0 },
-            p50Ms = percentile(times, .5), p95Ms = percentile(times, .95), p99Ms = percentile(times, .99),
+            p50Ms = percentile(times, .5), p90Ms = percentile(times, .9), p95Ms = percentile(times, .95), p99Ms = percentile(times, .99),
             gpuP50Ms = percentile(gpuTimes, .5),
         )
     }

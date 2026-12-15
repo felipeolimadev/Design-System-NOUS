@@ -188,7 +188,7 @@ class PerformanceLab(private val activity: Activity) {
                 .put("frames_without_identity",report.missingIdentity).put("dropped_callbacks",lost)
                 .put("deadline_conflicts",report.deadlineConflicts).put("deadline_eligible_frames",report.deadlineEligible)
                 .put("ambiguous_deadline_frames",report.ambiguousDeadlines).put("missed_deadlines",report.missedDeadlines)
-                .put("p50_ms",report.p50Ms ?: JSONObject.NULL).put("p95_ms",report.p95Ms ?: JSONObject.NULL)
+                .put("p50_ms",report.p50Ms ?: JSONObject.NULL).put("p90_ms",report.p90Ms ?: JSONObject.NULL).put("p95_ms",report.p95Ms ?: JSONObject.NULL)
                 .put("p99_ms",report.p99Ms ?: JSONObject.NULL).put("gpu_p50_ms",report.gpuP50Ms ?: JSONObject.NULL)
                 .put("trace_status",traceStatus).toString(2))
             trace?.takeIf { it.isFile }?.let { file ->

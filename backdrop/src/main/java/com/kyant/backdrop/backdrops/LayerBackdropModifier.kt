@@ -75,7 +75,13 @@ private class LayerBackdropNode(
         // The stage's full-screen content uses the identical recording for both purposes.
         if (!renderRecorded) drawContent()
         GlassDiagnostics.count(GlassDiagnostics.Event.StageCapture)
-        recordLayer(backdrop.graphicsLayer) { backdrop.onDraw(this@draw) }
+        GlassDiagnostics.pixels(GlassDiagnostics.Event.StageCapturePixels, size.width.toInt(), size.height.toInt())
+        val started = GlassDiagnostics.beginTiming()
+        try {
+            recordLayer(backdrop.graphicsLayer) { backdrop.onDraw(this@draw) }
+        } finally {
+            GlassDiagnostics.endTiming(GlassDiagnostics.Event.StageRecordCpuNs, started)
+        }
         if (renderRecorded) drawLayer(backdrop.graphicsLayer)
     }
 
