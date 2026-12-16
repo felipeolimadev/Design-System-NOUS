@@ -324,3 +324,5 @@
 - [catalog-review-input-limit-20261216] [main] **Correções:** Mantém o workflow de revisão dentro do limite de 25 inputs do GitHub, com escolha de revisão de diretório ou famílias editoriais no mesmo parâmetro.
 
 - [catalog-row-review-20261216] [main] **Correções:** O harness de revisão resolve a linha clicável a partir do rótulo nativo, exige navegação efetiva e registra tentativas limitadas. Evidência de duas falhas em Buttons preservada; três testes de seleção semântica adicionais. Sem mudança de APK.
+
+- [catalog-directory-evidence-20261216] [main] **Validação:** Registra revisão Android aprovada do diretório editorial, incluindo busca, 15 laboratórios por tema e navegação de espécimes no APK fb2ad36. Capturas reais de Controls revisadas; acabamento adicional e revisão integral pendentes.
