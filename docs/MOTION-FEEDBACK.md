@@ -59,3 +59,7 @@ Os nomes Operation, Status, owner e os conteúdos acima são ilustrativos, perte
 Para uso avulso, `Modifier.nousActivityBeam(active, shape, color, headColor, style, forceCanvas)` acompanha o contorno real, não uma porcentagem. `Modifier.nousDistortionWave(eventId, origin, shape, style, color, forceCanvas)` exige que pixels a deformar estejam abaixo desse modificador, inclusive background se desejado; passar null quando não houver evento. Nunca capturar superfície de outro aplicativo. O fallback Canvas não refrata; reduced/clean/alto contraste/economia suprimem a onda. `forceCanvas` permite diagnóstico. Não confundir confirmação visual com persistência.
 
 Publicação: verificar ausência de coordenada em ambos os pacotes antes de subir a próxima versão pareada, preservar POM transitivo e pin exato. A entrega é experimental; inspeção Android em software GPU não comprova desempenho físico, TalkBack, API29–32 real ou qualidade visual final. Não alterar pins nem disparar builds de consumidores.
+
+## R4 — publicação experimental .50
+- Review R3 49822275244, artifact 17013485327: AGSL deformou a grade em claro/escuro, Canvas exibiu anel sem refração, reduced e settled retornaram exatamente ao baseline. Interrupção e repetição aprovadas. Duração diagnóstica 2800ms; hardware, TalkBack e volta completa do feixe pendentes.
+- Coordenadas pareadas 0.1.0-artefact.50 preparadas após verificação de ausência nos dois pacotes. Publicação e POMs a verificar; sem migração de consumidores.

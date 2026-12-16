@@ -292,3 +292,5 @@
 - [nous-motion-feedback-r3] [main] **Validação:** Registra R2 aprovado em lifecycle claro/escuro e lacuna de evidência óptica; acrescenta espécime de grade com onda lenta diagnóstica, capturas por backend e interrupção/repetição de sucesso. Opt-in de CI preserva canal publicado durante revisão. Sem mudança de biblioteca ou Maven.
 
 - [nous-motion-feedback-r3-contract] [main] **Documentação:** Atualiza roadmap e contrato candidato de integração, registra build R3 e revisão iniciada, medição periférica do feixe R2 e limitações. Sem publicação ou mudança de biblioteca.
+
+- [artefact.50] [main] **Novidades:** Prepara versão Maven experimental pareada de ActivityBeam, DistortionWave e TransientFeedback após gates JVM e revisão Android R2/R3. Publicação a verificar; sem consumidores.
