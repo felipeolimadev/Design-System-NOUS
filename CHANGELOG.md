@@ -300,3 +300,5 @@
 - [nous-motion-feedback-r5-reference] [main] **Novidades:** Candidato de Motion Feedback com shader AGSL original de órbita e 24 gaussianas, presets de referência, port Center de Waves com timeline/OKLab/blur local/partículas, lifecycle externo opt-in e gate de morph. Catálogo e testes ampliados, licenças MIT preservadas. Diferenças e validações pendentes documentadas; sem Maven novo ou consumidores.
 
 - [nous-motion-feedback-r5-invariant] [main] **Desempenho:** Move geometria e pesos invariantes das 24 gaussianas do Border Beam para uniforms por frame, preservando o modelo óptico e presets. Candidato após duas perdas do emulador na revisão R5; gate nativo mantido, sem publicação antecipada.
+
+- [coordination-v2-20261216] [main] **Melhorias:** Adota leases temporárias e checkpoints não bloqueantes do NOUS v2, sem alterar aplicativo ou pin.
