@@ -183,19 +183,25 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                                 ToggleRow(LucideIcons.Check, Candy.Mint, "Reduce transparency", "Opaque controls", GlassSettings.reduceTransparency) { GlassSettings.updateReduceTransparency(context, it) }
                                 SettingRow(LucideIcons.FolderOpen, Candy.Grape, "Settings row", { sheet = true }, chevron = true)
                             }
-                            GlassTextAction("Optical export lab", onExportLab)
-                            GlassTextAction("Theme foundation lab", onThemeLab)
-                            GlassTextAction("Effect invalidation lab", onInvalidationLab)
-                            GlassTextAction("Deadline quality lab", onDeadlineLab)
-                            GlassTextAction("Optical resolution lab", onResolutionLab)
-                            GlassTextAction("Lens resolution lab", onLensResolutionLab)
-                            GlassTextAction("Dispersion resolution lab", onDispersionLab)
-                            GlassTextAction("Material policy lab", onMaterialLab)
-                            GlassTextAction("Tabs optical lab", onTabsLab)
-                            GlassTextAction("Morph lifecycle lab", onMorphLab)
-                            GlassTextAction("Reduced morph lab", onReducedMorphLab)
-                            GlassTextAction("Feedback colors lab", onFeedbackLab)
-                            GlassTextAction("Selection colors lab", onSelectionLab)
+                            CatalogLabGroup("Foundation", LucideIcons.Palette, listOf(
+                                CatalogLabEntry("Theme foundation lab", "Typography, shape and spacing", onThemeLab),
+                                CatalogLabEntry("Feedback colors lab", "Focus, error and action roles", onFeedbackLab),
+                                CatalogLabEntry("Selection colors lab", "Independent control colors", onSelectionLab),
+                                CatalogLabEntry("Material policy lab", "Explicit surface roles", onMaterialLab),
+                            ))
+                            CatalogLabGroup("Optical engineering", LucideIcons.Layers, listOf(
+                                CatalogLabEntry("Optical export lab", "Shared source recording", onExportLab),
+                                CatalogLabEntry("Effect invalidation lab", "Effect creation and reuse", onInvalidationLab),
+                                CatalogLabEntry("Optical resolution lab", "Frosted raster targets", onResolutionLab),
+                                CatalogLabEntry("Lens resolution lab", "Refractive raster targets", onLensResolutionLab),
+                                CatalogLabEntry("Dispersion resolution lab", "Chromatic sampling", onDispersionLab),
+                                CatalogLabEntry("Tabs optical lab", "Layer attribution and frame metrics", onTabsLab),
+                                CatalogLabEntry("Deadline quality lab", "Adaptive render policy", onDeadlineLab),
+                            ))
+                            CatalogLabGroup("Motion & interaction", LucideIcons.Ellipsis, listOf(
+                                CatalogLabEntry("Morph lifecycle lab", "Open, select and dismiss", onMorphLab),
+                                CatalogLabEntry("Reduced morph lab", "Reduced motion lifecycle", onReducedMorphLab),
+                            ))
                             SettingsSection("Sobre")
                             SettingsPanel {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)

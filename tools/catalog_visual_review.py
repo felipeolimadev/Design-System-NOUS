@@ -664,6 +664,33 @@ def capture_feedback(theme):
                for node in ui.tree().iter("node") if node.get("package")==ui.pkg), "Row did not activate once"
     ui.capture(theme+"-feedback-action")
 
+def capture_catalog_directory(theme):
+    ui.shell("am","force-stop",ui.pkg)
+    ui.shell("pm","clear",ui.pkg)
+    ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
+    ui.launch(theme+"-directory")
+    ui.tap_text("Style",timeout=45)
+    seen=set()
+    expected={"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab",
+        "Optical export lab","Effect invalidation lab","Optical resolution lab","Lens resolution lab",
+        "Dispersion resolution lab","Tabs optical lab","Deadline quality lab","Morph lifecycle lab","Reduced morph lab"}
+    for step in range(14):
+        tree=ui.tree()
+        labels={label for label in expected if any(n.get("package")==ui.pkg and ui.matches(n,label) for n in tree.iter("node"))}
+        if labels-seen:
+            ui.capture(theme+"-directory-"+str(step))
+            seen.update(labels)
+        if seen==expected:
+            break
+        ui.shell("input","swipe","520","1850","520","1050","450")
+        time.sleep(2)
+    (ui.out/(theme+"-directory-results.json")).write_text(json.dumps({"seen":sorted(seen),"missing":sorted(expected-seen)},indent=2))
+    assert seen==expected, "Directory entries missing: "+str(sorted(expected-seen))
+    assert ui.find_label("Reduced morph lab") is not None, "Last group not reachable"
+    ui.tap_text("Reduced morph lab")
+    assert ui.find_label("Motion: Reduced") is not None, "Directory opened wrong lab"
+    ui.capture(theme+"-directory-opened")
+
 def run_labs(capture, name):
     completed=[]
     failed_performance=[]
@@ -692,6 +719,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--catalog-directory" in sys.argv:
+        run_labs(capture_catalog_directory,"catalog-directory")
+        return
     if "--morph-interaction" in sys.argv:
         run_labs(lambda theme: capture_morph(theme, interaction=True),"morph-interaction")
         return

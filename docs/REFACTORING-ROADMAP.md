@@ -160,3 +160,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R2/R6 / R7 — rodada 033
 - Reference Pages 49696148738 publicada, artifact 16951743848: seis capturas Chromium, busca/anchors/responsividade/temas aprovados em desktop/mobile. Inspeção confirma direção editorial; mobile usa navegação em fluxo, documentação ainda sem exemplos Compose/WASM. CI catalog 49696148672 aprovado.
 - .39 keyboard/morph aprovados, arraste reprovado. Instrumentação exclusiva do catálogo para eventos do Android, observação passiva Compose e callback, sem alterar Maven ou recognizer; toggle_trace_review usa mesmo gesto e gate anterior. Próxima: verificar CI, executar trace, analisar deltas e consumo antes de outra correção; avançar exemplos reais R7 independentemente.
+
+## R7 / R2-R6 — rodada 034
+- Catálogo instrumentado .39 aprovado no CI 49697359893; toggle_trace_review 49698461704 disparado com SHA 61911c4. Não alterar recognizer antes da evidência.
+- Catálogo nativo organiza os 13 laboratórios antes apresentados em ações isoladas na aba Style em três grupos: Foundation (4), Optical engineering (7), Motion & interaction (2). Usa componentes nativos SettingsSection/SettingsPanel/SettingRow e descrições, preserva rotas, nomes e extras. Review catalog_directory_review verifica todos os rótulos via scroll, abertura de Reduced morph lab e capturas dos dois temas. CI e evidências pendentes. Não altera Maven, exemplos, APIs ou consumidores. Próxima: conferir trace, CI e directory review, corrigir falhas; avaliação artística e WASM em aberto.

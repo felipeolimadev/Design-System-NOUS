@@ -78,3 +78,5 @@
 - .39 drag 49695734848 reprovado, artifact 16953140299. Correção síncrona insuficiente neste cenário. Não atribuir causa sem instrumentação dos eventos.
 
 - Reference Pages 49696148738 aprovada e publicada; artifact 16951743848 (capturas reais Chromium, não Compose). .39 teclado 49695738678 e morph 49695742778 aprovados. Novo toggle_trace_review=true registra evidência do gesto antes do gate de estado, CI pendente.
+
+- Catálogo instrumentado 49697359893 aprovado; toggle_trace_review 49698461704 em execução. catalog_directory_review=true valida acesso aos 13 laboratórios agrupados no catálogo, abertura real do laboratório reduzido e capturas claro/escuro; CI pendente.

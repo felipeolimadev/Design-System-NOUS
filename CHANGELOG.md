@@ -156,3 +156,5 @@
 - Evidência posterior: review de arraste .39 49695734848 reprovado; correção candidata ainda não aprovada. Os demais reviews permanecem pendentes.
 
 - [nous-catalog-review-008] [main] **Diagnóstico:** Instrumentação opt-in somente no catálogo para investigar entrega de eventos, deslocamentos Compose, consumo e callback do switch. Mantém gate de arraste e bibliotecas .39 imutáveis. Registra teclado/morph .39 aprovados e Reference Pages publicada.
+
+- [nous-reference-002] [main] **Melhorias:** Organiza os 13 laboratórios nativos da aba Style por fundação, engenharia óptica e movimento/interação, com descrições e navegação do Design System. Acrescenta review de alcance e abertura real. Registra CI do catálogo instrumentado e execução do trace. Sem novo Maven.
