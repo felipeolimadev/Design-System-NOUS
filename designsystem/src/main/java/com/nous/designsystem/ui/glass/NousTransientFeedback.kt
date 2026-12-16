@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -38,6 +39,47 @@ import kotlinx.coroutines.delay
 enum class NousTransientFeedbackState { Processing, Success, Error, Queued }
 
 enum class NousFeedbackDismissalMode { Automatic, External }
+
+/** Optional optical roles. Null colors inherit the existing product accent;
+ * Color.Unspecified explicitly selects the reference palette for a Reference beam.
+ * The caller owns eligibility: disable wave for restored success, and beam for waiting.
+ */
+@Immutable
+data class NousFeedbackOptics(
+    val beamEnabled: Boolean = true,
+    val waveEnabled: Boolean = true,
+    val beamPreset: NousBeamPreset? = null,
+    val beamColor: Color? = null,
+    val wavePalette: NousWavePalette = NousWavePalette.ProductTint,
+    val waveColor: Color? = null,
+    val waveOrigin: Offset = Offset(.5f, .5f),
+    val waveReferenceUnits: Boolean = false,
+    val waveReferenceScale: Float? = null,
+    val waveLightSurface: Boolean? = null,
+) {
+    init {
+        require(waveOriginValid(waveOrigin))
+        require(waveReferenceScale == null ||
+            (waveReferenceScale.isFinite() && waveReferenceScale in .05f..10f))
+    }
+}
+
+internal fun feedbackBeamActive(state: NousTransientFeedbackState, present: Boolean, enabled: Boolean): Boolean =
+    state == NousTransientFeedbackState.Processing && present && enabled
+
+internal fun feedbackWaveEligible(state: NousTransientFeedbackState, present: Boolean, reduced: Boolean, enabled: Boolean): Boolean =
+    state == NousTransientFeedbackState.Success && present && !reduced && enabled
+
+private fun Modifier.feedbackBeam(
+    active: Boolean, shape: androidx.compose.ui.graphics.Shape, optics: NousFeedbackOptics,
+    accent: Color, style: NousBeamStyle, forceCanvas: Boolean,
+): Modifier = if (optics.beamPreset == null) {
+    nousActivityBeam(active, shape, optics.beamColor ?: accent, style = style, forceCanvas = forceCanvas)
+} else {
+    nousActivityBeam(active, shape, preset = optics.beamPreset, color = optics.beamColor ?: accent,
+        style = style, forceCanvas = forceCanvas)
+}
+
 
 internal fun feedbackAutoDismiss(state: NousTransientFeedbackState): Boolean =
     feedbackAutoDismiss(state, NousFeedbackDismissalMode.Automatic)
@@ -124,6 +166,53 @@ fun NousTransientFeedback(
     errorContent: @Composable BoxScope.() -> Unit,
     queuedContent: @Composable BoxScope.() -> Unit,
 ) {
+    NousTransientFeedback(
+        operationId = operationId, state = state, onDismiss = onDismiss,
+        dismissalMode = dismissalMode, optics = NousFeedbackOptics(),
+        modifier = modifier, visible = visible, successTimeoutMillis = successTimeoutMillis,
+        surfaceColor = surfaceColor, accentColor = accentColor, beamStyle = beamStyle,
+        waveStyle = waveStyle, forceCanvas = forceCanvas, cardCornerRadius = cardCornerRadius,
+        capsuleCornerRadius = capsuleCornerRadius, morphAlignment = morphAlignment,
+        morphMillis = morphMillis, onMorphComplete = onMorphComplete,
+        processingContent = processingContent, successContent = successContent,
+        errorContent = errorContent, queuedContent = queuedContent,
+    )
+}
+
+/** Controlled optical configuration; existing overloads preserve legacy roles.
+ * waveEnabled is sampled when confirmation geometry settles. A disabled or
+ * cancelled event is not replayed when eligibility later changes.
+ */
+@Composable
+fun NousTransientFeedback(
+    operationId: Long,
+    state: NousTransientFeedbackState,
+    onDismiss: (Long) -> Unit,
+    dismissalMode: NousFeedbackDismissalMode,
+    optics: NousFeedbackOptics,
+    modifier: Modifier = Modifier,
+    visible: Boolean = true,
+    successTimeoutMillis: Long = 2000L,
+    surfaceColor: Color = MaterialTheme.colorScheme.surface,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    beamStyle: NousBeamStyle = when (optics.beamPreset) {
+        NousBeamPreset.Reference -> NousBeamStyle.ReferenceLarge
+        NousBeamPreset.Elegant -> NousBeamStyle.Elegant
+        null -> NousBeamStyle()
+    },
+    waveStyle: NousWaveStyle = if (optics.waveReferenceUnits) NousWaveStyle.ReferenceCenter else NousWaveStyle.Success,
+    forceCanvas: Boolean = false,
+    cardCornerRadius: Dp = 24.dp,
+    capsuleCornerRadius: Dp = 50.dp,
+    morphAlignment: Alignment = Alignment.Center,
+    morphMillis: Int = 280,
+    onMorphComplete: (Long, NousTransientFeedbackState) -> Unit = { _, _ -> },
+    onWaveBackendUsed: ((NousWaveBackend) -> Unit)? = null,
+    processingContent: @Composable BoxScope.() -> Unit,
+    successContent: @Composable BoxScope.() -> Unit,
+    errorContent: @Composable BoxScope.() -> Unit,
+    queuedContent: @Composable BoxScope.() -> Unit,
+) {
     require(successTimeoutMillis in 500L..60000L)
     require(cardCornerRadius.value.isFinite() && cardCornerRadius.value >= 0f)
     require(capsuleCornerRadius.value.isFinite() && capsuleCornerRadius.value >= 0f)
@@ -167,6 +256,10 @@ fun NousTransientFeedback(
         transition.targetState == state && !transition.isRunning)
     val morphStates = remember(operationId) { mutableSetOf<NousTransientFeedbackState>() }
     var waveEvent by remember(operationId) { mutableStateOf<Long?>(null) }
+    val waveAllowed by rememberUpdatedState(optics.waveEnabled)
+    LaunchedEffect(optics.waveEnabled) {
+        if (!optics.waveEnabled) waveEvent = null
+    }
     LaunchedEffect(operationId, state, present, reduced, cornerTarget, morphMillis) {
         waveEvent = null
         if (!present || !confirmation) return@LaunchedEffect
@@ -175,7 +268,7 @@ fun NousTransientFeedback(
         snapshotFlow { ready }.first { it }
         if (morphStates.add(state)) {
             morphCallback(operationId, state)
-            if (isSuccess && !reduced) waveEvent = operationId
+            if (feedbackWaveEligible(state, present, reduced, waveAllowed)) waveEvent = operationId
         }
     }
     AnimatedVisibility(
@@ -187,10 +280,14 @@ fun NousTransientFeedback(
         Box(
             Modifier.onSizeChanged { outerSize = it }
                 .clip(shape)
-                .nousDistortionWave(waveEvent.takeIf { isSuccess && present }, shape = shape,
-                    style = waveStyle, color = accentColor, forceCanvas = forceCanvas)
+                .nousDistortionWave(waveEvent.takeIf {
+                    feedbackWaveEligible(state, present, reduced, optics.waveEnabled)
+                }, palette = optics.wavePalette, origin = optics.waveOrigin, shape = shape,
+                    style = waveStyle, color = optics.waveColor ?: accentColor, forceCanvas = forceCanvas,
+                    referenceScale = optics.waveReferenceScale, lightSurface = optics.waveLightSurface,
+                    useReferenceUnits = optics.waveReferenceUnits, onBackendUsed = onWaveBackendUsed)
                 .background(surfaceColor)
-                .nousActivityBeam(state == NousTransientFeedbackState.Processing && present, shape, accentColor,
+                .feedbackBeam(feedbackBeamActive(state, present, optics.beamEnabled), shape, optics, accentColor,
                     style = beamStyle.copy(exitMillis = 0), forceCanvas = forceCanvas)
                 .semantics { liveRegion = LiveRegionMode.Polite },
             contentAlignment = morphAlignment,

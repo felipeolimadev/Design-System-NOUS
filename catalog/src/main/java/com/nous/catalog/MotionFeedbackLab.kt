@@ -32,6 +32,8 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
     var waveBackend by remember { mutableStateOf<NousWaveBackend?>(null) }
     var external by remember { mutableStateOf(false) }
     var externalVisible by remember { mutableStateOf(true) }
+    var externalBeamEnabled by remember { mutableStateOf(true) }
+    var externalWaveEnabled by remember { mutableStateOf(true) }
     var externalState by remember { mutableStateOf(NousTransientFeedbackState.Processing) }
     var externalOperation by remember { mutableLongStateOf(100L) }
     var externalDismisses by remember { mutableIntStateOf(0) }
@@ -84,6 +86,13 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                             Text("External morphs $externalMorphs · Dismissed $externalDismisses", style = ClearType.Body, color = p.secondary)
                             NousTransientFeedback(externalOperation, externalState, { externalDismisses++ },
                                 dismissalMode = NousFeedbackDismissalMode.External,
+                                optics = NousFeedbackOptics(
+                                    beamEnabled = externalBeamEnabled, waveEnabled = externalWaveEnabled,
+                                    beamPreset = beamPreset,
+                                    beamColor = if (elegant) p.accent else androidx.compose.ui.graphics.Color.Unspecified,
+                                    wavePalette = if (elegant) NousWavePalette.ProductTint else NousWavePalette.ReferenceGreen,
+                                    waveReferenceUnits = !elegant, waveLightSurface = !clear.dark,
+                                ),
                                 visible = externalVisible, surfaceColor = p.panel, accentColor = p.accent,
                                 modifier = Modifier.align(Alignment.CenterHorizontally),
                                 morphAlignment = Alignment.BottomCenter,
@@ -93,6 +102,10 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                                 successContent = { Text("External saved", Modifier.padding(16.dp), color = p.ink) },
                                 queuedContent = { Text("External queued", Modifier.padding(16.dp), color = p.ink) },
                                 errorContent = { Text("External failed", Modifier.padding(20.dp), color = p.ink) })
+                            GlassTextAction(if (externalBeamEnabled) "External beam: On" else "External beam: Off",
+                                { externalBeamEnabled = !externalBeamEnabled }, Modifier.fillMaxWidth())
+                            GlassTextAction(if (externalWaveEnabled) "External wave: On" else "External wave: Off",
+                                { externalWaveEnabled = !externalWaveEnabled }, Modifier.fillMaxWidth())
                             GlassTextAction("External confirm", { externalState = NousTransientFeedbackState.Success }, Modifier.fillMaxWidth())
                             GlassTextAction("External queue", { externalState = NousTransientFeedbackState.Queued }, Modifier.fillMaxWidth())
                             GlassTextAction("External hide", { externalVisible = false }, Modifier.fillMaxWidth())

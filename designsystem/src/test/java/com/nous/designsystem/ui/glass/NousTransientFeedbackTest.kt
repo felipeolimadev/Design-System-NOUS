@@ -6,6 +6,37 @@ import androidx.compose.ui.unit.dp
 import org.junit.Test
 
 class NousTransientFeedbackTest {
+    @Test fun opticalDefaultsKeepLegacyRoles() {
+        val optics = NousFeedbackOptics()
+        assertTrue(optics.beamEnabled)
+        assertTrue(optics.waveEnabled)
+        assertNull(optics.beamPreset)
+        assertNull(optics.beamColor)
+        assertEquals(NousWavePalette.ProductTint, optics.wavePalette)
+        assertFalse(optics.waveReferenceUnits)
+    }
+
+    @Test fun externalGatesRespectStateAndAccessibility() {
+        for (state in NousTransientFeedbackState.entries) {
+            assertEquals(state == NousTransientFeedbackState.Processing, feedbackBeamActive(state, true, true))
+            assertEquals(state == NousTransientFeedbackState.Success, feedbackWaveEligible(state, true, false, true))
+            assertFalse(feedbackBeamActive(state, true, false))
+            assertFalse(feedbackBeamActive(state, false, true))
+            assertFalse(feedbackWaveEligible(state, true, false, false))
+            assertFalse(feedbackWaveEligible(state, true, true, true))
+            assertFalse(feedbackWaveEligible(state, false, false, true))
+        }
+    }
+
+    @Test fun invalidOpticalCoordinatesRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            NousFeedbackOptics(waveOrigin = androidx.compose.ui.geometry.Offset(-1f, .5f))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            NousFeedbackOptics(waveReferenceScale = Float.NaN)
+        }
+    }
+
     @Test fun onlyConfirmedSuccessAutoDismisses() {
         for (state in NousTransientFeedbackState.entries)
             assertEquals(state == NousTransientFeedbackState.Success, feedbackAutoDismiss(state))
