@@ -42,13 +42,22 @@ jobs:
         run: gradle -p spikes/wasm-foundation wasmJsBrowserTest --stacktrace
       - name: Build shared visual primitive
         run: gradle -p spikes/wasm-foundation wasmJsBrowserDistribution --stacktrace
-      - name: Capture real Compose/Wasm interaction
+      - name: Prepare browser test environment
+        id: browser
         run: |
           python3 -m pip install playwright pillow
           python3 -m playwright install chromium
-          python3 spikes/wasm-foundation/capture_tick.py
-          python3 spikes/wasm-foundation/capture_feedback.py
-          python3 spikes/wasm-foundation/capture_navigation.py
+      # Independent evidence: a failed specimen must not suppress the others.
+      # No continue-on-error: any failed gate still fails the entire build.
+      - name: Capture selection and adjustment
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 spikes/wasm-foundation/capture_tick.py
+      - name: Capture feedback and motion preferences
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 spikes/wasm-foundation/capture_feedback.py
+      - name: Capture navigation and capsule gestures
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 spikes/wasm-foundation/capture_navigation.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -184,3 +184,5 @@
 - 49767814278/49767814178 falharam no drag-grab por tonalidade pressionada não reconhecida; clip claro passou. Comparador discreto de tint corrigido e replay de cinco capturas claro aprovado; dark pressionado e gesto ainda pendentes, CI requerido.
 
 - 49770578418 WASM aprovado (16983734848), arraste e recorte ambos temas. Pages 49770578897 build aprovado incluindo ciclo de vida, deploy pendente na revisão. Candidato feedback único durante drag e pressão explícita, gates de pixels e foco após commit/reversão; CI pendente.
+
+- CI Reference/WASM: gates de captura independentes após preparo único do navegador; falha em uma família não omite as demais evidências, mas continua bloqueando o job e o deploy. Scripts e critérios anteriores preservados. Validação da configuração em CI pendente.

@@ -262,3 +262,5 @@
 - [nous-reference-018] [main] **Validação:** Registra falha de reconhecimento do fill pressionado do GlassTabs e corrige o comparador com variantes discretas e replay de capturas reais. Preserva todos gates e implementação do gesto. Sem Android/Maven/consumidores.
 
 - [nous-reference-019] [main] **Navegação:** Registra arraste aprovado e lifecycle integrado aprovado na build Pages; prepara feedback visual único na cápsula em movimento, sem duplicar contorno de foco, com novos gates. Sem Android/Maven ou consumidores.
+
+- [nous-reference-020] [main] **CI:** Separa os gates de navegador em etapas independentes para preservar evidências de todas as famílias mesmo em caso de falha, sem flexibilizar a publicação. Sem alterações em componentes ou Maven.

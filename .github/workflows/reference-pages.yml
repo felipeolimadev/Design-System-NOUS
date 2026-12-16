@@ -48,15 +48,28 @@ jobs:
           mkdir -p build/reference-site/previews/tick
           cp -a reference/. build/reference-site/
           cp -a spikes/wasm-foundation/build/dist/wasmJs/productionExecutable/. build/reference-site/previews/tick/
-      - name: Validate reference and render browser evidence
+      - name: Prepare browser test environment
+        id: browser
         run: |
           python3 -m pip install playwright pillow
           python3 -m playwright install chromium
-          python3 tools/test_reference_browser.py
-          python3 spikes/wasm-foundation/capture_tick.py
-          python3 spikes/wasm-foundation/capture_feedback.py
-          python3 spikes/wasm-foundation/capture_navigation.py
-          python3 tools/test_reference_wasm.py
+      # Independent evidence: a failed specimen must not suppress the others.
+      # No continue-on-error: any failed gate still fails the entire build.
+      - name: Validate documentary reference
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 tools/test_reference_browser.py
+      - name: Capture selection and adjustment
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 spikes/wasm-foundation/capture_tick.py
+      - name: Capture feedback and motion preferences
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 spikes/wasm-foundation/capture_feedback.py
+      - name: Capture navigation and capsule gestures
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 spikes/wasm-foundation/capture_navigation.py
+      - name: Validate staged Pages integration and lifecycle
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 tools/test_reference_wasm.py
       - name: Collect selection and adjustment evidence even on failure
         if: always()
         run: |
