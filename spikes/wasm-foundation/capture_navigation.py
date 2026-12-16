@@ -34,6 +34,12 @@ def verify_navigation(page, shot, theme, embedded=False):
             assert ImageChops.difference(img(initial).crop((24,184, min(300,img(initial).width),212)),
                 img(raw).crop((24,184,min(300,img(raw).width),212))).getbbox(), "Destination label did not update"
     if not embedded:
+        # Capture each settled destination label as the exact visual oracle.
+        labels = [img(initial).crop((24,184,min(300,img(initial).width),212))]
+        for i in (1,2):
+            click(i)
+            labels.append(img(page.screenshot()).crop((24,184,min(300,img(initial).width),212)))
+        click(0)
         page.reload(wait_until="load")
         page.locator("canvas").first.wait_for(timeout=60000)
         page.wait_for_timeout(3500)
@@ -51,6 +57,47 @@ def verify_navigation(page, shot, theme, embedded=False):
         page.keyboard.press("Tab")
         page.wait_for_timeout(250)
         check(shot("keyboard-selected"),1)
+        # Tab moved focus to Saved. Directional keys navigate from actual
+        # focus (not selected index), automatically select and transfer focus.
+        def label_is(raw,i):
+            assert ImageChops.difference(img(raw).crop((24,184,min(300,img(raw).width),212)),labels[i]).getbbox() is None, ("Wrong destination",i)
+        def focus_is(raw,i):
+            left=int(28+i*cell)
+            assert accent_pixels(raw,accent,(left,118,left+3,138))>15, ("Focus not transferred",i)
+        for key,i in (("ArrowRight",0),("ArrowLeft",2),("ArrowLeft",1),("Home",0),("End",2)):
+            page.keyboard.press(key)
+            page.wait_for_timeout(900)
+            raw=shot(f"direction-{key}-{i}")
+            label_is(raw,i)
+            focus_is(raw,i)
+        # Rapid retargeting; verify final destination and focus, not FPS or
+        # frame-by-frame continuity (browser screenshot latency is variable).
+        for key in ("Home","End","ArrowLeft"):
+            page.keyboard.press(key)
+            page.wait_for_timeout(35)
+        page.wait_for_timeout(900)
+        raw=shot("retarget-settled")
+        label_is(raw,1)
+        focus_is(raw,1)
+        # Reduced motion must snap to the requested destination and stay
+        # stable. Switch preference on the mounted specimen without reload.
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_timeout(300)
+        page.keyboard.press("End")
+        page.wait_for_timeout(100)
+        reduced=shot("reduced-end")
+        label_is(reduced,2)
+        focus_is(reduced,2)
+        page.wait_for_timeout(600)
+        stable=shot("reduced-stable")
+        roi=(24,96,int(24+w),160)
+        assert ImageChops.difference(img(reduced).crop(roi),img(stable).crop(roi)).getbbox() is None, "Reduced capsule did not settle immediately"
+        page.emulate_media(reduced_motion="no-preference")
+        page.wait_for_timeout(250)
+        page.keyboard.press("Home")
+        page.wait_for_timeout(900)
+        label_is(shot("motion-restored"),0)
+
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)

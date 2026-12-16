@@ -19,6 +19,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -40,6 +49,8 @@ internal fun NavigationPreview() {
     val labels = listOf("Home", "Search", "Saved")
     val icons = listOf(Icons.Filled.Home, Icons.Filled.Search, Icons.Filled.Favorite)
     var selected by remember { mutableIntStateOf(0) }
+    val focusTargets = remember { List(labels.size) { FocusRequester() } }
+    val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     var reduced by remember { mutableStateOf(reducedMotion()) }
     DisposableEffect(Unit) {
         val subscription = observeReducedMotion { reduced = it }
@@ -65,7 +76,24 @@ internal fun NavigationPreview() {
                     var focused by remember(i) { mutableStateOf(false) }
                     Column(Modifier.weight(1f).fillMaxHeight()
                         .border(2.dp,if (focused) accent else Color.Transparent,shape)
+                        .focusRequester(focusTargets[i])
                         .onFocusChanged { focused=it.isFocused }
+                        .onPreviewKeyEvent { event ->
+                            val target = when (event.key) {
+                                Key.DirectionRight -> (i + (if (ltr) 1 else -1) + labels.size) % labels.size
+                                Key.DirectionLeft -> (i + (if (ltr) -1 else 1) + labels.size) % labels.size
+                                Key.MoveHome -> 0
+                                Key.MoveEnd -> labels.lastIndex
+                                else -> null
+                            }
+                            if (target == null) false else {
+                                if (event.type == KeyEventType.KeyDown) {
+                                    selected = target
+                                    focusTargets[target].requestFocus()
+                                }
+                                true
+                            }
+                        }
                         .selectable(selected==i,role=Role.Tab,onClick={ selected=i }),
                         horizontalAlignment=Alignment.CenterHorizontally,
                         verticalArrangement=Arrangement.Center) {

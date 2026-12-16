@@ -174,3 +174,5 @@
 - Toast foco 49759994137/49759994243 aprovados (16981700179/16980993236), publicação concluída. .47 candidata extrai conteúdo visual de tabs; gates seleção por ponteiro/teclado e integração responsive pendentes.
 
 - .47 Android/Maven 49762072865/49762072795 aprovados. Review funcional tabs_selection_review preparado para APK exato .47, quatro estados por tema, verificador semântico existente; distinto do gate A/B de performance. CI e inspeção pendentes.
+
+- .47 WASM 49762072799/Pages 49762072933/review Android 49763615290 aprovados, caminho óptico padrão e estados semânticos únicos nos dois temas. Candidato web-only de setas/Home/End, foco transferido, retargeting e reduced-motion dinâmico com gates de pixels/rótulos; CI pendente.

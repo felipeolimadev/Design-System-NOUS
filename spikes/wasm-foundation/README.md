@@ -222,3 +222,16 @@ New CI pending.
 
 ## Navigation candidate
 Toast keyboard 49759994137 and Pages 49759994243 passed. .47 shares optical tab cell children and label reveal, not optical container, gesture or motion. Independent navigation route and lazy iframe, opaque capsule, three selections, pointer/keyboard and embedded gates. Reduced-motion preference observed; dynamic motion test and physical/accessibility parity pending. CI pending.
+
+## Directional tab navigation candidate
+.47 WASM 49762072799 (16982266389), Pages 49762072933 (16982447379)
+and Android default optical selection 49763615290 (16981429986) passed.
+Read/Notes/Index/Read semantic uniqueness and exclusivity preserved.
+Web specimen adds directional automatic selection and focus transfer from
+the focused cell, wrapping at edges; Home/End select first/last. Direction
+respects Compose layout direction; physical RTL not verified. Keeps Tab and
+Space and existing pointer/embedded gates. Tests compare destination label
+to settled screenshots and check focus outlines after actual key events,
+rapid retargeting, and live reduced-motion snap and stable ROI. These are
+settled-state checks, not frame-by-frame continuity or GPU/FPS claims.
+No Android/Maven change. New CI pending.
