@@ -113,3 +113,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.2 / R1.4 — rodada 020
 - .30 dispersion review 49676913654 aprovado, 75/50 candidatos no espécime e 25% inadequado como default; GPU pendente. Catálogo normalizado aprovado 49677133532, Tabs review 49678354194 disparado.
 - .31 candidata introduz spacing semântico para linhas/campos preservando defaults e assinaturas, três testes JVM e medição de dois escopos 48/60dp. Próxima: revisar CI, benchmark Tabs normalizado e spacing_review=true; comparar PNGs e manter validação física/artística em aberto.
+
+## PE-P1.4 / R4 — rodada 021
+- .31 publicada, review spacing 49679947598 disparado. Tabs .30 49678354194 com denominadores completos: 189→256 frames válidos, 1,709→1,613 capturas/frame, 3,989→0,898 criações/frame, área/frame -8%, custo inclusivo de registro/frame -18,8%; gate agregado reprovado (323→413 capturas). Flag permanece opt-in e ganho físico não comprovado.
+- .32 candidata aplica política de movimento reduzido ao morph líquido/retangular, preserva ciclo de vida, três testes e reduced_morph_review. Próxima: CI, spacing e review reduzido; não declarar movimento/foco/qualidade final aprovados. P2 e demais famílias continuam em aberto.

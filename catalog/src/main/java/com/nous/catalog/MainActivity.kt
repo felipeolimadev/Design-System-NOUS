@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
             var tabsLab by remember { mutableStateOf(intent.getBooleanExtra("tabs_lab", false)) }
             var morphLab by remember { mutableStateOf(intent.getBooleanExtra("morph_lab", false)) }
             var dispersionLab by remember { mutableStateOf(intent.getBooleanExtra("dispersion_lab", false)) }
+            var reducedMorphLab by remember { mutableStateOf(intent.getBooleanExtra("reduced_morph_lab", false)) }
             if (exportLab) ExportCaptureLab { exportLab = false }
             else if (themeLab) ThemeFoundationLab { themeLab = false }
             else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
@@ -50,13 +51,14 @@ class MainActivity : ComponentActivity() {
             else if (tabsLab) TabsOpticalLab { tabsLab = false }
             else if (morphLab) MorphLifecycleLab { morphLab = false }
             else if (dispersionLab) OpticalResolutionLab(dispersive = true) { dispersionLab = false }
+            else if (reducedMorphLab) MorphLifecycleLab(reduced = true) { reducedMorphLab = false }
             else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
-                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true })
+                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true })
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit) {
+private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -180,6 +182,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                             GlassTextAction("Material policy lab", onMaterialLab)
                             GlassTextAction("Tabs optical lab", onTabsLab)
                             GlassTextAction("Morph lifecycle lab", onMorphLab)
+                            GlassTextAction("Reduced morph lab", onReducedMorphLab)
                             SettingsSection("Sobre")
                             SettingsPanel {
                                 SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)

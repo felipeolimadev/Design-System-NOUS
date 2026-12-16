@@ -343,9 +343,12 @@ def capture_tabs(theme):
     (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
     return results["performance_passed"]
 
-def capture_morph(theme):
-    launch_lab(theme,"morph_lab",("Morph lifecycle lab","Open morph"))
-    ui.capture(theme+"-morph-idle")
+def capture_morph(theme, reduced=False):
+    name="reduced-morph" if reduced else "morph"
+    extra="reduced_morph_lab" if reduced else "morph_lab"
+    expected=("Morph lifecycle lab","Open morph") + (("Motion: Reduced",) if reduced else ())
+    launch_lab(theme,extra,expected)
+    ui.capture(theme+"-"+name+"-idle")
     def closed(expected):
         deadline=time.monotonic()+45
         while time.monotonic()<deadline:
@@ -360,18 +363,18 @@ def capture_morph(theme):
     ui.tap_text("Open morph")
     time.sleep(2)
     assert ui.find_label("Apply action") is not None
-    ui.capture(theme+"-morph-open")
+    ui.capture(theme+"-"+name+"-open")
     ui.shell("input","keyevent","4")
     closed("Gone: 1 | Actions: 0")
-    ui.capture(theme+"-morph-dismissed")
+    ui.capture(theme+"-"+name+"-dismissed")
     ui.tap_text("Open morph")
     time.sleep(2)
     ui.tap_text("Apply action")
     closed("Gone: 2 | Actions: 1")
-    ui.capture(theme+"-morph-action")
+    ui.capture(theme+"-"+name+"-action")
     ui.tap_text("Interrupt opening")
     closed("Gone: 3 | Actions: 1")
-    ui.capture(theme+"-morph-interrupted")
+    ui.capture(theme+"-"+name+"-interrupted")
 
 def capture_deadline(theme):
     launch_lab(theme,"deadline_lab",("Deadline quality lab","Level: Full"))
@@ -445,6 +448,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--reduced-morph" in sys.argv:
+        run_labs(lambda theme: capture_morph(theme, reduced=True),"reduced-morph")
+        return
     if "--morph" in sys.argv:
         run_labs(capture_morph,"morph")
         return

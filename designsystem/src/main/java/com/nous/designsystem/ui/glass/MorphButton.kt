@@ -226,6 +226,7 @@ private fun RectMorphSurface(
     ghost: Boolean,
     body: @Composable androidx.compose.foundation.layout.ColumnScope.(shut: Boolean, choose: (() -> Unit) -> Unit) -> Unit,
 ) {
+    val reducedMotion = rememberReducedMorph()
     val latestGone by rememberUpdatedState(onGone)
     GlassOverlay(animatesOut = true) {
         val completion = remember { MorphCompletion() }
@@ -266,7 +267,18 @@ private fun RectMorphSurface(
             }
         }
         LaunchedEffect(shut) {
-            if (!shut) {
+            if (reducedMotion) {
+                val target = if (shut) 0f else 1f
+                drop.snapTo(target)
+                wide.snapTo(target)
+                tall.snapTo(target)
+                if (shut) {
+                    if (resized || ghost || MorphAnchors.glyphAt(anchor) == null) fade.snapTo(0f)
+                    gone()
+                    presence?.done()
+                    runChosen()
+                }
+            } else if (!shut) {
                 coroutineScope {
                     // each on a spring at the user's bounce (Settings ▸ Motion), the next joining before the
                     // last has landed, so the glass swings past each state and the swing flows on

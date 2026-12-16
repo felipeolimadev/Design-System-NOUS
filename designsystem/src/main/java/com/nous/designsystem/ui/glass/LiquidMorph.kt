@@ -197,6 +197,7 @@ internal fun LiquidMorphSurface(
     ghost: Boolean,
     body: @Composable androidx.compose.foundation.layout.ColumnScope.(shut: Boolean, choose: (() -> Unit) -> Unit) -> Unit,
 ) {
+    val reducedMotion = rememberReducedMorph()
     val latestGone by rememberUpdatedState(onGone)
     GlassOverlay(animatesOut = true) {
         val completion = remember { MorphCompletion() }
@@ -248,16 +249,20 @@ internal fun LiquidMorphSurface(
             if (!shut) {
                 // the states and pace the owner liked, now on a spring that bounces at Settings ▸ Motion's
                 // bounce: past the menu and back, jelly-like (see geo: the swing is the menu's own stretch)
-                p.animateTo(1f, GlassMotion.morphOpen())
+                if (reducedMotion) p.snapTo(1f)
+                else p.animateTo(1f, GlassMotion.morphOpen())
             } else {
                 // its button gone with its screen: dissolve too, never fold into a place that is no longer there
-                if (resized || (!ghost && MorphAnchors.glyphAt(anchor) == null)) fade.animateTo(0f, androidx.compose.animation.core.tween(150))
-                // an option picked: a quicker fold that ends the moment it looks landed (the action waits on
-                // it); dismissed: the unhurried fold
-                else if (chosenAction != null) p.animateTo(0f, GlassMotion.morphChosen())
-                else p.animateTo(0f, GlassMotion.morphClose())
-                // no real button under it (a menu opened by a long press): the drop it folded back into melts away
-                if (ghost) fade.animateTo(0f, androidx.compose.animation.core.tween(110))
+                if (reducedMotion) {
+                    if (resized || ghost || MorphAnchors.glyphAt(anchor) == null) fade.snapTo(0f)
+                    p.snapTo(0f)
+                } else {
+                    if (resized || (!ghost && MorphAnchors.glyphAt(anchor) == null)) fade.animateTo(0f, androidx.compose.animation.core.tween(150))
+                    // A chosen option folds faster, while an ordinary dismissal lands gently.
+                    else if (chosenAction != null) p.animateTo(0f, GlassMotion.morphChosen())
+                    else p.animateTo(0f, GlassMotion.morphClose())
+                    if (ghost) fade.animateTo(0f, androidx.compose.animation.core.tween(110))
+                }
                 // the glass has landed: the real button takes its place and the morph is gone before the
                 // row's action starts (an action that changes screen would otherwise slide the button away
                 // while the morph's circle stayed put: two circles); then the action

@@ -50,3 +50,5 @@
 - .30 CI/Maven aprovados 49675627126/49675627260; dispersão review 49676913654 pendente. Tabs usa export schema 2 do PerformanceLab e normaliza por frames canônicos válidos com identidade completa; três testes Python de denominador preparados. Gate agregado preservado; não equivale a apresentação física de frames.
 
 - Dispersion .30 review 49676913654 aprovado: oito registros e 16 lotes dispersivos por escala/tema, bounds invariantes; 25% perda relevante. Catálogo normalizado 49677133532 aprovado, tabs_review 49678354194 pendente. .31 spacing_review=true verifica dimensões reais de linha/campo em dois escopos; três testes JVM preparados.
+
+- .31 CI/Maven aprovados. Tabs normalizado 49678354194 concluiu claro/escuro com denominadores completos; melhora das taxas por frame, gate agregado reprovado. Spacing 49679947598 pendente. .32 reduced_morph_review=true verifica ciclo de vida com política explícita de movimento reduzido; três testes de precedência preparados, não mede fluidez ou apresentação física.

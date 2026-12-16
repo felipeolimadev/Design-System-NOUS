@@ -128,3 +128,5 @@
 - [nous-catalog-review-004] [main] **Melhorias:** Acrescenta ao benchmark GlassTabs métricas de FrameMetrics deduplicadas e taxas por frame válido, com validação conservadora do denominador e três testes Python. Mantém gate anterior e versões Maven .30 imutáveis.
 
 - [nous-foundation-004] [main] **Melhorias:** Acrescenta espaçamento semântico independente de linha e campo, mínimos de altura opcionais e demonstração de ritmos distintos no catálogo, mantendo defaults e APIs existentes. Registra evidência de dispersão .30 e execução do benchmark normalizado. Versão pareada .31 candidata, CI e previews pendentes.
+
+- [nous-motion-001] [main] **Melhorias:** Adiciona política semântica de movimento reduzido para morphing, respeitando a remoção de animações do Android, com endpoints diretos e preservação do ciclo de vida. Testes e laboratório preparados. Registra comparação normalizada Tabs e publicação .31. Versão pareada .32 candidata, CI pendente.

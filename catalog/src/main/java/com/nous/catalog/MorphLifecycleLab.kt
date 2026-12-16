@@ -21,7 +21,7 @@ import kotlinx.coroutines.delay
 
 /** Controlled lifecycle specimen for the actual portal renderer, not a simulated morph. */
 @Composable
-internal fun MorphLifecycleLab(onExit: () -> Unit) {
+internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
     var anchor by remember { mutableStateOf(Rect.Zero) }
     var mounted by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
@@ -49,6 +49,7 @@ internal fun MorphLifecycleLab(onExit: () -> Unit) {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Morph lifecycle lab", color = clear.ink, style = ClearType.Headline)
+                    Text(if (reduced) "Motion: Reduced" else "Motion: System", color = clear.inkSoft)
                     Text("Gone: $goneCalls | Actions: $actions", color = clear.ink, style = ClearType.BodyStrong)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
@@ -65,15 +66,17 @@ internal fun MorphLifecycleLab(onExit: () -> Unit) {
                     Text("Open the menu, dismiss it with Back, select a row, or interrupt the opening.",
                         color = clear.inkSoft, style = ClearType.Body)
                     if (mounted) {
-                        MorphButtonSurface(
-                            anchor = anchor, open = open,
-                            onDismiss = { open = false },
-                            onGone = { goneCalls++; mounted = false },
-                            items = listOf(
-                                GlassMenuItem("Apply action") { actions++ },
-                                GlassMenuItem("Second action") { actions++ },
-                            ),
-                        )
+                        ProvideNousMorphMotion(if (reduced) NousMorphMotion.Reduced else NousMorphMotion.FollowSystem) {
+                            MorphButtonSurface(
+                                anchor = anchor, open = open,
+                                onDismiss = { open = false },
+                                onGone = { goneCalls++; mounted = false },
+                                items = listOf(
+                                    GlassMenuItem("Apply action") { actions++ },
+                                    GlassMenuItem("Second action") { actions++ },
+                                ),
+                            )
+                        }
                     }
                 }
             },
