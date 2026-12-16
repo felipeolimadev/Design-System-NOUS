@@ -334,3 +334,5 @@
 - [editorial-refinement-evidence-20261216] [main] **Validação:** Registra 32 capturas revisadas do candidato refinado 3006602 e confirmação parcial de tema explícito; revisão do laboratório interrompida por perda de ADB. Sem alteração de APK ou promoção de canal.
 
 - [catalog-style-editorial-20261216] [main] **Melhorias:** Refina Style com escolhas nativas de tema, material e fundo editorial/óptico efetivo; conserva configurações originais de wallpaper em diagnóstico, espécime Settings row e créditos. Contagens excluem All specimens. Revisão Android pendente. Sem mudança de biblioteca ou consumidor.
+
+- [catalog-backdrop-review-20261216] [main] **Validação:** Acrescenta revisão do novo Style, seleção e restauração de fundo óptico com semântica nativa e capturas comparáveis em ambos temas. Sem alteração de APK ou novos inputs do workflow.

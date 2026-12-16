@@ -280,5 +280,15 @@ class CatalogThemeOverrideTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             lab.explicit_theme_label("auto")
 
+class CatalogOptionSelectedTest(unittest.TestCase):
+    def test_selected_owner_and_unselected_owner(self):
+        for selected in ("true","false"):
+            t=ET.fromstring(f'<hierarchy><node package="{lab.ui.pkg}" clickable="true" selected="{selected}"><node package="{lab.ui.pkg}" text="Optical test"/></node></hierarchy>')
+            self.assertEqual(lab.catalog_option_selected(t,"Optical test"),selected=="true")
+
+    def test_unrelated_selected_node_does_not_pass(self):
+        t=ET.fromstring(f'<hierarchy><node package="{lab.ui.pkg}" clickable="true" selected="true" text="Editorial"/><node package="{lab.ui.pkg}" clickable="true" selected="false" text="Optical test"/></hierarchy>')
+        self.assertFalse(lab.catalog_option_selected(t,"Optical test"))
+
 if __name__=="__main__":
     unittest.main()

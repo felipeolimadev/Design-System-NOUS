@@ -907,6 +907,72 @@ def capture_catalog_theme_override(theme):
     },indent=2))
 
 
+def select_catalog_option(label):
+    """Scroll to a real enabled choice and require its selected semantics."""
+    for _ in range(7):
+        bounds=catalog_row_target(ui.tree(),label)
+        if bounds is not None:
+            break
+        ui.shell("input","swipe","520","1850","520","650","400")
+        time.sleep(2)
+    else:
+        raise AssertionError("Missing catalogue choice: "+label)
+    x1,y1,x2,y2=bounds
+    ui.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+    time.sleep(2)
+    assert catalog_option_selected(ui.tree(),label), "Choice not selected: "+label
+
+
+def catalog_option_selected(tree,label):
+    parents={child:parent for parent in tree.iter() for child in parent}
+    for node in tree.iter("node"):
+        if node.get("package")!=ui.pkg or not ui.matches(node,label):
+            continue
+        while node is not None and node.get("package")==ui.pkg:
+            if node.get("selected")=="true" or node.get("checked")=="true":
+                return True
+            if node.get("clickable")=="true":
+                break
+            node=parents.get(node)
+    return False
+
+
+def capture_catalog_backdrop(theme):
+    """Keep the emulator theme fixed; exercise two backgrounds and restore."""
+    launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Style"))
+    prefix=theme+"-backdrop"
+    def back():
+        ui.shell("input","keyevent","KEYCODE_BACK")
+        time.sleep(2)
+    def capture_buttons(stage):
+        open_catalog_row("Controls","Components","Component catalogue")
+        open_catalog_row("Buttons","Neutral","Components")
+        ui.capture(prefix+"-"+stage+"-buttons")
+        back()
+        back()
+        assert ui.find_label("Component catalogue") is not None
+    ui.capture(prefix+"-editorial-index")
+    capture_buttons("editorial")
+    open_catalog_row("Style","Auto","Component catalogue")
+    ui.capture(prefix+"-style")
+    select_catalog_option("Optical test")
+    ui.capture(prefix+"-optical-choice")
+    back()
+    assert ui.find_label("Component catalogue") is not None
+    ui.capture(prefix+"-optical-index")
+    capture_buttons("optical")
+    open_catalog_row("Style","Auto","Component catalogue")
+    select_catalog_option("Editorial")
+    ui.capture(prefix+"-restored-choice")
+    back()
+    assert ui.find_label("Component catalogue") is not None
+    ui.capture(prefix+"-restored-index")
+    (ui.out/(prefix+"-result.json")).write_text(json.dumps({
+        "selectedOptical":True,"restoredEditorial":True,
+        "pixelReview":"pending"
+    },indent=2))
+
+
 def capture_editorial_families(theme):
     """Capture isolated specimens on the exact signed candidate.
     Presence gates are not visual approval or quantitative contrast tests.
@@ -1108,6 +1174,9 @@ def main():
         return
     if "--text-action" in sys.argv:
         run_labs(capture_text_action,"text-action")
+        return
+    if "--catalog-backdrop" in sys.argv:
+        run_labs(capture_catalog_backdrop,"catalog-backdrop")
         return
     if "--catalog-theme-override" in sys.argv:
         run_labs(capture_catalog_theme_override,"catalog-theme-override")
