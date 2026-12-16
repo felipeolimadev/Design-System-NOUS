@@ -179,7 +179,7 @@ jobs:
           retention-days: 14
 
   publish-catalog:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message || '', '[catalog-review-only]')
     needs: build
     runs-on: ubuntu-latest
     permissions:

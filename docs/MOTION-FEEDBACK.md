@@ -22,3 +22,8 @@ Exemplo no catálogo, Motion & interaction > Motion feedback lab; launch extra m
 - Revisão dedicada: motion-feedback-review.yml recebe run_id e source_sha, reutilizando catalog-visual-review.yml sem ultrapassar o limite de 25 inputs do dispatch anterior.
 
 - Run 49818380233: job build aprovado (AARs, testes JVM, APK assinado); publish-catalog falhou HTTP 403. O review permite artefato do build aprovado sem inferir publicação de release. O canal rolling não deve ser usado até reconciliação dos metadados.
+
+## R3 — evidência e diagnóstico
+- R2 review 49819484142/artifact 17012095425 aprovado em claro/escuro: sucessos 1/2/3, fila e erro persistentes, retry, modo reduzido. Capturas mostram feixe em posições distintas, card/cápsula legíveis, contorno estático em reduced. Amostras espaçadas (primeira 0,377–0,721s; sequência até 3,788s) insuficientes para isolar onda 620ms ou ausência de seam em todo perímetro. Não declarar aprovação óptica plena.
+- R3 amplia laboratório com alvo de grade estático, duração diagnóstica 2800ms e amplitude/decaimento do preset original, baselines, frames e estado final nos backends automático, Canvas e reduced. Interrupção programada antes de timeout e repetição de confirmação verificam contagem de callbacks. Defaults da biblioteca não alterados.
+- Canal rolling 83.1 restaurado após 403 (APK exato CI 49793431821, SHA256, assinatura e changelog conferidos). Opt-in [catalog-review-only] mantém testes/compilação e artefato assinado, sem atualizar canal durante revisão. Não alterar proteção/permissões do GitHub para contornar falha de publicação.

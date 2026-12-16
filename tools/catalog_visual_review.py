@@ -824,6 +824,39 @@ def capture_motion_feedback(theme):
     ui.tap_text("Follow system motion")
     ui.capture(theme+"-motion-reduced")
     confirm_sequence("reduced","Demo operation 3 · Dismissed 3")
+    ui.tap_text("Interrupt success")
+    time.sleep(3)
+    assert ui.find_label("Demo operation 5 · Dismissed 3") is not None, "Interrupted operation dismissed"
+    assert ui.find_label("Saving specimen") is not None
+    ui.capture(theme+"-motion-interrupted")
+    ui.tap_text("Confirm success")
+    time.sleep(3)
+    assert ui.find_label("Demo operation 5 · Dismissed 4") is not None
+    ui.tap_text("Confirm success")
+    time.sleep(3)
+    assert ui.find_label("Demo operation 5 · Dismissed 4") is not None, "Duplicate success callback"
+    ui.tap_text("Show optical specimen")
+    ui.tap_text("Reduced motion")
+    ui.tap_text("Canvas fallback")
+    target=ui.find_label("Wave target")
+    assert target is not None
+    bounds=list(map(int,re.findall(r"\d+",target.attrib["bounds"])))
+    (ui.out/(theme+"-motion-wave-bounds.json")).write_text(json.dumps(bounds))
+    for mode in ("agsl","canvas","reduced"):
+        frame("wave-"+mode+"-baseline")
+        tap_now("Replay wave")
+        start=time.monotonic()
+        stamps=[]
+        for i in range(6):
+            frame("wave-"+mode+"-"+str(i))
+            stamps.append(round(time.monotonic()-start,3))
+        time.sleep(4)
+        frame("wave-"+mode+"-settled")
+        (ui.out/(theme+"-motion-wave-"+mode+"-timing.json")).write_text(json.dumps(stamps))
+        if mode=="agsl":
+            ui.tap_text("Automatic backend")
+        elif mode=="canvas":
+            ui.tap_text("Follow system motion")
 
 def run_labs(capture, name):
     completed=[]

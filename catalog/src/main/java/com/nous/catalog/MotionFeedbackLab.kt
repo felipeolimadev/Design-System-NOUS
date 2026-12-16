@@ -1,6 +1,7 @@
 package com.nous.catalog
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.LucideIcons
@@ -21,6 +26,9 @@ import com.nous.designsystem.ui.theme.*
 @Composable
 internal fun MotionFeedbackLab(onExit: () -> Unit) {
     var active by remember { mutableStateOf(true) }
+    var opticalSpecimen by remember { mutableStateOf(false) }
+    var waveEvent by remember { mutableLongStateOf(0L) }
+    var interruptEvent by remember { mutableIntStateOf(0) }
     var operation by remember { mutableLongStateOf(1L) }
     var feedback by remember { mutableStateOf(NousTransientFeedbackState.Processing) }
     var dismissed by remember { mutableIntStateOf(0) }
@@ -30,6 +38,13 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
     var reverse by remember { mutableStateOf(false) }
     var fast by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
+    LaunchedEffect(interruptEvent) {
+        if (interruptEvent != 0) {
+            delay(250)
+            operation++
+            feedback = NousTransientFeedbackState.Processing
+        }
+    }
     BackHandler(onBack = onExit)
     NousTheme(cleanAppearance = clean) {
         LabSystemBars(clear.dark)
@@ -46,6 +61,38 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     .verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Motion feedback", style = ClearType.Headline, color = p.ink)
+                    GlassTextAction(if (opticalSpecimen) "Show lifecycle" else "Show optical specimen",
+                        { opticalSpecimen = !opticalSpecimen; waveEvent = 0L }, Modifier.fillMaxWidth())
+                    if (opticalSpecimen) {
+                        Text("Wave optics · slowed diagnostic", style = ClearType.Label, color = p.accent)
+                        Box(Modifier.fillMaxWidth().height(160.dp)
+                            .semantics { contentDescription = "Wave target" }
+                            .nousDistortionWave(waveEvent.takeIf { it != 0L }, origin = Offset(.35f,.5f),
+                                shape = card, style = NousWaveStyle.Success.copy(durationMillis = 2800),
+                                color = p.accent, forceCanvas = fallback)
+                            .background(p.panel, card).border(1.dp,p.line,card)) {
+                            Canvas(Modifier.fillMaxSize().padding(14.dp)) {
+                                val step = 12.dp.toPx()
+                                var x = 0f
+                                while (x < size.width) {
+                                    drawLine(p.ink.copy(alpha=.65f),Offset(x,0f),Offset(x,size.height),1.5.dp.toPx())
+                                    x += step
+                                }
+                                var y = 0f
+                                while (y < size.height) {
+                                    drawLine(p.accent.copy(alpha=.65f),Offset(0f,y),Offset(size.width,y),1.dp.toPx())
+                                    y += step
+                                }
+                            }
+                        }
+                        GlassTextAction("Replay wave", { waveEvent++ }, Modifier.fillMaxWidth())
+                        GlassTextAction(if (fallback) "Canvas fallback" else "Automatic backend",
+                            { fallback = !fallback }, Modifier.fillMaxWidth())
+                        GlassTextAction(if (reduced) "Reduced motion" else "Follow system motion",
+                            { reduced = !reduced }, Modifier.fillMaxWidth())
+                        Text("Same preset amplitude and decay; duration 2800 ms for inspection only.",
+                            style = ClearType.Body, color = p.secondary)
+                    } else {
                     Text("01  /  TRANSIENT FEEDBACK", style = ClearType.Label, color = p.accent)
                     Text("Demo operation $operation · Dismissed $dismissed", style = ClearType.Body, color = p.secondary)
                     NousTransientFeedback(operation, feedback, { dismissed++ },
@@ -86,6 +133,9 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     }
                     GlassTextAction(if (fallback) "Canvas fallback" else "Automatic backend", { fallback = !fallback }, Modifier.fillMaxWidth())
                     GlassTextAction(if (reduced) "Reduced motion" else "Follow system motion", { reduced = !reduced }, Modifier.fillMaxWidth())
+                    GlassTextAction("Interrupt success", {
+                        operation++; feedback = NousTransientFeedbackState.Success; interruptEvent++
+                    }, Modifier.fillMaxWidth())
                     Text("02  /  ACTIVITY BEAM", style = ClearType.Label, color = p.accent)
                     Text(if (active) "Processing • indeterminate" else "Idle", style = ClearType.Body, color = p.secondary)
                     Box(Modifier.fillMaxWidth().background(p.panel, card).border(1.dp, p.line, card)
@@ -113,6 +163,7 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     GlassTextAction(if (clean) "Reduced transparency" else "Optical material", { clean = !clean }, Modifier.fillMaxWidth())
                     GlassTextAction(if (reverse) "Counter-clockwise" else "Clockwise", { reverse = !reverse }, Modifier.fillMaxWidth())
                     GlassTextAction(if (fast) "Speed: 1.8x" else "Speed: 1x", { fast = !fast }, Modifier.fillMaxWidth())
+                    }
                     GlassTextAction("Back to catalog", onExit, Modifier.fillMaxWidth())
                 }
             }, chrome = {})
