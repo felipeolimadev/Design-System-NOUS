@@ -77,12 +77,18 @@ internal class WaveEventGate {
     }
 }
 
+/** A single event can downgrade its backend once; recovery cannot upgrade it. */
+internal fun waveCanvasOnly(
+    alreadyCanvas: Boolean, level: GlassQualityLevel, forced: Boolean, shaderFailed: Boolean,
+): Boolean = alreadyCanvas || level != GlassQualityLevel.Full || forced || shaderFailed
+
 /**
  * A new non-null, unique eventId triggers exactly one wave in this modifier lifetime.
- * Changing policy or leaving STARTED cancels the wave; an already consumed event never
- * restarts just because policy changes. The consumer owns the accessible success label.
+ * Accessibility suppression, explicit Performance or leaving STARTED cancel the wave;
+ * an already consumed event never restarts. Adaptive pressure selects or downgrades
+ * to Canvas for the event without restarting its clock. The consumer owns the accessible success label.
  * API 33+ uses an AGSL image filter over this layer only. Canvas is a non-distorting
- * ring fallback; reduced motion, high contrast, clean and economy skip the effect.
+ * ring fallback; reduced motion, high contrast, clean and explicit Performance skip the effect.
  */
 fun Modifier.nousDistortionWave(
     eventId: Long?,
@@ -146,8 +152,9 @@ private fun Modifier.referenceWaveModifier(
     val scale = rememberSystemAnimationScale()
     val quiet = LocalNousMorphMotion.current == NousMorphMotion.Reduced || scale == 0f ||
         clear.clean || GlassSettings.reduceTransparency ||
-        currentGlassQualityLevel() != GlassQualityLevel.Full ||
+        explicitGlassPerformance() ||
         SystemAccessibility.highContrast(LocalContext.current)
+    val quality = currentGlassQualityLevel()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var started by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     DisposableEffect(lifecycle) {
@@ -158,9 +165,14 @@ private fun Modifier.referenceWaveModifier(
     val gate = remember { WaveEventGate() }
     val progress = remember { Animatable(0f) }
     var running by remember { mutableStateOf(false) }
+    var canvasOnly by remember { mutableStateOf(false) }
+    var shaderFailed by remember { mutableStateOf(false) }
+    val latestQuality by rememberUpdatedState(quality)
+    val latestForced by rememberUpdatedState(forceCanvas)
     val durationScale = MotionSettings.duration.coerceIn(.3f, 3f)
     LaunchedEffect(eventId, quiet, started) {
         if (!gate.consume(eventId) || quiet || !started) return@LaunchedEffect
+        canvasOnly = waveCanvasOnly(false, latestQuality, latestForced, shaderFailed)
         progress.snapTo(0f)
         running = true
         try {
@@ -171,7 +183,12 @@ private fun Modifier.referenceWaveModifier(
     }
     val direction = LocalLayoutDirection.current
     val light = lightSurface ?: (MaterialTheme.colorScheme.surface.luminance() > .5f)
-    var shaderFailed by remember { mutableStateOf(false) }
+    // Commit a monotonic downgrade; transient quality recovery cannot switch back.
+    SideEffect {
+        if (running && waveCanvasOnly(canvasOnly, quality, forceCanvas, shaderFailed)) {
+            canvasOnly = true
+        }
+    }
     val backendCallback by rememberUpdatedState(onBackendUsed)
     val cachedRenderer = remember { lazy {
         if (Build.VERSION.SDK_INT >= 33) runCatching { NousReferenceWaveShader() }
@@ -180,7 +197,7 @@ private fun Modifier.referenceWaveModifier(
     } }
     if (!running || quiet || !started) this
     else {
-        val renderer = if (forceCanvas || shaderFailed) null else cachedRenderer.value
+        val renderer = if (waveCanvasOnly(canvasOnly, quality, forceCanvas, shaderFailed)) null else cachedRenderer.value
         val backend = if (renderer != null && Build.VERSION.SDK_INT >= 33) NousWaveBackend.Agsl else NousWaveBackend.Canvas
         LaunchedEffect(eventId, backend) { backendCallback?.invoke(backend) }
         if (renderer != null && Build.VERSION.SDK_INT >= 33) {

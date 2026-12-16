@@ -342,3 +342,5 @@
 - [catalog-action-contrast-evidence-20261216] [main] **Validação:** Confirma correção de contraste amostral do botão primário claro, de 4.06:1 para 5.33:1 no fundo editorial e 5.51:1 no óptico. Escuro preservado. Registra evidência Android sem alterar APK ou promover canal.
 
 - [catalog-editorial-final-evidence-20261216] [main] **Validação:** Registra revisão de 32 capturas do APK b815716 e amostras de contraste de diálogo, ações e barras acima de 4.5:1; mantém validação Motion Feedback e demais gates pendentes. Sem alteração de APK ou publicação.
+
+- [wave-adaptive-event-20261216] [main] **Correções:** Separa pressão adaptativa de supressão explícita no Motion Feedback. A wave pode iniciar em Canvas ou degradar uma vez sem reiniciar seu relógio, mantendo cancelamento acessível, lifecycle e consumo one-shot. Testes de decisão preparados; validação Android e física pendentes.

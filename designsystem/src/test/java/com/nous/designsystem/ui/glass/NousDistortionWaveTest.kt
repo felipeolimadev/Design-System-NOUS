@@ -15,6 +15,32 @@ class NousDistortionWaveTest {
         assertFalse(gate.consume(1L))
         assertTrue(gate.consume(2L))
     }
+    @Test fun adaptivePressureStartsCanvasWithoutConsumingExtraEvents() {
+        val gate = WaveEventGate()
+        assertTrue(gate.consume(1L))
+        assertTrue(waveCanvasOnly(false, GlassQualityLevel.Moving, false, false))
+        assertTrue(waveCanvasOnly(false, GlassQualityLevel.Economy, false, false))
+        assertFalse(gate.consume(1L))
+    }
+
+    @Test fun backendDowngradesOnceAndRecoveryDoesNotUpgrade() {
+        var canvas = waveCanvasOnly(false, GlassQualityLevel.Full, false, false)
+        assertFalse(canvas)
+        for (level in listOf(GlassQualityLevel.Moving, GlassQualityLevel.Full,
+            GlassQualityLevel.Economy, GlassQualityLevel.Full)) {
+            canvas = waveCanvasOnly(canvas, level, false, false)
+            assertTrue(canvas)
+        }
+        // A different event may start with full quality again.
+        assertFalse(waveCanvasOnly(false, GlassQualityLevel.Full, false, false))
+    }
+
+    @Test fun forcedFallbackAndShaderFailureRemainCanvas() {
+        assertTrue(waveCanvasOnly(false, GlassQualityLevel.Full, true, false))
+        assertTrue(waveCanvasOnly(false, GlassQualityLevel.Full, false, true))
+        assertTrue(waveCanvasOnly(true, GlassQualityLevel.Full, false, false))
+    }
+
     @Test fun originAndExtent() {
         assertTrue(waveOriginValid(Offset(0f,1f)))
         assertFalse(waveOriginValid(Offset(Float.NaN,.5f)))

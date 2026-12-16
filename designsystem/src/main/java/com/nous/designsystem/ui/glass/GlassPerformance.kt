@@ -97,6 +97,11 @@ fun currentGlassQualityLevel(): GlassQualityLevel = when (LocalGlassPerformance.
     else -> GlassQualityLevel.Full
 }
 
+/** Explicit Performance is a user policy, unlike temporary Adaptive pressure. */
+@Composable
+internal fun explicitGlassPerformance(): Boolean =
+    LocalGlassPerformance.current?.profile == GlassPerformanceProfile.Performance
+
 /**
  * Emit the initial level and subsequent observed transitions, outside composition.
  * Snapshot coalescing may omit intermediate transitions within one snapshot.
