@@ -18,3 +18,5 @@ Exemplo no catálogo, Motion & interaction > Motion feedback lab; launch extra m
 - Demo usa operações simuladas explicitamente rotuladas, controles para backend e reduced motion; gate Android coleta amostras de frames e verifica confirmação, desaparecimento, fila/erro persistentes e retry. Amostras não equivalem a vídeo contínuo ou FPS físico; inspeção e validação ainda pendentes.
 - A2: review 49807590390 interrompido por ANR Quickstep no emulador; usar caminho de recuperação existente que verifica identidade da janela do launcher, sem dispensar ANR do catálogo.
 - Sem alteração de versões Maven ou consumidores até gates. Publicação separada após validação.
+
+- Revisão dedicada: motion-feedback-review.yml recebe run_id e source_sha, reutilizando catalog-visual-review.yml sem ultrapassar o limite de 25 inputs do dispatch anterior.

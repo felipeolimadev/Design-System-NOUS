@@ -122,15 +122,21 @@ on:
         required: false
         default: false
         type: boolean
-      motion_feedback_review:
-        description: Capture native motion feedback lifecycle and animation samples
-        required: false
-        default: false
-        type: boolean
       catalog_directory_review:
         description: Verify grouped native catalog laboratory directory
         required: false
         default: false
+        type: boolean
+  workflow_call:
+    inputs:
+      run_id:
+        required: true
+        type: string
+      source_sha:
+        required: true
+        type: string
+      motion_feedback_review:
+        required: true
         type: boolean
 permissions:
   contents: read
