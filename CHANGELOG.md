@@ -354,3 +354,5 @@
 - [adaptive-motion-specimen-20261216] [main] **Validação:** Acrescenta espécime compacto opt-in de Motion Feedback com host Adaptive e sinal de movimento controlado, histórico de backend e controles independentes. Mantém o laboratório completo. Evidência Android pendente.
 
 - [adaptive-motion-review-20261216] [main] **Validação:** Adiciona gate manual isolado de Motion Feedback sob Full/Moving/Full, com histórico de backend, limite temporal da transição e reduced motion. Preserva gate óptico completo. 35 testes Python aprovados; captura Android pendente.
+
+- [adaptive-motion-evidence-20261216] [main] **Validação:** Confirma revisão Android isolada em claro/escuro e histórico de renderer com downgrade único e redução de movimento. 16 capturas inspecionadas; continuidade visual, gate completo e validação física pendentes.
