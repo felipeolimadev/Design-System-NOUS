@@ -93,11 +93,37 @@ def capture_layer(page,theme):
     restored=shot("restored")
     verify_capture(restored)
     assert all(changes(x,y,roi)==0 for x,y in zip(a,capture_panels(restored))),"Capture did not restore"
+    # A/B: same recorded layer and phase, only change the capture path.
+    click(424,472)
+    click(424,324)
+    surface0=shot("surface0")
+    surface_metrics0=verify_capture(surface0)
+    def compare_methods(bitmap_raw,surface_raw):
+        old,new=capture_panels(bitmap_raw),capture_panels(surface_raw)
+        # Report method differences, separately from exact optical invariance.
+        return [compare_live_capture(x,y) for x,y in zip(old,new)]
+    method0=compare_methods(initial,surface0)
+    click(144,324)
+    surface_stale=shot("surface-stale")
+    assert changes(capture_panels(surface0)[0],capture_panels(surface_stale)[0],core)>500
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0)[1:],capture_panels(surface_stale)[1:]))
+    click(424,324)
+    surface1=shot("surface1")
+    surface_metrics1=verify_capture(surface1)
+    method1=compare_methods(fresh,surface1)
+    assert all(changes(x,y,core)>500 for x,y in zip(capture_panels(surface0),capture_panels(surface1)))
+    click(144,324)
+    click(424,324)
+    surface_restored=shot("surface-restored")
+    verify_capture(surface_restored)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0),capture_panels(surface_restored)))
     click(712,324)
     page.set_viewport_size({"width":900,"height":440})
     page.wait_for_timeout(500)
     verify(shot("returned"))
-    return {"capture0":metrics0,"capture1":metrics1,"explicitSnapshot":True}
+    return {"capture0":metrics0,"capture1":metrics1,"explicitSnapshot":True,
+            "rasterSurface":{"capture0":surface_metrics0,"capture1":surface_metrics1,
+                "methodComparison0":method0,"methodComparison1":method1}}
 
 def main():
     assert (DIST/"index.html").is_file()

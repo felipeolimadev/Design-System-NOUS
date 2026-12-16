@@ -71,3 +71,23 @@ Live-to-snapshot fidelity is independently gated (MAE <1, fraction >3 <8%,
 fixture thresholds chosen conservatively, not a general perceptual metric).
 All stale/recapture/restoration gates include the reference panel. Procedural
 gates unchanged. New browser execution pending; not a production renderer.
+
+## Captured image contract approved
+49718076007, artifact 16961244309: exact optical core equality against
+the captured input in both themes, stale snapshot stable, recapture and
+restoration passed. Live-to-capture MAE .2887/.2142, above-3 counts 594/307
+of 14,080 in phases 0/1. Rim changes 3910/3959; dispersion 2268/2273.
+These are fixture metrics, not a general perceptual or performance guarantee.
+
+## Direct raster surface candidate
+A/B path replays the same GraphicsLayer recording into a reusable Skia
+Surface.makeRasterN32Premul through CanvasDrawScope and asComposeCanvas, then
+takes makeImageSnapshot directly. No explicit toImageBitmap in this path.
+It remains a CPU raster surface and snapshot may allocate/copy; not zero-copy,
+GPU-backed or continuous. The explicit bitmap method remains available.
+Browser gates compare both methods on same source/phase, require optical
+core equality, stale snapshot stability and restored ROI, and apply existing
+fixture fidelity limits independently. APIs:
+https://jetbrains.github.io/skiko/skiko/org.jetbrains.skia/-surface/-companion/index.html
+https://developer.android.com/reference/kotlin/androidx/compose/ui/graphics/drawscope/CanvasDrawScope
+CI pending. Fixed DPR1 only; no performance conclusions.

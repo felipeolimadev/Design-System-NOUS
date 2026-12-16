@@ -110,3 +110,5 @@
 - Optics visual 49715518646 aprovado (16960039966), 9658/3040 mudanças no ROI, 14080 pixels de núcleo atualizados por painel, restauração idêntica. Segundo espécime de snapshot real GraphicsLayer preparado, gates de núcleo, atualização explícita, estabilidade e restauração. CI pendente; não mede desempenho nem captura contínua.
 
 - Capture 49716915652 falhou igualdade live→lens, artifact 16962911980. PNG comprova conteúdo capturado; 1147/14080 diferenças no núcleo, MAE 0,2887/canal, 594 pixels >3, máximo 32. Novo painel fonte capturada sem efeito preserva igualdade exata óptica e mede fidelidade live→snapshot separadamente (MAE <1, >3 <8%); gates de recaptura incluem referência. CI pendente.
+
+- Captura 49718076007 aprovada nos dois temas, núcleo exato e stale/recaptura/restauração, MAE .2887/.2142. A/B candidato usa replay em Surface raster com snapshot direto; não chama toImageBitmap nesse caminho, mas não comprova zero-copy ou GPU. Gates e capturas dos dois métodos preparados; CI pendente.

@@ -13,10 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.ui.graphics.asComposeCanvas
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import org.jetbrains.skia.Surface
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -36,6 +42,13 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     val button = if (dark) Color(0xFF35533E) else Color(0xFFDCE8D9)
     val layer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    // Explicit raster A/B only. Snapshot may allocate or copy internally.
+    val rasterSurface = remember { Surface.makeRasterN32Premul(256, 160) }
+    DisposableEffect(rasterSurface) { onDispose { rasterSurface.close() } }
+    var useSurface by remember { mutableStateOf(false) }
+    var captureCount by remember { mutableIntStateOf(0) }
     var phase by remember { mutableIntStateOf(0) }
     var capturedPhase by remember { mutableIntStateOf(-1) }
     var busy by remember { mutableStateOf(false) }
@@ -93,9 +106,19 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 busy=true
                 scope.launch {
                     try {
-                        val bitmap=layer.toImageBitmap()
-                        specimen=OpticalSpecimen(0,bitmap)
+                        val next = if (useSurface) {
+                            rasterSurface.canvas.clear(0)
+                            CanvasDrawScope().draw(
+                                density, direction, rasterSurface.canvas.asComposeCanvas(),
+                                Size(256f, 160f)
+                            ) { drawLayer(layer) }
+                            OpticalSpecimen(0, surfaceImage = checkNotNull(rasterSurface.makeImageSnapshot()))
+                        } else {
+                            OpticalSpecimen(0, layer.toImageBitmap())
+                        }
+                        specimen=next
                         capturedPhase=phase
+                        captureCount++
                     } finally { busy=false }
                 }
             },contentAlignment=Alignment.Center) {
@@ -105,6 +128,14 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             .clickable(enabled=!busy,onClick=back),contentAlignment=Alignment.Center) {
             BasicText("Back to procedural source",style=TextStyle(color=ink,fontSize=14.sp))
         }
+        Box(Modifier.offset(304.dp,448.dp).size(256.dp,48.dp)
+            .clip(RoundedCornerShape(12.dp)).background(button)
+            .clickable(enabled=!busy) { useSurface = !useSurface },contentAlignment=Alignment.Center) {
+            BasicText(if (useSurface) "Method: Skia raster surface" else "Method: Compose bitmap",
+                style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        BasicText("Captures: "+captureCount,Modifier.offset(304.dp,510.dp),
+            style=TextStyle(color=ink,fontSize=14.sp))
         BasicText("Explicit snapshot • image-backed shader • not continuous capture",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))
         BasicText("Change source, then capture again. Existing snapshot must stay unchanged.",Modifier.offset(24.dp,395.dp),style=TextStyle(color=ink,fontSize=12.sp))
     }

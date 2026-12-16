@@ -41,7 +41,7 @@ fun main() {
 /** Procedural child source only, not a captured Compose backdrop.
  * Real original lens shaders run inside the Compose draw pipeline.
  */
-internal class OpticalSpecimen(phase: Int, captured: ImageBitmap? = null) {
+internal class OpticalSpecimen(phase: Int, captured: ImageBitmap? = null, surfaceImage: Image? = null) {
     private var capturedImage: Image? = null
     private val effects = mutableListOf<RuntimeEffect>()
     private val builders = mutableListOf<RuntimeShaderBuilder>()
@@ -53,7 +53,12 @@ internal class OpticalSpecimen(phase: Int, captured: ImageBitmap? = null) {
 
     init {
         try {
-            source = if (captured != null) {
+            source = if (surfaceImage != null) {
+                capturedImage = surfaceImage
+                require(captured == null)
+                require(surfaceImage.width == 256 && surfaceImage.height == 160)
+                surfaceImage.makeShader().also { shaders.add(it) }
+            } else if (captured != null) {
                 require(captured.width == 256 && captured.height == 160)
                 val image = Image.makeFromBitmap(captured.asSkiaBitmap())
                 capturedImage = image
