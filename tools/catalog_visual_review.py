@@ -1093,6 +1093,61 @@ def capture_motion_adaptive(theme):
         "movingStart":"Canvas","newFull":"Agsl","transition":["Agsl","Canvas"],
         "reduced":"None","pixelReview":"pending","controlledMotionOnly":True},indent=2))
 
+def capture_adaptive_motion_frames(theme):
+    """Sample real pixels throughout the event, independent of the semantic gate."""
+    launch_lab(theme, "motion_feedback_lab",
+        ("Adaptive motion specimen", "Level: Full", "Confirm wave"),
+        extra_args=("--ez", "motion_adaptive_lab", "true"))
+    prefix = theme + "-adaptive-frames-"
+    def center(label):
+        bounds = catalog_row_target(ui.tree(), label)
+        assert bounds is not None, "Missing temporal action: " + label
+        x1,y1,x2,y2 = bounds
+        return str((x1+x2)//2), str((y1+y2)//2)
+    def capture_series(name, seconds, start=None):
+        start = time.monotonic() if start is None else start
+        stamps = []
+        for i in range(48):
+            before = time.monotonic() - start
+            png = ui.adb("exec-out", "screencap", "-p", binary=True)
+            assert png.startswith(b"\x89PNG")
+            (ui.out/(prefix+name+"-%02d.png"%i)).write_bytes(png)
+            stamps.append({"beginSeconds":before, "endSeconds":time.monotonic()-start})
+            if stamps[-1]["endSeconds"] >= seconds and len(stamps) >= 5:
+                break
+            time.sleep(.12)
+        (ui.out/(prefix+name+"-timing.json")).write_text(json.dumps(stamps,indent=2))
+        assert len(stamps) >= 5 and stamps[-1]["endSeconds"] >= seconds, "Incomplete temporal capture: "+name
+        return len(stamps)
+    counts = {}
+    ui.capture(prefix+"idle")
+    ui.tap_text("Start beam")
+    assert ui.find_label("Level: Full") is not None
+    counts["beam-full"] = capture_series("beam-full",3.2)
+    ui.tap_text("Report motion")
+    assert ui.find_label("Level: Moving") is not None
+    counts["beam-moving"] = capture_series("beam-moving",3.2)
+    ui.tap_text("End reported motion")
+    assert ui.find_label("Level: Full") is not None
+    counts["beam-recovered"] = capture_series("beam-recovered",3.2)
+    ui.tap_text("Stop beam")
+    ui.capture(prefix+"before-wave")
+    for name, backend in (("wave-full","Agsl"),("wave-moving","Canvas")):
+        if name == "wave-moving":
+            ui.tap_text("Report motion")
+            assert ui.find_label("Level: Moving") is not None
+        coords = center("Confirm wave")
+        start = time.monotonic()
+        ui.shell("input","tap",*coords)
+        counts[name] = capture_series(name,4.6,start)
+        time.sleep(1)
+        assert ui.find_label("Wave backends: "+backend) is not None, "Unexpected temporal wave renderer"
+        ui.capture(prefix+name+"-settled")
+    (ui.out/(prefix+"result.json")).write_text(json.dumps({
+        "frameCounts":counts, "pixelReview":"pending",
+        "sampling":"ADB screenshots, not display-frame telemetry",
+        "controlledMotionOnly":True},indent=2))
+
 def capture_motion_feedback(theme):
     launch_lab(theme,"motion_feedback_lab",("Motion feedback","New operation","Confirm success"))
     def frame(name):
@@ -1234,6 +1289,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--motion-adaptive-frames" in sys.argv:
+        run_labs(capture_adaptive_motion_frames,"motion-adaptive-frames")
+        return
     if "--motion-adaptive" in sys.argv:
         run_labs(capture_motion_adaptive,"motion-adaptive")
         return

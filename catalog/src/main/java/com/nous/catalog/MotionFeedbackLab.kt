@@ -207,11 +207,11 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     }, Modifier.fillMaxWidth())
                     Text("02  /  ACTIVITY BEAM", style = ClearType.Label, color = p.accent)
                     Text(if (active) "Processing • indeterminate" else "Idle", style = ClearType.Body, color = p.secondary)
-                    Box(Modifier.fillMaxWidth().background(p.panel, card).border(1.dp, p.line, card)
+                    Box(Modifier.fillMaxWidth().background(p.panel, card)
                         .nousActivityBeam(active, card, preset = beamPreset,
                             color = if (elegant) p.accent else androidx.compose.ui.graphics.Color.Unspecified,
                             style = style, forceCanvas = fallback)
-                        .padding(20.dp)) {
+                        .border(1.dp, p.line, card).padding(20.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Preparing content", color = p.ink, style = ClearType.Title)
                             Text("A light trace follows the actual surface.", color = p.secondary, style = ClearType.Body)
@@ -270,8 +270,10 @@ private fun AdaptiveMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
                         .nousDistortionWave(event.takeIf { it != 0L }, preset = NousWavePreset.ReferenceCenter,
                             shape = shape, lightSurface = !clear.dark,
                             onBackendUsed = { backendHistory = (backendHistory + it).takeLast(8) })
-                        .background(p.panel, shape).border(1.dp, p.line, shape)
-                        .nousActivityBeam(active, shape, preset = NousBeamPreset.Reference),
+                        .background(p.panel, shape)
+                        // The beam draws over content, so the border must be inside it.
+                        .nousActivityBeam(active, shape, preset = NousBeamPreset.Reference)
+                        .border(1.dp, p.line, shape),
                         contentAlignment = Alignment.Center) {
                         Text(if (active) "Processing specimen" else "Confirmation specimen", color = p.ink)
                     }
