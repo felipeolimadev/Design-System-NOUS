@@ -3,20 +3,11 @@ package com.nous.designsystem.ui.glass
 
 import com.nous.designsystem.ui.foundation.LocalNousSelectionColors
 import com.nous.designsystem.ui.foundation.selectionAccent
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -63,16 +54,10 @@ fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Mod
 /** A round choice: a ring that springs into a candy disc with a white dot when chosen. */
 @Composable
 fun GlassRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, accent: Color = selectionAccent(LocalNousSelectionColors.current.choice, Candy.Sky)) {
-    val c = clear
-    val on by animateFloatAsState(if (selected) 1f else 0f, GlassMotion.morph(), label = "radio")
-    Box(modifier.size(36.dp).pressable(onClick, pressedScale = 0.85f, role = Role.RadioButton)
-        .semantics { this.selected = selected }, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(24.dp).border(2.dp, c.ink.copy(alpha = 0.4f * (1f - on.coerceIn(0f, 1f))), CircleShape))
-        Box(
-            Modifier.size(24.dp).graphicsLayer { scaleX = on.coerceAtLeast(0f); scaleY = on.coerceAtLeast(0f) }.clip(CircleShape).background(accent),
-            contentAlignment = Alignment.Center,
-        ) { Box(Modifier.size(9.dp).clip(CircleShape).background(Color.White)) }
-    }
+    GlassRadioVisual(selected,
+        modifier.size(36.dp).pressable(onClick, pressedScale = 0.85f, role = Role.RadioButton)
+            .semantics { this.selected = selected },
+        accent, clear.ink, GlassMotion.morph())
 }
 
 /** A round tick for picking things (pages, files): a faint ring, springing into a mint disc with a check. */

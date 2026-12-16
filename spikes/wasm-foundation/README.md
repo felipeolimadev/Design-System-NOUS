@@ -31,3 +31,11 @@ acessibilidade integral ou refração. Não publicar no Pages antes de passar.
 
 ## Integração Reference
 49707839641 aprovou contratos, distribuição e pixels off/on/off nos dois temas (0/298/0 claro; 0/320/0 escuro). O CI Pages passa a compilar e testar a distribuição do próprio SHA e incorporar os arquivos gerados em previews/tick/ apenas se todos os gates passarem. Carregamento sob demanda; teste adicional sob subpath realista desktop/mobile. O exemplo não é o tema Android completo, nem prova óptica, acessibilidade web ou paridade integral. Publicação pendente até CI.
+
+## Radio visual
+Pages 49709366469 e probe 49709366391 aprovados; distribuição Tick publicada sob previews/tick/.
+.42 candidata extrai a primitiva de desenho do Radio preservando wrapper Android.
+Nove arquivos originais na allowlist. Fixture web usa selectableGroup/selectable
+e duas escolhas exclusivas, sem alegar equivalência do pressable Android. Gates
+standalone e embedded verificam ambos glyphs, reversão e independência do Tick.
+CI e publicação da extensão pendentes.

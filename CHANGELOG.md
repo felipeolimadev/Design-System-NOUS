@@ -174,3 +174,5 @@
 - [nous-wasm-probe-003] [main] **Correções:** Compara pixels do GlassTick WASM fora do estado hover sem relaxar gate; registra publicação .41 e evidência parcial de clique real. Refina contraste de ícones e barras do diretório nativo. Sem novo Maven ou alterações de consumidores.
 
 - [nous-wasm-probe-004] [main] **Melhorias:** Integra exemplo GlassTick Compose/Wasm sob demanda na Reference .41, com build e testes de distribuição e subpath desktop/mobile antes de publicar. Registra validação WASM e Android .41 e recaptura do contraste. Sem alteração de biblioteca ou consumidores.
+
+- [nous-wasm-probe-005] [main] **Engenharia:** Compartilha desenho de GlassRadio sem mudar wrapper Android, acrescenta escolhas exclusivas ao exemplo Compose/Wasm e gates de interação standalone/embedded. Registra Reference .41 publicada e recaptura do diretório aprovada. Versão pareada .42 candidata; CI e previews pendentes.

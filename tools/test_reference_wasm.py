@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 def main():
     sys.path.insert(0, str(ROOT / "spikes/wasm-foundation"))
-    from capture_tick import accent_pixels
+    from capture_tick import accent_pixels, verify_radio
     from playwright.sync_api import sync_playwright
     stage = ROOT / "build/reference-site"
     assert list((stage / "previews/tick").rglob("*.wasm"))
@@ -38,7 +38,9 @@ def main():
                 page.wait_for_timeout(3500)
                 assert wasm and all("/reference-site/previews/tick/" in url for url in wasm)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-                assert accent_pixels(frame.screenshot(), accent) < 15
+                initial=frame.screenshot()
+                assert accent_pixels(initial, accent) < 15
+                verify_radio(initial, accent, 0)
                 for selected in (True, False):
                     canvas.click(position={"x":60,"y":144})
                     page.mouse.move(2,2)
@@ -48,6 +50,13 @@ def main():
                     assert (pixels > 140 if selected else pixels < 15), (name, selected, pixels)
                     if selected:
                         page.screenshot(path=str(out / f"{name}-wasm-embedded.png"))
+                for choice,y in ((1,288),(0,224)):
+                    canvas.click(position={"x":66,"y":y})
+                    page.mouse.move(2,2)
+                    page.wait_for_timeout(2000)
+                    raw=frame.screenshot(path=str(out / f"{name}-wasm-radio-{choice}.png"))
+                    verify_radio(raw, accent, choice)
+                    assert accent_pixels(raw,accent)<15, "Radio changed tick"
                 page.locator("#load-tick").click()
                 assert page.locator("#tick-preview-frame").count() == 0
                 assert not errors, errors

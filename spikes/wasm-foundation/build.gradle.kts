@@ -25,6 +25,7 @@ kotlin {
                 "com/nous/designsystem/ui/foundation/NousFeedbackColors.kt",
                 "com/nous/designsystem/ui/foundation/NousSelectionColors.kt",
                 "com/nous/designsystem/ui/glass/GlassTickVisual.kt",
+                "com/nous/designsystem/ui/glass/GlassRadioVisual.kt",
                 "com/nous/designsystem/ui/glass/SliderAccessibility.kt",
                 "com/nous/designsystem/ui/glass/ToggleDragResolution.kt",
                 "com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt",

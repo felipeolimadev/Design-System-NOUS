@@ -38,7 +38,7 @@ loadTick.addEventListener("click", () => {
   if (tickHost.hidden) {
     const frame = document.createElement("iframe");
     frame.id = "tick-preview-frame";
-    frame.title = "GlassTick interativo, Compose WebAssembly";
+    frame.title = "GlassTick e GlassRadio interativos, Compose WebAssembly";
     frame.src = "previews/tick/index.html";
     tickHost.replaceChildren(frame);
     tickHost.hidden = false;

@@ -11,10 +11,15 @@ ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "build/dist/wasmJs/productionExecutable"
 OUT = ROOT / "build/tick-evidence"
 
-def accent_pixels(raw, accent):
+def accent_pixels(raw, accent, bounds=(46,130,74,158)):
     img = Image.open(BytesIO(raw)).convert("RGB")
     return sum(all(abs(a-b)<=3 for a,b in zip(pixel,accent))
-               for pixel in img.crop((46,130,74,158)).getdata())
+               for pixel in img.crop(bounds).getdata())
+
+def verify_radio(raw, accent, choice):
+    counts = [accent_pixels(raw, accent, (52,y-14,80,y+14)) for y in (224,288)]
+    assert counts[choice] > 140 and counts[1-choice] < 15, ("Radio exclusivity",choice,counts)
+    return counts
 
 def main():
     assert (DIST / "index.html").is_file(), "Missing browser distribution"
@@ -37,6 +42,7 @@ def main():
                 before=page.screenshot(path=str(OUT/f"{theme}-off.png"))
                 assert wasm, "No successful Wasm response"
                 assert accent_pixels(before,accent)<15, "Unexpected initial accent"
+                verify_radio(before,accent,0)
                 page.mouse.click(60,144)
                 page.mouse.move(760,390)  # Compare resting state, not hover indication.
                 page.wait_for_timeout(2000)
@@ -49,6 +55,15 @@ def main():
                 page.wait_for_timeout(2000)
                 restored=page.screenshot(path=str(OUT/f"{theme}-restored.png"))
                 assert accent_pixels(restored,accent)<15, "Shared glyph did not deselect"
+                verify_radio(restored,accent,0)
+                for choice,y in ((1,288),(0,224)):
+                    page.mouse.click(66,y)
+                    page.mouse.move(760,390)
+                    page.wait_for_timeout(2000)
+                    raw=page.screenshot(path=str(OUT/f"{theme}-radio-{choice}.png"))
+                    counts=verify_radio(raw,accent,choice)
+                    assert accent_pixels(raw,accent)<15, "Radio changed tick"
+                    print(theme,"radio",choice,"accent pixels:",counts,flush=True)
                 assert not errors, errors
                 print(theme, "accent pixels:",accent_pixels(before,accent),accent_pixels(after,accent),accent_pixels(restored,accent))
                 page.close()

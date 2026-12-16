@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -19,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.ComposeViewport
 import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.glass.GlassTickVisual
+import com.nous.designsystem.ui.glass.GlassRadioVisual
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -33,11 +37,12 @@ private fun TickPreview() {
     val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
     val accent = if (dark) Color(0xFF9BC8A5) else Color(0xFF416548)
     var selected by remember { mutableStateOf(false) }
+    var choice by remember { mutableIntStateOf(0) }
     ProvideNousSelectionColors(NousSelectionColors(choice = accent)) {
         Box(Modifier.fillMaxSize().background(canvas)) {
             Column(Modifier.offset(32.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 BasicText("NOUS / WASM PROBE", style = TextStyle(color = ink, fontSize = 12.sp))
-                BasicText("GlassTick", style = TextStyle(color = ink, fontSize = 28.sp))
+                BasicText("Selection", style = TextStyle(color = ink, fontSize = 28.sp))
             }
             Row(Modifier.offset(y = 112.dp).padding(horizontal = 32.dp).widthIn(max = 320.dp).fillMaxWidth().height(64.dp)
                 .clickable { selected = !selected }.padding(start = 16.dp),
@@ -48,8 +53,24 @@ private fun TickPreview() {
                     ink, Icons.Rounded.Check, spring(.58f, 420f, .0005f))
                 BasicText(if (selected) "Selected" else "Select item", style = TextStyle(color = ink, fontSize = 16.sp))
             }
-            BasicText("Shared drawing primitive • experimental web fixture",
-                Modifier.offset(y = 200.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 13.sp))
+            Column(Modifier.offset(y = 192.dp).padding(horizontal = 32.dp)
+                .widthIn(max = 320.dp).fillMaxWidth().selectableGroup()) {
+                for (index in 0..1) {
+                    Row(Modifier.fillMaxWidth().height(64.dp)
+                        .selectable(selected = choice == index, role = Role.RadioButton, onClick = { choice = index })
+                        .padding(start = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlassRadioVisual(choice == index, Modifier.size(36.dp),
+                            selectionAccent(LocalNousSelectionColors.current.choice, accent),
+                            ink, spring(.58f, 420f, .0005f))
+                        BasicText(if (index == 0) "Editorial" else "Spatial",
+                            style = TextStyle(color = ink, fontSize = 16.sp))
+                    }
+                }
+            }
+            BasicText("Shared drawing primitives • experimental web fixture",
+                Modifier.offset(y = 340.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 13.sp))
         }
     }
 }
