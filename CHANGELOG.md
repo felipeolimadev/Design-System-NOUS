@@ -340,3 +340,5 @@
 - [catalog-action-contrast-20261216] [main] **Correções:** Medição amostral em captura Android identificou 4.06:1 no botão primário claro. Escurece a cor de ação do catálogo para reservar margem de iluminação óptica; recaptura obrigatória. Tema escuro, biblioteca e consumidores preservados.
 
 - [catalog-action-contrast-evidence-20261216] [main] **Validação:** Confirma correção de contraste amostral do botão primário claro, de 4.06:1 para 5.33:1 no fundo editorial e 5.51:1 no óptico. Escuro preservado. Registra evidência Android sem alterar APK ou promover canal.
+
+- [catalog-editorial-final-evidence-20261216] [main] **Validação:** Registra revisão de 32 capturas do APK b815716 e amostras de contraste de diálogo, ações e barras acima de 4.5:1; mantém validação Motion Feedback e demais gates pendentes. Sem alteração de APK ou publicação.
