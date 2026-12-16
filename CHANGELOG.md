@@ -234,3 +234,5 @@
 - [artefact.44] [main] **Reference:** Registra refinamento de pega aprovado e extrai trilha original do GlassToggle para compartilhamento com WASM, preservando wrapper e óptica Android. Exemplo web de toque/teclado com polegar opaco e testes responsivos; CI pendente, sem migração de consumidores.
 
 - [nous-reference-008] [main] **Interação:** Registra .44 publicada e switch WASM validado; acrescenta candidato de arraste web com resolução compartilhada, progresso direto e testes de movimento/reversão/vertical. Sem alteração Android ou Maven.
+
+- [nous-reference-009] [main] **Testes:** Registra regressão Android .44 aprovada e corrige falso negativo de cor no gate intermediário de arraste web do switch, preservando geometria, contraste, limites e testes finais. Validado offline com capturas reais; CI completo pendente. Sem mudança Android/Maven.

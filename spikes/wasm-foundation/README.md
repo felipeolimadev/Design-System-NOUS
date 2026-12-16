@@ -127,3 +127,17 @@ Vertical/consumed/cancelled gestures must not commit. Gates retain pointer,
 keyboard, embedded/mobile checks and add short drag, midpoint, bidirectional
 commit, vertical movement, label tap and other control independence.
 No Android or Maven changes, optical thumb/haptics not ported. CI pending.
+
+## Switch drag midpoint diagnostic
+Android .44 selection review 49748250921 passed (artifact 16976405102).
+WASM 49748597762 and Pages 49748597775 failed at the light held-midpoint
+pixel gate (artifact 16976330798); previous tap/keyboard and short drag
+passed. Screenshot shows the thumb centered, with neutral 229/229/229
+instead of resting white under Compose pressed indication. Original gate
+expected >=247. New midpoint gate requires a neutral bright center plateau,
+strict probe counts at both interior and exterior positions, and contrast
+against the two uncovered track regions. Verified offline against actual
+failed-CI midpoint and rejects actual off, short-drag and on screenshots.
+No change to switch implementation, endpoint gates, gesture sequence or
+threshold. Remaining reverse/vertical and dark cases require CI; no claim
+of completed gesture validation or new Pages deployment.

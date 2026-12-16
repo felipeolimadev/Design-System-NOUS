@@ -156,10 +156,23 @@ def verify_switch(raw,accent,enabled,width=320):
 def verify_switch_middle(raw,width=320):
     img=Image.open(BytesIO(raw)).convert("RGB")
     left=32+width-16-64
-    def white(x):
-        return sum(min(px)>=247 for px in img.crop((left+x,502,left+x+4,510)).getdata())
+    # Compose's pressed indication tints the entire row, including the
+    # opaque thumb (observed RGB 229/229/229 instead of resting white).
+    # Identify its neutral bright plateau, not the unfocused white value.
+    # The center belongs to the thumb at every progress, so the probes at
+    # both ends, not this sample alone, must distinguish midpoint geometry.
+    center=img.getpixel((left+32,506))
+    assert min(center)>=200 and max(center)-min(center)<=3, ("Thumb tone",center)
+    def thumb_pixels(x):
+        return sum(all(abs(a-b)<=3 for a,b in zip(px,center))
+                   for px in img.crop((left+x,502,left+x+4,510)).getdata())
+    for x in (5,55):
+        outside=img.getpixel((left+x+1,506))
+        assert sum(center)-sum(outside)>=90, ("Thumb/track contrast",center,outside)
     # Half-travel thumb is x=12..52; both extremes must be uncovered.
-    assert white(20)>25 and white(40)>25 and white(5)<5 and white(55)<5, "Switch did not follow intermediate drag"
+    counts=[thumb_pixels(x) for x in (20,40,5,55)]
+    assert counts[0]>25 and counts[1]>25 and counts[2]<5 and counts[3]<5, ("Switch intermediate geometry",center,counts)
+
 
 def verify_switch_drag(page,accent,theme):
     page.reload(wait_until="load")

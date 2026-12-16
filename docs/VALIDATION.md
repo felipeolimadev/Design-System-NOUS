@@ -156,3 +156,5 @@
 - Contato Slider 49745675110 e Pages 49745674988 aprovados, artifacts 16973977902/16975020624. .44 candidata compartilha trilha original de switch, gates on/off por clique/teclado, cores/posição do polegar e integração responsiva; CI pendente.
 
 - .44 Android/Maven/WASM/Pages aprovados (49747128858/49747128758/49747128806/49747128834), switch off/on/teclado inspecionado, review Android 49748250921 pendente. Candidato arraste web no track com helpers compartilhados, gates meio/curto/reversão/vertical/label e independência. CI pendente.
+
+- .44 review Android 49748250921 aprovado (16976405102); WASM 49748597762/Pages 49748597775 reprovados em midpoint claro, PNG 16976330798 confirma polegar centralizado com tint de pressão RGB 229. Comparador geométrico corrigido e testado offline em quatro PNGs reais (1 midpoint aceito, 3 estados finais rejeitados); restante da sequência e ambos temas pendentes.
