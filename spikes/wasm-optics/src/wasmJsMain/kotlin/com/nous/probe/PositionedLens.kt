@@ -10,12 +10,20 @@ import org.jetbrains.skia.Shader
  * The original optical programs remain unchanged. This is a fixed-DPR fixture,
  * not a generic scene transform or a renderer for arbitrary Compose layers.
  */
-internal class PositionedLens(source: Shader, x: Float, y: Float, programs: LensPrograms) {
-    private val adapter = RuntimeEffect.makeForShader("""
-        uniform shader source;
-        uniform float2 origin;
-        half4 main(float2 p) { return source.eval(p + origin); }
-    """.trimIndent())
+internal val PositionAdapterSource = """
+    uniform shader source;
+    uniform float2 origin;
+    half4 main(float2 p) { return source.eval(p + origin); }
+""".trimIndent()
+
+internal class PositionedLens(
+    source: Shader, x: Float, y: Float, programs: LensPrograms,
+    private val reuseAdapter: Boolean = false,
+) {
+    private val before = programs.adapterCompilationCount
+    private val adapter = if (reuseAdapter) programs.obtainPositionAdapter()
+        else RuntimeEffect.makeForShader(PositionAdapterSource)
+    val adapterCompilations = if (reuseAdapter) programs.adapterCompilationCount - before else 1
     private val builders = mutableListOf<RuntimeShaderBuilder>()
     private val shaders = mutableListOf<Shader>()
     val refraction: Shader
@@ -51,6 +59,6 @@ internal class PositionedLens(source: Shader, x: Float, y: Float, programs: Lens
     fun close() {
         shaders.asReversed().forEach { it.close() }
         builders.asReversed().forEach { it.close() }
-        adapter.close()
+        if (!reuseAdapter) adapter.close()
     }
 }

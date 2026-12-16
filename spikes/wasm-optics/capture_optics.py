@@ -88,10 +88,14 @@ def verify_positioned(raw,x):
 
 def capture_layer(page,theme):
     compilation_events=[]
+    adapter_events=[]
     def on_console(message):
         match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface) cache=(true|false) compiled=(\d+)",message.text)
         if match:
             compilation_events.append([match[1],match[2]=="true",int(match[3])])
+        adapter=re.search(r"NOUS_POSITION_ADAPTER cache=(true|false) x=(\d+) compiled=(\d+)",message.text)
+        if adapter:
+            adapter_events.append([adapter[1]=="true",int(adapter[2]),int(adapter[3])])
     page.on("console",on_console)
     def click(x,y):
         page.mouse.click(x,y)
@@ -205,6 +209,23 @@ def capture_layer(page,theme):
     verify_positioned(placed_restored,16)
     assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(placed_restored))),"Position did not restore"
     assert len(compilation_events)==12,"Lens movement triggered capture"
+    assert adapter_events==[[False,16,1],[False,112,1],[False,16,1]],adapter_events
+    # Same source, positions, clip and uniforms, only adapter ownership differs.
+    click(712,840)
+    adapter0=shot("adapter-cache0")
+    verify_positioned(adapter0,16)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(adapter0)))
+    click(144,840)
+    adapter1=shot("adapter-cache1")
+    verify_positioned(adapter1,112)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(new,positioned_panels(adapter1)))
+    click(144,840)
+    adapter_restored=shot("adapter-cache-restored")
+    verify_positioned(adapter_restored,16)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(adapter_restored)))
+    assert adapter_events==[[False,16,1],[False,112,1],[False,16,1],
+                            [True,16,1],[True,112,0],[True,16,0]],adapter_events
+    assert len(compilation_events)==12,"Adapter cache triggered capture"
     click(712,574)
     click(712,324)
     page.remove_listener("console",on_console)
@@ -217,7 +238,10 @@ def capture_layer(page,theme):
             "programReuse":{"events":compilation_events,"uncachedSurfaceCompilations":sum(e[2] for e in compilation_events[3:6]),
                 "cachedSurfaceCompilations":sum(e[2] for e in compilation_events[6:9])},
              "automaticRevision":{"captureEvents":len(compilation_events[9:]),"idleExtraCaptures":0,"disabledExtraCaptures":0},
-            "positionedLens":{"initial":pos0,"moved":pos1,"extraCaptures":0}}
+             "positionedLens":{"initial":pos0,"moved":pos1,"extraCaptures":0,
+                "adapterReuse":{"events":adapter_events,
+                    "uncachedCompilations":sum(e[2] for e in adapter_events[:3]),
+                    "cachedCompilations":sum(e[2] for e in adapter_events[3:])}}}
 
 def main():
     assert (DIST/"index.html").is_file()

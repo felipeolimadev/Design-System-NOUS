@@ -135,3 +135,16 @@ alignment and unchanged outside region, visible refraction/dispersion, same
 reference image, and exact restoration. Fixed DPR1, translation only; no GPU,
 arbitrary transforms, cross-layer backdrop, animation or production claim.
 New visual gate pending.
+
+## Positioned lens approved / coordinate adapter reuse candidate
+Run 49723055962 (artifact 16965152557), both themes: x16→112→16, zero
+additional captures, exact unchanged source, core, outside and restoration.
+Refraction changes 556/608 pixels; dispersion 315/313. Fixed DPR1.
+
+The original coordinate adapter was compiled per position. Candidate A/B
+reuses only its immutable RuntimeEffect, scoped to LensPrograms' lifetime
+with separate compilation accounting. It retains independent builders,
+child shader, origin uniforms, and disposal of local resources. Default
+remains compile per specimen. Browser gate repeats identical positions and
+requires exact full panel pixels, zero source captures, and successful
+makeForShader calls 3→1. No GPU/frame-time/animation claim; CI pending.

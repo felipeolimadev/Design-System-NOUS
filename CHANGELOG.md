@@ -196,3 +196,5 @@
 - [nous-wasm-optics-009] [main] **Engenharia:** Registra A/B de cache óptico aprovado e prepara captura automática opt-in por revisão explícita, aguardando recording correspondente e sem refresh periódico. Gates de repouso, desativação e pixels; manual preservado. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-010] [main] **Engenharia:** Registra atualização por revisão aprovada e prepara prova isolada de lente posicionada sobre snapshot existente, adaptador de coordenadas, reuso de programas e gates de alinhamento e ausência de recaptura. Sem novo Maven ou consumidores.
+
+- [nous-wasm-optics-011] [main] **Engenharia:** Registra lente posicionada aprovada e prepara A/B de reuso opt-in do programa de adaptação de coordenadas, com ownership independente, contagem separada e igualdade dos painéis. Sem novo Maven ou consumidores.

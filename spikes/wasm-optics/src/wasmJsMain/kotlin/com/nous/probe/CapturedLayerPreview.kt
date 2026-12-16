@@ -66,6 +66,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     val renderedRevision = revision
     var positioned by remember { mutableStateOf(false) }
     var moved by remember { mutableStateOf(false) }
+    var reusePositionAdapter by remember { mutableStateOf(false) }
     val active = specimen
     DisposableEffect(active) { onDispose { active?.close() } }
     suspend fun capture() {
@@ -194,7 +195,12 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
         if (positioned && active != null) {
             val originX = if (moved) 112f else 16f
             val originY = 40f
-            val lens = remember(active, originX) { PositionedLens(active.source, originX, originY, lensPrograms) }
+            val lens = remember(active, originX, reusePositionAdapter) {
+                PositionedLens(active.source, originX, originY, lensPrograms, reusePositionAdapter).also {
+                    println("NOUS_POSITION_ADAPTER cache=" + reusePositionAdapter +
+                        " x=" + originX.toInt() + " compiled=" + it.adapterCompilations)
+                }
+            }
             DisposableEffect(lens) { onDispose { lens.close() } }
             val base = remember(active.source) { ShaderBrush(active.source.asComposeShader()) }
             val refraction = remember(lens) { ShaderBrush(lens.refraction.asComposeShader()) }
@@ -213,8 +219,14 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 .background(button).clickable { moved = !moved }, contentAlignment=Alignment.Center) {
                 BasicText("Move lens • x=" + originX.toInt(),style=TextStyle(color=ink,fontSize=14.sp))
             }
-            BasicText("Same snapshot · no recapture for lens translation",Modifier.offset(304.dp,830.dp),
+            BasicText("Same snapshot · no recapture",Modifier.offset(304.dp,830.dp),
                 style=TextStyle(color=ink,fontSize=12.sp))
+            Box(Modifier.offset(584.dp,820.dp).size(256.dp,40.dp).clip(RoundedCornerShape(10.dp))
+                .background(button).clickable { reusePositionAdapter = !reusePositionAdapter },
+                contentAlignment=Alignment.Center) {
+                BasicText(if (reusePositionAdapter) "Adapter: reuse" else "Adapter: compile",
+                    style=TextStyle(color=ink,fontSize=14.sp))
+            }
         }
         BasicText("Snapshot experiment • manual or on explicit content revision",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))
         BasicText("Automatic mode captures once per revision; no periodic refresh.",Modifier.offset(24.dp,395.dp),style=TextStyle(color=ink,fontSize=12.sp))
