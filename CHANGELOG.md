@@ -338,3 +338,5 @@
 - [catalog-backdrop-review-20261216] [main] **Validação:** Acrescenta revisão do novo Style, seleção e restauração de fundo óptico com semântica nativa e capturas comparáveis em ambos temas. Sem alteração de APK ou novos inputs do workflow.
 
 - [catalog-action-contrast-20261216] [main] **Correções:** Medição amostral em captura Android identificou 4.06:1 no botão primário claro. Escurece a cor de ação do catálogo para reservar margem de iluminação óptica; recaptura obrigatória. Tema escuro, biblioteca e consumidores preservados.
+
+- [catalog-action-contrast-evidence-20261216] [main] **Validação:** Confirma correção de contraste amostral do botão primário claro, de 4.06:1 para 5.33:1 no fundo editorial e 5.51:1 no óptico. Escuro preservado. Registra evidência Android sem alterar APK ou promover canal.
