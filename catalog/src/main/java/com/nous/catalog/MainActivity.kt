@@ -2,12 +2,13 @@ package com.nous.catalog
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -77,6 +78,9 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
     var value by remember { mutableFloatStateOf(.5f) }
     var selected by remember { mutableIntStateOf(0) }
     var page by remember { mutableIntStateOf(0) }
+    var labGroup by remember { mutableIntStateOf(0) }
+    val catalogScroll = remember(page, if (page == 4) labGroup else 0) { ScrollState(0) }
+    BackHandler(enabled = page == 4) { page = 3 }
     var sheet by remember { mutableStateOf(false) }
     var showCredits by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf(false) }
@@ -108,11 +112,23 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
         GlassStage(
             wallpaper = { Aurora(AuroraMoods.Desk, Modifier.fillMaxSize()) },
             screens = {
-                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 116.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    ScreenHeader("Design system", "NOUS", onWallpaper = true) {
-                        MorphButton(items = listOf(GlassMenuItem("Dialog") { dialog = true }, GlassMenuItem("Sheet") { sheet = true }), label = "More") { GlassIcon(LucideIcons.Ellipsis, null) }
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(catalogScroll).padding(bottom = if (page == 4) 24.dp else 116.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (page == 4) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            GlassBackButton({ page = 3 }, label = "Back to Style", immediate = true)
+                            Column {
+                                Text("NOUS / REFERENCE", style = ClearType.Eyebrow, color = clear.inkSoft)
+                                Text("Laboratories", style = ClearType.Headline, color = clear.ink)
+                            }
+                        }
+                        Text("13 native specimens · three families", modifier = Modifier.padding(horizontal = 20.dp), color = clear.inkSoft, style = ClearType.Body)
+                        GlassTabs(listOf(GlassTab("Foundation", accent = Candy.Sky), GlassTab("Optics", accent = Candy.Mint), GlassTab("Motion", accent = Candy.Grape)), labGroup, { labGroup = it }, modifier = Modifier.padding(horizontal = 16.dp))
+                    } else {
+                        ScreenHeader("Design system", "NOUS", onWallpaper = true) {
+                            MorphButton(items = listOf(GlassMenuItem("Dialog") { dialog = true }, GlassMenuItem("Sheet") { sheet = true }), label = "More") { GlassIcon(LucideIcons.Ellipsis, null) }
+                        }
+                        GlassTabs(listOf(GlassTab("Controls", accent = Candy.Sky), GlassTab("Cards", accent = Candy.Mint), GlassTab("Bars", accent = Candy.Grape), GlassTab("Style", accent = Candy.Tomato)), page, { page = it }, modifier = Modifier.padding(horizontal = 16.dp))
                     }
-                    GlassTabs(listOf(GlassTab("Controls", accent = Candy.Sky), GlassTab("Cards", accent = Candy.Mint), GlassTab("Bars", accent = Candy.Grape), GlassTab("Style", accent = Candy.Tomato)), page, { page = it }, modifier = Modifier.padding(horizontal = 16.dp))
                     when (page) {
                         0 -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             GlassCard {
@@ -174,6 +190,10 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                             Text("The create dock below uses the original cascading fan.", modifier = Modifier.padding(20.dp), style = ClearType.Body, color = clear.ink)
                         }
                         3 -> Column {
+                            SettingsPanel {
+                                SettingRow(LucideIcons.Layers, clear.inkSoft, "Laboratories", { labGroup = 0; page = 4 },
+                                    value = "13 native specimens", chevron = true, first = true)
+                            }
                             ThemePicker(theme) { theme = it }
                             AppearancePicker(clean) { clean = it }
                             WallpaperPicker(context)
@@ -183,13 +203,19 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                                 ToggleRow(LucideIcons.Check, Candy.Mint, "Reduce transparency", "Opaque controls", GlassSettings.reduceTransparency) { GlassSettings.updateReduceTransparency(context, it) }
                                 SettingRow(LucideIcons.FolderOpen, Candy.Grape, "Settings row", { sheet = true }, chevron = true)
                             }
-                            CatalogLabGroup("Foundation", LucideIcons.Palette, listOf(
+                            SettingsSection("Sobre")
+                            SettingsPanel {
+                                SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)
+                            }
+                        }
+                        4 -> when (labGroup) {
+                            0 -> CatalogLabGroup("Foundation", LucideIcons.Palette, listOf(
                                 CatalogLabEntry("Theme foundation lab", "Typography, shape and spacing", onThemeLab),
                                 CatalogLabEntry("Feedback colors lab", "Focus, error and action roles", onFeedbackLab),
                                 CatalogLabEntry("Selection colors lab", "Independent control colors", onSelectionLab),
                                 CatalogLabEntry("Material policy lab", "Explicit surface roles", onMaterialLab),
                             ))
-                            CatalogLabGroup("Optical engineering", LucideIcons.Layers, listOf(
+                            1 -> CatalogLabGroup("Optical engineering", LucideIcons.Layers, listOf(
                                 CatalogLabEntry("Optical export lab", "Shared source recording", onExportLab),
                                 CatalogLabEntry("Effect invalidation lab", "Effect creation and reuse", onInvalidationLab),
                                 CatalogLabEntry("Optical resolution lab", "Frosted raster targets", onResolutionLab),
@@ -198,14 +224,11 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                                 CatalogLabEntry("Tabs optical lab", "Layer attribution and frame metrics", onTabsLab),
                                 CatalogLabEntry("Deadline quality lab", "Adaptive render policy", onDeadlineLab),
                             ))
-                            CatalogLabGroup("Motion & interaction", LucideIcons.Ellipsis, listOf(
+                            2 -> CatalogLabGroup("Motion & interaction", LucideIcons.Ellipsis, listOf(
                                 CatalogLabEntry("Morph lifecycle lab", "Open, select and dismiss", onMorphLab),
                                 CatalogLabEntry("Reduced morph lab", "Reduced motion lifecycle", onReducedMorphLab),
                             ))
-                            SettingsSection("Sobre")
-                            SettingsPanel {
-                                SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)
-                            }
+                            else -> Unit
                         }
                     }
                     if (showCredits) CatalogCreditsSheet { showCredits = false }

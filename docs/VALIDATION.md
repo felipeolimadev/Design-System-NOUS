@@ -86,3 +86,5 @@
 - .40 CI/Maven aprovados 49699980388/49699980293, reviews trace/keyboard/morph 49700987250/49700990504/49700994365 pendentes. Directory 49699793673 bloqueado por ANR externo Quickstep antes da navegação; artifact 16954871446 preservado. Novo roteiro reutiliza recovery estrito; classificação do dump real e rejeição de ANR do catálogo verificadas. Repetição pendente.
 
 - .40 trace/keyboard/morph 49700987250/49700990504/49700994365 aprovados. Trace confirma três callbacks por tema com delta UP dominante e estados corretos, oito PNGs revisados. Directory retry 49701102085 falhou por diferença de caixa no cabeçalho, XML real mostra DESIGN SYSTEM e Style; gate corrigido e teste de inicialização sem extra adicionado. Nova repetição pendente.
+
+- Directory 49702512263: três rótulos alcançados de 13, quatro screenshots claros, gate reprovado. Diretório separado por família em catálogo candidato, verifica alcance sem scroll, retorno e abertura; CI/review pendentes. Reference .40 publicada 49702514217.

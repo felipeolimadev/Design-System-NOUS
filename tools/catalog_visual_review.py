@@ -666,27 +666,33 @@ def capture_feedback(theme):
     ui.capture(theme+"-feedback-action")
 
 def capture_catalog_directory(theme):
-    # Use the same strict launcher-ANR recovery as the other lab reviews.
     launch_lab(theme,None,("DESIGN SYSTEM","Style"))
     ui.tap_text("Style",timeout=45)
-    seen=set()
-    expected={"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab",
-        "Optical export lab","Effect invalidation lab","Optical resolution lab","Lens resolution lab",
-        "Dispersion resolution lab","Tabs optical lab","Deadline quality lab","Morph lifecycle lab","Reduced morph lab"}
-    for step in range(14):
-        tree=ui.tree()
-        labels={label for label in expected if any(n.get("package")==ui.pkg and ui.matches(n,label) for n in tree.iter("node"))}
-        if labels-seen:
-            ui.capture(theme+"-directory-"+str(step))
-            seen.update(labels)
-        if seen==expected:
-            break
-        ui.shell("input","swipe","520","1850","520","1050","450")
+    ui.tap_text("Laboratories",timeout=45)
+    assert ui.find_label("13 native specimens · three families") is not None, "Directory did not open"
+    groups={
+        "Foundation": {"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab"},
+        "Optics": {"Optical export lab","Effect invalidation lab","Optical resolution lab","Lens resolution lab",
+            "Dispersion resolution lab","Tabs optical lab","Deadline quality lab"},
+        "Motion": {"Morph lifecycle lab","Reduced morph lab"},
+    }
+    seen={}
+    for group,expected in groups.items():
+        if group!="Foundation":
+            ui.tap_text(group,timeout=45)
         time.sleep(2)
-    (ui.out/(theme+"-directory-results.json")).write_text(json.dumps({"seen":sorted(seen),"missing":sorted(expected-seen)},indent=2))
-    assert seen==expected, "Directory entries missing: "+str(sorted(expected-seen))
-    assert ui.find_label("Reduced morph lab") is not None, "Last group not reachable"
-    ui.tap_text("Reduced morph lab")
+        tree=ui.tree()
+        found={label for label in expected if any(n.get("package")==ui.pkg and ui.matches(n,label) for n in tree.iter("node"))}
+        seen[group]=sorted(found)
+        ui.capture(theme+"-directory-"+group.lower())
+        (ui.out/(theme+"-directory-results.json")).write_text(json.dumps(seen,indent=2))
+        assert found==expected, "Family entries not reachable without scrolling: "+str(sorted(expected-found))
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    time.sleep(2)
+    assert ui.find_label("Laboratories") is not None, "Back did not restore Style"
+    ui.tap_text("Laboratories",timeout=45)
+    ui.tap_text("Motion",timeout=45)
+    ui.tap_text("Reduced morph lab",timeout=45)
     assert ui.find_label("Motion: Reduced") is not None, "Directory opened wrong lab"
     ui.capture(theme+"-directory-opened")
 
