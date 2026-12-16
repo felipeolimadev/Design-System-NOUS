@@ -21,3 +21,15 @@ resolved dependency; no shader executed. Use the documented onWasmReady callback
 (https://jetbrains.github.io/skiko/skiko/org.jetbrains.skiko.wasm/index.html)
 and suspend until runtime initialization. Retain all shader literals, pixel assertions
 and cleanup. This API correction remains subject to the actual resolved version's CI.
+
+## Raster contract approved
+Run 49713076211 (artifact 16959808342): 1/1 wasmJs/browser test, no failures,
+9,685 changed pixels for refraction and 3,040 for dispersion in the interior
+measurement ROI. Core invariant and scaled dispersion at 1x equal. Not Android parity.
+
+A separate executable ComposeViewport fixture now draws the same source and two
+original shaders through ShaderBrush. It changes the procedural input phase 0→8→0.
+The browser test compares equal-sized ROIs, checks core/rim/dispersion and restored
+pixels, and captures both system themes. Native Skia resources are scoped to each
+phase and disposed. Fixed desktop 900×440 at DPR 1; no actual captured backdrop,
+GPU claims, blur or Pages publication. Compilation and visual evidence pending.

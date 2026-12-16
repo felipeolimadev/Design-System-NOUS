@@ -1,0 +1,122 @@
+package com.nous.probe
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.ComposeViewport
+import com.kyant.backdrop.RoundedRectRefractionShaderString
+import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
+import org.jetbrains.skia.RuntimeEffect
+import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.Shader
+
+@OptIn(ExperimentalComposeUiApi::class)
+fun main() {
+    ComposeViewport { OpticsPreview() }
+}
+
+/** Procedural child source only, not a captured Compose backdrop.
+ * Real original lens shaders run inside the Compose draw pipeline.
+ */
+private class OpticalSpecimen(phase: Int) {
+    private val effects = mutableListOf<RuntimeEffect>()
+    private val builders = mutableListOf<RuntimeShaderBuilder>()
+    private val shaders = mutableListOf<Shader>()
+
+    val source: Shader
+    val refraction: Shader
+    val dispersion: Shader
+
+    init {
+        try {
+            source = build("""
+                uniform float phase;
+                half4 main(float2 p) {
+                    float stripe = step(8.0, mod(p.x + p.y + phase, 16.0));
+                    return half4(clamp(p.x / 256.0, 0.0, 1.0),
+                        clamp(p.y / 160.0, 0.0, 1.0), 0.2 + stripe * 0.6, 1.0);
+                }
+            """.trimIndent()) { uniform("phase", phase.toFloat()) }
+            refraction = lens(RoundedRectRefractionShaderString, false)
+            dispersion = lens(RoundedRectRefractionWithDispersionShaderString, true)
+        } catch (failure: Throwable) {
+            close()
+            throw failure
+        }
+    }
+
+    private fun build(code: String, configure: RuntimeShaderBuilder.() -> Unit): Shader {
+        val effect = RuntimeEffect.makeForShader(code).also { effects.add(it) }
+        val builder = RuntimeShaderBuilder(effect).also { builders.add(it) }
+        builder.configure()
+        return builder.makeShader().also { shaders.add(it) }
+    }
+
+    private fun lens(code: String, chromatic: Boolean): Shader = build(code) {
+        child("content", source)
+        uniform("size", 256f, 160f)
+        uniform("offset", 0f, 0f)
+        uniform("cornerRadii", 24f, 24f, 24f, 24f)
+        uniform("refractionHeight", 24f)
+        uniform("refractionAmount", -32f)
+        uniform("depthEffect", 0f)
+        if (chromatic) uniform("chromaticAberration", 1f)
+    }
+
+    fun close() {
+        shaders.asReversed().forEach { it.close() }
+        builders.asReversed().forEach { it.close() }
+        effects.asReversed().forEach { it.close() }
+    }
+}
+
+@Composable
+private fun OpticsPreview() {
+    val dark = isSystemInDarkTheme()
+    val background = if (dark) Color(0xFF19251E) else Color(0xFFF2F4ED)
+    val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
+    val accent = if (dark) Color(0xFF35533E) else Color(0xFFDCE8D9)
+    var phase by remember { mutableIntStateOf(0) }
+    val specimen = remember(phase) { OpticalSpecimen(phase) }
+    DisposableEffect(specimen) { onDispose { specimen.close() } }
+    val panels = listOf("Source" to specimen.source, "Refraction" to specimen.refraction, "Dispersion" to specimen.dispersion)
+    Box(Modifier.fillMaxSize().background(background)) {
+        Column(Modifier.offset(24.dp, 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            BasicText("NOUS / OPTICAL LAB", style = TextStyle(color = ink, fontSize = 12.sp))
+            BasicText("One source, three optical states", style = TextStyle(color = ink, fontSize = 26.sp))
+        }
+        panels.forEachIndexed { index, (label, shader) ->
+            val left = (24 + index * 280).dp
+            BasicText(label, Modifier.offset(left, 90.dp), style = TextStyle(color = ink, fontSize = 14.sp))
+            val brush = remember(shader) { ShaderBrush(shader) }
+            Canvas(Modifier.offset(left, 112.dp).size(256.dp, 160.dp)) {
+                drawRoundRect(brush = brush, cornerRadius = CornerRadius(24f, 24f))
+            }
+        }
+        Box(Modifier.offset(24.dp, 300.dp).size(240.dp, 48.dp)
+            .clip(RoundedCornerShape(12.dp)).background(accent)
+            .clickable { phase = if (phase == 0) 8 else 0 },
+            contentAlignment = Alignment.Center) {
+            BasicText("Shift source • phase " + phase, style = TextStyle(color = ink, fontSize = 14.sp))
+        }
+        BasicText("Original NOUS shaders · procedural input · experimental desktop fixture",
+            Modifier.offset(24.dp, 372.dp), style = TextStyle(color = ink, fontSize = 12.sp))
+        BasicText("Not a captured backdrop or GPU performance measurement.",
+            Modifier.offset(24.dp, 395.dp), style = TextStyle(color = ink, fontSize = 12.sp))
+    }
+}

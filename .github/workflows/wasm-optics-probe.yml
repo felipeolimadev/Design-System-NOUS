@@ -27,6 +27,19 @@ jobs:
           gradle-version: '8.14.3'
       - name: Compile original shader source and run raster contract
         run: gradle -p spikes/wasm-optics wasmJsBrowserTest --stacktrace
+      - name: Build real Compose optical fixture
+        run: gradle -p spikes/wasm-optics wasmJsBrowserDistribution --stacktrace
+      - name: Capture original shaders and changing source
+        run: |
+          python3 -m pip install playwright pillow
+          python3 -m playwright install chromium
+          python3 spikes/wasm-optics/capture_optics.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wasm-optics-evidence
+          path: spikes/wasm-optics/build/optics-evidence
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

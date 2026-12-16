@@ -180,3 +180,5 @@
 - [nous-wasm-optics-001] [main] **Engenharia:** Registra .42 publicada e Reference interativa aprovada, atualiza coordenadas e prepara prova isolada de compilação dos shaders originais por Skiko/Wasm, com contrato de raster software. CI pendente; nenhum novo Maven ou consumidor alterado.
 
 - [nous-wasm-optics-002] [main] **Correções:** Substitui acesso interno a awaitSkiko pelo callback público de inicialização no teste óptico, sem alterar shader ou critérios. Registra regressão Android .42 e Reference aprovadas; prova óptica ainda pendente. Sem novo Maven.
+
+- [nous-wasm-optics-003] [main] **Engenharia:** Registra execução SkSL original aprovada no raster WASM e prepara prova visual Compose com fonte procedural mutável, refração e dispersão, comparação de pixels e capturas. Preserva teste anterior, módulos Android e consumidores; CI visual pendente.

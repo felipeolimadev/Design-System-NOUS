@@ -102,3 +102,5 @@
 - .42 CI/Maven 49710608616/49710608315, WASM 49710608386 e Pages 49710608391 aprovados. Radio/Tick compartilhados nos dois temas, Android extra 49711590934 pendente. Prova Skiko/WASM independente preparada, test-only raster e fonte original; não valida GPU, captura ou paridade.
 
 - .42 selection accessibility 49711590934 aprovado; Pages 49711869269 e foundation 49711869282 aprovados. Optics 49711869252 falhou antes da execução por acesso a awaitSkiko interno; corrige inicialização via onWasmReady documentado, preservando gates e fontes. Repetição pendente.
+
+- Optics 49713076211 aprovado, XML 1/1, rimChanges=9685, chromaticChanges=3040, núcleo invariável e escala 1 equivalente no ROI. Prova Compose ShaderBrush interativa preparada, exige seis capturas claro/escuro e igualdade/restauração; CI pendente. Não comprova captura dinâmica de backdrop ou GPU.
