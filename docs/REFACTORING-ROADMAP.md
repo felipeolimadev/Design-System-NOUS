@@ -164,3 +164,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R7 / R2-R6 — rodada 034
 - Catálogo instrumentado .39 aprovado no CI 49697359893; toggle_trace_review 49698461704 disparado com SHA 61911c4. Não alterar recognizer antes da evidência.
 - Catálogo nativo organiza os 13 laboratórios antes apresentados em ações isoladas na aba Style em três grupos: Foundation (4), Optical engineering (7), Motion & interaction (2). Usa componentes nativos SettingsSection/SettingsPanel/SettingRow e descrições, preserva rotas, nomes e extras. Review catalog_directory_review verifica todos os rótulos via scroll, abertura de Reduced morph lab e capturas dos dois temas. CI e evidências pendentes. Não altera Maven, exemplos, APIs ou consumidores. Próxima: conferir trace, CI e directory review, corrigir falhas; avaliação artística e WASM em aberto.
+
+## R2/R6 / R7 — rodada 035
+- CI da organização nativa 49698653326 aprovado; catalog_directory_review 49699793673 disparado para SHA 89b4151.
+- Trace .39 49698461704 demonstrou descarte de delta UP (74,43 de 81px) no recognizer do switch, sem consumo externo. .40 candidata aplica delta final antes da resolução e cancela sem commit, isoladamente em GlassToggle, três testes de replay e limites. Próxima: verificar CI .40, repetir trace e review de arraste nos dois temas, teclado e morph; verificar directory review e inspecionar capturas. Validação física e WASM pendentes, nenhum consumidor alterado.

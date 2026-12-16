@@ -80,3 +80,5 @@
 - Reference Pages 49696148738 aprovada e publicada; artifact 16951743848 (capturas reais Chromium, não Compose). .39 teclado 49695738678 e morph 49695742778 aprovados. Novo toggle_trace_review=true registra evidência do gesto antes do gate de estado, CI pendente.
 
 - Catálogo instrumentado 49697359893 aprovado; toggle_trace_review 49698461704 em execução. catalog_directory_review=true valida acesso aos 13 laboratórios agrupados no catálogo, abertura real do laboratório reduzido e capturas claro/escuro; CI pendente.
+
+- .39 trace 49698461704 artifact 16952334871 reprovado com diagnóstico: MOVE -6,574px, UP -74,426px, total -81px, consumo zero, nenhum callback. .40 candidata inclui delta final no acumulador do switch e restaura estado em cancelamento, três testes adicionais. Repetir trace/drag e regressões. Directory CI 49698653326 aprovado, review 49699793673 pendente.

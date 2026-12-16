@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -121,6 +122,9 @@ fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val haptics = LocalHaptics.current
     val dragWidth = with(density) { 20f.dp.toPx() }
+    val currentDragWidth by rememberUpdatedState(dragWidth)
+    val currentLtr by rememberUpdatedState(isLtr)
+    val currentHaptics by rememberUpdatedState(haptics)
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(checked)
     val change by rememberUpdatedState(onChange)
@@ -137,16 +141,38 @@ fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
                 fraction = if (next) 1f else 0f
                 didDrag = false
                 if (next != current) {
-                    haptics?.play(if (next) Feel.ToggleOn else Feel.ToggleOff)
+                    currentHaptics?.play(if (next) Feel.ToggleOn else Feel.ToggleOff)
                     change(next)
                 }
             },
             onDrag = { _, d ->
                 if (!didDrag) didDrag = d.x != 0f
-                val delta = d.x / dragWidth
-                fraction = (if (isLtr) fraction + delta else fraction - delta).fastCoerceIn(0f, 1f)
+                fraction = advanceToggleFraction(fraction, d.x, currentDragWidth, currentLtr)
             },
         )
+    }
+    // Switch-specific observer: inspectDragGestures returns the UP sample to
+    // onDragEnd without forwarding its delta to onDrag. Apply it before resolving
+    // the controlled value. Keep other DampedDragAnimation clients unchanged.
+    val toggleGesture = Modifier.pointerInput(drag) {
+        inspectDragGestures(
+            onDragStart = { down ->
+                drag.onDragStarted.invoke(drag, down.position)
+                drag.press()
+            },
+            onDragEnd = { up ->
+                val finalDelta = up.positionChange()
+                if (finalDelta.x != 0f) drag.onDrag.invoke(drag, size, finalDelta)
+                drag.onDragStopped.invoke(drag)
+                drag.release()
+            },
+            onDragCancel = {
+                // A consumed/cancelled gesture must not commit a toggle.
+                didDrag = false
+                fraction = if (current) 1f else 0f
+                drag.release()
+            },
+        ) { _, delta -> drag.onDrag.invoke(drag, size, delta) }
     }
     LaunchedEffect(drag) { snapshotFlow { fraction }.collectLatest { drag.updateValue(it) } }
     LaunchedEffect(checked) {
@@ -178,7 +204,7 @@ fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
                 }
             }
             .focusable(interactionSource = keyboardSource)
-            .clip(Capsule).then(drag.modifier).semantics {
+            .clip(Capsule).then(toggleGesture).semantics {
                 role = Role.Switch
                 toggleableState = ToggleableState(current)
                 onClick { change(!current); true }
