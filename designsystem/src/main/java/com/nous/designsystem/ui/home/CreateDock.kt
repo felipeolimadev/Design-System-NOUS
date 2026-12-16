@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.nous.designsystem.ui.foundation.LocalNousBarAppearance
 import com.nous.designsystem.ui.glass.GlassPill
 import com.nous.designsystem.ui.glass.GlassDialog
 import com.nous.designsystem.ui.glass.cleanFloatingSurface
@@ -105,6 +106,7 @@ data class CreateAction(val icon: ImageVector, val label: String, val accent: Co
 @Composable
 fun BoxScope.CreateDock(actions: List<CreateAction>, createLabel: String, shortcut: CreateAction? = null, modifier: Modifier = Modifier) {
     val c = clear
+    val appearance = LocalNousBarAppearance.current
     val haptics = LocalHaptics.current
     var open by remember { mutableStateOf(false) }
     BackHandler(enabled = open) { open = false }
@@ -140,8 +142,9 @@ fun BoxScope.CreateDock(actions: List<CreateAction>, createLabel: String, shortc
         PlusButton(open, createLabel) { open = !open; haptics?.play(if (open) Feel.Rise else Feel.Fall) }
         shortcut?.let { action ->
             GlassCircle(onClick = { open = false; action.onClick() }, tap = null, size = 54.dp,
-                surface = if (c.clean) c.solidPanel else Color.White.copy(alpha = 0.30f), label = action.label) {
-                GlassIcon(action.icon, null, Modifier.size(22.dp), tint = if (c.clean) c.ink else DockInk)
+                surface = appearance.shortcutFill ?: if (c.clean) c.solidPanel else Color.White.copy(alpha = 0.30f),
+                tint = appearance.shortcutFill ?: Color.Unspecified, solid = appearance.shortcutFill != null, label = action.label) {
+                GlassIcon(action.icon, null, Modifier.size(22.dp), tint = appearance.shortcutInk ?: if (c.clean) c.ink else DockInk)
             }
         }
     }

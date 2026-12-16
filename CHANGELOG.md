@@ -314,3 +314,5 @@
 - [catalog-shared-appearance-20261216] [main] **Correções:** Centraliza o tema e a aparência do catálogo, propaga a escolha aos laboratórios, alinha a identificação de tema nas métricas de Tabs e remove o painel externo redundante do campo Input. Adiciona testes da resolução de tema; revisão Android pendente. Sem mudança de biblioteca ou consumidores.
 
 - [slider-overlay-editorial-20261216] [main] **Melhorias:** Adiciona aparência opcional de pista e indicador do slider, mantendo o caminho legado, e aplica material editorial aos overlays do catálogo. Testes de papéis independentes e entradas inválidas; revisão visual pendente. Sem alteração de pin, versão Maven ou consumidor.
+
+- [bars-adaptive-editorial-20261216] [main] **Melhorias:** Introduz layout de título adaptativo opt-in e papéis de seleção/contraste para barras e Dock. Catálogo usa a nova configuração, preservando o comportamento legado, as ações e a animação do fan; testes JVM preparados e revisão visual pendente. Sem nova versão Maven ou migração de consumidores.

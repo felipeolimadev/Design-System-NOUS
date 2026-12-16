@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.platform.LocalDensity
+import com.nous.designsystem.ui.foundation.LocalNousBarAppearance
+import com.nous.designsystem.ui.foundation.shouldStackBar
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -249,7 +253,7 @@ fun LabeledDockItem(icon: ImageVector, label: String, modifier: Modifier, lit: B
     val c = clear
     Column(
         modifier.fillMaxHeight().clip(RoundedRectangle(12.dp))
-            .background(if (lit) Candy.Sky.copy(alpha = 0.16f) else Color.Transparent)
+            .background(if (lit) (LocalNousBarAppearance.current.selectionFill ?: Candy.Sky).copy(alpha = 0.16f) else Color.Transparent)
             .pressable(onClick).padding(horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -270,7 +274,7 @@ private fun Modifier.androidxRotate(degrees: Float) = this.graphicsLayer { rotat
  */
 @Composable
 fun DockItem(icon: ImageVector, label: String, lit: Boolean, showLabel: Boolean, onClick: () -> Unit) {
-    val disc by animateColorAsState(if (lit) Candy.Sky else Color.Transparent, GlassMotion.settle(), label = "dock")
+    val disc by animateColorAsState(if (lit) (LocalNousBarAppearance.current.selectionFill ?: Candy.Sky) else Color.Transparent, GlassMotion.settle(), label = "dock")
     val ink = com.nous.designsystem.ui.glass.LocalGlassInk.current.takeIf { it != Color.Unspecified } ?: clear.ink
     val glyph by animateColorAsState(if (lit) Color.White else ink, GlassMotion.settle(), label = "dockInk")
     Column(
@@ -378,7 +382,7 @@ private fun SubFace(description: String, selected: Boolean, onClick: () -> Unit,
     val vivid = selected && !shaded
     val disc by animateColorAsState(
         when {
-            vivid -> Candy.Sky
+            vivid -> LocalNousBarAppearance.current.selectionFill ?: Candy.Sky
             selected -> (com.nous.designsystem.ui.glass.LocalGlassInk.current.takeIf { it != Color.Unspecified } ?: c.ink).copy(alpha = 0.10f)
             else -> Color.Transparent
         },
@@ -462,13 +466,11 @@ fun GlassTopBar(
     openLabel: String = stringResource(R.string.viewer_open_another),
     shareLabel: String = stringResource(R.string.common_share),
 ) {
-    Row(
-        Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    val appearance = LocalNousBarAppearance.current
+    val selectionFill = appearance.selectionFill ?: Candy.Sky
+    val titleContent: @Composable RowScope.() -> Unit = {
         if (toolActive && doneIsCheck) {
-            GlassCircle(onClick = onBack, tint = Candy.Sky, label = stringResource(R.string.common_done)) { GlassIcon(LucideIcons.Check, null, Modifier.size(18.dp)) }
+            GlassCircle(onClick = onBack, tint = selectionFill, label = stringResource(R.string.common_done)) { GlassIcon(LucideIcons.Check, null, Modifier.size(18.dp)) }
         } else {
             com.nous.designsystem.ui.glass.GlassBackButton(onBack)
         }
@@ -481,7 +483,7 @@ fun GlassTopBar(
             horizontalPadding = 16.dp,
         ) {
             val ink = LocalGlassInk.current
-            if (toolTitle != null) Box(Modifier.size(9.dp).clip(CircleShape).background(Candy.Sky))
+            if (toolTitle != null) Box(Modifier.size(9.dp).clip(CircleShape).background(selectionFill))
             Column(Modifier.weight(1f)) {
                 Text(toolTitle ?: title, style = ClearType.Title.copy(fontSize = 15.5.sp, lineHeight = 19.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null && toolTitle == null) Text(subtitle, style = ClearType.Caption, color = ink.copy(alpha = 0.72f), maxLines = 1)
@@ -492,6 +494,8 @@ fun GlassTopBar(
                 }
             }
         }
+    }
+    val actionContent: @Composable RowScope.() -> Unit = {
         if (toolActive) {
             if (canUndo || canRedo) {
                 if (canUndo) GlassCircle(onClick = onUndo, label = stringResource(R.string.common_undo)) {
@@ -538,6 +542,45 @@ fun GlassTopBar(
                 }
             }
         }
+    }
+    val renderBar: @Composable (Boolean) -> Unit = { stacked ->
+        if (stacked) {
+            Column(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    content = titleContent,
+                )
+                Row(
+                    Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = 12.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    content = actionContent,
+                )
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                titleContent()
+                actionContent()
+            }
+        }
+    }
+    if (appearance.adaptiveTitle) {
+        val fontScale = LocalDensity.current.fontScale
+        val actionCount = if (toolActive) {
+            (if (canUndo) 1 else 0) + (if (canRedo) 1 else 0)
+        } else 2 + (if (canUndo) 1 else 0) + (if (onTabs != null) 1 else 0)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            renderBar(shouldStackBar(appearance, maxWidth.value, fontScale, actionCount, onSearch != null && !toolActive))
+        }
+    } else {
+        renderBar(false)
     }
 }
 
@@ -634,7 +677,7 @@ fun QuickToolbar(
         if (overflow.isNotEmpty()) GlassCircle(
             onClick = { menuAt = moreRect },
             size = 48.dp,
-            tint = Candy.Sky,
+            tint = LocalNousBarAppearance.current.selectionFill ?: Candy.Sky,
             // solid, not blended over the page: a washed-out blue lost its white glyph on white (#158)
             solid = true,
             label = stringResource(R.string.common_tool_more),

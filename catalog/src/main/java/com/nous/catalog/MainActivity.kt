@@ -182,6 +182,10 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
         CompositionLocalProvider(
             LocalNousSliderAppearance provides if (page == 0) sliderAppearance else NousSliderAppearance(),
             LocalOverlayMaterial provides overlayMaterial,
+            LocalNousBarAppearance provides if (page == 2) NousBarAppearance(
+                adaptiveTitle = true, selectionFill = actionFill,
+                shortcutFill = palette.panel, shortcutInk = palette.ink,
+            ) else NousBarAppearance(),
             LocalGlassComponentAppearance provides appearance,
             LocalNousThemeConfig provides specimenConfig,
             LocalNousSelectionColors provides if (page == 0)
@@ -360,7 +364,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                 }
             },
             chrome = {
-                if (page == 2 && visible("dock")) CreateDock(listOf(CreateAction(LucideIcons.SquarePen, "New note", Candy.Sky) { sheet = true }, CreateAction(LucideIcons.FolderOpen, "Open file", Candy.Mint) { toast = "File" }), "Create", CreateAction(LucideIcons.Search, "Find", Candy.Grape) { search = true })
+                if (page == 2 && visible("dock")) CreateDock(listOf(CreateAction(LucideIcons.SquarePen, "New note", actionFill) { sheet = true }, CreateAction(LucideIcons.FolderOpen, "Open file", Color(0xFF42675F)) { toast = "File" }), "Create", CreateAction(LucideIcons.Search, "Find", Candy.Grape) { search = true })
                 toast?.let { GlassToast(it, "Dismiss", { toast = null }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) }
             },
         )
