@@ -28,6 +28,23 @@ class NousActivityBeamTest {
         assertEquals(.5f, NousBeamStyle.ReferenceSmall.length, 0f)
         assertEquals(5, NousBeamReferencePalette.Colorful.size)
     }
+    @Test fun precomputedOrbitUsesOriginalClockwisePerimeter() {
+        val hx = 132f
+        val hy = 58f
+        val r = 22f
+        val length = 4f*(hx-r)+4f*(hy-r)+2f*kotlin.math.PI.toFloat()*r
+        fun point(s: Float, x: Float, y: Float) {
+            val (px,py) = beamBoundaryPoint(s,hx,hy,r)
+            assertEquals(x,px,.001f)
+            assertEquals(y,py,.001f)
+        }
+        point(0f,hx,0f)
+        point(length*.25f,0f,hy)
+        point(length*.5f,-hx,0f)
+        point(length*.75f,0f,-hy)
+        point(length,hx,0f)
+        point(-length*.25f,0f,-hy)
+    }
     @Test fun invalidStyleRejected() {
         assertThrows(IllegalArgumentException::class.java) { NousBeamStyle(length = 0f) }
         assertThrows(IllegalArgumentException::class.java) { NousBeamStyle(thickness = 0.dp) }

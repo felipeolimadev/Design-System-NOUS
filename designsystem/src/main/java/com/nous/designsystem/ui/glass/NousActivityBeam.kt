@@ -30,6 +30,7 @@ import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
 import com.nous.designsystem.ui.theme.clear
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.*
 
 enum class NousBeamDirection { Clockwise, CounterClockwise }
 
@@ -249,11 +250,43 @@ private fun DrawScope.drawCanvasBeam(
     }
 }
 
+// The original Gaussian centres and palette are invariant across pixels. Compute
+// them once per frame, not 24 times per fragment (particularly costly in
+// software GPU drivers). The original distance, normalisation and cutoff stay
+// in the shader. Coordinates and colors remain in reference dp / sRGB.
+internal fun beamBoundaryPoint(distance: Float, hx: Float, hy: Float, r: Float): Pair<Float, Float> {
+    val ix = (hx-r).coerceAtLeast(0f)
+    val iy = (hy-r).coerceAtLeast(0f)
+    val q = (PI.toFloat()*r*.5f)
+    val length = 4f*ix+4f*iy+4f*q
+    if (length <= 0f) return 0f to 0f
+    var s = distance - length*floor(distance/length)
+    if (s < iy) return hx to s
+    s -= iy
+    if (s < q) { val a=s/r; return (ix+r*cos(a)) to (iy+r*sin(a)) }
+    s -= q
+    if (s < 2f*ix) return (ix-s) to hy
+    s -= 2f*ix
+    if (s < q) { val a=PI.toFloat()*.5f+s/r; return (-ix+r*cos(a)) to (iy+r*sin(a)) }
+    s -= q
+    if (s < 2f*iy) return -hx to (iy-s)
+    s -= 2f*iy
+    if (s < q) { val a=PI.toFloat()+s/r; return (-ix+r*cos(a)) to (-iy+r*sin(a)) }
+    s -= q
+    if (s < 2f*ix) return (-ix+s) to -hy
+    s -= 2f*ix
+    if (s < q) { val a=PI.toFloat()*1.5f+s/r; return (ix+r*cos(a)) to (-iy+r*sin(a)) }
+    s -= q
+    return hx to (-iy+s)
+}
+
 @RequiresApi(33)
 private class NousBeamShader {
     private val shader = RuntimeShader(NOUS_BEAM_AGSL)
     private val brush = ShaderBrush(shader)
     private val packed = FloatArray(32)
+    private val blobGeometry = FloatArray(24 * 4)
+    private val blobColors = FloatArray(24 * 4)
     private var lastColors: List<Color>? = null
     fun draw(scope: DrawScope, radius: Float, phase: Float, direction: Float, style: NousBeamStyle,
              stroke: Float, glow: Float, colors: List<Color>, alpha: Float) = with(scope) {
@@ -282,12 +315,39 @@ private class NousBeamShader {
             shader.setFloatUniform("count", colors.size.toFloat())
             shader.setFloatUniform("colors", packed)
         }
+        val hx = size.width / density * .5f
+        val hy = size.height / density * .5f
+        val r = (radius / density).coerceIn(0f, min(hx, hy))
+        val length = 4f*(hx-r)+4f*(hy-r)+2f*PI.toFloat()*r
+        if (glow > 0f && style.glowIntensity > 0f && length > 0f) {
+            val delta = style.length * length / 24f
+            val sigma = max(max(glow / density, .001f)*.7f, .8f*delta)
+            val norm = delta / (sigma*2.50663f)
+            for (i in 0 until 24) {
+                val t = (i+.5f)/24f
+                val f = 1f-style.length+t*style.length+direction*phase
+                val (x,y) = beamBoundaryPoint((f-floor(f))*length,hx,hy,r)
+                val j=i*4
+                blobGeometry[j]=x; blobGeometry[j+1]=y
+                val pos=t*(colors.size-1)
+                val c0=pos.toInt().coerceIn(0,colors.lastIndex)*4
+                val c1=(c0+4).coerceAtMost((colors.size-1)*4)
+                val blend=pos-floor(pos)
+                val a=packed[c0+3]+(packed[c1+3]-packed[c0+3])*blend
+                val weight=norm*max(sin(PI.toFloat()*t),0f).pow(1.6f)*a.coerceIn(0f,1f)
+                for (c in 0..2) blobColors[j+c]=(packed[c0+c]+(packed[c1+c]-packed[c0+c])*blend)*weight
+                blobColors[j+3]=weight
+            }
+            shader.setFloatUniform("blobGeometry", blobGeometry)
+            shader.setFloatUniform("blobColors", blobColors)
+            shader.setFloatUniform("blobSigma", sigma)
+        }
         drawRect(brush, alpha = (alpha / style.intensity.coerceAtLeast(.001f)).coerceIn(0f, 1f))
     }
 }
 
 // Border Beam Android, MIT, ismnoiet, SHA 0855cf96819203fa803c4f3b5be1657e8b4620d7.
-// Original shader retained; only stroke and glow weights parameterized for NOUS.
+// Original optical equations retained; invariant Gaussian terms moved to per-frame uniforms.
 private const val NOUS_BEAM_AGSL = """
 
 uniform float2 size;          // view size in dp
@@ -304,6 +364,9 @@ uniform float glow;           // soft inner glow reach in dp
 uniform float intensity;      // overall brightness 0...1
 uniform float count;          // number of colors in the palette (1...8)
 uniform float4 colors[8];     // palette, tail to head
+uniform float4 blobGeometry[24];
+uniform float4 blobColors[24];
+uniform float blobSigma;
 
 const float PI = 3.14159265;
 
@@ -373,68 +436,17 @@ float4 samplePalette(float t) {
     return result;
 }
 
-// Inverse of perimeterParam: the point on the border at distance `s` (dp), clockwise from
-// the right-edge midpoint.
-float2 boundaryPoint(float s, float2 hs, float r) {
-    float2 ih = max(hs - r, float2(0.0));
-    float q = PI * r * 0.5;
-    float L = 4.0 * ih.x + 4.0 * ih.y + 4.0 * q;
-    s = s - L * floor(s / max(L, 0.001));
-    float l = ih.y;
-    if (s < l) { return float2(hs.x, s); }
-    s -= l;
-    l = q;
-    if (s < l) { float a = s / r; return float2(ih.x, ih.y) + r * float2(cos(a), sin(a)); }
-    s -= l;
-    l = 2.0 * ih.x;
-    if (s < l) { return float2(ih.x - s, hs.y); }
-    s -= l;
-    l = q;
-    if (s < l) { float a = PI * 0.5 + s / r; return float2(-ih.x, ih.y) + r * float2(cos(a), sin(a)); }
-    s -= l;
-    l = 2.0 * ih.y;
-    if (s < l) { return float2(-hs.x, ih.y - s); }
-    s -= l;
-    l = q;
-    if (s < l) { float a = PI + s / r; return float2(-ih.x, -ih.y) + r * float2(cos(a), sin(a)); }
-    s -= l;
-    l = 2.0 * ih.x;
-    if (s < l) { return float2(-ih.x + s, -hs.y); }
-    s -= l;
-    l = q;
-    if (s < l) { float a = PI * 1.5 + s / r; return float2(ih.x, -ih.y) + r * float2(cos(a), sin(a)); }
-    s -= l;
-    return float2(hs.x, -ih.y + s);
-}
-
-// Soft glow of the orbiting beam = a chain of round Gaussian blobs laid along the beam's path on
-// the border (like blurring a stroke). It never asks "which edge is nearest", so it cannot make
-// seams, triangles or inset rectangles, and corners come out naturally round on any shape.
-// Returns premultiplied rgb + brightness, with a peak of about 1 on the border.
-float4 orbitGlowBlobs(float2 p, float dist, float2 hs, float r, float sigmaBase) {
-    float2 ih = max(hs - r, float2(0.0));
-    float q = PI * r * 0.5;
-    float L = 4.0 * ih.x + 4.0 * ih.y + 4.0 * q;
-
-    float delta = arc * L / 24.0;                    // spacing between blobs along the border
-    float sigma = max(sigmaBase, 0.8 * delta);       // keep blobs overlapping so there is no beading
-    if (dist > 3.0 * sigma) { return float4(0.0); }  // far from the border: nothing to draw
+// The inverse perimeter positions, palette and Gaussian normalisation are
+// evaluated once per frame on the CPU; the optical equation is unchanged.
+float4 orbitGlowBlobs(float2 p, float dist) {
+    float sigma = blobSigma;
+    if (sigma <= 0.0 || dist > 3.0 * sigma) { return float4(0.0); }
     float inv2s2 = 0.5 / (sigma * sigma);
-    float norm = delta / (sigma * 2.50663);          // makes the summed peak ~1 along the beam
-
-    float start = 1.0 - arc;
     float4 acc = float4(0.0);
     for (int k = 0; k < 24; k++) {
-        float t = (float(k) + 0.5) / 24.0;           // 0 = tail ... 1 = head
-        float sp = fract(start + t * arc + direction * phase);
-        float2 pt = boundaryPoint(sp * L, hs, r);
-        float2 dv = p - pt;
+        float2 dv = p - blobGeometry[k].xy;
         float g = exp(-dot(dv, dv) * inv2s2);
-        if (g < 0.003) { continue; }
-        float bell = pow(max(sin(PI * t), 0.0), 1.6); // lighter toward both ends
-        float4 c4 = samplePalette(t);
-        float v = g * norm * bell * clamp(c4.a, 0.0, 1.0);
-        acc += float4(c4.rgb * v, v);
+        if (g >= 0.003) acc += blobColors[k] * g;
     }
     return acc;
 }
@@ -463,7 +475,7 @@ half4 main(float2 fragCoord) {
             acc += float4(c4.rgb * w, w);
         }
         // --- wide soft glow: chain of blobs along the beam ---
-        if (glowWeight > 0.0) acc += glowWeight * orbitGlowBlobs(p, dist, hs, r, max(glow, 0.001) * 0.7);
+        if (glowWeight > 0.0) acc += glowWeight * orbitGlowBlobs(p, dist);
     } else {
         // --- edge sweep: ping-pong along one side with ease in/out ---
         float u;
