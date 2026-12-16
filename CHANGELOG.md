@@ -140,3 +140,5 @@
 - [nous-catalog-review-005] [main] **Correções:** Valida foco de feedback por navegação de teclado em vez de toque, exige alvo focado real e ativa a linha por ENTER. Adiciona três testes do harness e registra CI/Maven .35. Sem alteração das bibliotecas imutáveis.
 
 - [nous-accessibility-001] [main] **Correções:** Expõe seleção do radio e semântica de intervalo/ajuste do slider, limita solicitações de acessibilidade válidas e preserva interação visual. Acrescenta testes e review de seleção/arraste. Registra aprovação de feedback .34 e seleção .35. Versão pareada .36 candidata; CI pendente.
+
+- [nous-accessibility-002] [main] **Melhorias:** Permite focar e ajustar GlassSlider por teclado com passo de 5%, espelhamento horizontal em RTL, limites e ring semântico. Preserva gestos e defaults; adiciona três testes JVM e review de teclado. Registra publicação .36. Versão pareada .37 candidata; CI e previews pendentes.

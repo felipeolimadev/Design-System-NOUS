@@ -42,7 +42,7 @@ dependencies {
 
 apply(plugin = "maven-publish")
 group = "com.nous"
-version = "0.1.0-artefact.36"
+version = "0.1.0-artefact.37"
 android { publishing { singleVariant("release") { withSourcesJar() } } }
 afterEvaluate {
     extensions.configure<org.gradle.api.publish.PublishingExtension> {

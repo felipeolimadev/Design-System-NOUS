@@ -23,4 +23,27 @@ class SliderAccessibilityTest {
         assertNull(accessibleSliderTarget(Float.NaN, .5f, 0f..1f))
         assertNull(accessibleSliderTarget(0f, .5f, 2f..2f))
     }
+
+    @Test fun keyboardUsesFivePercentOfRangeAndClamps() {
+        assertEquals(.70f, keyboardSliderTarget(.65f, 0f..1f, true)!!, .00001f)
+        assertEquals(.60f, keyboardSliderTarget(.65f, 0f..1f, false)!!, .00001f)
+        assertEquals(15f, keyboardSliderTarget(10f, -40f..60f, true)!!, .00001f)
+        assertEquals(1f, keyboardSliderTarget(.98f, 0f..1f, true)!!, .00001f)
+        assertNull(keyboardSliderTarget(1f, 0f..1f, true))
+        assertNull(keyboardSliderTarget(0f, 0f..1f, false))
+    }
+
+    @Test fun keyboardRejectsInvalidRangeAndHandlesFiniteExtremes() {
+        assertNull(keyboardSliderTarget(Float.NaN, 0f..1f, true))
+        assertNull(keyboardSliderTarget(0f, 1f..0f, true))
+        val target = keyboardSliderTarget(0f, -Float.MAX_VALUE..Float.MAX_VALUE, true)
+        assertTrue(target != null && target.isFinite() && target > 0f)
+    }
+
+    @Test fun horizontalKeysMirrorInRtl() {
+        assertTrue(horizontalSliderIncrease(true, true))
+        assertFalse(horizontalSliderIncrease(false, true))
+        assertFalse(horizontalSliderIncrease(true, false))
+        assertTrue(horizontalSliderIncrease(false, false))
+    }
 }

@@ -4,6 +4,8 @@ package com.nous.designsystem.ui.glass
 import com.nous.designsystem.ui.foundation.LocalNousSelectionColors
 import com.nous.designsystem.ui.foundation.selectionAccent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,6 +32,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -182,7 +189,31 @@ fun GlassSlider(
     val c = clear
     val track = if (c.dark) Color(0xFF787880).copy(0.36f) else Color(0xFF787878).copy(0.2f)
     val trackLayer = rememberLayerBackdrop()
-    val semanticModifier = if (validAccessibleSliderRange(range) && value.isFinite()) Modifier.semantics {
+    val keyboardSource = remember { MutableInteractionSource() }
+    val keyboardLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val supportsAdjustment = validAccessibleSliderRange(range) && value.isFinite()
+    val keyboardModifier = if (supportsAdjustment) Modifier
+        .focusRing(keyboardSource)
+        .onPreviewKeyEvent { event ->
+            val increase = when (event.key) {
+                Key.DirectionRight -> horizontalSliderIncrease(true, keyboardLtr)
+                Key.DirectionLeft -> horizontalSliderIncrease(false, keyboardLtr)
+                Key.DirectionUp -> true
+                Key.DirectionDown -> false
+                else -> null
+            }
+            if (increase == null) false
+            else {
+                if (event.type == KeyEventType.KeyDown) {
+                    keyboardSliderTarget(value, range, increase)?.let(onChange)
+                }
+                // At a range boundary keep focus; TAB is not intercepted.
+                true
+            }
+        }
+        .focusable(interactionSource = keyboardSource)
+    else Modifier
+    val semanticModifier = if (supportsAdjustment) Modifier.semantics {
         progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(range.start, range.endInclusive), range)
         setProgress { requested ->
             val target = accessibleSliderTarget(value, requested, range)
@@ -192,7 +223,7 @@ fun GlassSlider(
             }
         }
     } else Modifier
-    BoxWithConstraints(modifier.fillMaxWidth().then(semanticModifier), contentAlignment = Alignment.CenterStart) {
+    BoxWithConstraints(modifier.fillMaxWidth().then(semanticModifier).then(keyboardModifier), contentAlignment = Alignment.CenterStart) {
         val width = constraints.maxWidth.coerceAtLeast(1)
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val scope = rememberCoroutineScope()

@@ -135,3 +135,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R2/R6 — rodada 026
 - Feedback .34 49686334525 e selection .35 49686128865 aprovados nos dois temas; foco real via teclado, ação e estados independentes. Capturas revisadas; contraste e interação integral não aprovados.
 - .36 candidata fecha lacunas de semântica do radio e slider, com intervalo/ação de ajuste, três testes JVM e novo gate de seleção/arraste em Android. Próxima: verificar CI e executar selection_accessibility_review=true, avaliar árvore e gesto, não confundir com teste real de ACTION_SET_PROGRESS. P2/físico pendente; flag GlassTabs desligada; sem consumidores.
+
+## R2/R6 — rodada 027
+- .36 publicada (CI 49687866757, Maven 49687866520), review selection_accessibility 49689103216 disparado. .37 candidata acrescenta foco e ajuste do Slider por setas, preserva gesto e semântica .36; três testes JVM e review real de teclado preparados. Próxima: verificar CI, evidência de arraste .36 e selection_keyboard_review da .37; se falhar, corrigir antes de expandir. Não comprova TalkBack/RTL físico; sem consumidores.

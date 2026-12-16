@@ -501,6 +501,29 @@ def keyboard_activate(label, max_tabs=18):
         time.sleep(.4)
     raise AssertionError("Keyboard could not reach "+label)
 
+def capture_selection_keyboard(theme):
+    launch_lab(theme,"selection_lab",("Selection colors lab","Editorial adjustment","Spatial adjustment"))
+    initial="Spatial toggle: On | Choice: On | Value: 65"
+    def assert_value(value):
+        assert ui.find_label(f"Editorial toggle: On | Choice: On | Value: {value}") is not None, "Unexpected keyboard value"
+        assert ui.find_label(initial) is not None, "Keyboard adjustment changed other scope"
+        assert has_keyboard_focus(ui.tree(),"Editorial adjustment"), "Slider lost keyboard focus"
+    for _ in range(19):
+        if has_keyboard_focus(ui.tree(),"Editorial adjustment"):
+            break
+        ui.shell("input","keyevent","KEYCODE_TAB")
+        time.sleep(.4)
+    else:
+        raise AssertionError("Keyboard could not reach slider")
+    assert_value(65)
+    ui.capture(theme+"-slider-keyboard-focus")
+    for key,value in (("KEYCODE_DPAD_RIGHT",70),("KEYCODE_DPAD_UP",75),
+                      ("KEYCODE_DPAD_LEFT",70),("KEYCODE_DPAD_DOWN",65)):
+        ui.shell("input","keyevent",key)
+        time.sleep(2)
+        assert_value(value)
+        ui.capture(theme+"-slider-keyboard-"+key.lower().replace("keycode_dpad_",""))
+
 def capture_feedback(theme):
     launch_lab(theme,"feedback_lab",("Feedback colors lab","Focus editorial","Focus spatial"))
     for target in ("Editorial","Spatial"):
@@ -575,6 +598,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--selection-keyboard" in sys.argv:
+        run_labs(capture_selection_keyboard,"selection-keyboard")
         return
     if "--selection-accessibility" in sys.argv:
         run_labs(lambda theme: capture_selection(theme,accessibility=True),"selection-accessibility")
