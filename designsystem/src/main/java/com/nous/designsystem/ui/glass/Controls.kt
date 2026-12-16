@@ -133,11 +133,12 @@ fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
             scope, fraction, 0f..1f, 0.001f, 1f, 1.5f,
             onDragStarted = {},
             onDragStopped = {
-                fraction = if (didDrag) (if (targetValue >= 0.5f) 1f else 0f) else (if (current) 0f else 1f)
+                val next = resolveToggleRelease(current, didDrag, fraction)
+                fraction = if (next) 1f else 0f
                 didDrag = false
-                if ((fraction == 1f) != current) {
-                    haptics?.play(if (fraction == 1f) Feel.ToggleOn else Feel.ToggleOff)
-                    change(fraction == 1f)
+                if (next != current) {
+                    haptics?.play(if (next) Feel.ToggleOn else Feel.ToggleOff)
+                    change(next)
                 }
             },
             onDrag = { _, d ->

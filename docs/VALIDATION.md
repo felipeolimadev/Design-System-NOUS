@@ -70,3 +70,5 @@
 - .36 review 49690710457 e .37 review 49690506571 aprovados claro/escuro; evidência de seleção, arraste 65→37 e teclado 65→70→75→70→65. .38 toggle_keyboard_review=true verifica foco, Enter/Espaço/D-pad central, toque, checked e independência; três testes JVM preparados. Não equivale a validação física ou TalkBack.
 
 - .38 CI/Maven 49692146737/49692146916 aprovados. Toggle keyboard 49693076953 e morph 49693080218 pendentes. Novo toggle_drag_review=true verifica ambos sentidos, toque posterior, estado real e independência, dois testes Python. Não modifica a biblioteca.
+
+- .38 teclado 49693076953/morph 49693080218 aprovados claro/escuro. Drag 49693231633 reprovado no primeiro gesto, checked permanece true. Baseline .37 49694534472 pendente. .39 candidata resolve soltura pela fração do gesto, três testes JVM preparados; CI e reviews pendentes.

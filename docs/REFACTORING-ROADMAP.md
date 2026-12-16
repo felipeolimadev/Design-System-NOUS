@@ -147,3 +147,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R2/R6 — rodada 030
 - .38 CI/Maven aprovados. Keyboard 49693076953 e morph 49693080218 em execução. Acrescentado review isolado de arraste do switch nos dois sentidos e toque após arraste, sem novo Maven. Próxima: verificar os três reviews, corrigir falhas antes de ampliar, e avançar R7 catálogo/Reference quando controles estiverem validados. Sem consumidor/físico.
+
+## R2/R6 — rodada 031
+- .38 teclado 49693076953 e morph 49693080218 aprovados nos dois temas; drag 49693231633 falhou antes de concluir tema claro. Baseline .37 49694534472 disparada. .39 candidata decide soltura do switch pela fração síncrona do gesto em vez de alvo assíncrono da spring; preserva tap/limiar e inclui três testes. Próxima: comparar baseline e candidato com mesmo roteiro; repetir teclado/morph após correção, não atribuir causa antes da evidência. R7 permanece independente após estabilizar controles; sem consumidores.

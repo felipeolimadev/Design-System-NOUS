@@ -148,3 +148,5 @@
 - [nous-accessibility-003] [main] **Melhorias:** Acrescenta foco de teclado e ativação do GlassToggle com gate de press/release, cancelamento por perda de foco, ring semântico e preservação do gesto óptico. Testes JVM e review preparados; registra seleção/arraste .36 e teclado .37 aprovados. Versão pareada .38 candidata, CI pendente.
 
 - [nous-catalog-review-007] [main] **Testes:** Acrescenta regressão de arraste do GlassToggle nos dois sentidos, toque e estado semântico, com coordenadas derivadas dos bounds da fixture e dois testes Python. Registra publicação .38 e reviews de teclado/morph; sem novo Maven.
+
+- [nous-accessibility-004] [main] **Correções:** Resolve soltura do GlassToggle pelo deslocamento acumulado do gesto, não pelo alvo assíncrono da animação. Preserva limiar, toque, callbacks e spring; três testes preparados. Registra teclado/morph .38 aprovados e arraste reprovado, baseline .37 em validação. Versão pareada .39 candidata.
