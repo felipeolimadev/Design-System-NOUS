@@ -200,3 +200,5 @@
 - [nous-wasm-optics-011] [main] **Engenharia:** Registra lente posicionada aprovada e prepara A/B de reuso opt-in do programa de adaptação de coordenadas, com ownership independente, contagem separada e igualdade dos painéis. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-012] [main] **Engenharia:** Registra cache de coordenadas aprovado e acrescenta arraste horizontal real na lente experimental com cache, contadores de trabalho e gates de posições intermediárias, restauração e repouso. Sem novo Maven ou consumidores.
+
+- [nous-wasm-optics-013] [main] **Engenharia:** Registra arraste aprovado e prepara reuso opt-in de três builders por snapshot, com shaders independentes por posição, teste de imutabilidade e comparação de gestos. Sem novo Maven ou consumidores.

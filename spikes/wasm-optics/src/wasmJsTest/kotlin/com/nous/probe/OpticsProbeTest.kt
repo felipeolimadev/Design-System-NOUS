@@ -101,4 +101,36 @@ class OpticsProbeTest {
             effect.close()
         }
     }
+
+    @Test fun reusedPositionBuildersMatchFreshAndPreserveOldFrames() = runTest {
+        suspendCancellableCoroutine<Unit> { continuation ->
+            onWasmReady { if (continuation.isActive) continuation.resume(Unit) }
+        }
+        val source = OpticalSpecimen(0)
+        val programs = LensPrograms()
+        val pool = ReusablePositionBuilders(source.source, programs)
+        val held = mutableListOf<PositionedFrame>()
+        try {
+            assertEquals(3, pool.builderCreations)
+            val old = pool.frame(16f, 40f).also { held.add(it) }
+            val initial = render(old.refraction)
+            val initialDispersion = render(old.dispersion)
+            for (x in listOf(16f,65f,112f,16f)) {
+                val fresh = PositionedLens(source.source, x, 40f, programs, true)
+                val reused = pool.frame(x, 40f).also { held.add(it) }
+                try {
+                    assertEquals(0, reused.builderCount)
+                    assertTrue(render(fresh.refraction).contentEquals(render(reused.refraction)))
+                    assertTrue(render(fresh.dispersion).contentEquals(render(reused.dispersion)))
+                    assertTrue(initial.contentEquals(render(old.refraction)), "Previously published refraction changed")
+                    assertTrue(initialDispersion.contentEquals(render(old.dispersion)), "Previously published dispersion changed")
+                } finally { fresh.close() }
+            }
+        } finally {
+            held.asReversed().forEach { it.close() }
+            pool.close()
+            programs.close()
+            source.close()
+        }
+    }
 }

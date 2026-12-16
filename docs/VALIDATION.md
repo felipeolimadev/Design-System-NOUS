@@ -122,3 +122,5 @@
 - Lente posicionada 49723055962 aprovada nos dois temas, referência/núcleo/área externa/restauração exatos, zero recapturas. A/B reuso do adaptador por tela exige 3→1 compilações e pixels exatos nos painéis completos; CI pendente.
 
 - Adapter A/B 49724259122 aprovado: 3→1 chamadas, painéis completos idênticos, zero captura extra nos dois temas. Arraste horizontal real candidato com gates de posições intermediárias, monotonicidade, geometria, endpoints/restauração e contadores de compilação/builders/captura. CI pendente.
+
+- Drag 49725577508 aprovado: 42 posições por tema, 126 builders, zero recapturas/recompilações, restauração exata. Candidato de pool por fonte com teste de imutabilidade dos shaders anteriores e A/B por gesto: 3 builders iniciais, 0 novos em movimento; CI pendente.

@@ -16,21 +16,30 @@ internal val PositionAdapterSource = """
     half4 main(float2 p) { return source.eval(p + origin); }
 """.trimIndent()
 
+internal interface PositionedFrame {
+    val refraction: Shader
+    val dispersion: Shader
+    val adapterCompilations: Int
+    val lensCompilations: Int
+    val builderCount: Int
+    fun close()
+}
+
 internal class PositionedLens(
     source: Shader, x: Float, y: Float, programs: LensPrograms,
     private val reuseAdapter: Boolean = false,
-) {
+) : PositionedFrame {
     private val before = programs.adapterCompilationCount
     private val adapter = if (reuseAdapter) programs.obtainPositionAdapter()
         else RuntimeEffect.makeForShader(PositionAdapterSource)
-    val adapterCompilations = if (reuseAdapter) programs.adapterCompilationCount - before else 1
+    override val adapterCompilations = if (reuseAdapter) programs.adapterCompilationCount - before else 1
     private val builders = mutableListOf<RuntimeShaderBuilder>()
     private val shaders = mutableListOf<Shader>()
     private val lensBefore = programs.compilationCount
-    val builderCount: Int get() = builders.size
-    val lensCompilations: Int
-    val refraction: Shader
-    val dispersion: Shader
+    override val builderCount: Int get() = builders.size
+    override val lensCompilations: Int
+    override val refraction: Shader
+    override val dispersion: Shader
 
     init {
         try {
@@ -60,7 +69,7 @@ internal class PositionedLens(
         }
     }
 
-    fun close() {
+    override fun close() {
         shaders.asReversed().forEach { it.close() }
         builders.asReversed().forEach { it.close() }
         if (!reuseAdapter) adapter.close()

@@ -164,3 +164,20 @@ in a 2.5s idle interval. Counts successful builder creations as remaining work,
 not elapsed time or GPU cost. Still creates builders/shaders for each sampled
 position; no frame-rate, arbitrary transform or production performance claim.
 CI and visual evidence pending.
+
+## Real drag approved / scoped builder reuse candidate
+Run 49725577508 (artifact 16964509861), both themes: 22 forward and 20
+reverse position updates, zero extra captures or program compilation,
+126 builders created per gesture pair. Exact endpoints/restoration, middle
+x=65, no rebuild in the measured idle interval. Not FPS.
+
+Optional builder pool retains three mutable builders per active snapshot,
+with fixed lens uniforms and per-position adapter origin/child updates.
+Each update still creates three shaders. No sharing across source/screen
+or concurrent owners. Raster test compares fresh and pooled output at
+16/65/112/16 and rerenders held old frames after mutation to ensure shader
+immutability. Browser repeats real pointer gestures with the same source
+and warmed programs; requires three initial builders, zero during gesture,
+exact endpoints and matching middle if same coordinate, no recaptures,
+no program compilation, and idle stability. This is a candidate, not
+production or GPU optimization. CI pending.

@@ -71,6 +71,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     var positioned by remember { mutableStateOf(false) }
     var lensX by remember { mutableFloatStateOf(16f) }
     var reusePositionAdapter by remember { mutableStateOf(false) }
+    var reuseBuilders by remember { mutableStateOf(false) }
     val active = specimen
     DisposableEffect(active) { onDispose { active?.close() } }
     suspend fun capture() {
@@ -204,8 +205,17 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 lensX = (lensX + delta).coerceIn(16f, 112f)
             }
             val originY = 40f
-            val lens = remember(active, originX, reusePositionAdapter) {
-                PositionedLens(active.source, originX, originY, lensPrograms, reusePositionAdapter).also {
+            val pool = remember(active, reusePositionAdapter, reuseBuilders) {
+                if (reusePositionAdapter && reuseBuilders) {
+                    ReusablePositionBuilders(active.source, lensPrograms).also {
+                        println("NOUS_POSITION_POOL builders=" + it.builderCreations +
+                            " adapterCompiled=" + it.adapterCompilations + " lensCompiled=" + it.lensCompilations)
+                    }
+                } else null
+            }
+            DisposableEffect(pool) { onDispose { pool?.close() } }
+            val lens = remember(active, originX, reusePositionAdapter, pool) {
+                (pool?.frame(originX, originY) ?: PositionedLens(active.source, originX, originY, lensPrograms, reusePositionAdapter)).also {
                     println("NOUS_POSITION_ADAPTER cache=" + reusePositionAdapter +
                         " x=" + originX.toInt() + " compiled=" + it.adapterCompilations +
                         " builders=" + it.builderCount + " lensCompiled=" + it.lensCompilations)
@@ -231,10 +241,16 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 .background(button).clickable { lensX = if (lensX > 64f) 16f else 112f }, contentAlignment=Alignment.Center) {
                 BasicText("Move lens • x=" + originX.toInt(),style=TextStyle(color=ink,fontSize=14.sp))
             }
+            Box(Modifier.offset(24.dp,876.dp).size(240.dp,40.dp).clip(RoundedCornerShape(10.dp))
+                .background(button).clickable(enabled=reusePositionAdapter && !busy) { reuseBuilders = !reuseBuilders },
+                contentAlignment=Alignment.Center) {
+                BasicText(if (reuseBuilders) "Builders: reuse" else "Builders: recreate",
+                    style=TextStyle(color=ink,fontSize=14.sp))
+            }
             BasicText(if (reusePositionAdapter) "Drag either lens horizontally" else "Same snapshot · no recapture",Modifier.offset(304.dp,830.dp),
                 style=TextStyle(color=ink,fontSize=12.sp))
             Box(Modifier.offset(584.dp,820.dp).size(256.dp,40.dp).clip(RoundedCornerShape(10.dp))
-                .background(button).clickable { reusePositionAdapter = !reusePositionAdapter },
+                .background(button).clickable { reusePositionAdapter = !reusePositionAdapter; reuseBuilders = false },
                 contentAlignment=Alignment.Center) {
                 BasicText(if (reusePositionAdapter) "Adapter: reuse" else "Adapter: compile",
                     style=TextStyle(color=ink,fontSize=14.sp))

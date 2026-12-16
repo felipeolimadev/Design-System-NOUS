@@ -90,10 +90,14 @@ def capture_layer(page,theme):
     compilation_events=[]
     adapter_events=[]
     builder_events=[]
+    pool_events=[]
     def on_console(message):
         match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface) cache=(true|false) compiled=(\d+)",message.text)
         if match:
             compilation_events.append([match[1],match[2]=="true",int(match[3])])
+        pool=re.search(r"NOUS_POSITION_POOL builders=(\d+) adapterCompiled=(\d+) lensCompiled=(\d+)",message.text)
+        if pool:
+            pool_events.append([int(pool[1]),int(pool[2]),int(pool[3])])
         adapter=re.search(r"NOUS_POSITION_ADAPTER cache=(true|false) x=(\d+) compiled=(\d+)",message.text)
         if adapter:
             adapter_events.append([adapter[1]=="true",int(adapter[2]),int(adapter[3])])
@@ -278,6 +282,59 @@ def capture_layer(page,theme):
         "reversePositions":[e[1] for e in backward],"adapterCompilations":sum(e[2] for e in adapter_events[start:]),
         "lensCompilations":sum(e[1] for e in builder_events[start:]),
         "builderCreations":sum(e[0] for e in builder_events[start:]),"extraCaptures":0}
+    # A/B: warmed programs and the same snapshot, only builder ownership changes.
+    page.set_viewport_size({"width":900,"height":940})
+    click(144,896)
+    pool_initial=shot("builder-cache0")
+    verify_positioned(pool_initial,16)
+    assert pool_events==[[3,0,0]],pool_events
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(pool_initial)))
+    pool_start=len(adapter_events)
+    page.mouse.move(350,728)
+    page.mouse.down()
+    page.mouse.move(399,728,steps=12)
+    page.wait_for_timeout(600)
+    pool_mid=shot("builder-cache-middle")
+    pool_x=adapter_events[-1][1]
+    assert 16<pool_x<112
+    verify_positioned(pool_mid,pool_x)
+    if pool_x==mid_x:
+        assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(positioned_panels(mid),positioned_panels(pool_mid)))
+    page.mouse.move(485,728,steps=18)
+    page.wait_for_timeout(600)
+    page.mouse.up()
+    page.mouse.move(880,430)
+    page.wait_for_timeout(600)
+    pool_end=shot("builder-cache-end")
+    verify_positioned(pool_end,112)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(new,positioned_panels(pool_end)))
+    pool_forward=adapter_events[pool_start:]
+    assert len({e[1] for e in pool_forward if 16<e[1]<112})>=3
+    assert all(a[1]<=b[1] for a,b in zip(pool_forward,pool_forward[1:]))
+    pool_reverse_start=len(adapter_events)
+    page.mouse.move(485,728)
+    page.mouse.down()
+    page.mouse.move(350,728,steps=28)
+    page.wait_for_timeout(600)
+    page.mouse.up()
+    page.mouse.move(880,430)
+    page.wait_for_timeout(600)
+    pool_restored=shot("builder-cache-restored")
+    verify_positioned(pool_restored,16)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(pool_restored)))
+    pool_backward=adapter_events[pool_reverse_start:]
+    assert len({e[1] for e in pool_backward if 16<e[1]<112})>=3
+    assert all(a[1]>=b[1] for a,b in zip(pool_backward,pool_backward[1:]))
+    assert all(e[0] and e[2]==0 for e in adapter_events[pool_start:])
+    assert all(e==[0,0] for e in builder_events[pool_start:]),builder_events
+    count=len(adapter_events)
+    page.wait_for_timeout(2500)
+    assert len(adapter_events)==count and len(compilation_events)==12 and pool_events==[[3,0,0]]
+    pool_metrics={"initialBuilderCreations":sum(e[0] for e in pool_events),
+        "gestureBuilderCreations":sum(e[0] for e in builder_events[pool_start:]),
+        "forwardPositions":[e[1] for e in pool_forward],"reversePositions":[e[1] for e in pool_backward],
+        "extraCaptures":0,"adapterCompilations":0,"lensCompilations":0}
+    click(144,896)
     click(712,574)
     click(712,324)
     page.remove_listener("console",on_console)
@@ -294,7 +351,7 @@ def capture_layer(page,theme):
                 "adapterReuse":{"events":adapter_events[:6],
                     "uncachedCompilations":sum(e[2] for e in adapter_events[:3]),
                      "cachedCompilations":sum(e[2] for e in adapter_events[3:6])},
-                "drag":drag_metrics}}
+                "drag":drag_metrics,"builderReuse":pool_metrics}}
 
 def main():
     assert (DIST/"index.html").is_file()
