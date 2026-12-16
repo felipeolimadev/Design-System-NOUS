@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.asComposeCanvas
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import org.jetbrains.skia.Surface
@@ -63,6 +64,8 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     var revision by remember { mutableIntStateOf(0) }
     val recorded = remember { RecordedRevision() }
     val renderedRevision = revision
+    var positioned by remember { mutableStateOf(false) }
+    var moved by remember { mutableStateOf(false) }
     val active = specimen
     DisposableEffect(active) { onDispose { active?.close() } }
     suspend fun capture() {
@@ -180,6 +183,38 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             .clickable(enabled=!busy) { automatic = !automatic },contentAlignment=Alignment.Center) {
             BasicText(if (automatic) "Capture: on change" else "Capture: manual",
                 style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        Box(Modifier.offset(584.dp,550.dp).size(256.dp,48.dp)
+            .clip(RoundedCornerShape(12.dp)).background(button)
+            .clickable(enabled=!busy && !automatic && active != null) { positioned = !positioned; moved = false },
+            contentAlignment=Alignment.Center) {
+            BasicText(if (positioned) "Positioned lens: on" else "Positioned lens: off",
+                style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        if (positioned && active != null) {
+            val originX = if (moved) 112f else 16f
+            val originY = 40f
+            val lens = remember(active, originX) { PositionedLens(active.source, originX, originY, lensPrograms) }
+            DisposableEffect(lens) { onDispose { lens.close() } }
+            val base = remember(active.source) { ShaderBrush(active.source.asComposeShader()) }
+            val refraction = remember(lens) { ShaderBrush(lens.refraction.asComposeShader()) }
+            val dispersion = remember(lens) { ShaderBrush(lens.dispersion.asComposeShader()) }
+            listOf("Captured reference", "Positioned refraction", "Positioned dispersion").forEachIndexed { i, label ->
+                BasicText(label, Modifier.offset((24+i*280).dp,626.dp), style=TextStyle(color=ink,fontSize=14.sp))
+                Canvas(Modifier.offset((24+i*280).dp,648.dp).size(256.dp,160.dp)) {
+                    drawRoundRect(brush=base,cornerRadius=CornerRadius(24f,24f))
+                    if (i != 0) translate(originX, originY) {
+                        drawRoundRect(brush=if (i == 1) refraction else dispersion,
+                            size=Size(128f,80f),cornerRadius=CornerRadius(16f,16f))
+                    }
+                }
+            }
+            Box(Modifier.offset(24.dp,820.dp).size(240.dp,40.dp).clip(RoundedCornerShape(10.dp))
+                .background(button).clickable { moved = !moved }, contentAlignment=Alignment.Center) {
+                BasicText("Move lens • x=" + originX.toInt(),style=TextStyle(color=ink,fontSize=14.sp))
+            }
+            BasicText("Same snapshot · no recapture for lens translation",Modifier.offset(304.dp,830.dp),
+                style=TextStyle(color=ink,fontSize=12.sp))
         }
         BasicText("Snapshot experiment • manual or on explicit content revision",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))
         BasicText("Automatic mode captures once per revision; no periodic refresh.",Modifier.offset(24.dp,395.dp),style=TextStyle(color=ink,fontSize=12.sp))

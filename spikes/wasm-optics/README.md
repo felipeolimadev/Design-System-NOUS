@@ -121,3 +121,17 @@ draw invalidation. Browser gates compare against the prior cached images and
 require no additional capture during two idle waits or after disabling.
 Still software raster, snapshot and new builders per capture; not continuous
 frame-rate or production readiness. CI pending.
+
+## Revision scheduling approved / positioned lens candidate
+Run 49721703543, artifact 16964946232: both themes, three automatic captures,
+zero extra in the two idle checks and after disabling, exact ROI versus
+manual surface cache. Explicit revision only, not generic invalidation.
+
+A new optional fixture draws a 128x80 lens over the same 256x160 snapshot at
+x=16 or x=112, y=40. A small coordinate adapter samples the borrowed source
+at p+origin; original lens programs and uniforms' local coordinate contract
+are preserved. No recapture when moving the lens. Tests require exact core
+alignment and unchanged outside region, visible refraction/dispersion, same
+reference image, and exact restoration. Fixed DPR1, translation only; no GPU,
+arbitrary transforms, cross-layer backdrop, animation or production claim.
+New visual gate pending.

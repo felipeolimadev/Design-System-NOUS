@@ -67,6 +67,25 @@ def verify_capture(raw):
     assert chromatic>50,"Captured dispersion absent"
     return {"rimChanges":rim,"chromaticChanges":chromatic,"liveCaptureFidelity":fidelity}
 
+def positioned_panels(raw):
+    image=Image.open(BytesIO(raw)).convert("RGB")
+    assert image.height >= 808
+    return [image.crop((x,648,x+256,808)) for x in (24,304,584)]
+
+def verify_positioned(raw,x):
+    ref,lens,dispersion=positioned_panels(raw)
+    # Keep the entire region beyond a two-pixel guard around the small lens unchanged.
+    y=40
+    outside=[(0,0,256,y-2),(0,y+82,256,160),
+             (0,y-2,x-2,y+82),(x+130,y-2,256,y+82)]
+    for output in (lens,dispersion):
+        assert all(changes(ref,output,b)==0 for b in outside), "Lens leaked beyond its bounds"
+        assert changes(ref,output,(x+20,y+20,x+108,y+60))==0, "Lens sampled wrong core coordinates"
+    rim=changes(ref,lens,(x+4,y+4,x+124,y+76))
+    chromatic=changes(lens,dispersion,(x+4,y+4,x+124,y+76))
+    assert rim>100 and chromatic>10, ("Missing positioned optics",rim,chromatic)
+    return {"x":x,"rimChanges":rim,"chromaticChanges":chromatic}
+
 def capture_layer(page,theme):
     compilation_events=[]
     def on_console(message):
@@ -169,6 +188,24 @@ def capture_layer(page,theme):
     assert changes(capture_panels(auto_restored)[0],capture_panels(manual_stale)[0],core)>500
     assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(auto_restored)[1:],capture_panels(manual_stale)[1:]))
     assert len(compilation_events)==12, "Capture after disabling automatic mode"
+    # The same captured source, not a new recording: move only the lens.
+    click(144,324)
+    page.set_viewport_size({"width":900,"height":880})
+    click(712,574)
+    placed0=shot("positioned0")
+    pos0=verify_positioned(placed0,16)
+    click(144,840)
+    placed1=shot("positioned1")
+    pos1=verify_positioned(placed1,112)
+    old,new=positioned_panels(placed0),positioned_panels(placed1)
+    assert changes(old[0],new[0],(0,0,256,160))==0, "Translation changed input"
+    assert changes(old[1],new[1],(0,0,256,160))>100, "Lens did not move"
+    click(144,840)
+    placed_restored=shot("positioned-restored")
+    verify_positioned(placed_restored,16)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(placed_restored))),"Position did not restore"
+    assert len(compilation_events)==12,"Lens movement triggered capture"
+    click(712,574)
     click(712,324)
     page.remove_listener("console",on_console)
     page.set_viewport_size({"width":900,"height":440})
@@ -179,7 +216,8 @@ def capture_layer(page,theme):
                 "methodComparison0":method0,"methodComparison1":method1},
             "programReuse":{"events":compilation_events,"uncachedSurfaceCompilations":sum(e[2] for e in compilation_events[3:6]),
                 "cachedSurfaceCompilations":sum(e[2] for e in compilation_events[6:9])},
-            "automaticRevision":{"captureEvents":len(compilation_events[9:]),"idleExtraCaptures":0,"disabledExtraCaptures":0}}
+             "automaticRevision":{"captureEvents":len(compilation_events[9:]),"idleExtraCaptures":0,"disabledExtraCaptures":0},
+            "positionedLens":{"initial":pos0,"moved":pos1,"extraCaptures":0}}
 
 def main():
     assert (DIST/"index.html").is_file()

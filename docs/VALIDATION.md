@@ -116,3 +116,5 @@
 - 49719307654 raster A/B aprovado; entre métodos MAE núcleo .07552/.08608, máximo 3/2, sem pixel >3; mesmos gates e contagens ópticas. Novo A/B opt-in de RuntimeEffect reutilizado, exige igualdade ROI e contagem real de chamadas de compilação, não FPS; CI pendente.
 
 - Cache óptico 49720515700 aprovado, 6→2 makeForShader nos dois temas, ROI exata. Candidato auto por revisão: três capturas, zero em repouso e após desabilitar, ROI exata; CI pendente. Não mede GPU/FPS.
+
+- Atualização automática 49721703543 aprovada: 3 capturas, 0 em repouso e após desativar, ROI exata nos dois temas. Candidato lente posicionada exige núcleo/área externa exatos, translação x16→112→16, restauração, zero novas capturas. CI pendente.

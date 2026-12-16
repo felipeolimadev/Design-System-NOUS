@@ -194,3 +194,5 @@
 - [nous-wasm-optics-008] [main] **Engenharia:** Registra A/B raster aprovado e prepara reuso opt-in de dois programas ópticos imutáveis por tela, com builders independentes e comparação isolada de pixels e chamadas de compilação. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-009] [main] **Engenharia:** Registra A/B de cache óptico aprovado e prepara captura automática opt-in por revisão explícita, aguardando recording correspondente e sem refresh periódico. Gates de repouso, desativação e pixels; manual preservado. Sem novo Maven ou consumidores.
+
+- [nous-wasm-optics-010] [main] **Engenharia:** Registra atualização por revisão aprovada e prepara prova isolada de lente posicionada sobre snapshot existente, adaptador de coordenadas, reuso de programas e gates de alinhamento e ausência de recaptura. Sem novo Maven ou consumidores.
