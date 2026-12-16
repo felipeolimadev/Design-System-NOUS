@@ -194,3 +194,5 @@
 - .48 Android review 49776907499 aprovado; lab de ações 49777179912 aprovado/publicado, baseline 49777582597 disparado. WASM 49776183618 falhou na expectativa pós-Tab: capturas comprovam wrap para Save, Unavailable pulado, 1/1/0→2/1/0 após Espaço. Novo gate verifica foco e compara status com segunda ativação por ponteiro; validação completa pendente.
 
 - .48 baseline 49777582597/16987722812: role Android enabled=true nos quatro casos, callbacks bloqueados e foco solicitado não atingiu alvo. .49 candidata preserva assinatura pública e superfície, remove interação disabled e declara role/disabled explícitos. Gate exige role único sem foco/clique, mantém bloqueio de callbacks e testa nós divididos. CI, screenshots e TalkBack pendentes. WASM .48 49778003957 aprovado.
+
+- A1 acabamento: candidato diretório editorial do catálogo, sem mudar biblioteca .49. Gate existente catalog_directory_review testa 14 destinos, três grupos, Back e abertura real nos dois temas; nova build/capturas pendentes. .49 text_action_review 49785394470 disparado. Não confundir paleta candidata com aprovação artística ou desempenho físico.

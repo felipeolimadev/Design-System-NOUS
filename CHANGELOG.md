@@ -272,3 +272,5 @@
 - [nous-reference-021] [main] **Validação:** Corrige expectativa de foco circular do GlassTextAction web a partir de capturas reais: exige que Tab pule desabilitado e retorne a Save, e que Espaço execute apenas a ação focada. Registra laboratório Android publicado e revisão baseline disparada. Sem alteração Maven ou consumidores.
 
 - [artefact.49] [main] **Acessibilidade:** Corrige semântica do GlassTextAction desabilitado em vidro e Clean; mantém assinatura pública e desenho em repouso, remove ativação, foco e gestos de pressão no estado desabilitado. Registra baseline real .48 e prepara gates nativos. CI pendente; sem consumidores.
+
+- [nous-art-direction-001] [main] **Catálogo:** Inicia acabamento editorial com luz mineral estática, tipografia hierárquica, acento contido e lista sólida numerada, reservando vidro às ações de navegação. Preserva 14 laboratórios e componentes da biblioteca .49; CI e capturas pendentes. Sem consumidores.

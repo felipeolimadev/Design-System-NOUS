@@ -18,6 +18,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import com.nous.designsystem.ui.*
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
@@ -113,19 +115,25 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
         ) else GlassComponentAppearance()
         CompositionLocalProvider(LocalGlassComponentAppearance provides appearance) {
         GlassStage(
-            wallpaper = { Aurora(AuroraMoods.Desk, Modifier.fillMaxSize()) },
+            wallpaper = { if (page == 4) CatalogEditorialBackdrop() else Aurora(AuroraMoods.Desk, Modifier.fillMaxSize()) },
             screens = {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(catalogScroll).padding(bottom = if (page == 4) 24.dp else 116.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (page == 4) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            GlassBackButton({ page = 3 }, label = "Back to Style", immediate = true)
-                            Column {
-                                Text("NOUS / REFERENCE", style = ClearType.Eyebrow, color = clear.inkSoft)
-                                Text("Laboratories", style = ClearType.Headline, color = clear.ink)
+                        val palette = catalogEditorialPalette()
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                GlassBackButton({ page = 3 }, label = "Back to Style", immediate = true)
+                                Text("NOUS / REFERENCE", style = ClearType.Eyebrow, color = palette.accent)
                             }
+                            Text("Laboratories", style = ClearType.Display.copy(fontSize = 34.sp,
+                                lineHeight = 39.sp, fontWeight = FontWeight.Medium), color = palette.ink)
+                            Text("14 native specimens · three families", color = palette.secondary, style = ClearType.Body)
                         }
-                        Text("14 native specimens · three families", modifier = Modifier.padding(horizontal = 20.dp), color = clear.inkSoft, style = ClearType.Body)
-                        GlassTabs(listOf(GlassTab("Foundation", accent = Candy.Sky), GlassTab("Optics", accent = Candy.Mint), GlassTab("Motion", accent = Candy.Grape)), labGroup, { labGroup = it }, modifier = Modifier.padding(horizontal = 16.dp))
+                        GlassTabs(listOf("Foundation", "Optics", "Motion").map {
+                            GlassTab(it, accent = palette.tabAccent)
+                        }, labGroup, { labGroup = it }, modifier = Modifier.padding(horizontal = 20.dp))
                     } else {
                         ScreenHeader("Design system", "NOUS", onWallpaper = true) {
                             MorphButton(items = listOf(GlassMenuItem("Dialog") { dialog = true }, GlassMenuItem("Sheet") { sheet = true }), label = "More") { GlassIcon(LucideIcons.Ellipsis, null) }
