@@ -268,3 +268,5 @@
 - [artefact.48] [main] **Reference:** Registra feedback de navegação aprovado e prepara compartilhamento do rótulo GlassTextAction, espécime web de ações e testes de ativação/foco/desabilitado. Sem alteração de recipiente óptico ou consumidores; CI pendente.
 
 - [nous-catalog-actions-001] [main] **Validação:** Prepara laboratório Android de ações, com contadores, foco e estados desabilitados em material óptico e clean. Registra limitação legada sem alterar artefato Maven .48. Sem consumidores.
+
+- [nous-reference-021] [main] **Validação:** Corrige expectativa de foco circular do GlassTextAction web a partir de capturas reais: exige que Tab pule desabilitado e retorne a Save, e que Espaço execute apenas a ação focada. Registra laboratório Android publicado e revisão baseline disparada. Sem alteração Maven ou consumidores.

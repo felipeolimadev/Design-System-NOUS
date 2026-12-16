@@ -31,6 +31,11 @@ def verify_actions(page, shot, theme, embedded=False):
     click(240)
     assert same(status(both),status(shot("disabled-after")))
     if not embedded:
+        # Capture the exact expected count after a second Save (2/1/0)
+        # independently through the pointer path.
+        click(120)
+        twice_saved=shot("saved-twice")
+        assert not same(status(both),status(twice_saved))
         page.reload(wait_until="load")
         page.locator("canvas").first.wait_for(timeout=60000)
         page.wait_for_timeout(3500)
@@ -56,9 +61,13 @@ def verify_actions(page, shot, theme, embedded=False):
         page.wait_for_timeout(250)
         raw=shot("skip-disabled")
         assert accent_pixels(raw,accent,(24,232,28,248))<5
+        # Standalone Compose focus wraps from Cancel to Save, skipping
+        # Unavailable. Confirm the actual focus target before activation.
+        assert accent_pixels(raw,(255,255,255),(24,112,28,128))>15, "Tab did not wrap to Save"
+        assert same(status(both),status(raw)), "Focus traversal changed counts"
         page.keyboard.press("Space")
         page.wait_for_timeout(350)
-        assert same(status(both),status(shot("key-disabled")))
+        assert same(status(twice_saved),status(shot("key-wrapped-save"))), "Wrapped Save did not activate exactly once"
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
