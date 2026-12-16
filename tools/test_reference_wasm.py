@@ -109,6 +109,31 @@ def main():
                 verify_navigation(page,lambda state:navigation.screenshot(path=str(out/f"{name}-navigation-{state}.png")),theme,embedded=True)
                 page.locator("#load-navigation").click()
                 assert page.locator("#navigation-preview-frame").count()==0
+                # Filtering out a mounted specimen must destroy its browsing
+                # context. Keeping a match must preserve the existing instance.
+                for kind, query in (("tick", "GlassTick"), ("navigation", "GlassTabs"), ("feedback", "GlassLoader")):
+                    button=page.locator(f"#load-{kind}")
+                    button.click()
+                    frame=page.locator(f"#{kind}-preview-frame")
+                    child=page.frame_locator(f"#{kind}-preview-frame").locator("canvas").first
+                    child.wait_for(timeout=60000)
+                    page.wait_for_timeout(1200)
+                    context=frame.element_handle().content_frame()
+                    assert context is not None
+                    if kind=="feedback":
+                        child.click(position={"x":120,"y":208})
+                        page.wait_for_timeout(400)
+                        assert accent_pixels(frame.screenshot(),accent,(24,96,88,160))>100
+                    page.locator("#search").fill(query)
+                    assert frame.count()==1 and frame.is_visible()
+                    assert not context.is_detached()
+                    page.locator("#search").fill("zz-no-matches")
+                    assert frame.count()==0 and context.is_detached()
+                    assert button.get_attribute("aria-expanded")=="false"
+                    assert page.locator(f"#{kind}-host").is_hidden()
+                    page.locator("#search").fill("")
+                    assert button.is_visible() and frame.count()==0
+                    assert button.inner_text()=="Carregar exemplo nativo"
                 assert not errors, errors
                 page.close()
             browser.close()

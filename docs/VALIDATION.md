@@ -178,3 +178,5 @@
 - .47 WASM 49762072799/Pages 49762072933/review Android 49763615290 aprovados, caminho óptico padrão e estados semânticos únicos nos dois temas. Candidato web-only de setas/Home/End, foco transferido, retargeting e reduced-motion dinâmico com gates de pixels/rótulos; CI pendente.
 
 - Navegação direcional 49765542694/49765542920 aprovada, deploy concluído. Tint retangular observado. Candidato clip e drag web com checks de canto, centro da cápsula e destino durante/apos gesto, reversão e vertical; CI pendente.
+
+- Reference lifecycle: candidato desmonta espécime WASM quando excluído pela busca, preserva contexto quando ainda corresponde e não remonta ao limpar filtro. Gates reais de detach e estado do botão em três viewports, inclusive loader ativo. Sem medição de CPU/GPU; CI pendente.

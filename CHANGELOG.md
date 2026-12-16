@@ -256,3 +256,5 @@
 - [nous-reference-015] [main] **Navegação:** Registra .47 e regressão óptica Android aprovadas, corrige documentação e prepara navegação direcional com transferência de foco, atalhos e testes de retargeting e movimento reduzido na Reference. Sem alterar Android/Maven ou consumidores.
 
 - [nous-reference-016] [main] **Navegação:** Registra navegação direcional aprovada e prepara recorte arredondado do foco e arraste relativo da cápsula web, com gates visuais e de estado. Sem alteração Android/Maven ou consumidores.
+
+- [nous-reference-017] [main] **Reference:** Unifica montagem/desmontagem lazy de seleção, feedback e navegação; encerra contexto WASM ao ocultar por busca, preserva estado dos exemplos que continuam visíveis. Testes integrados de ciclo de vida preparados. Sem alteração Android/Maven ou consumidores.
