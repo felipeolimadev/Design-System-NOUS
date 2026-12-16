@@ -748,13 +748,69 @@ def capture_text_action(theme):
         results[mode]["callbacksBlocked"]=True
         (ui.out/(theme+"-text-action-results.json")).write_text(json.dumps(results,indent=2))
 
+def catalog_row_target(tree, label):
+    """Find the unique enabled clickable owner of a catalogue label.
+    Compose can expose the label as a separate, non-clickable child.
+    """
+    parents = {child: node for node in tree.iter() for child in node}
+    targets = set()
+    for node in tree.iter("node"):
+        if node.get("package") != ui.pkg or not ui.matches(node, label):
+            continue
+        owner = node
+        while owner is not None and owner.get("package") == ui.pkg:
+            if owner.get("enabled") == "false":
+                break
+            if owner.get("clickable") == "true":
+                targets.add(owner)
+                break
+            owner = parents.get(owner)
+    if not targets:
+        return None
+    assert len(targets) == 1, "Ambiguous clickable catalogue row: " + label
+    owner = next(iter(targets))
+    x1,y1,x2,y2 = map(int,re.findall(r"\d+",owner.get("bounds","")))
+    assert x2 > x1 and y2 > y1, "Empty row bounds: " + label
+    return (x1,y1,x2,y2)
+
+
+def open_catalog_row(label, destination, origin):
+    """Tap a real clickable owner and wait for a distinct destination.
+    A single retry is allowed only if the original route is still visible;
+    preserve the first attempt in logs instead of treating it as a pass.
+    """
+    for attempt in range(2):
+        for _ in range(7):
+            bounds = catalog_row_target(ui.tree(), label)
+            if bounds is not None:
+                break
+            ui.shell("input","swipe","520","1850","520","650","400")
+            time.sleep(2)
+        else:
+            raise AssertionError("Missing clickable catalogue row: " + label)
+        x1,y1,x2,y2 = bounds
+        print("Catalogue row",label,"attempt",attempt+1,"bounds",bounds,flush=True)
+        ui.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+        deadline = time.monotonic()+20
+        while time.monotonic() < deadline:
+            tree = ui.tree()
+            visible = {marker: any(n.get("package")==ui.pkg and ui.matches(n,marker)
+                for n in tree.iter("node")) for marker in (destination,origin)}
+            if visible[destination] and not visible[origin]:
+                return
+            time.sleep(1)
+        assert visible[origin] and not visible[destination], "Unexpected route after " + label
+        print("Catalogue tap did not navigate on attempt",attempt+1,flush=True)
+    raise AssertionError("Catalogue row failed to open: " + label)
+
+
 def capture_catalog_directory(theme):
     launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Controls"))
     ui.capture(theme+"-catalog-index")
-    ui.tap_text("Controls",timeout=45)
+    open_catalog_row("Controls","Components","Component catalogue")
     assert ui.find_label("Buttons") is not None
     ui.capture(theme+"-catalog-controls-index")
-    ui.tap_text("Buttons",timeout=45)
+    open_catalog_row("Buttons","Neutral","Components")
     assert ui.find_label("Neutral") is not None
     assert ui.find_label("Loading indicator") is None, "Unrelated specimen rendered"
     ui.capture(theme+"-catalog-buttons")
@@ -767,13 +823,13 @@ def capture_catalog_directory(theme):
     assert ui.find_label("Selection") is not None
     ui.shell("input","keyevent","KEYCODE_BACK")
     ui.capture(theme+"-catalog-search")
-    ui.tap_text("Selection",timeout=45)
+    open_catalog_row("Selection","Toggle","Search results")
     assert ui.find_label("Toggle") is not None
     ui.capture(theme+"-catalog-selection")
     ui.shell("input","keyevent","KEYCODE_BACK")
     assert ui.find_label("Clear search") is not None
     ui.tap_text("Clear search",timeout=45)
-    seek("Laboratories")
+    open_catalog_row("Laboratories","Foundation","Component catalogue")
     groups={
         "Foundation": {"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab","Text action lab"},
         "Optics": {"Optical export lab","Effect invalidation lab","Optical resolution lab","Lens resolution lab",
@@ -798,7 +854,7 @@ def capture_catalog_directory(theme):
         assert found==expected, "Missing lab entries: "+str(sorted(expected-found))
         ui.shell("input","swipe","520","600","520","1850","400")
         time.sleep(2)
-    ui.tap_text("Reduced morph lab",timeout=45)
+    open_catalog_row("Reduced morph lab","Motion: Reduced","Motion & interaction")
     assert ui.find_label("Motion: Reduced") is not None
     ui.capture(theme+"-directory-opened")
     ui.shell("input","keyevent","KEYCODE_BACK")
@@ -839,10 +895,10 @@ def capture_editorial_families(theme):
         ui.shell("input","keyevent","KEYCODE_BACK")
         time.sleep(2)
     for family, entries in families:
-        seek(family)
+        open_catalog_row(family,"Components","Component catalogue")
         assert ui.find_label("Components") is not None, "Missing family index: "+family
         for label,marker,slug in entries:
-            seek(label)
+            open_catalog_row(label,marker,"Components")
             assert ui.find_label(marker) is not None, "Missing specimen: "+slug
             ui.capture(theme+"-editorial-"+slug)
             if slug=="feedback":

@@ -322,3 +322,5 @@
 - [editorial-review-coverage-20261216] [main] **Validação:** Amplia a revisão visual manual para os espécimes de Controls, Cards e Bars em claro/escuro, diálogo e Dock expandido, usando APK assinado de SHA explícito. Sem alteração de componentes ou distribuição.
 
 - [catalog-review-input-limit-20261216] [main] **Correções:** Mantém o workflow de revisão dentro do limite de 25 inputs do GitHub, com escolha de revisão de diretório ou famílias editoriais no mesmo parâmetro.
+
+- [catalog-row-review-20261216] [main] **Correções:** O harness de revisão resolve a linha clicável a partir do rótulo nativo, exige navegação efetiva e registra tentativas limitadas. Evidência de duas falhas em Buttons preservada; três testes de seleção semântica adicionais. Sem mudança de APK.

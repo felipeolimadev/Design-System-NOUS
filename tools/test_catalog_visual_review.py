@@ -251,5 +251,25 @@ class DisabledActionSemanticsTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(AssertionError):
                 lab.verify_disabled_action(self.tree(**{key:"true"}),"Unavailable action")
 
+class CatalogRowTargetTest(unittest.TestCase):
+    def tree(self, inner, enabled="true"):
+        return ET.fromstring(f'<hierarchy><node package="{lab.ui.pkg}" clickable="true" enabled="{enabled}" bounds="[55,629][1025,783]">{inner}</node></hierarchy>')
+
+    def test_child_resolves_clickable_parent_bounds(self):
+        t=self.tree(f'<node package="{lab.ui.pkg}" text="Buttons" clickable="false" bounds="[196,653][347,708]"/>')
+        self.assertEqual(lab.catalog_row_target(t,"Buttons"),(55,629,1025,783))
+
+    def test_disabled_or_foreign_label_not_selected(self):
+        for t in (self.tree(f'<node package="{lab.ui.pkg}" text="Buttons"/>',enabled="false"),
+                  self.tree('<node package="android" text="Buttons"/>')):
+            self.assertIsNone(lab.catalog_row_target(t,"Buttons"))
+
+    def test_ambiguous_rows_fail(self):
+        t=ET.Element("hierarchy")
+        for _ in range(2):
+            t.append(self.tree(f'<node package="{lab.ui.pkg}" text="Buttons"/>')[0])
+        with self.assertRaises(AssertionError):
+            lab.catalog_row_target(t,"Buttons")
+
 if __name__=="__main__":
     unittest.main()
