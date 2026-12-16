@@ -47,6 +47,8 @@ import androidx.compose.runtime.Composable
 import com.nous.designsystem.ui.foundation.contextualAppearance
 import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
 import com.nous.designsystem.ui.foundation.LocalNousSpacing
+import com.nous.designsystem.ui.foundation.LocalNousFeedbackColors
+import com.nous.designsystem.ui.foundation.resolveFeedbackColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -123,7 +125,7 @@ fun GlassDialog(
     accent: Color = Candy.Sky,
     dismissible: Boolean = true,
     centered: Boolean = false,
-    destructiveAccent: Color = Candy.Tomato,
+    destructiveAccent: Color = LocalNousFeedbackColors.current.destructive ?: Candy.Tomato,
     confirmInk: Color = Color.White,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -315,13 +317,14 @@ fun GlassRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    accent: Color = Candy.Sky,
+    accent: Color = LocalNousFeedbackColors.current.rowIcon ?: Candy.Sky,
     value: String? = null,
     destructive: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = clear
     val spacing = LocalNousSpacing.current
+    val feedback = LocalNousFeedbackColors.current
     Row(
         modifier.fillMaxWidth().pressable(onClick)
             .then(spacing.rowMinHeight?.let { Modifier.heightIn(min = it) } ?: Modifier)
@@ -329,13 +332,13 @@ fun GlassRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            val blob = if (destructive) Candy.Tomato else accent
+            val blob = if (destructive) feedback.destructive ?: Candy.Tomato else accent
             Box(Modifier.size(34.dp).clip(RoundedRectangle(11.dp)).background(blob.copy(alpha = if (c.dark) 0.26f else 0.16f)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = blob, modifier = Modifier.size(19.dp))
             }
             Spacer(Modifier.width(spacing.rowIconGap))
         }
-        Text(label, style = (contextualAppearance().bodyStrong ?: ClearType.BodyStrong), color = if (destructive) LocalOverlayMaterial.current?.destructive ?: Candy.Tomato else c.ink, modifier = Modifier.weight(1f), maxLines = LocalGlassComponentAppearance.current.rowLabelMaxLines ?: 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = (contextualAppearance().bodyStrong ?: ClearType.BodyStrong), color = if (destructive) resolveFeedbackColor(null, LocalOverlayMaterial.current?.destructive, feedback.destructive, Candy.Tomato) else c.ink, modifier = Modifier.weight(1f), maxLines = LocalGlassComponentAppearance.current.rowLabelMaxLines ?: 1, overflow = TextOverflow.Ellipsis)
         if (value != null) Text(value, style = (contextualAppearance().label ?: ClearType.Label), color = c.inkSoft, modifier = Modifier.padding(start = spacing.rowValueGap))
         trailing?.invoke()
     }
@@ -444,7 +447,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
     val material = LocalOverlayMaterial.current
     val interactive = LocalMorphMenuInteractive.current
     val currentInteractive by rememberUpdatedState(interactive)
-    val destructive = material?.destructive ?: Candy.Tomato
+    val destructive = resolveFeedbackColor(null, material?.destructive, LocalNousFeedbackColors.current.destructive, Candy.Tomato)
     val face: @Composable RowScope.() -> Unit = {
         if (item.icon != null) {
             Icon(
@@ -651,7 +654,7 @@ fun GlassTextField(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     accent: Color = LocalNousThemeConfig.current.colors.actionPrimary ?: Candy.Sky,
-    errorColor: Color = Candy.Tomato,
+    errorColor: Color = LocalNousFeedbackColors.current.fieldError ?: Candy.Tomato,
     /** Transparent when the field lives inside an existing glass bar. */
     containerColor: Color = Color.Unspecified,
 ) {

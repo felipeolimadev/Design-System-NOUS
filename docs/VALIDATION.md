@@ -54,3 +54,5 @@
 - .31 CI/Maven aprovados. Tabs normalizado 49678354194 concluiu claro/escuro com denominadores completos; melhora das taxas por frame, gate agregado reprovado. Spacing 49679947598 pendente. .32 reduced_morph_review=true verifica ciclo de vida com política explícita de movimento reduzido; três testes de precedência preparados, não mede fluidez ou apresentação física.
 
 - .32 CI/Maven 49680310801/49680310893 aprovados, reduced review 49681539946 disparado. Spacing .31 49679947598 aprovado: 132/132px e 166/165px nos dois temas. .33 morph_interaction_review=true acrescenta cenário de switch que permanece aberto e executa uma única ação; três testes de gate de prontidão preparados. Não é prova de bloqueio de todos os gestos/foco durante a animação.
+
+- .33 CI/Maven 49681916470/49681916119 aprovados. Reduced morph .32 49681539946 aprovado nos dois temas, sem evidência quadro a quadro. Reviews interação/spacing .33 49683112219/49683115416 pendentes. .34 feedback_review=true valida foco programático, alvo na árvore e ativação de linha, capturas claro/escuro; três testes JVM preparados.

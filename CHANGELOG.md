@@ -132,3 +132,5 @@
 - [nous-motion-001] [main] **Melhorias:** Adiciona política semântica de movimento reduzido para morphing, respeitando a remoção de animações do Android, com endpoints diretos e preservação do ciclo de vida. Testes e laboratório preparados. Registra comparação normalizada Tabs e publicação .31. Versão pareada .32 candidata, CI pendente.
 
 - [nous-motion-002] [main] **Correções:** Impede interação antecipada das linhas durante a transição de morph, protege ação de switch e escolha do corpo, preserva medição e shaders. Adiciona testes e cenário de switch, corrige contraste de ícones apenas na fixture de tema escuro. Registra aprovação .32 e espaçamento .31. Versão pareada .33 candidata; CI e previews pendentes.
+
+- [nous-foundation-005] [main] **Melhorias:** Separa cores semânticas de ícones de linha, foco, ações destrutivas e erro de campo, preservando escolhas explícitas e defaults existentes; acrescenta testes e laboratório de foco e feedback. Registra publicação .33 e ciclo de vida reduzido aprovado. Versão pareada .34 candidata; CI e previews pendentes.

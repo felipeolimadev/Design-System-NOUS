@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.theme.clear
 import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
+import com.nous.designsystem.ui.foundation.LocalNousFeedbackColors
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.drawBackdrop
 
@@ -312,7 +313,7 @@ fun Modifier.pressable(
 fun Modifier.focusRing(source: MutableInteractionSource, corner: Dp = 12.dp): Modifier {
     val focused by source.collectIsFocusedAsState()
     if (!focused) return this
-    val ring = com.nous.designsystem.ui.theme.Candy.Sky
+    val ring = LocalNousFeedbackColors.current.focusRing ?: com.nous.designsystem.ui.theme.Candy.Sky
     return drawWithContent {
         drawContent()
         val w = 2.dp.toPx()

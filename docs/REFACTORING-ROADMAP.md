@@ -121,3 +121,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R1.4 / R4 / PE-P1.5 — rodada 022
 - .32 publicada; reduced_morph_review 49681539946 disparado. Spacing .31 49679947598 aprovado: Editorial 132/132px, Spatial 166/165px; revisão apontou contraste de ícones no escuro, corrigido apenas na fixture .33.
 - .33 candidata bloqueia interação/semântica de linhas de morph enquanto a geometria não está medida e em repouso, protege switches/choose e acrescenta testes e review de ciclo com switch. Próximo: conferir CI, reduced review, executar morph_interaction_review e spacing_review no APK .33. Verificar latência, foco e estados intermediários antes de aprovação; físico pendente.
+
+## R1.5 / R4 — rodada 023
+- .33 publicada, reduced morph .32 aprovado 49681539946. Reviews interação e espaçamento corrigido .33 disparados 49683112219/49683115416. .34 candidata separa cores de ícone, foco, destrutivo e erro em escopo de feedback, com testes e laboratório de foco real. Próxima: verificar resultados .33 e CI .34, executar feedback_review=true, inspecionar contraste e foco. Sem mudanças em consumidores ou aceite físico.

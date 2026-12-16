@@ -428,6 +428,21 @@ def capture_spacing(theme):
                for key in ("row","field")), "Spacing scopes did not produce distinct layout"
     ui.capture(theme+"-spacing-measured")
 
+def capture_feedback(theme):
+    launch_lab(theme,"feedback_lab",("Feedback colors lab","Focus editorial","Focus spatial"))
+    for target in ("Editorial","Spatial"):
+        ui.tap_text("Focus "+target.lower())
+        assert ui.find_label("Focus: "+target+" | Actions: 0") is not None, "Programmatic focus did not reach target"
+        prefix=theme+"-feedback-"+target.lower()
+        ui.capture(prefix)
+        tree=ui.ET.parse(ui.out/(prefix+".txt"))
+        focused=[n for n in tree.iter("node") if n.get("package")==ui.pkg and n.get("focused")=="true"]
+        assert any(any(ui.matches(child,target+" library") for child in node.iter("node")) for node in focused), "Wrong focused row in actual Android hierarchy"
+    ui.tap_text("Spatial library")
+    assert any(re.fullmatch(r"Focus: (None|Spatial) \| Actions: 1",node.get("text",""))
+               for node in ui.tree().iter("node") if node.get("package")==ui.pkg), "Row did not activate once"
+    ui.capture(theme+"-feedback-action")
+
 def run_labs(capture, name):
     completed=[]
     failed_performance=[]
@@ -485,6 +500,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--feedback" in sys.argv:
+        run_labs(capture_feedback,"feedback")
         return
     if "--spacing" in sys.argv:
         run_labs(capture_spacing,"spacing")
