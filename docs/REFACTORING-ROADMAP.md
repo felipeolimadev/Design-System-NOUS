@@ -128,3 +128,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R1.6 / R4 — rodada 024
 - .34 publicada, feedback_review 49684720654 pendente. Morph interaction e spacing .33 aprovados; revisão visual confirma switch e melhora de contraste. Estados intermediários e foco global continuam pendentes.
 - .35 candidata acrescenta seleção/ajuste semânticos independentes em switch, radio, tick e slider, mantendo defaults e parâmetros explícitos. Três testes e selection_review preparados. Próxima: CI, feedback e seleção; revisar capturas e estados, corrigir antes de ampliar. Sem alterações em consumidores.
+
+## R1.5 / R1.6 — rodada 025
+- .35 publicada, selection_review 49686128865 disparado. Feedback .34 falhou ao solicitar foco por toque; XML mostra alvos focáveis, nenhum focado. Corrigido roteiro para navegação por teclado e ativação do alvo realmente focado, com três testes. Repetir review no APK .34 exato; não promover nem atribuir causa conclusiva sem execução. Sem alteração de biblioteca, novo Maven ou consumidores.

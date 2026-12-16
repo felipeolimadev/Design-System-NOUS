@@ -93,5 +93,30 @@ class TabFrameRatesTest(unittest.TestCase):
             row[key]-=1
             self.assertFalse(lab.tab_frame_rates(row)["complete"])
 
+class FeedbackKeyboardTest(unittest.TestCase):
+    def tree(self, focused=True, package=None):
+        package=package or lab.ui.pkg
+        root=ET.Element("hierarchy")
+        node=ET.SubElement(root,"node",{"package":package,"focused":str(focused).lower()})
+        ET.SubElement(node,"node",{"package":package,"text":"Focus editorial"})
+        return root
+
+    def test_focus_requires_actual_focused_target(self):
+        self.assertTrue(lab.has_keyboard_focus(self.tree(),"Focus editorial"))
+        self.assertFalse(lab.has_keyboard_focus(self.tree(False),"Focus editorial"))
+        self.assertFalse(lab.has_keyboard_focus(self.tree(package="android"),"Focus editorial"))
+        self.assertFalse(lab.has_keyboard_focus(self.tree(),"Focus spatial"))
+
+    def test_keyboard_activation_uses_tab_then_enter(self):
+        with patch.object(lab.ui,"tree",side_effect=[self.tree(False),self.tree()]), patch.object(lab.ui,"shell") as shell, patch.object(lab.time,"sleep"):
+            lab.keyboard_activate("Focus editorial")
+            self.assertEqual([c.args[-1] for c in shell.call_args_list],["KEYCODE_TAB","KEYCODE_ENTER"])
+
+    def test_keyboard_activation_fails_when_target_unreachable(self):
+        with patch.object(lab.ui,"tree",return_value=self.tree(False)), patch.object(lab.ui,"shell") as shell, patch.object(lab.time,"sleep"):
+            with self.assertRaises(AssertionError):
+                lab.keyboard_activate("Focus editorial",max_tabs=2)
+            self.assertNotIn("KEYCODE_ENTER",[c.args[-1] for c in shell.call_args_list])
+
 if __name__=="__main__":
     unittest.main()

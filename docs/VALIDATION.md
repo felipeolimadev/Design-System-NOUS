@@ -58,3 +58,5 @@
 - .33 CI/Maven 49681916470/49681916119 aprovados. Reduced morph .32 49681539946 aprovado nos dois temas, sem evidência quadro a quadro. Reviews interação/spacing .33 49683112219/49683115416 pendentes. .34 feedback_review=true valida foco programático, alvo na árvore e ativação de linha, capturas claro/escuro; três testes JVM preparados.
 
 - .34 CI/Maven aprovados; feedback_review 49684720654 disparado. .33 morph interaction 49683112219 e spacing 49683115416 aprovados; switch único sem fechar, dimensões preservadas e contraste visual melhorado. .35 selection_review=true verifica estados independentes de switch e rádio, captura também slider/tick; três testes de tokens preparados. Não comprova arraste/foco físico.
+
+- .35 CI/Maven 49684997803/49684997805 aprovados. Selection review 49686128865 pendente. Feedback .34 49684720654 falhou no foco solicitado por toque; artifact 16947881200 preservado. Harness verifica foco via TAB/ENTER e árvore real; três testes adicionais, repetição pendente.

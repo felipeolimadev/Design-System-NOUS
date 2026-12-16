@@ -448,17 +448,35 @@ def capture_selection(theme):
     state("Editorial toggle: Off | Choice: On | Value: 65")
     ui.capture(theme+"-selection-independent")
 
+def has_keyboard_focus(tree, label):
+    return any(node.get("package")==ui.pkg and node.get("focused")=="true"
+        and any(child.get("package")==ui.pkg and ui.matches(child,label) for child in node.iter("node"))
+        for node in tree.iter("node"))
+
+def keyboard_activate(label, max_tabs=18):
+    """Enter non-touch mode and traverse real focus targets, never simulate a successful focus."""
+    for _ in range(max_tabs+1):
+        if has_keyboard_focus(ui.tree(), label):
+            ui.shell("input","keyevent","KEYCODE_ENTER")
+            time.sleep(2)
+            return
+        ui.shell("input","keyevent","KEYCODE_TAB")
+        time.sleep(.4)
+    raise AssertionError("Keyboard could not reach "+label)
+
 def capture_feedback(theme):
     launch_lab(theme,"feedback_lab",("Feedback colors lab","Focus editorial","Focus spatial"))
     for target in ("Editorial","Spatial"):
-        ui.tap_text("Focus "+target.lower())
+        keyboard_activate("Focus "+target.lower())
         assert ui.find_label("Focus: "+target+" | Actions: 0") is not None, "Programmatic focus did not reach target"
         prefix=theme+"-feedback-"+target.lower()
         ui.capture(prefix)
         tree=ui.ET.parse(ui.out/(prefix+".txt"))
-        focused=[n for n in tree.iter("node") if n.get("package")==ui.pkg and n.get("focused")=="true"]
-        assert any(any(ui.matches(child,target+" library") for child in node.iter("node")) for node in focused), "Wrong focused row in actual Android hierarchy"
-    ui.tap_text("Spatial library")
+        assert has_keyboard_focus(tree,target+" library"), "Wrong focused row in actual Android hierarchy"
+    # Activate the focused row without switching back to touch mode.
+    assert has_keyboard_focus(ui.tree(),"Spatial library"), "Focus lost before activation"
+    ui.shell("input","keyevent","KEYCODE_ENTER")
+    time.sleep(2)
     assert any(re.fullmatch(r"Focus: (None|Spatial) \| Actions: 1",node.get("text",""))
                for node in ui.tree().iter("node") if node.get("package")==ui.pkg), "Row did not activate once"
     ui.capture(theme+"-feedback-action")
