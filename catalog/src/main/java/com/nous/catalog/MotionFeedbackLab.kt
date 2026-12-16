@@ -31,6 +31,13 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
     var compact by remember {
         mutableStateOf(activity?.intent?.getBooleanExtra("motion_adaptive_lab", false) == true)
     }
+    var compactExternal by remember {
+        mutableStateOf(activity?.intent?.getBooleanExtra("motion_external_lab", false) == true)
+    }
+    if (compactExternal) {
+        ExternalMotionSpecimen(onExit = onExit, onFullLab = { compactExternal = false })
+        return
+    }
     if (compact) {
         AdaptiveMotionSpecimen(onExit = onExit, onFullLab = { compact = false })
         return
@@ -235,6 +242,7 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     GlassTextAction(if (reverse) "Counter-clockwise" else "Clockwise", { reverse = !reverse }, Modifier.fillMaxWidth())
                     GlassTextAction(if (fast) "Speed: 1.8x" else "Speed: 1x", { fast = !fast }, Modifier.fillMaxWidth())
                     }
+                    GlassTextAction("External specimen", { compactExternal = true }, Modifier.fillMaxWidth())
                     GlassTextAction("Back to catalog", onExit, Modifier.fillMaxWidth())
                 }
             }, chrome = {})
@@ -294,6 +302,89 @@ private fun AdaptiveMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
                     OutlinedButton(onClick = onFullLab) { Text("Full motion lab") }
                     OutlinedButton(onClick = onExit) { Text("Back to catalog") }
                 }
+            }
+        }
+    }
+}
+
+
+/** Isolated consumer-style card using the actual External wrapper and its optical gates. */
+@Composable
+private fun ExternalMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
+    var operation by remember { mutableLongStateOf(1L) }
+    var state by remember { mutableStateOf(NousTransientFeedbackState.Processing) }
+    var visible by remember { mutableStateOf(true) }
+    var beamEnabled by remember { mutableStateOf(true) }
+    var waveEnabled by remember { mutableStateOf(true) }
+    var elegant by remember { mutableStateOf(false) }
+    var reduced by remember { mutableStateOf(false) }
+    var morphs by remember { mutableIntStateOf(0) }
+    var dismisses by remember { mutableIntStateOf(0) }
+    var backends by remember { mutableStateOf(emptyList<NousWaveBackend>()) }
+    fun newOperation(target: NousTransientFeedbackState, beam: Boolean, wave: Boolean) {
+        operation++
+        state = target
+        visible = true
+        beamEnabled = beam
+        waveEnabled = wave
+        morphs = 0
+        dismisses = 0
+        backends = emptyList()
+    }
+    BackHandler(onBack = onExit)
+    CatalogTheme {
+        LabSystemBars(clear.dark)
+        val p = catalogEditorialPalette()
+        ProvideNousMorphMotion(if (reduced) NousMorphMotion.Reduced else NousMorphMotion.FollowSystem) {
+            Column(Modifier.fillMaxSize().background(p.panel).statusBarsPadding()
+                .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("External motion specimen", style = ClearType.Headline, color = p.ink)
+                Text("Operation $operation · Morphs $morphs · Dismissed $dismisses", color = p.ink)
+                Text("Wave backends: " + backends.joinToString(" → ") { it.name }.ifEmpty { "None" }, color = p.secondary)
+                val optics = NousFeedbackOptics(
+                    beamEnabled = beamEnabled, waveEnabled = waveEnabled,
+                    beamPreset = if (elegant) NousBeamPreset.Elegant else NousBeamPreset.Reference,
+                    beamColor = if (elegant) p.accent else androidx.compose.ui.graphics.Color.Unspecified,
+                    wavePalette = if (elegant) NousWavePalette.ProductTint else NousWavePalette.ReferenceGreen,
+                    waveReferenceUnits = !elegant, waveLightSurface = !clear.dark,
+                )
+                Box(Modifier.fillMaxWidth().heightIn(min = 104.dp), contentAlignment = Alignment.Center) {
+                    NousTransientFeedback(operation, state, { dismisses++ },
+                        dismissalMode = NousFeedbackDismissalMode.External, optics = optics,
+                        visible = visible, surfaceColor = p.panel, accentColor = p.accent,
+                        waveStyle = if (elegant) NousWaveStyle.Elegant else NousWaveStyle.ReferenceCenter,
+                        onMorphComplete = { id, _ -> if (id == operation) morphs++ },
+                        onWaveBackendUsed = { backends = (backends + it).takeLast(8) },
+                        processingContent = {
+                            Column(Modifier.width(260.dp).padding(18.dp)) {
+                                Text(if (beamEnabled) "Saving specimen" else "Waiting specimen", color = p.ink, style = ClearType.Title)
+                                Text("Simulated operation · external owner", color = p.secondary)
+                            }
+                        },
+                        successContent = { Text("Saved specimen", Modifier.padding(18.dp), color = p.ink) },
+                        queuedContent = { Text("Queued · not saved", Modifier.padding(18.dp), color = p.ink) },
+                        errorContent = { Text("Failed specimen", Modifier.padding(18.dp), color = p.ink) })
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { newOperation(NousTransientFeedbackState.Processing, true, true) }) { Text("New operation") }
+                    OutlinedButton(onClick = { beamEnabled = false }) { Text("Wait") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { state = NousTransientFeedbackState.Queued }) { Text("Queue") }
+                    OutlinedButton(onClick = { state = NousTransientFeedbackState.Success }) { Text("Confirm") }
+                }
+                OutlinedButton(onClick = { newOperation(NousTransientFeedbackState.Success, false, false) }) {
+                    Text("Restore success")
+                }
+                OutlinedButton(onClick = { waveEnabled = !waveEnabled }) {
+                    Text(if (waveEnabled) "Wave gate: On" else "Wave gate: Off")
+                }
+                OutlinedButton(onClick = { visible = !visible }) { Text(if (visible) "Hide feedback" else "Show feedback") }
+                OutlinedButton(onClick = { elegant = !elegant }) { Text(if (elegant) "Style: Elegant" else "Style: Reference") }
+                OutlinedButton(onClick = { reduced = !reduced }) { Text(if (reduced) "Reduced motion" else "Follow system motion") }
+                OutlinedButton(onClick = onFullLab) { Text("Full motion lab") }
+                OutlinedButton(onClick = onExit) { Text("Back to catalog") }
             }
         }
     }

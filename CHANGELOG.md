@@ -358,3 +358,5 @@
 - [adaptive-motion-evidence-20261216] [main] **Validação:** Confirma revisão Android isolada em claro/escuro e histórico de renderer com downgrade único e redução de movimento. 16 capturas inspecionadas; continuidade visual, gate completo e validação física pendentes.
 
 - [adaptive-motion-temporal-20261216] [main] **Correções e validação:** Corrige a ordem do feixe e contorno nos cartões de demonstração; acrescenta revisão temporal isolada com amostras de PNG e timestamps. Mantém renderers, presets e gates existentes. 35 testes Python aprovados; evidência Android pendente.
+
+- [external-motion-compact-20261216] [main] **Validação:** Acrescenta espécime isolado do Transient Feedback External para observar espera, fila, confirmação, restauração de sucesso, presets e gates ópticos. Preserva laboratório Adaptive e APIs. CI e evidências Android pendentes.
