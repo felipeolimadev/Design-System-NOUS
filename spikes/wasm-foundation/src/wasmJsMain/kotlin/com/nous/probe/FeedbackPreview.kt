@@ -1,5 +1,7 @@
 package com.nous.probe
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,13 +16,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nous.designsystem.ui.glass.GlassLoaderIndicator
+import com.nous.designsystem.ui.glass.GlassToastContent
+import kotlinx.coroutines.delay
 
 internal fun feedbackRoute(): Boolean = js("window.location.search === '?demo=feedback'")
 private fun reducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
@@ -85,5 +92,70 @@ internal fun FeedbackPreview() {
         }
         BasicText("Opaque web container · no optical parity", Modifier.offset(24.dp, 254.dp),
             style = TextStyle(color = ink.copy(alpha = .75f), fontSize = 12.sp))
+        ToastSpecimen(Modifier.offset(y = 294.dp).padding(horizontal = 24.dp).fillMaxWidth(), ink, accent, surface, reduced)
+    }
+}
+
+/** Transient sample state belongs to the web specimen, not to the library. */
+@Composable
+private fun ToastSpecimen(modifier: Modifier, ink: Color, accent: Color, surface: Color, reduced: Boolean) {
+    var generation by remember { mutableIntStateOf(0) }
+    var visible by remember { mutableStateOf(false) }
+    var undoCount by remember { mutableIntStateOf(0) }
+    var showFocused by remember { mutableStateOf(false) }
+    var hasAction by remember { mutableStateOf(true) }
+    LaunchedEffect(generation, visible) {
+        if (visible) {
+            delay(6000)
+            visible = false
+        }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BasicText("Transient message", style = TextStyle(color = ink, fontSize = 21.sp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.height(44.dp).weight(1f)
+                .clip(RoundedCornerShape(12.dp)).background(surface)
+                .border(2.dp, if (showFocused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+                .onFocusChanged { showFocused = it.isFocused }
+                .clickable(role = Role.Button) { hasAction = true; generation++; visible = true },
+                contentAlignment = Alignment.Center) {
+                BasicText("Show undo", style = TextStyle(color = ink, fontSize = 14.sp))
+            }
+            Box(Modifier.height(44.dp).weight(1f)
+                .clip(RoundedCornerShape(12.dp)).background(surface)
+                .clickable(role = Role.Button) { hasAction = false; generation++; visible = true },
+                contentAlignment = Alignment.Center) {
+                BasicText("Show message", style = TextStyle(color = ink, fontSize = 14.sp))
+            }
+        }
+        BasicText("Undo count: $undoCount", style = TextStyle(color = ink, fontSize = 14.sp))
+        Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.TopStart) {
+            if (visible) {
+                key(generation) {
+                    val appear = remember { Animatable(if (reduced) 1f else 0f) }
+                    LaunchedEffect(reduced) {
+                        if (reduced) appear.snapTo(1f) else appear.animateTo(1f, spring(.8f, 420f))
+                    }
+                    val shape = RoundedCornerShape(50)
+                    GlassToastContent(
+                        modifier = Modifier.widthIn(max = 520.dp)
+                            .graphicsLayer { translationY = (1f - appear.value) * 24.dp.toPx(); alpha = appear.value.coerceIn(0f,1f) }
+                            .background(surface, shape).border(1.dp, ink.copy(alpha = .18f), shape)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                        hasAction = hasAction,
+                        message = { msg -> BasicText(if (hasAction) "Item removed" else "Changes saved", msg,
+                            style = TextStyle(color = ink, fontSize = 14.sp), maxLines = 3) },
+                        action = {
+                            Box(Modifier.height(38.dp).clip(shape).background(accent)
+                                .clickable(role = Role.Button) { undoCount++; visible = false }
+                                .padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                                // Match accent against a contrasting ink in either palette.
+                                BasicText("Undo", style = TextStyle(color = if (accent.red > .5f) Color(0xFF19251E) else Color.White, fontSize = 14.sp))
+                            }
+                        }
+                    )
+                }
+            }
+        }
     }
 }

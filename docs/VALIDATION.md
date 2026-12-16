@@ -166,3 +166,5 @@
 - WASM 49753365740 aprovado (16977647032/16979075014): seleção completa, morphing em ambos temas, reduzido 0 diferenças adjacentes, idle/restauração exatos. Pages 49753365912 falhou antes de compilar por Maven Central HTTP 429; deploy skipped. Reference atualiza .45 e evidências, nova publicação pendente. Review Android .45 separado.
 
 - .45 WASM 49754953109, Pages 49754953181 e catálogo Android 49754950051 aprovados; publicação recuperada do 429. Candidato live reduced-motion via listener com descarte, gates de cinco frames animado/estático/retorno e idle; CI pendente.
+
+- Live motion 49756582519/49756582437 aprovados; captura 16979482636. .46 candidata compartilha layout GlassToastContent, Android preservado, web com ação opcional e expiração/substituição, gates visuais e de interação pendentes.

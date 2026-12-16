@@ -59,7 +59,7 @@ loadFeedback.addEventListener("click", () => {
   if (feedbackHost.hidden) {
     const frame = document.createElement("iframe");
     frame.id = "feedback-preview-frame";
-    frame.title = "GlassLoader interativo, Compose WebAssembly";
+    frame.title = "GlassLoader e GlassToast interativos, Compose WebAssembly";
     frame.src = "previews/tick/index.html?demo=feedback";
     feedbackHost.replaceChildren(frame);
     feedbackHost.hidden = false;

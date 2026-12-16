@@ -194,3 +194,16 @@ loading. New standalone gates sample five frames per state, preserve all
 previous initial preference, stop, exact ROI restoration and embed checks.
 No polling; actual listener disposal, background frame cost, screen readers
 and physical GPU remain unproven. CI pending. Android/Maven .45 unchanged.
+
+## Live preference approved / toast layout candidate
+WASM 49756582519 (16979482636) and Pages 49756582437 (16978509694)
+passed live reduced-motion transitions and idle invariance in both themes.
+.46 candidate extracts the original toast Row layout (padding, weighted
+message, spacing, optional action) with caller-owned surface and text/action
+slots. Android keeps existing modifier order, adaptive ink, optics, motion,
+typography and pill. Web feedback specimen adds opaque toast, optional Undo,
+polite live-region semantics, reduced-motion entry and six-second expiry
+with replacement cancellation. Duration/state are fixture-only decisions.
+Tests exercise real action and dismissal, plain variant, replacement/expiry
+and unchanged action status, integrated desktop/mobile. No claim of
+screen-reader or optical parity. CI and previews pending.

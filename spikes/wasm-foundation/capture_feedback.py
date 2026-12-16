@@ -79,6 +79,61 @@ def verify_live_preference(page, shot, accent):
     page.wait_for_timeout(400)
     assert changed(idle,shot("idle-restored"))==0
 
+def verify_toast(page, shot, accent, embedded=False):
+    """Observe actual pixels and invoke the actual action, not fixture state."""
+    def image(raw):
+        return Image.open(BytesIO(raw)).convert("RGB")
+    def click(x,y):
+        if embedded:
+            page.frame_locator("#feedback-preview-frame").locator("canvas").first.click(position={"x":x,"y":y})
+        else:
+            page.mouse.click(x,y)
+        page.mouse.move(2,2)
+    initial=shot("idle")
+    width=image(initial).width
+    toast_roi=(24,400,width-24,506)
+    count_roi=(24,375,width-24,400)
+    def difference(a,b,roi):
+        return sum(max(px)>0 for px in ImageChops.difference(image(a).crop(roi),image(b).crop(roi)).getdata())
+    def show(with_action):
+        x=24+(width-48-8)*(.25 if with_action else .75)+(0 if with_action else 8)
+        click(x,350)
+        page.wait_for_timeout(600)
+    show(True)
+    undo=shot("undo")
+    assert difference(initial,undo,toast_roi)>500, "Toast missing"
+    assert accent_pixels(undo,accent,toast_roi)>350, "Undo action missing"
+    # Locate the accent-filled action in the actual rendered toast.
+    img=image(undo)
+    points=[(x,y) for y in range(toast_roi[1],toast_roi[3])
+            for x in range(toast_roi[0],toast_roi[2])
+            if all(abs(a-b)<=3 for a,b in zip(img.getpixel((x,y)),accent))]
+    x=(min(x for x,y in points)+max(x for x,y in points))/2
+    y=(min(y for x,y in points)+max(y for x,y in points))/2
+    click(x,y)
+    page.wait_for_timeout(400)
+    acted=shot("acted")
+    assert difference(initial,acted,toast_roi)==0, "Action did not dismiss"
+    assert difference(initial,acted,count_roi)>10, "Undo status did not change"
+    show(False)
+    plain=shot("plain")
+    assert difference(acted,plain,toast_roi)>500, "Plain toast missing"
+    assert accent_pixels(plain,accent,toast_roi)<15, "Unexpected action"
+    if not embedded:
+        # Replacement must cancel the old timeout; at 6.6s from the first
+        # show the replacement should still be visible.
+        page.wait_for_timeout(2700)
+        show(False)
+        page.wait_for_timeout(2900)
+        replaced=shot("replacement")
+        assert difference(plain,replaced,toast_roi)==0, "Old timeout dismissed replacement"
+        page.wait_for_timeout(3000)
+    else:
+        page.wait_for_timeout(5700)
+    expired=shot("expired")
+    assert difference(acted,expired,toast_roi)==0, "Toast failed to expire"
+    assert difference(acted,expired,count_roi)==0, "Plain message changed undo status"
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(DIST)))
@@ -99,6 +154,9 @@ def main():
                     verify_feedback(page,lambda name:page.screenshot(path=str(OUT/f"{prefix}-{name}.png")),accent,reduced)
                     if not reduced:
                         verify_live_preference(page,lambda name:page.screenshot(path=str(OUT/f"{theme}-feedback-live-{name}.png")),accent)
+                    page.set_viewport_size({"width":360,"height":510})
+                    page.wait_for_timeout(500)
+                    verify_toast(page,lambda name:page.screenshot(path=str(OUT/f"{prefix}-toast-{name}.png")),accent)
                     assert wasm and not errors,(wasm,errors)
                     page.close()
             browser.close()

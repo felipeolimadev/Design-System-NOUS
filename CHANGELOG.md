@@ -244,3 +244,5 @@
 - [nous-reference-011] [main] **Documentação e validação:** Registra compatibilidade Expressive aprovada no laboratório WASM, regressão dos controles e evidências de movimento/parada/reduzido. Corrige coordenadas .45 e registra bloqueio temporário Maven Central no Pages; novo CI mantém todos gates. Sem alteração Android ou consumidores.
 
 - [nous-reference-012] [main] **Acessibilidade:** Registra publicação da Reference e regressão Android .45 aprovadas; prepara observação de movimento reduzido durante carregamento com listener por montagem e descarte, testes sem recarregar e repouso. Sem mudança Android/Maven.
+
+- [artefact.46] [main] **Reference:** Registra preferência dinâmica de movimento aprovada e extrai estrutura original do GlassToast para WASM, preservando wrapper Android. Espécime opaco com ação opcional, expiração e gates de interação; CI pendente, sem migração de consumidores.

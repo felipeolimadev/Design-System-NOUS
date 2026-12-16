@@ -705,7 +705,7 @@ fun GlassToast(text: String, action: String?, onAction: () -> Unit, modifier: Mo
     LaunchedEffect(Unit) { appear.animateTo(1f, GlassMotion.morph()) }
     val luminance = rememberGlassLuminance(enabled = true)
     val ink = adaptiveInk(luminance, c.ink)
-    Row(
+    GlassToastContent(
         modifier
             .floatingLayer {
                 val p = appear.value
@@ -713,16 +713,17 @@ fun GlassToast(text: String, action: String?, onAction: () -> Unit, modifier: Mo
                 alpha = p.coerceIn(0f, 1f)
             }
             .widthIn(max = 520.dp)
-            .glass(Capsule, c.frost, blur = 12.dp, lensHeight = 12.dp, lensAmount = 24.dp, luminance = luminance)
-            .padding(start = 20.dp, end = if (action != null) 6.dp else 20.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, style = (contextualAppearance().label ?: ClearType.Label), color = ink, modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp), maxLines = 3)
-        if (action != null) {
-            Spacer(Modifier.width(10.dp))
-            GlassPill(onClick = onAction, tint = Candy.Sky, height = 38.dp, horizontalPadding = 14.dp) {
-                Text(action, style = (contextualAppearance().label ?: ClearType.Label), color = Color.White)
+            .glass(Capsule, c.frost, blur = 12.dp, lensHeight = 12.dp, lensAmount = 24.dp, luminance = luminance),
+        hasAction = action != null,
+        message = { messageModifier ->
+            Text(text, style = (contextualAppearance().label ?: ClearType.Label), color = ink, modifier = messageModifier, maxLines = 3)
+        },
+        action = {
+            if (action != null) {
+                GlassPill(onClick = onAction, tint = Candy.Sky, height = 38.dp, horizontalPadding = 14.dp) {
+                    Text(action, style = (contextualAppearance().label ?: ClearType.Label), color = Color.White)
+                }
             }
-        }
-    }
+        },
+    )
 }

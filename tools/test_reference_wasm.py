@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     sys.path.insert(0, str(ROOT / "spikes/wasm-foundation"))
     from capture_tick import accent_pixels, verify_radio, verify_track, verify_switch
-    from capture_feedback import verify_feedback
+    from capture_feedback import verify_feedback, verify_toast
     from playwright.sync_api import sync_playwright
     stage = ROOT / "build/reference-site"
     assert list((stage / "previews/tick").rglob("*.wasm"))
@@ -97,6 +97,7 @@ def main():
                 page.frame_locator("#feedback-preview-frame").locator("canvas").first.wait_for(timeout=60000)
                 page.wait_for_timeout(3500)
                 verify_feedback(page,lambda state:feedback.screenshot(path=str(out/f"{name}-feedback-{state}.png")),accent,embedded=True)
+                verify_toast(page,lambda state:feedback.screenshot(path=str(out/f"{name}-feedback-toast-{state}.png")),accent,embedded=True)
                 page.locator("#load-feedback").click()
                 assert page.locator("#feedback-preview-frame").count()==0
                 assert not errors, errors
