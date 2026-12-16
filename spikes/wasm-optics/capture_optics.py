@@ -144,6 +144,31 @@ def capture_layer(page,theme):
     assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0),capture_panels(cached_restored))),"Cache altered restored frame"
     expected=[["bitmap",False,2]]*3+[["surface",False,2]]*3+[["surface",True,2],["surface",True,0],["surface",True,0]]
     assert compilation_events==expected, compilation_events
+    # Candidate: same surface and cached programs; change only capture scheduling.
+    click(424,574)
+    auto0=shot("auto0")
+    verify_capture(auto0)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0),capture_panels(auto0)))
+    assert len(compilation_events)==10, compilation_events
+    page.wait_for_timeout(2500)
+    assert len(compilation_events)==10, "Idle generated a capture"
+    click(144,324)
+    auto1=shot("auto1")
+    verify_capture(auto1)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface1),capture_panels(auto1)))
+    assert len(compilation_events)==11
+    click(144,324)
+    auto_restored=shot("auto-restored")
+    verify_capture(auto_restored)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0),capture_panels(auto_restored)))
+    page.wait_for_timeout(2500)
+    assert compilation_events==expected+[["surface",True,0]]*3, compilation_events
+    click(424,574)
+    click(144,324)
+    manual_stale=shot("auto-disabled")
+    assert changes(capture_panels(auto_restored)[0],capture_panels(manual_stale)[0],core)>500
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(auto_restored)[1:],capture_panels(manual_stale)[1:]))
+    assert len(compilation_events)==12, "Capture after disabling automatic mode"
     click(712,324)
     page.remove_listener("console",on_console)
     page.set_viewport_size({"width":900,"height":440})
@@ -153,7 +178,8 @@ def capture_layer(page,theme):
             "rasterSurface":{"capture0":surface_metrics0,"capture1":surface_metrics1,
                 "methodComparison0":method0,"methodComparison1":method1},
             "programReuse":{"events":compilation_events,"uncachedSurfaceCompilations":sum(e[2] for e in compilation_events[3:6]),
-                "cachedSurfaceCompilations":sum(e[2] for e in compilation_events[6:9])}}
+                "cachedSurfaceCompilations":sum(e[2] for e in compilation_events[6:9])},
+            "automaticRevision":{"captureEvents":len(compilation_events[9:]),"idleExtraCaptures":0,"disabledExtraCaptures":0}}
 
 def main():
     assert (DIST/"index.html").is_file()

@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
+private class RecordedRevision { var value = -1 }
+
 /**
  * Explicit snapshot experiment, not a live backdrop renderer. The capture may
  * allocate a bitmap and read back pixels. DPR 1 and fixed extent are intentional.
@@ -57,8 +59,48 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     var capturedPhase by remember { mutableIntStateOf(-1) }
     var busy by remember { mutableStateOf(false) }
     var specimen by remember { mutableStateOf<OpticalSpecimen?>(null) }
+    var automatic by remember { mutableStateOf(false) }
+    var revision by remember { mutableIntStateOf(0) }
+    val recorded = remember { RecordedRevision() }
+    val renderedRevision = revision
     val active = specimen
     DisposableEffect(active) { onDispose { active?.close() } }
+    suspend fun capture() {
+        if (busy) return
+        busy = true
+        val requested = revision
+        try {
+            // Do not sample the previous recording when composition has changed.
+            // A bounded frame wait avoids busy spinning and is cancelled with the scope.
+            repeat(30) {
+                if (recorded.value != requested) withFrameNanos { }
+            }
+            check(recorded.value == requested) { "Source revision not recorded" }
+            val programs = lensPrograms.takeIf { cachePrograms }
+            val next = if (useSurface) {
+                rasterSurface.canvas.clear(0)
+                CanvasDrawScope().draw(
+                    density, direction, rasterSurface.canvas.asComposeCanvas(),
+                    Size(256f, 160f)
+                ) { drawLayer(layer) }
+                OpticalSpecimen(0, surfaceImage = checkNotNull(rasterSurface.makeImageSnapshot()),
+                    programs = programs)
+            } else {
+                OpticalSpecimen(0, layer.toImageBitmap(), programs = programs)
+            }
+            specimen=next
+            capturedPhase=phase
+            captureCount++
+            lastCompilations = next.compilationCount
+            println("NOUS_OPTICS_CAPTURE method=" + (if (useSurface) "surface" else "bitmap") +
+                " cache=" + cachePrograms + " compiled=" + lastCompilations)
+        } finally {
+            busy = false
+        }
+    }
+    LaunchedEffect(automatic, revision) {
+        if (automatic) capture()
+    }
     Box(Modifier.fillMaxSize().background(canvas)) {
         BasicText("NOUS / CAPTURED LAYER", Modifier.offset(24.dp,20.dp), style = TextStyle(color = ink,fontSize = 12.sp))
         BasicText("Compose content through the original lens", Modifier.offset(24.dp,42.dp), style = TextStyle(color = ink,fontSize = 24.sp))
@@ -69,6 +111,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             .clip(RoundedCornerShape(24.dp))
             .drawWithContent {
                 layer.record { this@drawWithContent.drawContent() }
+                recorded.value = renderedRevision
                 drawLayer(layer)
             }.background(if (phase == 0) Color(0xFFE3C2A5) else Color(0xFF8CB9C6))) {
             // Actual Compose graphics and native text; no equivalent procedural shader.
@@ -102,34 +145,12 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             BasicText("Capture source to begin",Modifier.offset(320.dp,180.dp),style=TextStyle(color=ink,fontSize=14.sp))
         }
         Box(Modifier.offset(24.dp,300.dp).size(240.dp,48.dp).clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy) { phase=1-phase },contentAlignment=Alignment.Center) {
+            .clickable(enabled=!busy) { phase=1-phase; revision++ },contentAlignment=Alignment.Center) {
             BasicText("Change source • "+phase,style=TextStyle(color=ink,fontSize=14.sp))
         }
         Box(Modifier.offset(304.dp,300.dp).size(240.dp,48.dp).clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy) {
-                busy=true
-                scope.launch {
-                    try {
-                        val programs = lensPrograms.takeIf { cachePrograms }
-                        val next = if (useSurface) {
-                            rasterSurface.canvas.clear(0)
-                            CanvasDrawScope().draw(
-                                density, direction, rasterSurface.canvas.asComposeCanvas(),
-                                Size(256f, 160f)
-                            ) { drawLayer(layer) }
-                            OpticalSpecimen(0, surfaceImage = checkNotNull(rasterSurface.makeImageSnapshot()),
-                                programs = programs)
-                        } else {
-                            OpticalSpecimen(0, layer.toImageBitmap(), programs = programs)
-                        }
-                        specimen=next
-                        capturedPhase=phase
-                        captureCount++
-                        lastCompilations = next.compilationCount
-                        println("NOUS_OPTICS_CAPTURE method=" + (if (useSurface) "surface" else "bitmap") +
-                            " cache=" + cachePrograms + " compiled=" + lastCompilations)
-                    } finally { busy=false }
-                }
+            .clickable(enabled=!busy && !automatic) {
+                scope.launch { capture() }
             },contentAlignment=Alignment.Center) {
             BasicText(if (busy) "Capturing" else "Capture layer • "+capturedPhase,style=TextStyle(color=ink,fontSize=14.sp))
         }
@@ -139,7 +160,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
         }
         Box(Modifier.offset(304.dp,448.dp).size(256.dp,48.dp)
             .clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy) { useSurface = !useSurface },contentAlignment=Alignment.Center) {
+            .clickable(enabled=!busy && !automatic) { useSurface = !useSurface },contentAlignment=Alignment.Center) {
             BasicText(if (useSurface) "Method: Skia raster surface" else "Method: Compose bitmap",
                 style=TextStyle(color=ink,fontSize=14.sp))
         }
@@ -147,14 +168,20 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             style=TextStyle(color=ink,fontSize=14.sp))
         Box(Modifier.offset(584.dp,448.dp).size(256.dp,48.dp)
             .clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy) { cachePrograms = !cachePrograms },contentAlignment=Alignment.Center) {
+            .clickable(enabled=!busy && !automatic) { cachePrograms = !cachePrograms },contentAlignment=Alignment.Center) {
             BasicText(if (cachePrograms) "Programs: reuse" else "Programs: compile",
                 style=TextStyle(color=ink,fontSize=14.sp))
         }
         BasicText("Program compilations: "+lastCompilations,Modifier.offset(584.dp,510.dp),
             style=TextStyle(color=ink,fontSize=14.sp))
 
-        BasicText("Explicit snapshot • image-backed shader • not continuous capture",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))
-        BasicText("Change source, then capture again. Existing snapshot must stay unchanged.",Modifier.offset(24.dp,395.dp),style=TextStyle(color=ink,fontSize=12.sp))
+        Box(Modifier.offset(304.dp,550.dp).size(256.dp,48.dp)
+            .clip(RoundedCornerShape(12.dp)).background(button)
+            .clickable(enabled=!busy) { automatic = !automatic },contentAlignment=Alignment.Center) {
+            BasicText(if (automatic) "Capture: on change" else "Capture: manual",
+                style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        BasicText("Snapshot experiment • manual or on explicit content revision",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))
+        BasicText("Automatic mode captures once per revision; no periodic refresh.",Modifier.offset(24.dp,395.dp),style=TextStyle(color=ink,fontSize=12.sp))
     }
 }

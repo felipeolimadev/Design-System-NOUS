@@ -107,3 +107,17 @@ uncached surface captures to three cached captures in phase 0/1/0, exact ROI
 equality and actual successful compile-call logs (expected 6 vs 2), both themes.
 Counts are calls to RuntimeEffect.makeForShader, not driver compile time or FPS.
 No GPU-backed or continuous renderer claim. CI pending.
+
+
+## Program reuse approved; revision scheduling candidate
+Run 49720515700 artifact 16963461881: both themes, uncached Surface captures
+2+2+2 successful makeForShader calls vs cached 2+0+0, exact ROI equality for
+phase 0/1/restored. Not native compile cost or frame timing.
+An opt-in automatic snapshot experiment uses an explicit monotonic content
+revision, waits for the matching GraphicsLayer recording, and captures once
+on enable and per revision. No periodic refresh, manual mode remains default.
+Fixed fixture only: source revisions are caller supplied, not generic
+draw invalidation. Browser gates compare against the prior cached images and
+require no additional capture during two idle waits or after disabling.
+Still software raster, snapshot and new builders per capture; not continuous
+frame-rate or production readiness. CI pending.
