@@ -63,6 +63,7 @@ private fun TickPreview() {
     var choice by remember { mutableIntStateOf(0) }
     var adjustment by remember { mutableFloatStateOf(.5f) }
     var adjustmentFocused by remember { mutableStateOf(false) }
+    val currentAdjustment by rememberUpdatedState(adjustment)
     ProvideNousSelectionColors(NousSelectionColors(choice = accent)) {
         Box(Modifier.fillMaxSize().background(canvas)) {
             Column(Modifier.offset(32.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -130,10 +131,21 @@ private fun TickPreview() {
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = true)
+                        val width = size.width.coerceAtLeast(1).toFloat()
+                        val thumbWidth = 40.dp.toPx().coerceAtMost(width)
+                        val travel = (width - thumbWidth).coerceAtLeast(0f)
+                        val initial = currentAdjustment
+                        val thumbLeft = travel * initial
+                        val grabbedThumb = down.position.x in thumbLeft..(thumbLeft + thumbWidth)
+                        // Preserve the original contact point when grabbing the thumb.
+                        // Track taps keep the existing absolute adjustment behavior.
                         fun adjust(x: Float) {
-                            adjustment = (x / size.width.coerceAtLeast(1).toFloat()).coerceIn(0f,1f)
+                            adjustment = if (grabbedThumb) {
+                                if (travel > 0f) (initial + (x - down.position.x) / travel).coerceIn(0f, 1f)
+                                else initial
+                            } else (x / width).coerceIn(0f, 1f)
                         }
-                        adjust(down.position.x)
+                        if (!grabbedThumb) adjust(down.position.x)
                         down.consume()
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Main)

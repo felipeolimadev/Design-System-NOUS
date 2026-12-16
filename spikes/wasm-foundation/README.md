@@ -91,3 +91,16 @@ excludes only known thumb footprint plus shadow guard, retains original
 tolerance and separately checks white thumb position. New real held/moved,
 release and both out-of-range endpoints tests. Existing keyboard, tick,
 radio and embedded gates remain. CI pending. No new Maven.
+
+## Opaque thumb approved / anchored gesture candidate
+.43 Android selection review 49743958647 (16972619207), WASM 49744250733
+(16973968241), Pages 49744250644 passed. Opaque thumb and absolute drag
+including both endpoints verified, light/dark screenshots inspected.
+The web specimen now distinguishes track taps from a grab of the thumb:
+relative movement divided by constrained thumb travel preserves initial
+contact position, including edge grabs. Zero travel keeps the initial value.
+No change to track, thumb geometry, focus, keyboard, semantic range, Android
+or Maven. Standalone gate checks no jump at 75%, +5% and reversal, and
+retains continuous drag/limits; embedded gate verifies narrower frame
+geometry and +10% movement. Mouse pointer on mobile-size viewport is not
+a real touchscreen test. New CI pending.

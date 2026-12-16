@@ -65,6 +65,21 @@ def main():
                 page.mouse.move(2,2)
                 page.wait_for_timeout(500)
                 verify_track(frame.screenshot(path=str(out / f"{name}-wasm-track.png")),accent,.75,int(track_width))
+                # Use actual iframe coordinates and the narrower mobile track.
+                frame.scroll_into_view_if_needed()
+                bounds=frame.bounding_box()
+                travel=track_width-40
+                grab_x=bounds["x"]+32+travel*.75+30
+                grab_y=bounds["y"]+388
+                page.mouse.move(grab_x,grab_y)
+                page.mouse.down()
+                page.wait_for_timeout(300)
+                verify_track(frame.screenshot(path=str(out / f"{name}-wasm-grab.png")),accent,.75,int(track_width))
+                page.mouse.move(grab_x+travel*.10,grab_y,steps=6)
+                page.mouse.up()
+                page.mouse.move(2,2)
+                page.wait_for_timeout(500)
+                verify_track(frame.screenshot(path=str(out / f"{name}-wasm-grab-moved.png")),accent,.85,int(track_width))
                 page.locator("#load-tick").click()
                 assert page.locator("#tick-preview-frame").count() == 0
                 assert not errors, errors

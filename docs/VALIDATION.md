@@ -150,3 +150,5 @@
 - Keyboard 49741447496 e Pages 49741447336 aprovados, evidências 16971683653/16973245912. .43 extrai trilha do Slider com wrappers específicos, testes de extensão visual e toque/setas em WASM e embedded; CI/Android review pendentes.
 
 - .43 Android/Maven/WASM/Pages aprovados (49742939173/49742939180/49742938922/49742938943); preview track 16973876135 inspecionado, review Android 49743958647 em execução. Candidato thumb opaco web e arraste real, gates de posição/fill/extensão e extremos, CI pendente.
+
+- .43 review Android 49743958647 aprovado; WASM 49744250733 (16973968241) e Pages 49744250644 aprovados, arraste e extremos. Candidato web de pega ancorada por delta/travel mantém tap absoluto, gate de borda/retorno/embedded mobile; CI pendente.
