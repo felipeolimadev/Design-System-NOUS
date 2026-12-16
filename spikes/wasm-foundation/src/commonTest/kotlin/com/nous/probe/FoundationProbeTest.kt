@@ -33,6 +33,13 @@ class FoundationProbeTest {
         assertFailsWith<IllegalArgumentException> { NousSelectionColors(toggle = Color.Transparent) }
     }
 
+    @Test fun actionInkPrecedence() {
+        assertEquals(Color.White, textActionInk(true, true, Color.Black, Color.Gray))
+        assertEquals(Color.Black, textActionInk(false, true, Color.Black, Color.Gray))
+        assertEquals(Color.Gray, textActionInk(true, false, Color.Black, Color.Gray))
+        assertEquals(Color.Gray, textActionInk(false, false, Color.Black, Color.Gray))
+    }
+
     @Test fun interactionContracts() {
         assertEquals(.70f, keyboardSliderTarget(.65f, 0f..1f, true)!!, .00001f)
         assertFalse(horizontalSliderIncrease(true, false))

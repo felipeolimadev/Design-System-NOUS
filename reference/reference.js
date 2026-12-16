@@ -78,3 +78,9 @@ registerPreview({
   title: "GlassTabs interativo, Compose WebAssembly",
   src: "previews/tick/index.html?demo=navigation"
 });
+
+registerPreview({
+  buttonId: "load-actions", hostId: "actions-host", frameId: "actions-preview-frame",
+  title: "GlassTextAction interativo, Compose WebAssembly",
+  src: "previews/tick/index.html?demo=actions"
+});

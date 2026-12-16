@@ -11,6 +11,7 @@ def main():
     from capture_tick import accent_pixels, verify_radio, verify_track, verify_switch
     from capture_feedback import verify_feedback, verify_toast
     from capture_navigation import verify_navigation
+    from capture_actions import verify_actions
     from playwright.sync_api import sync_playwright
     stage = ROOT / "build/reference-site"
     assert list((stage / "previews/tick").rglob("*.wasm"))
@@ -109,9 +110,16 @@ def main():
                 verify_navigation(page,lambda state:navigation.screenshot(path=str(out/f"{name}-navigation-{state}.png")),theme,embedded=True)
                 page.locator("#load-navigation").click()
                 assert page.locator("#navigation-preview-frame").count()==0
+                page.locator("#load-actions").click()
+                actions=page.locator("#actions-preview-frame")
+                page.frame_locator("#actions-preview-frame").locator("canvas").first.wait_for(timeout=60000)
+                page.wait_for_timeout(3500)
+                verify_actions(page,lambda state:actions.screenshot(path=str(out/f"{name}-actions-{state}.png")),theme,embedded=True)
+                page.locator("#load-actions").click()
+                assert actions.count()==0
                 # Filtering out a mounted specimen must destroy its browsing
                 # context. Keeping a match must preserve the existing instance.
-                for kind, query in (("tick", "GlassTick"), ("navigation", "GlassTabs"), ("feedback", "GlassLoader")):
+                for kind, query in (("tick", "GlassTick"), ("navigation", "GlassTabs"), ("feedback", "GlassLoader"), ("actions", "GlassTextAction")):
                     button=page.locator(f"#load-{kind}")
                     button.click()
                     frame=page.locator(f"#{kind}-preview-frame")

@@ -59,6 +59,7 @@ fun main() {
     ComposeViewport { when {
         feedback -> FeedbackPreview()
         navigation -> NavigationPreview()
+        actionsRoute() -> ActionsPreview()
         else -> TickPreview()
     } }
 }

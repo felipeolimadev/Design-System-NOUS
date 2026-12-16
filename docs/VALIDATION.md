@@ -186,3 +186,5 @@
 - 49770578418 WASM aprovado (16983734848), arraste e recorte ambos temas. Pages 49770578897 build aprovado incluindo ciclo de vida, deploy pendente na revisão. Candidato feedback único durante drag e pressão explícita, gates de pixels e foco após commit/reversão; CI pendente.
 
 - CI Reference/WASM: gates de captura independentes após preparo único do navegador; falha em uma família não omite as demais evidências, mas continua bloqueando o job e o deploy. Scripts e critérios anteriores preservados. Validação da configuração em CI pendente.
+
+- Feedback GlassTabs 49772639750/49772639877 aprovado e publicado (16986552151). .48 candidata compartilha GlassTextActionLabel e resolução de tinta; gates WASM de ações e integração preparados. Android óptico preservado; CI pendente.

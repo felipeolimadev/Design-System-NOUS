@@ -264,3 +264,5 @@
 - [nous-reference-019] [main] **Navegação:** Registra arraste aprovado e lifecycle integrado aprovado na build Pages; prepara feedback visual único na cápsula em movimento, sem duplicar contorno de foco, com novos gates. Sem Android/Maven ou consumidores.
 
 - [nous-reference-020] [main] **CI:** Separa os gates de navegador em etapas independentes para preservar evidências de todas as famílias mesmo em caso de falha, sem flexibilizar a publicação. Sem alterações em componentes ou Maven.
+
+- [artefact.48] [main] **Reference:** Registra feedback de navegação aprovado e prepara compartilhamento do rótulo GlassTextAction, espécime web de ações e testes de ativação/foco/desabilitado. Sem alteração de recipiente óptico ou consumidores; CI pendente.

@@ -276,3 +276,13 @@ single moving accent outline, restored focus on committed tab. Tests retain
 geometry and state gates, use two exact fill variants, additionally require
 no stationary ring and a visible moving outline, focus after release/reverse.
 CI pending. No frame continuity, optical/physical parity or CPU savings claim.
+
+
+## Action candidate
+Unified capsule feedback approved in 49772639750 and 49772639877.
+.48 extracts original TextAction label and ink precedence, no Android container
+or callback changes. Web-only opaque action specimen uses shared label, primary,
+secondary and disabled buttons, 48dp target/42dp visual, explicit focus and
+press feedback, counters and real pointer/Space tests, disabled focus skip,
+embedded and filter lifecycle checks. No optical or screen-reader parity.
+CI pending.

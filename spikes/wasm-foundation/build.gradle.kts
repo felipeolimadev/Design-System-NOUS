@@ -31,6 +31,7 @@ kotlin {
                 "com/nous/designsystem/ui/glass/GlassLoaderIndicator.kt",
                 "com/nous/designsystem/ui/glass/GlassToastContent.kt",
                 "com/nous/designsystem/ui/glass/GlassTabContent.kt",
+                "com/nous/designsystem/ui/glass/GlassTextActionLabel.kt",
                 "com/nous/designsystem/ui/glass/SliderAccessibility.kt",
                 "com/nous/designsystem/ui/glass/ToggleDragResolution.kt",
                 "com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt",

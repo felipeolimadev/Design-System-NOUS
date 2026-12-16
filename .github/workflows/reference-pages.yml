@@ -18,6 +18,7 @@ on:
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassLoaderIndicator.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassToastContent.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassTabContent.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassTextActionLabel.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt
@@ -67,6 +68,9 @@ jobs:
       - name: Capture navigation and capsule gestures
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: python3 spikes/wasm-foundation/capture_navigation.py
+      - name: Capture action activation and disabled state
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: python3 spikes/wasm-foundation/capture_actions.py
       - name: Validate staged Pages integration and lifecycle
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: python3 tools/test_reference_wasm.py
@@ -79,6 +83,7 @@ jobs:
           find spikes/wasm-foundation/build/tick-evidence -name '*-switch-*.png' -exec cp {} build/reference-browser/ \; || true
           find spikes/wasm-foundation/build/tick-evidence -name '*-feedback-*.png' -exec cp {} build/reference-browser/ \; || true
           find spikes/wasm-foundation/build/tick-evidence -name '*-navigation-*.png' -exec cp {} build/reference-browser/ \; || true
+          find spikes/wasm-foundation/build/tick-evidence -name '*-actions-*.png' -exec cp {} build/reference-browser/ \; || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

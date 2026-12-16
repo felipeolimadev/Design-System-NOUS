@@ -40,14 +40,9 @@ fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Mod
         horizontalPadding = 16.dp,
         label = label,
     ) {
-        androidx.compose.material3.Text(
-            label, style = LocalNousThemeConfig.current.typography.actionLabel ?: com.nous.designsystem.ui.theme.ClearType.BodyStrong, maxLines = 1,
-            color = when {
-                primary && enabled -> Color.White
-                enabled -> c.ink
-                else -> c.inkFaint
-            },
-        )
+        GlassTextActionLabel(label,
+            LocalNousThemeConfig.current.typography.actionLabel ?: com.nous.designsystem.ui.theme.ClearType.BodyStrong,
+            primary, enabled, c.ink, c.inkFaint)
     }
 }
 
