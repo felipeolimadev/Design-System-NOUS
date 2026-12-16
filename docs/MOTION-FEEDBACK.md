@@ -27,3 +27,35 @@ Exemplo no catálogo, Motion & interaction > Motion feedback lab; launch extra m
 - R2 review 49819484142/artifact 17012095425 aprovado em claro/escuro: sucessos 1/2/3, fila e erro persistentes, retry, modo reduzido. Capturas mostram feixe em posições distintas, card/cápsula legíveis, contorno estático em reduced. Amostras espaçadas (primeira 0,377–0,721s; sequência até 3,788s) insuficientes para isolar onda 620ms ou ausência de seam em todo perímetro. Não declarar aprovação óptica plena.
 - R3 amplia laboratório com alvo de grade estático, duração diagnóstica 2800ms e amplitude/decaimento do preset original, baselines, frames e estado final nos backends automático, Canvas e reduced. Interrupção programada antes de timeout e repetição de confirmação verificam contagem de callbacks. Defaults da biblioteca não alterados.
 - Canal rolling 83.1 restaurado após 403 (APK exato CI 49793431821, SHA256, assinatura e changelog conferidos). Opt-in [catalog-review-only] mantém testes/compilação e artefato assinado, sem atualizar canal durante revisão. Não alterar proteção/permissões do GitHub para contornar falha de publicação.
+
+- Build R3 49821324099 aprovado (AARs, testes JVM e APK assinado); publicação rolling pulada conforme opt-in. Review 49822275244 iniciado com SHA 077c2ac. Últimas coordenadas Maven verificadas pela API Packages: designsystem e backdrop 0.1.0-artefact.49; não contêm estas APIs candidatas.
+- Medição retrospectiva R2: quatro capturas de feixe em 1080×2400 por tema; ROI manual da cápsula [177,903)×[501,732), MAE RGB dos três frames contra o primeiro: claro 1,0721/1,1077/0,7788; escuro 1,1134/1,0115/0,6195. ROI central [225,855)×[558,675) idêntica (MAE 0) em todas as comparações. Demonstra alteração periférica sem alterar pixels centrais nestas amostras; não verifica continuidade de volta completa, acessibilidade ou FPS.
+
+## Integração após publicação experimental verificada
+Os exemplos abaixo descrevem as APIs candidatas, não uma coordenada Maven disponível.
+O dono da operação mantém um identificador Long único, não derivado da recomposição. O estado deve ser observado de uma fonte de verdade externa; processamento só enquanto existe operação real, fila não é sucesso e erro conserva ação de retry. A confirmação deve vir depois de persistência bem-sucedida, não da aceitação de uma tarefa em background.
+
+```kotlin
+NousTransientFeedback(
+    operationId = operation.id,
+    state = when (operation.status) {
+        Status.Running -> NousTransientFeedbackState.Processing
+        Status.Committed -> NousTransientFeedbackState.Success
+        Status.Failed -> NousTransientFeedbackState.Error
+        Status.Queued -> NousTransientFeedbackState.Queued
+    },
+    onDismiss = { id -> owner.dismissIfCurrent(id) },
+    surfaceColor = productSurface,
+    accentColor = productAccent,
+    processingContent = { ProcessingCardContent() },
+    successContent = { SuccessCapsuleContent() },
+    errorContent = { ErrorCardContent(onRetry = owner::retry) },
+    queuedContent = { QueuedContent() },
+)
+```
+
+Os nomes Operation, Status, owner e os conteúdos acima são ilustrativos, pertencem ao consumidor. Os slots devem fornecer texto localizado, geometria card/cápsula, semântica e ações acessíveis. Evitar fillMaxWidth/altura fixa na raiz de sucesso se a intenção é encolher a cápsula. O feedback não abre outra tela, não remove dados e não substitui o journal da operação. O callback carrega o ID: o consumidor deve ignorar IDs obsoletos e evitar remontar o mesmo sucesso já descartado. Timeout recomendado pelo sistema pode exceder 2s; não impor outro timer concorrente que ignore acessibilidade. Não duplicar beam/wave em torno deste componente.
+
+Para uso avulso, `Modifier.nousActivityBeam(active, shape, color, headColor, style, forceCanvas)` acompanha o contorno real, não uma porcentagem. `Modifier.nousDistortionWave(eventId, origin, shape, style, color, forceCanvas)` exige que pixels a deformar estejam abaixo desse modificador, inclusive background se desejado; passar null quando não houver evento. Nunca capturar superfície de outro aplicativo. O fallback Canvas não refrata; reduced/clean/alto contraste/economia suprimem a onda. `forceCanvas` permite diagnóstico. Não confundir confirmação visual com persistência.
+
+Publicação: verificar ausência de coordenada em ambos os pacotes antes de subir a próxima versão pareada, preservar POM transitivo e pin exato. A entrega é experimental; inspeção Android em software GPU não comprova desempenho físico, TalkBack, API29–32 real ou qualidade visual final. Não alterar pins nem disparar builds de consumidores.

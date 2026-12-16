@@ -290,3 +290,5 @@
 - [nous-motion-feedback-r2-review-gate] [main] **Validação:** Separa gate de captura nativa da publicação de prerelease; exige job build aprovado, run concluído, SHA/branch/workflow exatos e APK assinado do artefato. Publicação do candidato 295f6bd falhou com HTTP 403 e precisa recuperação separada.
 
 - [nous-motion-feedback-r3] [main] **Validação:** Registra R2 aprovado em lifecycle claro/escuro e lacuna de evidência óptica; acrescenta espécime de grade com onda lenta diagnóstica, capturas por backend e interrupção/repetição de sucesso. Opt-in de CI preserva canal publicado durante revisão. Sem mudança de biblioteca ou Maven.
+
+- [nous-motion-feedback-r3-contract] [main] **Documentação:** Atualiza roadmap e contrato candidato de integração, registra build R3 e revisão iniciada, medição periférica do feixe R2 e limitações. Sem publicação ou mudança de biblioteca.

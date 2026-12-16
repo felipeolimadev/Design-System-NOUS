@@ -14,4 +14,4 @@ Decisão do responsável em 15/12/2026: promover Artefact Foundation à main, de
 
 - P0: [Performance Engineering](PERFORMANCE-ENGINEERING.md) integra instrumentação, captura, cache e política adaptativa; P1 inclui resolução óptica, shaders, materiais, barras e morphing; P2 validação integrada. Mantidas R1/R2 e demais obrigações.
 
-- Motion Feedback System: [R1](MOTION-FEEDBACK.md), ActivityBeam candidato; DistortionWave, TransientFeedback e catálogo web pendentes. Sem integração de consumidores.
+- Motion Feedback System: [R3](MOTION-FEEDBACK.md), ActivityBeam, DistortionWave e TransientFeedback implementados como candidatos; lifecycle Android claro/escuro aprovado na R2; revisão óptica e interrupção/repetição R3 pendentes. Catálogo web, hardware, publicação Maven pareada e integração deliberada de consumidores ainda pendentes.
