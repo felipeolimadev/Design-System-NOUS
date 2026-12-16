@@ -1,9 +1,7 @@
 package com.nous.designsystem.ui.glass
 
-import android.graphics.RenderEffect
-import android.graphics.RuntimeShader
 import android.os.Build
-import androidx.annotation.RequiresApi
+import android.util.Log
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -12,14 +10,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -38,15 +41,21 @@ data class NousWaveStyle(
     val illumination: Float = .10f,
 ) {
     init {
-        require(durationMillis in 100..3000)
+        require(durationMillis in 100..10000)
         require(amplitude.value.isFinite() && amplitude.value in 0f..24f)
         require(bandWidth.value.isFinite() && bandWidth.value in 1f..100f)
         require(decay in .5f..4f && illumination in 0f.. .25f)
     }
     companion object {
         val Success = NousWaveStyle()
+        /** Smooth Center reference timeline (4.18s); dimensions scaled to the card. */
+        val ReferenceCenter = NousWaveStyle(durationMillis = ReferenceCenterDurationMillis,
+            amplitude = 20.4.dp, bandWidth = 90.dp)
     }
 }
+
+enum class NousWavePalette { ProductTint, ReferenceGreen }
+enum class NousWaveBackend { Agsl, Canvas }
 
 internal fun waveOriginValid(origin: Offset): Boolean =
     origin.x in 0f..1f && origin.y in 0f..1f
@@ -77,9 +86,31 @@ fun Modifier.nousDistortionWave(
     style: NousWaveStyle = NousWaveStyle.Success,
     color: Color = Color.Unspecified,
     forceCanvas: Boolean = false,
+): Modifier = nousDistortionWave(eventId, NousWavePalette.ProductTint, origin, shape, style,
+    color, forceCanvas, useReferenceUnits = false)
+
+/**
+ * Reference profile: smooth Center, full original timeline and native local-layer optics.
+ * referenceScale is in dp per upstream point; null adapts 390 reference points to card width.
+ * The original overload retains dp units for amplitude/bandWidth.
+ */
+fun Modifier.nousDistortionWave(
+    eventId: Long?,
+    palette: NousWavePalette,
+    origin: Offset = Offset(.5f, .5f),
+    shape: Shape = RectangleShape,
+    style: NousWaveStyle = NousWaveStyle.ReferenceCenter,
+    color: Color = Color.Unspecified,
+    forceCanvas: Boolean = false,
+    referenceScale: Float? = null,
+    lightSurface: Boolean? = null,
+    useReferenceUnits: Boolean = true,
+    onBackendUsed: ((NousWaveBackend) -> Unit)? = null,
 ): Modifier = composed {
+    require(referenceScale == null || (referenceScale.isFinite() && referenceScale in .05f..10f))
     require(waveOriginValid(origin)) { "origin must be normalized to [0, 1]" }
-    val tint = if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color
+    val tint = if (palette == NousWavePalette.ReferenceGreen) Color(0xFF35BA00)
+        else if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color
     val scale = rememberSystemAnimationScale()
     val quiet = LocalNousMorphMotion.current == NousMorphMotion.Reduced || scale == 0f ||
         clear.clean || GlassSettings.reduceTransparency ||
@@ -106,27 +137,56 @@ fun Modifier.nousDistortionWave(
             running = false
         }
     }
+    val direction = LocalLayoutDirection.current
+    val light = lightSurface ?: (MaterialTheme.colorScheme.surface.luminance() > .5f)
+    var shaderFailed by remember { mutableStateOf(false) }
+    val backendCallback by rememberUpdatedState(onBackendUsed)
     val cachedRenderer = remember { lazy {
-        if (Build.VERSION.SDK_INT >= 33) runCatching { NousWaveShader() }.getOrNull() else null
+        if (Build.VERSION.SDK_INT >= 33) runCatching { NousReferenceWaveShader() }
+            .onFailure { Log.w("NOUSWave", "Reference shader compilation failed; Canvas fallback", it) }.getOrNull()
+        else null
     } }
     if (!running || quiet || !started) this
     else {
-        val renderer = if (forceCanvas) null else cachedRenderer.value
-        if (!forceCanvas && renderer != null && Build.VERSION.SDK_INT >= 33) {
-            this.graphicsLayer {
+        val renderer = if (forceCanvas || shaderFailed) null else cachedRenderer.value
+        val backend = if (renderer != null && Build.VERSION.SDK_INT >= 33) NousWaveBackend.Agsl else NousWaveBackend.Canvas
+        LaunchedEffect(eventId, backend) { backendCallback?.invoke(backend) }
+        if (renderer != null && Build.VERSION.SDK_INT >= 33) {
+            this.drawWithCache {
+                val outline = shape.createOutline(size, layoutDirection, this)
+                val path = Path().apply {
+                    when (outline) {
+                        is Outline.Rectangle -> addRect(outline.rect)
+                        is Outline.Rounded -> addRoundRect(outline.roundRect)
+                        is Outline.Generic -> addPath(outline.path)
+                    }
+                }
+                val k = referenceWaveScale(size.width, density, referenceScale)
+                onDrawWithContent {
+                    drawContent()
+                    clipPath(path) { drawReferenceWaveParticles(progress.value, origin, k, light) }
+                }
+            }.graphicsLayer {
                 this.shape = shape
                 clip = true
                 if (size.width > 0f && size.height > 0f) {
-                    renderEffect = renderer.effect(
-                        size.width, size.height, origin, progress.value,
-                        style.amplitude.toPx(), style.bandWidth.toPx(), style.decay, style.illumination
-                    ).asComposeRenderEffect()
+                    val outline = shape.createOutline(size, direction, this)
+                    val corner = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
+                    renderEffect = runCatching {
+                        renderer.effect(size.width, size.height, origin, progress.value,
+                            style, tint, light, corner, density, referenceScale, useReferenceUnits,
+                            palette).asComposeRenderEffect()
+                    }.onFailure {
+                        Log.w("NOUSWave", "Reference shader binding failed; Canvas fallback", it)
+                        shaderFailed = true
+                    }.getOrNull()
                 } else renderEffect = null
             }
         } else this.graphicsLayer { this.shape = shape; clip = true }.drawWithCache {
             val center = Offset(origin.x * size.width, origin.y * size.height)
             val extent = waveExtent(size.width, size.height, origin)
-            val band = style.bandWidth.toPx()
+            val band = if (useReferenceUnits) style.bandWidth.value *
+                referenceWaveScale(size.width, density, referenceScale) else style.bandWidth.toPx()
             onDrawWithContent {
                 drawContent()
                 val t = progress.value
@@ -138,50 +198,3 @@ fun Modifier.nousDistortionWave(
         }
     }
 }
-
-@RequiresApi(33)
-private class NousWaveShader {
-    private val shader = RuntimeShader(WAVE_AGSL)
-    fun effect(w: Float, h: Float, origin: Offset, t: Float, amplitude: Float,
-               band: Float, decay: Float, illumination: Float): RenderEffect {
-        shader.setFloatUniform("resolution", w, h)
-        shader.setFloatUniform("origin", origin.x * w, origin.y * h)
-        shader.setFloatUniform("extent", waveExtent(w, h, origin))
-        shader.setFloatUniform("progress", t)
-        shader.setFloatUniform("amplitude", amplitude)
-        shader.setFloatUniform("band", band)
-        shader.setFloatUniform("decay", decay)
-        shader.setFloatUniform("illumination", illumination)
-        // Native image filter snapshots uniforms; reuse the compiled shader, not a stale filter.
-        return RenderEffect.createRuntimeShaderEffect(shader, "content")
-    }
-}
-
-// Independent radial impulse: one bounded sample of the modifier's own layer.
-// No external pixel source. Outside the impulse the original sample is returned.
-private const val WAVE_AGSL = """
-uniform shader content;
-uniform float2 resolution;
-uniform float2 origin;
-uniform float extent;
-uniform float progress;
-uniform float amplitude;
-uniform float band;
-uniform float decay;
-uniform float illumination;
-half4 main(float2 p) {
-    float2 delta = p - origin;
-    float d = length(delta);
-    float r = (extent + band * 2.0) * progress;
-    float u = (d - r) / max(band, 1.0);
-    float envelope = (1.0 - smoothstep(0.65, 1.8, abs(u)))
-        * smoothstep(0.0, 0.10, progress) * pow(max(0.0, 1.0-progress), decay);
-    if (envelope < 0.001) return content.eval(p);
-    float impulse = sin(u * 2.8) * envelope;
-    float2 normal = delta / max(d, 1.0);
-    float2 q = clamp(p + normal * amplitude * impulse, float2(0.5), max(float2(0.5), resolution-float2(0.5)));
-    half4 c = content.eval(q);
-    c.rgb = clamp(c.rgb * half(1.0 + illumination * impulse), half3(0.0), half3(c.a));
-    return c;
-}
-"""

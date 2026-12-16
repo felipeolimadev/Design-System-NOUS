@@ -296,3 +296,5 @@
 - [artefact.50] [main] **Novidades:** Prepara versão Maven experimental pareada de ActivityBeam, DistortionWave e TransientFeedback após gates JVM e revisão Android R2/R3. Publicação a verificar; sem consumidores.
 
 - [nous-backlog-central] [main] **Documentação:** Centraliza as tarefas e prioridades do Design System no GitHub Projects, torna a consulta e atualização do TODO obrigatórias em AGENTS.md e converte backlogs históricos em referências técnicas. Preserva registros, critérios, coordenação e código dos módulos.
+
+- [nous-motion-feedback-r5-reference] [main] **Novidades:** Candidato de Motion Feedback com shader AGSL original de órbita e 24 gaussianas, presets de referência, port Center de Waves com timeline/OKLab/blur local/partículas, lifecycle externo opt-in e gate de morph. Catálogo e testes ampliados, licenças MIT preservadas. Diferenças e validações pendentes documentadas; sem Maven novo ou consumidores.

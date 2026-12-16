@@ -110,3 +110,7 @@ Required notices:
 Vendored (vendor/, patched; see vendor/README.md):
 - hayro 0.7.1 — Apache-2.0 OR MIT, Copyright the hayro authors (licence files kept in vendor/hayro).
 - hayro-interpret 0.7.0 — Apache-2.0 OR MIT, Copyright the hayro authors (LICENSE-APACHE, LICENSE-MIT kept in vendor/hayro-interpret).
+
+Motion Feedback: Border Beam Android (ismnoiet, MIT) and Distortion Waves
+(Jakub Antalik / Libraries.dev, MIT). Source revisions and full MIT notices
+are recorded in THIRD_PARTY.md and designsystem/src/main/assets/nous_credits/.

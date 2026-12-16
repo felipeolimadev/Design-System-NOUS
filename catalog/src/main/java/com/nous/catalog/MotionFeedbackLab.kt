@@ -28,6 +28,13 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
     var active by remember { mutableStateOf(true) }
     var opticalSpecimen by remember { mutableStateOf(false) }
     var waveEvent by remember { mutableLongStateOf(0L) }
+    var waveBackend by remember { mutableStateOf<NousWaveBackend?>(null) }
+    var external by remember { mutableStateOf(false) }
+    var externalVisible by remember { mutableStateOf(true) }
+    var externalState by remember { mutableStateOf(NousTransientFeedbackState.Processing) }
+    var externalOperation by remember { mutableLongStateOf(100L) }
+    var externalDismisses by remember { mutableIntStateOf(0) }
+    var externalMorphs by remember { mutableIntStateOf(0) }
     var interruptEvent by remember { mutableIntStateOf(0) }
     var operation by remember { mutableLongStateOf(1L) }
     var feedback by remember { mutableStateOf(NousTransientFeedbackState.Processing) }
@@ -51,7 +58,7 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
         val p = catalogEditorialPalette()
         val card = RoundedCornerShape(22.dp)
         val field = RoundedRectangle(16.dp)
-        val style = NousBeamStyle(
+        val style = NousBeamStyle.ReferenceLarge.copy(
             speed = if (fast) 1.8f else 1f,
             direction = if (reverse) NousBeamDirection.CounterClockwise else NousBeamDirection.Clockwise,
         )
@@ -62,14 +69,35 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Motion feedback", style = ClearType.Headline, color = p.ink)
                     GlassTextAction(if (opticalSpecimen) "Show lifecycle" else "Show optical specimen",
-                        { opticalSpecimen = !opticalSpecimen; waveEvent = 0L }, Modifier.fillMaxWidth())
+                        { opticalSpecimen = !opticalSpecimen; waveEvent = 0L; external = false }, Modifier.fillMaxWidth())
                     if (opticalSpecimen) {
-                        Text("Wave optics · slowed diagnostic", style = ClearType.Label, color = p.accent)
+                        GlassTextAction(if (external) "Show reference optics" else "Show external lifecycle",
+                            { external = !external }, Modifier.fillMaxWidth())
+                        if (external) {
+                            Text("External morphs $externalMorphs · Dismissed $externalDismisses", style = ClearType.Body, color = p.secondary)
+                            NousTransientFeedback(externalOperation, externalState, { externalDismisses++ },
+                                dismissalMode = NousFeedbackDismissalMode.External,
+                                visible = externalVisible, surfaceColor = p.panel, accentColor = p.accent,
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                                morphAlignment = Alignment.BottomCenter,
+                                beamStyle = style, forceCanvas = fallback,
+                                onMorphComplete = { _, _ -> externalMorphs++ },
+                                processingContent = { Text("External processing", Modifier.width(250.dp).padding(24.dp), color = p.ink) },
+                                successContent = { Text("External saved", Modifier.padding(16.dp), color = p.ink) },
+                                queuedContent = { Text("External queued", Modifier.padding(16.dp), color = p.ink) },
+                                errorContent = { Text("External failed", Modifier.padding(20.dp), color = p.ink) })
+                            GlassTextAction("External confirm", { externalState = NousTransientFeedbackState.Success }, Modifier.fillMaxWidth())
+                            GlassTextAction("External queue", { externalState = NousTransientFeedbackState.Queued }, Modifier.fillMaxWidth())
+                            GlassTextAction("External hide", { externalVisible = false }, Modifier.fillMaxWidth())
+                            GlassTextAction("External reset", { externalOperation++; externalState = NousTransientFeedbackState.Processing; externalVisible = true }, Modifier.fillMaxWidth())
+                        } else {
+                        Text("Wave optics · original Center 4.18 s", style = ClearType.Label, color = p.accent)
                         Box(Modifier.fillMaxWidth().height(160.dp)
                             .semantics { contentDescription = "Wave target" }
-                            .nousDistortionWave(waveEvent.takeIf { it != 0L }, origin = Offset(.35f,.5f),
-                                shape = card, style = NousWaveStyle.Success.copy(durationMillis = 2800),
-                                color = p.accent, forceCanvas = fallback)
+                            .nousDistortionWave(waveEvent.takeIf { it != 0L }, palette = NousWavePalette.ReferenceGreen,
+                                origin = Offset(.35f,.5f), shape = card, style = NousWaveStyle.ReferenceCenter,
+                                lightSurface = !clear.dark, forceCanvas = fallback,
+                                onBackendUsed = { waveBackend = it })
                             .background(p.panel, card).border(1.dp,p.line,card)) {
                             Canvas(Modifier.fillMaxSize().padding(14.dp)) {
                                 val step = 12.dp.toPx()
@@ -84,14 +112,22 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                                     y += step
                                 }
                             }
+                            Column(Modifier.align(Alignment.Center).padding(14.dp)
+                                .background(p.panel, RoundedCornerShape(10.dp)).padding(10.dp)) {
+                                Text("Article saved", style = ClearType.Title, color = p.ink)
+                                Text("Offline copy • ready to read", style = ClearType.Body, color = p.secondary)
+                            }
                         }
-                        GlassTextAction("Replay wave", { waveEvent++ }, Modifier.fillMaxWidth())
+                        GlassTextAction("Replay wave", { waveBackend = null; waveEvent++ }, Modifier.fillMaxWidth())
                         GlassTextAction(if (fallback) "Canvas fallback" else "Automatic backend",
                             { fallback = !fallback }, Modifier.fillMaxWidth())
                         GlassTextAction(if (reduced) "Reduced motion" else "Follow system motion",
                             { reduced = !reduced }, Modifier.fillMaxWidth())
-                        Text("Same preset amplitude and decay; duration 2800 ms for inspection only.",
+                        Text("Last wave renderer: ${waveBackend?.name ?: "None"}",
                             style = ClearType.Body, color = p.secondary)
+                        Text("Reference timing, green palette, content and grid; Canvas is non-optical.",
+                            style = ClearType.Body, color = p.secondary)
+                        }
                     } else {
                     Text("01  /  TRANSIENT FEEDBACK", style = ClearType.Label, color = p.accent)
                     Text("Demo operation $operation · Dismissed $dismissed", style = ClearType.Body, color = p.secondary)
@@ -139,7 +175,7 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     Text("02  /  ACTIVITY BEAM", style = ClearType.Label, color = p.accent)
                     Text(if (active) "Processing • indeterminate" else "Idle", style = ClearType.Body, color = p.secondary)
                     Box(Modifier.fillMaxWidth().background(p.panel, card).border(1.dp, p.line, card)
-                        .nousActivityBeam(active, card, p.accent, style = style, forceCanvas = fallback)
+                        .nousActivityBeam(active, card, NousBeamReferencePalette.Colorful, style = style, forceCanvas = fallback)
                         .padding(20.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Preparing content", color = p.ink, style = ClearType.Title)

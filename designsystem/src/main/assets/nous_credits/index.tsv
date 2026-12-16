@@ -15,4 +15,5 @@ Fraunces	The Fraunces Project Authors	OFL-1.1	OFL-Fraunces.txt	https://github.co
 Bricolage Grotesque	The Bricolage Grotesque Project Authors	OFL-1.1	OFL-BricolageGrotesque.txt	https://github.com/ateliertriay/bricolage
 Doto	The Doto Project Authors	OFL-1.1	OFL-Doto.txt	https://github.com/oliverlalan/Doto
 DM Serif Display (regular + italic)	Adobe / Google LLC (conforme OFL distribuída)	OFL-1.1	OFL-DMSerifDisplay.txt	https://github.com/google/fonts/tree/main/ofl/dmserifdisplay
-Border Beam Android — geometria AGSL adaptada	ismnoiet	MIT	border-beam-android.txt	https://github.com/ismnoiet/border-beam-android/tree/0855cf96819203fa803c4f3b5be1657e8b4620d7
+Border Beam Android — shader AGSL de órbita	ismnoiet	MIT	border-beam-android.txt	https://github.com/ismnoiet/border-beam-android/tree/0855cf96819203fa803c4f3b5be1657e8b4620d7
+Distortion Waves — shader e timeline Center adaptados	Jakub Antalik / Libraries.dev	MIT	distortion-waves.txt	https://github.com/Jakubantalik/Libraries.dev/tree/9194b0e215390773abbc753da506b35a081ad501/packages/distortion-waves/ports/react-native

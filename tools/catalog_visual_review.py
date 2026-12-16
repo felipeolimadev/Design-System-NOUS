@@ -803,9 +803,18 @@ def capture_motion_feedback(theme):
         assert ui.find_label("Saved specimen") is None, "Success did not dismiss"
         assert ui.find_label(expected) is not None, "Dismiss count mismatch"
         ui.capture(theme+"-motion-"+prefix+"-dismissed")
-    for i in range(4):
+    beam_start=time.monotonic()
+    beam_stamps=[]
+    for i in range(48):
         frame("beam-"+str(i))
-        time.sleep(.25)
+        beam_stamps.append(round(time.monotonic()-beam_start,3))
+        if beam_stamps[-1] >= 3.0 and i >= 5:
+            break
+        time.sleep(.12)
+    assert beam_stamps[-1] >= 2.4, "Beam capture shorter than one nominal lap"
+    (ui.out/(theme+"-motion-beam-timing.json")).write_text(json.dumps(beam_stamps))
+    logs=ui.shell("logcat","-d","-s","NOUSBeam:W","NOUSWave:W")
+    assert "Reference shader compilation failed" not in logs and "Reference shader binding failed" not in logs, logs
     confirm_sequence("automatic","Demo operation 1 · Dismissed 1")
     ui.tap_text("New operation")
     ui.tap_text("Queue specimen")
@@ -847,16 +856,41 @@ def capture_motion_feedback(theme):
         tap_now("Replay wave")
         start=time.monotonic()
         stamps=[]
-        for i in range(6):
+        for i in range(80):
             frame("wave-"+mode+"-"+str(i))
             stamps.append(round(time.monotonic()-start,3))
-        time.sleep(4)
+            if stamps[-1] >= 4.5 and i >= 5:
+                break
+            time.sleep(.08)
+        assert stamps[-1] >= 4.18, "Capture did not span the original Center timeline"
+        time.sleep(1)
         frame("wave-"+mode+"-settled")
+        backend = "Agsl" if mode == "agsl" else "Canvas" if mode == "canvas" else "None"
+        assert ui.find_label("Last wave renderer: "+backend) is not None, "Unexpected native wave backend: "+mode
         (ui.out/(theme+"-motion-wave-"+mode+"-timing.json")).write_text(json.dumps(stamps))
         if mode=="agsl":
             ui.tap_text("Automatic backend")
         elif mode=="canvas":
             ui.tap_text("Follow system motion")
+    ui.tap_text("Show external lifecycle")
+    ui.tap_text("External queue")
+    time.sleep(3)
+    assert ui.find_label("External queued") is not None
+    assert ui.find_label("External morphs 1 · Dismissed 0") is not None
+    ui.capture(theme+"-motion-external-queued")
+    ui.tap_text("External confirm")
+    time.sleep(3)
+    assert ui.find_label("External saved") is not None
+    assert ui.find_label("External morphs 2 · Dismissed 0") is not None
+    ui.capture(theme+"-motion-external-saved")
+    ui.tap_text("External confirm")
+    time.sleep(1)
+    assert ui.find_label("External morphs 2 · Dismissed 0") is not None
+    ui.tap_text("External hide")
+    time.sleep(1)
+    assert ui.find_label("External saved") is None
+    assert ui.find_label("External morphs 2 · Dismissed 0") is not None
+    ui.capture(theme+"-motion-external-hidden")
 
 def run_labs(capture, name):
     completed=[]

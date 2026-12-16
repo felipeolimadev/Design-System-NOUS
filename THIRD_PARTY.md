@@ -31,4 +31,7 @@ Manutenção: revisar este inventário, o índice TSV e os textos integrais quan
 O CI verifica a existência e legibilidade de cada aviso offline e exporta a árvore efetivamente resolvida de `debugRuntimeClasspath` como evidência de auditoria. A árvore deve ser revisada quando dependências mudarem.
 
 ### Border Beam Android
-- MIT, copyright (c) 2026 ismnoiet. Pinned source: https://github.com/ismnoiet/border-beam-android/tree/0855cf96819203fa803c4f3b5be1657e8b4620d7. Reused rounded-box SDF and perimeter parametrization; NOUS lifecycle, semantic palette, envelope, halo and Canvas path implementation. Full notice: designsystem/src/main/assets/nous_credits/border-beam-android.txt.
+- MIT, copyright (c) 2026 ismnoiet. Pinned source: https://github.com/ismnoiet/border-beam-android/tree/0855cf96819203fa803c4f3b5be1657e8b4620d7. Retains upstream rounded-box SDF, palette, envelope, tight halo, inverse perimeter and 24 Gaussian blobs; NOUS lifecycle, stroke/glow parameters and Canvas path fallback. Full notice: designsystem/src/main/assets/nous_credits/border-beam-android.txt.
+
+### Distortion Waves (React Native Skia port)
+- MIT, copyright (c) 2026 Jakub Antalik. Pinned source: https://github.com/Jakubantalik/Libraries.dev/tree/9194b0e215390773abbc753da506b35a081ad501/packages/distortion-waves/ports/react-native. Adapted smooth Center shader, timeline, OKLab palette, edge lumps and particles to the Android single-layer RuntimeShader contract. Full notice: designsystem/src/main/assets/nous_credits/distortion-waves.txt.

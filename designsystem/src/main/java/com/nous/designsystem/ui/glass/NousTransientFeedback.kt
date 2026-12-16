@@ -23,13 +23,29 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.layout.onSizeChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 
 /** This enum is presentation only: Queued is explicitly NOT a successful save. */
 enum class NousTransientFeedbackState { Processing, Success, Error, Queued }
 
+enum class NousFeedbackDismissalMode { Automatic, External }
+
 internal fun feedbackAutoDismiss(state: NousTransientFeedbackState): Boolean =
-    state == NousTransientFeedbackState.Success
+    feedbackAutoDismiss(state, NousFeedbackDismissalMode.Automatic)
+
+internal fun feedbackAutoDismiss(state: NousTransientFeedbackState, mode: NousFeedbackDismissalMode): Boolean =
+    mode == NousFeedbackDismissalMode.Automatic && state == NousTransientFeedbackState.Success
+
+internal fun feedbackIsConfirmation(state: NousTransientFeedbackState, mode: NousFeedbackDismissalMode): Boolean =
+    state == NousTransientFeedbackState.Success ||
+        (mode == NousFeedbackDismissalMode.External && state == NousTransientFeedbackState.Queued)
+
+internal fun feedbackMorphReady(outer: IntSize, inner: IntSize, corner: Dp, target: Dp): Boolean =
+    outer.width > 0 && outer.height > 0 && outer == inner && corner == target
 
 internal class FeedbackDismissalGate {
     private var delivered = false
@@ -64,17 +80,60 @@ fun NousTransientFeedback(
     errorContent: @Composable BoxScope.() -> Unit,
     queuedContent: @Composable BoxScope.() -> Unit,
 ) {
+    NousTransientFeedback(operationId, state, onDismiss, NousFeedbackDismissalMode.Automatic,
+        modifier = modifier, successTimeoutMillis = successTimeoutMillis, surfaceColor = surfaceColor,
+        accentColor = accentColor, beamStyle = beamStyle, waveStyle = waveStyle, forceCanvas = forceCanvas,
+        processingContent = processingContent, successContent = successContent,
+        errorContent = errorContent, queuedContent = queuedContent)
+}
+
+/**
+ * External mode is a controlled presentation: the caller owns visibility and
+ * dismissal (including lifecycle/accessibility timing). No internal timer or
+ * callback fires in External mode. onMorphComplete reports settled geometry,
+ * once per confirmation state per mounted operation. Queued never emits a wave.
+ * Use unique operation IDs; persist dismissal and presentation across remounts
+ * in the caller. Original Automatic overload remains source/binary compatible.
+ */
+@Composable
+fun NousTransientFeedback(
+    operationId: Long,
+    state: NousTransientFeedbackState,
+    onDismiss: (Long) -> Unit,
+    dismissalMode: NousFeedbackDismissalMode,
+    modifier: Modifier = Modifier,
+    visible: Boolean = true,
+    successTimeoutMillis: Long = 2000L,
+    surfaceColor: Color = MaterialTheme.colorScheme.surface,
+    accentColor: Color = MaterialTheme.colorScheme.primary,
+    beamStyle: NousBeamStyle = NousBeamStyle(),
+    waveStyle: NousWaveStyle = NousWaveStyle.Success,
+    forceCanvas: Boolean = false,
+    cardCornerRadius: Dp = 24.dp,
+    capsuleCornerRadius: Dp = 50.dp,
+    morphAlignment: Alignment = Alignment.Center,
+    morphMillis: Int = 280,
+    onMorphComplete: (Long, NousTransientFeedbackState) -> Unit = { _, _ -> },
+    processingContent: @Composable BoxScope.() -> Unit,
+    successContent: @Composable BoxScope.() -> Unit,
+    errorContent: @Composable BoxScope.() -> Unit,
+    queuedContent: @Composable BoxScope.() -> Unit,
+) {
     require(successTimeoutMillis in 500L..60000L)
+    require(cardCornerRadius.value.isFinite() && cardCornerRadius.value >= 0f)
+    require(capsuleCornerRadius.value.isFinite() && capsuleCornerRadius.value >= 0f)
+    require(morphMillis in 0..3000)
     val reduced = LocalNousMorphMotion.current == NousMorphMotion.Reduced || rememberSystemAnimationScale() == 0f
     val gate = remember(operationId) { FeedbackDismissalGate() }
     var dismissed by remember(operationId) { mutableStateOf(false) }
     val callback by rememberUpdatedState(onDismiss)
+    val morphCallback by rememberUpdatedState(onMorphComplete)
     val timeout = LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
         originalTimeoutMillis = successTimeoutMillis, containsIcons = true,
         containsText = true, containsControls = true
     ) ?: successTimeoutMillis
-    LaunchedEffect(operationId, state, timeout) {
-        if (!feedbackAutoDismiss(state) || dismissed) return@LaunchedEffect
+    LaunchedEffect(operationId, state, timeout, dismissalMode, visible) {
+        if (!feedbackAutoDismiss(state, dismissalMode) || dismissed || !visible) return@LaunchedEffect
         delay(timeout.coerceAtLeast(successTimeoutMillis))
         if (gate.consume()) {
             dismissed = true
@@ -82,22 +141,44 @@ fun NousTransientFeedback(
         }
     }
     val isSuccess = state == NousTransientFeedbackState.Success
-    val cornerTarget = if (isSuccess) 50.dp else 24.dp
-    val animatedCorner by animateDpAsState(cornerTarget, tween(280), label = "feedback corner")
-    val shape = RoundedCornerShape(if (reduced) cornerTarget else animatedCorner)
+    val confirmation = feedbackIsConfirmation(state, dismissalMode)
+    val cornerTarget = if (confirmation) capsuleCornerRadius else cardCornerRadius
+    val animatedCorner by animateDpAsState(cornerTarget, tween(if (reduced) 0 else morphMillis), label = "feedback corner")
+    val currentCorner = if (reduced) cornerTarget else animatedCorner
+    val shape = RoundedCornerShape(currentCorner)
+    val present = visible && (dismissalMode == NousFeedbackDismissalMode.External || !isSuccess || !dismissed)
+    var outerSize by remember { mutableStateOf(IntSize.Zero) }
+    var innerSize by remember { mutableStateOf(IntSize.Zero) }
+    val ready by rememberUpdatedState(feedbackMorphReady(outerSize, innerSize, currentCorner, cornerTarget))
+    val morphStates = remember(operationId) { mutableSetOf<NousTransientFeedbackState>() }
+    var waveEvent by remember(operationId) { mutableStateOf<Long?>(null) }
+    LaunchedEffect(operationId, state, present, reduced, cornerTarget, morphMillis) {
+        waveEvent = null
+        if (!present || !confirmation) return@LaunchedEffect
+        // Wait for layout to observe the new slot, then for both the size and radius
+        // to reach their actual targets (rather than a wall-clock guess).
+        withFrameNanos { }
+        withFrameNanos { }
+        snapshotFlow { ready }.first { it }
+        if (morphStates.add(state)) {
+            morphCallback(operationId, state)
+            if (isSuccess && !reduced) waveEvent = operationId
+        }
+    }
     AnimatedVisibility(
-        visible = !isSuccess || !dismissed,
+        visible = present,
         modifier = modifier,
         enter = if (reduced) EnterTransition.None else fadeIn(tween(160)),
         exit = if (reduced) ExitTransition.None else fadeOut(tween(180)),
     ) {
-        val motion = if (reduced) Modifier else Modifier.animateContentSize(tween(280), alignment = Alignment.Center)
+        val motion = if (reduced) Modifier else Modifier.animateContentSize(tween(morphMillis), alignment = morphAlignment)
         Box(
-            motion.clip(shape)
-                .nousDistortionWave(if (isSuccess) operationId else null, shape = shape,
+            Modifier.onSizeChanged { outerSize = it }
+                .then(motion).onSizeChanged { innerSize = it }.clip(shape)
+                .nousDistortionWave(waveEvent.takeIf { isSuccess && present }, shape = shape,
                     style = waveStyle, color = accentColor, forceCanvas = forceCanvas)
                 .background(surfaceColor)
-                .nousActivityBeam(state == NousTransientFeedbackState.Processing, shape, accentColor,
+                .nousActivityBeam(state == NousTransientFeedbackState.Processing && present, shape, accentColor,
                     style = beamStyle.copy(exitMillis = 0), forceCanvas = forceCanvas)
                 .semantics { liveRegion = LiveRegionMode.Polite },
             contentAlignment = Alignment.Center,
