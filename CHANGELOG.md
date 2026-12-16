@@ -320,3 +320,5 @@
 - [cards-editorial-20261216] [main] **Melhorias:** Unifica a linguagem editorial dos cards do catálogo por papéis tipográficos e geométricos existentes e aparência opcional de material. Refina checklist, nota, coleção, stack e áudio, mantendo as APIs, os caminhos legados e os consumidores. Testes JVM preparados; revisão visual pendente.
 
 - [editorial-review-coverage-20261216] [main] **Validação:** Amplia a revisão visual manual para os espécimes de Controls, Cards e Bars em claro/escuro, diálogo e Dock expandido, usando APK assinado de SHA explícito. Sem alteração de componentes ou distribuição.
+
+- [catalog-review-input-limit-20261216] [main] **Correções:** Mantém o workflow de revisão dentro do limite de 25 inputs do GitHub, com escolha de revisão de diretório ou famílias editoriais no mesmo parâmetro.
