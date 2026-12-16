@@ -280,3 +280,5 @@
 - [nous-art-direction-002] [main] **Catálogo:** Inicia composição editorial da tela Controls em seis famílias, fundo mineral, acento unificado, superfícies sólidas de conteúdo e ações ópticas em destaque. Usa escopos semânticos existentes, preserva componentes e comportamento. Candidato a revisão visual, sem alterar Maven ou consumidores.
 
 - [nous-motion-feedback-r1] [main] **Novidades:** Prepara ActivityBeam com perímetro AGSL, fallback Canvas, parâmetros e política de movimento, créditos MIT e laboratório Android. Testes e evidências Android pendentes; sem nova coordenada Maven, sem consumidores.
+
+- [nous-coordination-v1] [main] **Infraestrutura:** Adota coordenação obrigatória por Issues privadas do Hub e Project #1; nenhuma alteração funcional ou de distribuição.
