@@ -48,11 +48,16 @@ data class NousWaveStyle(
     }
     companion object {
         val Success = NousWaveStyle()
+        /** Short optical confirmation; full reference remains available. */
+        val Elegant = NousWaveStyle(durationMillis = 1150, amplitude = 4.dp,
+            bandWidth = 32.dp, decay = 2.2f, illumination = .055f)
         /** Smooth Center reference timeline (4.18s); dimensions scaled to the card. */
         val ReferenceCenter = NousWaveStyle(durationMillis = ReferenceCenterDurationMillis,
             amplitude = 20.4.dp, bandWidth = 90.dp)
     }
 }
+
+enum class NousWavePreset { ReferenceCenter, Elegant }
 
 enum class NousWavePalette { ProductTint, ReferenceGreen }
 enum class NousWaveBackend { Agsl, Canvas }
@@ -89,6 +94,24 @@ fun Modifier.nousDistortionWave(
 ): Modifier = nousDistortionWave(eventId, NousWavePalette.ProductTint, origin, shape, style,
     color, forceCanvas, useReferenceUnits = false)
 
+/** Explicit optical profile; style overrides timing, amplitude, width and illumination. */
+fun Modifier.nousDistortionWave(
+    eventId: Long?,
+    preset: NousWavePreset,
+    origin: Offset = Offset(.5f, .5f),
+    shape: Shape = RectangleShape,
+    style: NousWaveStyle? = null,
+    color: Color = Color.Unspecified,
+    forceCanvas: Boolean = false,
+    lightSurface: Boolean? = null,
+    onBackendUsed: ((NousWaveBackend) -> Unit)? = null,
+): Modifier = referenceWaveModifier(
+    eventId, if (preset == NousWavePreset.ReferenceCenter && color == Color.Unspecified)
+        NousWavePalette.ReferenceGreen else NousWavePalette.ProductTint,
+    origin, shape, style ?: if (preset == NousWavePreset.Elegant) NousWaveStyle.Elegant else NousWaveStyle.ReferenceCenter,
+    color, forceCanvas, null, lightSurface, preset == NousWavePreset.ReferenceCenter, onBackendUsed, preset
+)
+
 /**
  * Reference profile: smooth Center, full original timeline and native local-layer optics.
  * referenceScale is in dp per upstream point; null adapts 390 reference points to card width.
@@ -106,6 +129,15 @@ fun Modifier.nousDistortionWave(
     lightSurface: Boolean? = null,
     useReferenceUnits: Boolean = true,
     onBackendUsed: ((NousWaveBackend) -> Unit)? = null,
+): Modifier = referenceWaveModifier(eventId, palette, origin, shape, style, color,
+    forceCanvas, referenceScale, lightSurface, useReferenceUnits, onBackendUsed,
+    if (style == NousWaveStyle.Elegant) NousWavePreset.Elegant else NousWavePreset.ReferenceCenter)
+
+private fun Modifier.referenceWaveModifier(
+    eventId: Long?, palette: NousWavePalette, origin: Offset, shape: Shape,
+    style: NousWaveStyle, color: Color, forceCanvas: Boolean, referenceScale: Float?,
+    lightSurface: Boolean?, useReferenceUnits: Boolean,
+    onBackendUsed: ((NousWaveBackend) -> Unit)?, preset: NousWavePreset,
 ): Modifier = composed {
     require(referenceScale == null || (referenceScale.isFinite() && referenceScale in .05f..10f))
     require(waveOriginValid(origin)) { "origin must be normalized to [0, 1]" }
@@ -164,7 +196,7 @@ fun Modifier.nousDistortionWave(
                 val k = referenceWaveScale(size.width, density, referenceScale)
                 onDrawWithContent {
                     drawContent()
-                    clipPath(path) { drawReferenceWaveParticles(progress.value, origin, k, light) }
+                    clipPath(path) { drawReferenceWaveParticles(progress.value, origin, k, light, preset) }
                 }
             }.graphicsLayer {
                 this.shape = shape
@@ -175,7 +207,7 @@ fun Modifier.nousDistortionWave(
                     renderEffect = runCatching {
                         renderer.effect(size.width, size.height, origin, progress.value,
                             style, tint, light, corner, density, referenceScale, useReferenceUnits,
-                            palette).asComposeRenderEffect()
+                            palette, preset).asComposeRenderEffect()
                     }.onFailure {
                         Log.w("NOUSWave", "Reference shader binding failed; Canvas fallback", it)
                         shaderFailed = true
@@ -191,7 +223,7 @@ fun Modifier.nousDistortionWave(
                 drawContent()
                 val t = progress.value
                 val envelope = (1f - t) * (t / .10f).coerceIn(0f, 1f)
-                drawCircle(tint.copy(alpha = tint.alpha * .20f * envelope),
+                drawCircle(tint.copy(alpha = tint.alpha * (if (preset == NousWavePreset.Elegant) .13f else .20f) * envelope),
                     radius = (extent + band) * t, center = center,
                     style = Stroke(width = maxOf(1.dp.toPx(), band * .16f)))
             }

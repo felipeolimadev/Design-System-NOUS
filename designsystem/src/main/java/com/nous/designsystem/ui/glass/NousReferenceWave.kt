@@ -104,15 +104,17 @@ private val referenceDots = List(89) { index ->
         .3f+.7f*scatter(.6055512755))
 }
 
-internal fun DrawScope.drawReferenceWaveParticles(progress:Float,origin:Offset,k:Float,light:Boolean) {
+internal fun DrawScope.drawReferenceWaveParticles(progress:Float,origin:Offset,k:Float,light:Boolean,preset:NousWavePreset) {
     val front=referenceWaveFront(progress,size.width/k,size.height/k,origin,1f)
     val flying=front[5]-.25f
     if(flying<=0f) return
     val tint=if(light) Color(0xFF0D0D0D) else Color.White
-    for(dot in referenceDots) {
+    val elegant = preset == NousWavePreset.Elegant
+    for((index,dot) in referenceDots.withIndex()) {
+        if(elegant && index % 5 != 0) continue
         val burning=1f-referenceSmooth(dot.life*.55f,dot.life,flying)
         val twinkle=.5f+.5f*sin(front[5]*dot.twinkleRate+dot.phase)
-        val a=burning*dot.brightness*(.7f+.3f*twinkle)
+        val a=burning*dot.brightness*(.7f+.3f*twinkle)*(if(elegant) .45f else 1f)
         if(a<=.003f) continue
         val swaying=dot.sway*sin(dot.swayRate*flying+dot.phase)*min(flying/.25f,1f)
         val distance=(front[3]*dot.pace+dot.drift*flying)*.64f
@@ -159,13 +161,19 @@ internal class NousReferenceWaveShader {
     }
     fun effect(w:Float,h:Float,origin:Offset,progress:Float,style:NousWaveStyle,
                tint:Color,light:Boolean,cornerPx:Float,density:Float,scale:Float?,referenceUnits:Boolean,
-               profile:NousWavePalette):RenderEffect {
+               profile:NousWavePalette,preset:NousWavePreset):RenderEffect {
         val k=referenceWaveScale(w,density,scale)
         val width=w/k;val height=h/k
         val corner=(cornerPx/k).coerceIn(0f,min(width,height)/2)
         val strength=if(light) .6f else 1f
         val colourStrength=strength * (style.illumination/.10f).coerceIn(0f,2.5f)
+        val elegant = preset == NousWavePreset.Elegant
         val f=referenceWaveFront(progress,width,height,origin,colourStrength,style.decay)
+        if(elegant) {
+            f[7] *= .35f // keep the advancing front coherent on a small card
+            f[10] *= .12f // less gathering displacement
+            f[13] *= .22f // avoid residual flood of colour around the perimeter
+        }
         updatePalette(tint,light,profile)
         val unit=if(referenceUnits) 1f else density/k
         shader.setFloatUniform("uF",f)
@@ -174,7 +182,7 @@ internal class NousReferenceWaveShader {
         shader.setFloatUniform("uAmplitude",style.amplitude.value*unit)
         shader.setFloatUniform("uLensWidth",style.bandWidth.value*unit)
         shader.setFloatUniform("uAberration",0f) // original center preset
-        shader.setFloatUniform("uBlur",10.8f*(if(light) .35f else 1f))
+        shader.setFloatUniform("uBlur",if(elegant) 0f else 10.8f*(if(light) .35f else 1f))
         shader.setFloatUniform("uBlurAhead",54f)
         shader.setFloatUniform("uBlurBehind",144f*(if(light) .5f else 1f))
         shader.setFloatUniform("uNear",7f)
@@ -182,20 +190,21 @@ internal class NousReferenceWaveShader {
         shader.setFloatUniform("uPalCount",paletteCount)
         shader.setFloatUniform("uAhead",ahead)
         shader.setFloatUniform("uBehind",behind)
-        shader.setFloatUniform("uLead",78f)
-        shader.setFloatUniform("uTail",180f)
+        shader.setFloatUniform("uLead",if(elegant) 24f else 78f)
+        shader.setFloatUniform("uTail",if(elegant) 48f else 180f)
         shader.setFloatUniform("uStrength",(.6f*colourStrength).coerceAtMost(1f))
-        shader.setFloatUniform("uRimWidth",14f)
+        shader.setFloatUniform("uRimWidth",if(elegant) 5f else 14f)
         shader.setFloatUniform("uRimSoftness",205.8f)
         shader.setFloatUniform("uCorner",corner)
-        shader.setFloatUniform("uUneven",1f)
-        shader.setFloatUniform("uPulse",.6f)
+        shader.setFloatUniform("uUneven",if(elegant) .25f else 1f)
+        shader.setFloatUniform("uPulse",if(elegant) .2f else .6f)
         shader.setFloatUniform("uHairW",1.5f/sqrt(k/density))
         shader.setFloatUniform("uHairO",(.9f*colourStrength).coerceAtMost(1f))
         shader.setFloatUniform("uHairWhite",.95f)
         shader.setFloatUniform("uLight",if(light) 1f else 0f)
         shader.setFloatUniform("uLumps",referenceLumps(f[5],width,height,corner))
         shader.setFloatUniform("uRound",1f)
+        shader.setFloatUniform("uElegant",if(elegant) 1f else 0f)
         return RenderEffect.createRuntimeShaderEffect(shader,"content")
     }
 }
@@ -230,6 +239,7 @@ uniform float uHairWhite;
 uniform float uLight;
 uniform float3 uLumps[7];
 uniform float uRound;
+uniform float uElegant;
 const float PI = 3.14159265;
 float heldAt(float2 p) {
   if (uF[16] <= 0.0) return 1.0;
@@ -524,7 +534,15 @@ half4 main(float2 pos) {
   float4 cl=colourAt(p,d,q,g,held,uHairW,core);
   if (cl.a<=0.0005 && length(s-p)<0.03 && length(split)<0.03 && radius<0.03)
     return content.eval(pos);
-  float4 col=lensedC(s,split,tn,tf);
+  float4 col;
+  if (uElegant > 0.5) {
+    // Narrow, single optical displacement, no ghosted multi-tap text.
+    float2 shift = s-p;
+    float magnitude = length(shift);
+    col = sampleAt(p + shift * min(1.0, 1.25/max(magnitude,0.001)));
+  } else {
+    col=lensedC(s,split,tn,tf);
+  }
   float a=clamp(cl.a,0.0,1.0);
   return half4(col.rgb*(1.0-a)+clamp(cl.rgb,0.0,1.0)*a,col.a*(1.0-a)+a);
 }

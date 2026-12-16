@@ -45,6 +45,14 @@ class NousActivityBeamTest {
         point(length,hx,0f)
         point(-length*.25f,0f,-hy)
     }
+    @Test fun elegantKeepsDefinedCoreAndLimitsHalo() {
+        val elegant = NousBeamStyle.Elegant
+        val reference = NousBeamStyle.ReferenceLarge
+        assertTrue(elegant.thickness > reference.thickness)
+        assertTrue(elegant.glow < reference.glow)
+        assertTrue(elegant.glowIntensity < reference.glowIntensity)
+        assertEquals(reference.lapMillis, elegant.lapMillis)
+    }
     @Test fun invalidStyleRejected() {
         assertThrows(IllegalArgumentException::class.java) { NousBeamStyle(length = 0f) }
         assertThrows(IllegalArgumentException::class.java) { NousBeamStyle(thickness = 0.dp) }

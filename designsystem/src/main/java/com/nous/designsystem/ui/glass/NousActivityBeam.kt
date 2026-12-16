@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
 
+enum class NousBeamPreset { Reference, Elegant }
+
 enum class NousBeamDirection { Clockwise, CounterClockwise }
 
 object NousBeamReferencePalette {
@@ -61,6 +63,10 @@ data class NousBeamStyle(
             intensity = 1f, enterMillis = 600, exitMillis = 600)
         /** Upstream Small orbit: original 50% arc and 4dp glow. */
         val ReferenceSmall = ReferenceLarge.copy(length = .5f, glow = 4.dp)
+        /** Compact editorial trace: more defined core, smaller halo. */
+        val Elegant = NousBeamStyle(thickness = 1.9.dp, length = .32f, glow = 6.dp,
+            glowIntensity = .22f, intensity = .96f, lapMillis = 2400,
+            enterMillis = 240, exitMillis = 260)
     }
     init {
         require(thickness.value.isFinite() && thickness.value > 0f)
@@ -112,6 +118,29 @@ fun Modifier.nousActivityBeam(
     style: NousBeamStyle = NousBeamStyle(),
     forceCanvas: Boolean = false,
 ): Modifier = nousActivityBeam(active, shape, listOf(color, headColor), style, forceCanvas)
+
+/** Preset selection shares the same renderer; an explicit style overrides its geometry. */
+fun Modifier.nousActivityBeam(
+    active: Boolean,
+    shape: Shape,
+    preset: NousBeamPreset,
+    color: Color = Color.Unspecified,
+    style: NousBeamStyle? = null,
+    forceCanvas: Boolean = false,
+): Modifier = composed {
+    val accent = if (color.isSpecified) color else LocalNousThemeConfig.current.colors.actionPrimary
+        ?: MaterialTheme.colorScheme.primary
+    val colors = when (preset) {
+        NousBeamPreset.Reference -> if (color.isSpecified) NousBeamReferencePalette.single(accent)
+            else NousBeamReferencePalette.Colorful
+        NousBeamPreset.Elegant -> listOf(accent.copy(alpha = .35f), accent,
+            lerp(accent, if (clear.dark) Color.White else Color.Black, .32f), accent.copy(alpha = .45f))
+    }
+    nousActivityBeam(active, shape, colors, style ?: when (preset) {
+        NousBeamPreset.Reference -> NousBeamStyle.ReferenceLarge
+        NousBeamPreset.Elegant -> NousBeamStyle.Elegant
+    }, forceCanvas)
+}
 
 /** Original upstream multi-stop palette, up to eight evenly sampled colors. */
 fun Modifier.nousActivityBeam(

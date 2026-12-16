@@ -3,8 +3,12 @@ package com.nous.designsystem.ui.glass
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -143,20 +148,28 @@ fun NousTransientFeedback(
     val isSuccess = state == NousTransientFeedbackState.Success
     val confirmation = feedbackIsConfirmation(state, dismissalMode)
     val cornerTarget = if (confirmation) capsuleCornerRadius else cardCornerRadius
-    val animatedCorner by animateDpAsState(cornerTarget, tween(if (reduced) 0 else morphMillis), label = "feedback corner")
+    // A single transition owns content size and radius. Outgoing content is
+    // fully faded before incoming text appears, avoiding overlapping glyphs.
+    val duration = if (reduced) 0 else morphMillis
+    val transition = updateTransition(state, label = "feedback morph")
+    val animatedCorner by transition.animateDp(
+        transitionSpec = { tween(duration, easing = FastOutSlowInEasing) },
+        label = "feedback corner",
+    ) { target ->
+        if (feedbackIsConfirmation(target, dismissalMode)) capsuleCornerRadius else cardCornerRadius
+    }
     val currentCorner = if (reduced) cornerTarget else animatedCorner
     val shape = RoundedCornerShape(currentCorner)
     val present = visible && (dismissalMode == NousFeedbackDismissalMode.External || !isSuccess || !dismissed)
     var outerSize by remember { mutableStateOf(IntSize.Zero) }
-    var innerSize by remember { mutableStateOf(IntSize.Zero) }
-    val ready by rememberUpdatedState(feedbackMorphReady(outerSize, innerSize, currentCorner, cornerTarget))
+    val ready by rememberUpdatedState(outerSize.width > 0 && outerSize.height > 0 &&
+        currentCorner == cornerTarget && transition.currentState == state &&
+        transition.targetState == state && !transition.isRunning)
     val morphStates = remember(operationId) { mutableSetOf<NousTransientFeedbackState>() }
     var waveEvent by remember(operationId) { mutableStateOf<Long?>(null) }
     LaunchedEffect(operationId, state, present, reduced, cornerTarget, morphMillis) {
         waveEvent = null
         if (!present || !confirmation) return@LaunchedEffect
-        // Wait for layout to observe the new slot, then for both the size and radius
-        // to reach their actual targets (rather than a wall-clock guess).
         withFrameNanos { }
         withFrameNanos { }
         snapshotFlow { ready }.first { it }
@@ -171,23 +184,42 @@ fun NousTransientFeedback(
         enter = if (reduced) EnterTransition.None else fadeIn(tween(160)),
         exit = if (reduced) ExitTransition.None else fadeOut(tween(180)),
     ) {
-        val motion = if (reduced) Modifier else Modifier.animateContentSize(tween(morphMillis), alignment = morphAlignment)
         Box(
             Modifier.onSizeChanged { outerSize = it }
-                .then(motion).onSizeChanged { innerSize = it }.clip(shape)
+                .clip(shape)
                 .nousDistortionWave(waveEvent.takeIf { isSuccess && present }, shape = shape,
                     style = waveStyle, color = accentColor, forceCanvas = forceCanvas)
                 .background(surfaceColor)
                 .nousActivityBeam(state == NousTransientFeedbackState.Processing && present, shape, accentColor,
                     style = beamStyle.copy(exitMillis = 0), forceCanvas = forceCanvas)
                 .semantics { liveRegion = LiveRegionMode.Polite },
-            contentAlignment = Alignment.Center,
+            contentAlignment = morphAlignment,
         ) {
-            when (state) {
-                NousTransientFeedbackState.Processing -> processingContent()
-                NousTransientFeedbackState.Success -> successContent()
-                NousTransientFeedbackState.Error -> errorContent()
-                NousTransientFeedbackState.Queued -> queuedContent()
+            transition.AnimatedContent(
+                transitionSpec = {
+                    val exitMillis = (duration * .28f).toInt()
+                    val enterDelay = (duration * .30f).toInt()
+                    val enterMillis = (duration - enterDelay).coerceAtLeast(0)
+                    val enter = if (duration == 0) EnterTransition.None else
+                        fadeIn(tween(enterMillis, delayMillis = enterDelay, easing = FastOutSlowInEasing))
+                    val exit = if (duration == 0) ExitTransition.None else fadeOut(tween(exitMillis))
+                    (enter togetherWith exit).using(SizeTransform(clip = false) { _, _ ->
+                        tween(duration, easing = FastOutSlowInEasing)
+                    })
+                },
+                contentAlignment = morphAlignment,
+            ) { target ->
+                Box(
+                    if (target != state) Modifier.clearAndSetSemantics {} else Modifier,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    when (target) {
+                        NousTransientFeedbackState.Processing -> processingContent()
+                        NousTransientFeedbackState.Success -> successContent()
+                        NousTransientFeedbackState.Error -> errorContent()
+                        NousTransientFeedbackState.Queued -> queuedContent()
+                    }
+                }
             }
         }
     }

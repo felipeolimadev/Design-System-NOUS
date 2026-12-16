@@ -22,6 +22,16 @@ class NousDistortionWaveTest {
         assertEquals(50f,waveExtent(60f,80f,Offset(.5f,.5f)),.001f)
         assertEquals(100f,waveExtent(60f,80f,Offset.Zero),.001f)
     }
+    @Test fun elegantConfirmationUsesShorterNarrowerLessIntenseWave() {
+        val reference = NousWaveStyle.ReferenceCenter
+        val elegant = NousWaveStyle.Elegant
+        assertEquals(4180, reference.durationMillis)
+        assertEquals(1150, elegant.durationMillis)
+        assertTrue(elegant.amplitude < reference.amplitude)
+        assertTrue(elegant.bandWidth < reference.bandWidth)
+        assertTrue(elegant.illumination < reference.illumination)
+        assertTrue(elegant.decay > reference.decay)
+    }
     @Test fun rejectsUnsafeParameters() {
         assertThrows(IllegalArgumentException::class.java) { NousWaveStyle(amplitude=Float.NaN.dp) }
         assertThrows(IllegalArgumentException::class.java) { NousWaveStyle(durationMillis=0) }

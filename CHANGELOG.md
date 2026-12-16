@@ -304,3 +304,5 @@
 - [coordination-v2-20261216] [main] **Melhorias:** Adota leases temporárias e checkpoints não bloqueantes do NOUS v2, sem alterar aplicativo ou pin.
 
 - [catalog-directory-v2-20261216] [main] **Melhorias:** Reorganiza o catálogo Android com índice inicial, busca de componentes e APIs, acesso por família, espécimes isolados, Style separado dos laboratórios e restauração de navegação; preserva as demonstrações existentes e adiciona testes do índice.
+
+- [nous-motion-feedback-r6-elegant] [main] **Melhorias:** Adiciona presets Elegant selecionáveis de ActivityBeam e DistortionWave, preserva os estilos de referência e APIs existentes, sincroniza geometria e troca de conteúdo do feedback transitório em uma transição compartilhada e inclui seleção de estilo no catálogo. Validação pendente.
