@@ -1,0 +1,103 @@
+package com.nous.probe
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.asComposeShader
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+
+/**
+ * Explicit snapshot experiment, not a live backdrop renderer. The capture may
+ * allocate a bitmap and read back pixels. DPR 1 and fixed extent are intentional.
+ */
+@Composable
+internal fun CapturedLayerPreview(back: () -> Unit) {
+    val dark = isSystemInDarkTheme()
+    val canvas = if (dark) Color(0xFF19251E) else Color(0xFFF2F4ED)
+    val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
+    val button = if (dark) Color(0xFF35533E) else Color(0xFFDCE8D9)
+    val layer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    var phase by remember { mutableIntStateOf(0) }
+    var capturedPhase by remember { mutableIntStateOf(-1) }
+    var busy by remember { mutableStateOf(false) }
+    var specimen by remember { mutableStateOf<OpticalSpecimen?>(null) }
+    val active = specimen
+    DisposableEffect(active) { onDispose { active?.close() } }
+    Box(Modifier.fillMaxSize().background(canvas)) {
+        BasicText("NOUS / CAPTURED LAYER", Modifier.offset(24.dp,20.dp), style = TextStyle(color = ink,fontSize = 12.sp))
+        BasicText("Compose content through the original lens", Modifier.offset(24.dp,42.dp), style = TextStyle(color = ink,fontSize = 24.sp))
+        listOf("Live Compose source", "Captured refraction", "Captured dispersion").forEachIndexed { i,label ->
+            BasicText(label, Modifier.offset((24+i*280).dp,90.dp), style = TextStyle(color = ink,fontSize = 14.sp))
+        }
+        Box(Modifier.offset(24.dp,112.dp).size(256.dp,160.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .drawWithContent {
+                layer.record { this@drawWithContent.drawContent() }
+                drawLayer(layer)
+            }.background(if (phase == 0) Color(0xFFE3C2A5) else Color(0xFF8CB9C6))) {
+            // Actual Compose graphics and native text; no equivalent procedural shader.
+            Canvas(Modifier.fillMaxSize()) {
+                val stripe = if (phase == 0) Color(0xFF476D5D) else Color(0xFF465C86)
+                for (i in -8..16) {
+                    val x = i*24f + if (phase == 0) 0f else 12f
+                    drawLine(stripe,Offset(x,0f),Offset(x+160f,size.height),strokeWidth = 9f)
+                }
+            }
+            Box(Modifier.align(Alignment.Center).background(Color(0xFFF7F3EB),RoundedCornerShape(8.dp)).padding(horizontal = 18.dp,vertical = 10.dp)) {
+                BasicText(if (phase == 0) "NOUS / 01" else "NOUS / 02",style = TextStyle(color=Color(0xFF23382B),fontSize=18.sp))
+            }
+        }
+        if (active != null) {
+            listOf(active.refraction,active.dispersion).forEachIndexed { i,shader ->
+                val brush = remember(shader) { ShaderBrush(shader.asComposeShader()) }
+                Canvas(Modifier.offset((304+i*280).dp,112.dp).size(256.dp,160.dp)) {
+                    drawRoundRect(brush=brush,cornerRadius=CornerRadius(24f,24f))
+                }
+            }
+        } else {
+            BasicText("Capture source to begin",Modifier.offset(320.dp,180.dp),style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        Box(Modifier.offset(24.dp,300.dp).size(240.dp,48.dp).clip(RoundedCornerShape(12.dp)).background(button)
+            .clickable(enabled=!busy) { phase=1-phase },contentAlignment=Alignment.Center) {
+            BasicText("Change source • "+phase,style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        Box(Modifier.offset(304.dp,300.dp).size(240.dp,48.dp).clip(RoundedCornerShape(12.dp)).background(button)
+            .clickable(enabled=!busy) {
+                busy=true
+                scope.launch {
+                    try {
+                        val bitmap=layer.toImageBitmap()
+                        specimen=OpticalSpecimen(0,bitmap)
+                        capturedPhase=phase
+                    } finally { busy=false }
+                }
+            },contentAlignment=Alignment.Center) {
+            BasicText(if (busy) "Capturing" else "Capture layer • "+capturedPhase,style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        Box(Modifier.offset(584.dp,300.dp).size(256.dp,48.dp).clip(RoundedCornerShape(12.dp)).background(button)
+            .clickable(enabled=!busy,onClick=back),contentAlignment=Alignment.Center) {
+            BasicText("Back to procedural source",style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        BasicText("Explicit snapshot • image-backed shader • not continuous capture",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))
+        BasicText("Change source, then capture again. Existing snapshot must stay unchanged.",Modifier.offset(24.dp,395.dp),style=TextStyle(color=ink,fontSize=12.sp))
+    }
+}

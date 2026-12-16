@@ -106,3 +106,5 @@
 - Optics 49713076211 aprovado, XML 1/1, rimChanges=9685, chromaticChanges=3040, núcleo invariável e escala 1 equivalente no ROI. Prova Compose ShaderBrush interativa preparada, exige seis capturas claro/escuro e igualdade/restauração; CI pendente. Não comprova captura dinâmica de backdrop ou GPU.
 
 - Optics visual 49714335325 falhou na compilação por mudança de tipo Shader em Compose 1.11.1; usa asComposeShader() documentado sem alterar fontes, uniforms ou gates. Raster 49713076211 permanece aprovado; novo preview pendente.
+
+- Optics visual 49715518646 aprovado (16960039966), 9658/3040 mudanças no ROI, 14080 pixels de núcleo atualizados por painel, restauração idêntica. Segundo espécime de snapshot real GraphicsLayer preparado, gates de núcleo, atualização explícita, estabilidade e restauração. CI pendente; não mede desempenho nem captura contínua.

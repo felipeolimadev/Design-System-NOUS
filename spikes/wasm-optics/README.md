@@ -42,3 +42,18 @@ https://kotlinlang.org/docs/multiplatform/whats-new-compose-111.html
 Apply that conversion at the drawing boundary; retain the native Shader for
 RuntimeShaderBuilder.child(), resource cleanup, shader source and pixel gates.
 The earlier raster contract remains valid; new executable and capture are pending.
+
+## Compose procedural proof approved
+Run 49715518646, artifact 16960039966: both themes/phase 0 and 8, 9,658
+refraction changes, 3,040 dispersion changes, all 14,080 core pixels updated
+in all three panels, identical restoration in ROI. No claim of GPU acceleration.
+
+The second screen records actual Compose drawing and text into GraphicsLayer
+and explicitly snapshots it via toImageBitmap. The snapshot becomes a Skia
+Image child of the unchanged lens shaders; not a procedural reconstruction.
+The browser test checks captured core/rim/dispersion, stale snapshot after
+source changes, recapture and restoration, then return to the procedural
+fixture. Fixed DPR 1. This may allocate/read back pixels; no production
+live renderer or zero-copy claim. CI pending. API references:
+https://developer.android.com/develop/ui/compose/graphics/draw/modifiers#composable-to-bitmap
+and https://jetbrains.github.io/skiko/skiko/org.jetbrains.skia/-image/index.html.

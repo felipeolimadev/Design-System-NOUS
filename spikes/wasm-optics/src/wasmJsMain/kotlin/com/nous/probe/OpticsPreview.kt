@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.text.TextStyle
@@ -22,19 +24,25 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.ComposeViewport
 import com.kyant.backdrop.RoundedRectRefractionShaderString
 import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
+import org.jetbrains.skia.Image
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.Shader
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-    ComposeViewport { OpticsPreview() }
+    ComposeViewport {
+        var capturedLayer by remember { mutableStateOf(false) }
+        if (capturedLayer) CapturedLayerPreview { capturedLayer = false }
+        else OpticsPreview { capturedLayer = true }
+    }
 }
 
 /** Procedural child source only, not a captured Compose backdrop.
  * Real original lens shaders run inside the Compose draw pipeline.
  */
-private class OpticalSpecimen(phase: Int) {
+internal class OpticalSpecimen(phase: Int, captured: ImageBitmap? = null) {
+    private var capturedImage: Image? = null
     private val effects = mutableListOf<RuntimeEffect>()
     private val builders = mutableListOf<RuntimeShaderBuilder>()
     private val shaders = mutableListOf<Shader>()
@@ -45,7 +53,12 @@ private class OpticalSpecimen(phase: Int) {
 
     init {
         try {
-            source = build("""
+            source = if (captured != null) {
+                require(captured.width == 256 && captured.height == 160)
+                val image = Image.makeFromBitmap(captured.asSkiaBitmap())
+                capturedImage = image
+                image.makeShader().also { shaders.add(it) }
+            } else build("""
                 uniform float phase;
                 half4 main(float2 p) {
                     float stripe = step(8.0, mod(p.x + p.y + phase, 16.0));
@@ -83,11 +96,13 @@ private class OpticalSpecimen(phase: Int) {
         shaders.asReversed().forEach { it.close() }
         builders.asReversed().forEach { it.close() }
         effects.asReversed().forEach { it.close() }
+        capturedImage?.close()
+        capturedImage = null
     }
 }
 
 @Composable
-private fun OpticsPreview() {
+private fun OpticsPreview(openCapturedLayer: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val background = if (dark) Color(0xFF19251E) else Color(0xFFF2F4ED)
     val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
@@ -114,6 +129,11 @@ private fun OpticsPreview() {
             .clickable { phase = if (phase == 0) 8 else 0 },
             contentAlignment = Alignment.Center) {
             BasicText("Shift source • phase " + phase, style = TextStyle(color = ink, fontSize = 14.sp))
+        }
+        Box(Modifier.offset(584.dp, 300.dp).size(256.dp, 48.dp)
+            .clip(RoundedCornerShape(12.dp)).background(accent)
+            .clickable(onClick = openCapturedLayer), contentAlignment = Alignment.Center) {
+            BasicText("Captured Compose layer", style = TextStyle(color = ink, fontSize = 14.sp))
         }
         BasicText("Original NOUS shaders · procedural input · experimental desktop fixture",
             Modifier.offset(24.dp, 372.dp), style = TextStyle(color = ink, fontSize = 12.sp))

@@ -32,6 +32,50 @@ def verify(raw):
     assert chromatic>50, "Dispersion did not render"
     return {"rimChanges":rim,"chromaticChanges":chromatic}
 
+def verify_capture(raw):
+    source,lens,dispersion=panels(raw)
+    core=(40,40,216,120)
+    roi=(8,8,248,152)
+    # The two output panels must use the captured image. The exact pixel gate
+    # includes actual Compose text; the source is not reproduced by a shader.
+    assert changes(source,lens,core)==0,"Captured refraction changed core"
+    assert changes(source,dispersion,core)==0,"Captured dispersion changed core"
+    rim=changes(source,lens,roi)
+    chromatic=changes(lens,dispersion,roi)
+    assert rim>500,"Captured refraction absent"
+    assert chromatic>50,"Captured dispersion absent"
+    return {"rimChanges":rim,"chromaticChanges":chromatic}
+
+def capture_layer(page,theme):
+    def click(x,y):
+        page.mouse.click(x,y)
+        page.mouse.move(880,430)
+        page.wait_for_timeout(1600)
+    def shot(name):
+        return page.screenshot(path=str(OUT/f"{theme}-layer-{name}.png"))
+    click(712,324)
+    click(424,324)
+    initial=shot("captured0")
+    metrics0=verify_capture(initial)
+    click(144,324)
+    stale=shot("stale")
+    a,b=panels(initial),panels(stale)
+    core=(40,40,216,120);roi=(8,8,248,152)
+    assert changes(a[0],b[0],core)>500,"Source did not change"
+    assert all(changes(x,y,roi)==0 for x,y in zip(a[1:],b[1:])),"Snapshot changed without capture"
+    click(424,324)
+    fresh=shot("captured1")
+    metrics1=verify_capture(fresh)
+    assert all(changes(x,y,core)>500 for x,y in zip(a,panels(fresh))),"Recapture did not update panels"
+    click(144,324)
+    click(424,324)
+    restored=shot("restored")
+    verify_capture(restored)
+    assert all(changes(x,y,roi)==0 for x,y in zip(a,panels(restored))),"Capture did not restore"
+    click(712,324)
+    verify(shot("returned"))
+    return {"capture0":metrics0,"capture1":metrics1,"explicitSnapshot":True}
+
 def main():
     assert (DIST/"index.html").is_file()
     assert list(DIST.rglob("*.wasm"))
@@ -68,6 +112,9 @@ def main():
                 assert all(changes(a,b,(8,8,248,152))==0 for a,b in zip(panels(raw0),panels(restored))),"State did not restore"
                 assert not errors,errors
                 result[theme]={"phase0":metrics0,"phase8":metrics8,"changedCorePixels":moving}
+                (OUT/"results.json").write_text(json.dumps(result,indent=2))
+                result[theme]["capturedLayer"]=capture_layer(page,theme)
+                assert not errors,errors
                 (OUT/"results.json").write_text(json.dumps(result,indent=2))
                 page.close()
             browser.close()
