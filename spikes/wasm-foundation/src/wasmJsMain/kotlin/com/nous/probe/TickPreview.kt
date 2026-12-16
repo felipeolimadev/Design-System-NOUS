@@ -1,6 +1,7 @@
 package com.nous.probe
 
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,6 +47,9 @@ import com.nous.designsystem.ui.glass.GlassSliderTrack
 import com.nous.designsystem.ui.glass.GlassToggleTrack
 import com.nous.designsystem.ui.glass.accessibleSliderTarget
 import com.nous.designsystem.ui.glass.keyboardSliderTarget
+import com.nous.designsystem.ui.glass.advanceToggleFraction
+import com.nous.designsystem.ui.glass.resolveToggleRelease
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -68,7 +72,14 @@ private fun TickPreview() {
     val currentAdjustment by rememberUpdatedState(adjustment)
     var enabled by remember { mutableStateOf(false) }
     var switchFocused by remember { mutableStateOf(false) }
-    val switchProgress by animateFloatAsState(if (enabled) 1f else 0f, spring(.58f, 420f, .0005f), label = "web switch")
+    val currentEnabled by rememberUpdatedState(enabled)
+    var switchDragFraction by remember { mutableStateOf<Float?>(null) }
+    val animatedSwitchProgress by animateFloatAsState(
+        switchDragFraction ?: if (enabled) 1f else 0f,
+        if (switchDragFraction != null) snap() else spring(.58f, 420f, .0005f),
+        label = "web switch"
+    )
+    val switchProgress = switchDragFraction ?: animatedSwitchProgress
     ProvideNousSelectionColors(NousSelectionColors(choice = accent)) {
         Box(Modifier.fillMaxSize().background(canvas)) {
             Column(Modifier.offset(32.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -187,7 +198,49 @@ private fun TickPreview() {
                 BasicText("Switch · " + (if (enabled) "On" else "Off"), style = TextStyle(color = ink, fontSize = 16.sp))
                 Spacer(Modifier.weight(1f))
                 val shape = RoundedCornerShape(50)
-                Box(Modifier.size(64.dp, 28.dp), contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.size(64.dp, 28.dp).pointerInput(Unit) {
+                    // Own gestures on the track only. The parent remains the
+                    // semantic switch and handles label taps and keyboard.
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = true)
+                        val initial = currentEnabled
+                        var fraction = if (initial) 1f else 0f
+                        val travel = 20.dp.toPx()
+                        val threshold = 3.dp.toPx()
+                        var lastX = down.position.x
+                        var didDrag = false
+                        down.consume()
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Main)
+                                val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (pointer.isConsumed) break
+                                val totalX = pointer.position.x - down.position.x
+                                val totalY = pointer.position.y - down.position.y
+                                if (!didDrag && abs(totalY) > threshold && abs(totalY) > abs(totalX)) {
+                                    // A vertical movement is not switch activation.
+                                    pointer.consume()
+                                    break
+                                }
+                                if (didDrag || abs(totalX) >= threshold) {
+                                    val dx = if (didDrag) pointer.position.x - lastX else totalX
+                                    didDrag = true
+                                    fraction = advanceToggleFraction(fraction, dx, travel, true)
+                                    switchDragFraction = fraction
+                                }
+                                lastX = pointer.position.x
+                                pointer.consume()
+                                if (!pointer.pressed) {
+                                    enabled = resolveToggleRelease(initial, didDrag, fraction)
+                                    break
+                                }
+                            }
+                        } finally {
+                            // Consumed/cancelled gestures never commit a value.
+                            switchDragFraction = null
+                        }
+                    }
+                }, contentAlignment = Alignment.CenterStart) {
                     GlassToggleTrack({ switchProgress.coerceIn(0f, 1f) },
                         if (dark) Color(0xFF787880).copy(alpha = .36f) else Color(0xFF787878).copy(alpha = .2f),
                         accent, shape)
@@ -198,7 +251,7 @@ private fun TickPreview() {
                         .border(1.dp, ink.copy(alpha = .16f), shape))
                 }
             }
-            BasicText("Shared switch track · tap / Space · no optical drag",
+            BasicText("Shared switch track · tap / drag / Space · opaque thumb",
                 Modifier.offset(y = 550.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 12.sp))
         }
     }

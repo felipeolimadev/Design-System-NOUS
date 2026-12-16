@@ -154,3 +154,5 @@
 - .43 review Android 49743958647 aprovado; WASM 49744250733 (16973968241) e Pages 49744250644 aprovados, arraste e extremos. Candidato web de pega ancorada por delta/travel mantém tap absoluto, gate de borda/retorno/embedded mobile; CI pendente.
 
 - Contato Slider 49745675110 e Pages 49745674988 aprovados, artifacts 16973977902/16975020624. .44 candidata compartilha trilha original de switch, gates on/off por clique/teclado, cores/posição do polegar e integração responsiva; CI pendente.
+
+- .44 Android/Maven/WASM/Pages aprovados (49747128858/49747128758/49747128806/49747128834), switch off/on/teclado inspecionado, review Android 49748250921 pendente. Candidato arraste web no track com helpers compartilhados, gates meio/curto/reversão/vertical/label e independência. CI pendente.

@@ -232,3 +232,5 @@
 - [nous-reference-007] [main] **Interação:** Registra arraste web e regressão Android .43 aprovados; refina pega do polegar para preservar o ponto de contato e acrescenta testes de ausência de salto, deslocamento proporcional e reversão. Sem mudança Android/Maven.
 
 - [artefact.44] [main] **Reference:** Registra refinamento de pega aprovado e extrai trilha original do GlassToggle para compartilhamento com WASM, preservando wrapper e óptica Android. Exemplo web de toque/teclado com polegar opaco e testes responsivos; CI pendente, sem migração de consumidores.
+
+- [nous-reference-008] [main] **Interação:** Registra .44 publicada e switch WASM validado; acrescenta candidato de arraste web com resolução compartilhada, progresso direto e testes de movimento/reversão/vertical. Sem alteração Android ou Maven.

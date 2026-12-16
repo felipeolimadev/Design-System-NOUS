@@ -115,3 +115,15 @@ visible focus, pointer/Space activation. No optical drag or haptics port.
 Standalone strict track/white-thumb checks on/off, focus transfer, independence;
 embedded pointer check at actual responsive width. Existing gates unchanged.
 CI Android/Maven/WASM/Pages pending, .43 remains verified in Reference.
+
+## Shared switch / drag candidate
+.44 Android 49747128858, Maven 49747128758, WASM 49747128806 (artifact
+16974852498), Pages 49747128834 (16973924931) passed. Additional Android
+selection review 49748250921 dispatched. Web-only gesture on the track
+reuses advanceToggleFraction and resolveToggleRelease, 20dp travel,
+3dp horizontal threshold, direct visual fraction while held and spring
+toward the committed state. Parent toggleable remains for label/keyboard.
+Vertical/consumed/cancelled gestures must not commit. Gates retain pointer,
+keyboard, embedded/mobile checks and add short drag, midpoint, bidirectional
+commit, vertical movement, label tap and other control independence.
+No Android or Maven changes, optical thumb/haptics not ported. CI pending.

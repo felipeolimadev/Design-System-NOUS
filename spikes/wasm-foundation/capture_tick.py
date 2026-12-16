@@ -153,6 +153,71 @@ def verify_switch(raw,accent,enabled,width=320):
     near,far=white(12),white(44)
     assert (far>50 and near<5 if enabled else near>50 and far<5), ("Switch thumb",enabled,near,far)
 
+def verify_switch_middle(raw,width=320):
+    img=Image.open(BytesIO(raw)).convert("RGB")
+    left=32+width-16-64
+    def white(x):
+        return sum(min(px)>=247 for px in img.crop((left+x,502,left+x+4,510)).getdata())
+    # Half-travel thumb is x=12..52; both extremes must be uncovered.
+    assert white(20)>25 and white(40)>25 and white(5)<5 and white(55)<5, "Switch did not follow intermediate drag"
+
+def verify_switch_drag(page,accent,theme):
+    page.reload(wait_until="load")
+    page.locator("canvas").first.wait_for(timeout=60000)
+    page.wait_for_timeout(3500)
+    verify_switch(page.screenshot(),accent,False)
+    # A short drag below the midpoint must not become a tap.
+    page.mouse.move(300,506)
+    page.mouse.down()
+    page.mouse.move(306,506,steps=3)
+    page.mouse.up()
+    page.mouse.move(760,570)
+    page.wait_for_timeout(1800)
+    verify_switch(page.screenshot(path=str(OUT/f"{theme}-switch-drag-short.png")),accent,False)
+    # A real intermediate state while held, followed by commit at release.
+    page.mouse.move(300,506)
+    page.mouse.down()
+    page.mouse.move(310,506,steps=5)
+    page.wait_for_timeout(300)
+    verify_switch_middle(page.screenshot(path=str(OUT/f"{theme}-switch-drag-middle.png")))
+    page.mouse.move(320,506,steps=5)
+    page.mouse.up()
+    page.mouse.move(760,570)
+    page.wait_for_timeout(1800)
+    verify_switch(page.screenshot(path=str(OUT/f"{theme}-switch-drag-on.png")),accent,True)
+    # Reverse direction, no duplicate parent activation.
+    page.mouse.move(320,506)
+    page.mouse.down()
+    page.mouse.move(310,506,steps=5)
+    page.wait_for_timeout(300)
+    verify_switch_middle(page.screenshot(path=str(OUT/f"{theme}-switch-drag-reverse.png")))
+    page.mouse.move(300,506,steps=5)
+    page.mouse.up()
+    page.mouse.move(760,570)
+    page.wait_for_timeout(1800)
+    verify_switch(page.screenshot(path=str(OUT/f"{theme}-switch-drag-off.png")),accent,False)
+    # Vertical movement should neither commit nor trigger the parent toggle.
+    page.mouse.move(300,506)
+    page.mouse.down()
+    page.mouse.move(300,520,steps=4)
+    page.mouse.up()
+    page.mouse.move(760,570)
+    page.wait_for_timeout(1800)
+    raw=page.screenshot(path=str(OUT/f"{theme}-switch-drag-vertical.png"))
+    verify_switch(raw,accent,False)
+    verify_track(raw,accent,.5)
+    verify_radio(raw,accent,0)
+    assert accent_pixels(raw,accent)<15
+    # A normal label tap still uses the parent semantics and action.
+    page.mouse.click(100,506)
+    page.mouse.move(760,570)
+    page.wait_for_timeout(1800)
+    verify_switch(page.screenshot(path=str(OUT/f"{theme}-switch-label-on.png")),accent,True)
+    page.mouse.click(100,506)
+    page.mouse.move(760,570)
+    page.wait_for_timeout(1800)
+    verify_switch(page.screenshot(),accent,False)
+
 def verify_switch_interaction(page,accent,theme):
     page.reload(wait_until="load")
     page.locator("canvas").first.wait_for(timeout=60000)
@@ -222,6 +287,7 @@ def main():
                 verify_keyboard(page,accent,theme)
                 verify_slider(page,accent,theme)
                 verify_switch_interaction(page,accent,theme)
+                verify_switch_drag(page,accent,theme)
                 assert not errors, errors
                 print(theme, "accent pixels:",accent_pixels(before,accent),accent_pixels(after,accent),accent_pixels(restored,accent))
                 page.close()
