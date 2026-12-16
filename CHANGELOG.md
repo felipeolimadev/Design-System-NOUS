@@ -348,3 +348,5 @@
 - [beam-adaptive-operation-20261216] [main] **Correções:** Estabiliza política de renderer e halo do Activity Beam por operação e fade de saída; pressão adaptativa rebaixa uma vez e recuperação não alterna novamente até nova operação. Preserva fase e acessibilidade. Três testes de decisão preparados; validação visual pendente.
 
 - [transient-optical-roles-20261216] [main] **Melhorias:** Novo overload de Transient Feedback com configuração óptica explícita e gates independentes do feixe e da onda. Encaminha os parâmetros aos renderers existentes, preserva overloads anteriores e lifecycle External. Lab e testes de contrato preparados; validação Android pendente.
+
+- [motion-manual-review-selector-20261216] [main] **Validação:** Disponibiliza o gate Motion Feedback no seletor manual existente do workflow de revisão, preservando a chamada reutilizável e o limite de 25 inputs. Sem alteração de APK.
