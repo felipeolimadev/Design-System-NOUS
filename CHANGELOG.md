@@ -186,3 +186,5 @@
 - [nous-wasm-optics-004] [main] **Correções:** Adapta Shader do Skia ao wrapper Compose 1.11.1 na prova visual WASM, após erro de tipo confirmado. Preserva shaders, teste raster e gates de captura. Sem novo Maven ou consumidor.
 
 - [nous-wasm-optics-005] [main] **Engenharia:** Registra prova visual dos shaders originais aprovada e prepara espécime de captura explícita de conteúdo Compose via GraphicsLayer, com imagem filha dos efeitos, gates de recaptura e restauração. Não é backend em tempo real; CI pendente, sem novo Maven ou consumidores.
+
+- [nous-wasm-optics-006] [main] **Correções:** Separa fidelidade da captura e invariância do shader com painel de imagem capturada sem efeito; mantém igualdade exata do núcleo óptico, mede diferenças live/snapshot e inclui referência nos gates de recaptura. Registra reprovação inicial. Sem novo Maven.

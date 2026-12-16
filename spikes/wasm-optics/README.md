@@ -57,3 +57,17 @@ fixture. Fixed DPR 1. This may allocate/read back pixels; no production
 live renderer or zero-copy claim. CI pending. API references:
 https://developer.android.com/develop/ui/compose/graphics/draw/modifiers#composable-to-bitmap
 and https://jetbrains.github.io/skiko/skiko/org.jetbrains.skia/-image/index.html.
+
+## Capture comparison boundary
+Run 49716915652 compiled the executable and rendered captured text/shapes,
+but failed exact core equality between the live Compose source and lens output.
+Artifact 16962911980: light-layer-captured0.png, 1,147/14,080 core pixels
+differ in each optical panel vs live, mean absolute RGB error 0.2887/channel,
+594 pixels >3 in at least one channel, maximum 32. This is consistent with
+rasterization/antialias differences, not proof of their precise cause.
+A fourth panel draws the captured image unmodified through the same ShaderBrush
+path, allowing exact optical core equality against that actual input.
+Live-to-snapshot fidelity is independently gated (MAE <1, fraction >3 <8%,
+fixture thresholds chosen conservatively, not a general perceptual metric).
+All stale/recapture/restoration gates include the reference panel. Procedural
+gates unchanged. New browser execution pending; not a production renderer.

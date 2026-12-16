@@ -67,6 +67,14 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             }
         }
         if (active != null) {
+            // Compare optical outputs against the exact same captured image and
+            // drawing path. Live Compose text/edges can rasterize differently.
+            BasicText("Captured source • no effect", Modifier.offset(24.dp,426.dp),
+                style=TextStyle(color=ink,fontSize=14.sp))
+            val sourceBrush = remember(active.source) { ShaderBrush(active.source.asComposeShader()) }
+            Canvas(Modifier.offset(24.dp,448.dp).size(256.dp,160.dp)) {
+                drawRoundRect(brush=sourceBrush,cornerRadius=CornerRadius(24f,24f))
+            }
             listOf(active.refraction,active.dispersion).forEachIndexed { i,shader ->
                 val brush = remember(shader) { ShaderBrush(shader.asComposeShader()) }
                 Canvas(Modifier.offset((304+i*280).dp,112.dp).size(256.dp,160.dp)) {

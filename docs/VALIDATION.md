@@ -108,3 +108,5 @@
 - Optics visual 49714335325 falhou na compilação por mudança de tipo Shader em Compose 1.11.1; usa asComposeShader() documentado sem alterar fontes, uniforms ou gates. Raster 49713076211 permanece aprovado; novo preview pendente.
 
 - Optics visual 49715518646 aprovado (16960039966), 9658/3040 mudanças no ROI, 14080 pixels de núcleo atualizados por painel, restauração idêntica. Segundo espécime de snapshot real GraphicsLayer preparado, gates de núcleo, atualização explícita, estabilidade e restauração. CI pendente; não mede desempenho nem captura contínua.
+
+- Capture 49716915652 falhou igualdade live→lens, artifact 16962911980. PNG comprova conteúdo capturado; 1147/14080 diferenças no núcleo, MAE 0,2887/canal, 594 pixels >3, máximo 32. Novo painel fonte capturada sem efeito preserva igualdade exata óptica e mede fidelidade live→snapshot separadamente (MAE <1, >3 <8%); gates de recaptura incluem referência. CI pendente.

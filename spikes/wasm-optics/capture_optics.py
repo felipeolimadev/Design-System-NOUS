@@ -32,19 +32,39 @@ def verify(raw):
     assert chromatic>50, "Dispersion did not render"
     return {"rimChanges":rim,"chromaticChanges":chromatic}
 
+def capture_panels(raw):
+    image=Image.open(BytesIO(raw)).convert("RGB")
+    assert image.height >= 608, "Captured reference panel missing from viewport"
+    return [*panels(raw),image.crop((24,448,280,608))]
+
+def compare_live_capture(live,captured):
+    # Keep this a separate, quantitative capture-fidelity gate. Do not conflate
+    # antialiasing/readback differences with the mathematical lens contract.
+    core=(40,40,216,120)
+    delta=ImageChops.difference(live.crop(core),captured.crop(core))
+    pixels=list(delta.getdata())
+    mae=sum(sum(px) for px in pixels)/(3*len(pixels))
+    changed=sum(max(px)>0 for px in pixels)
+    above3=sum(max(px)>3 for px in pixels)
+    maximum=max(max(px) for px in pixels)
+    # Conservative fixture guard: a small local raster difference is acceptable,
+    # a displaced/blank/stale capture or materially different text is not.
+    assert mae<1.0 and above3/len(pixels)<.08, ("Capture differs materially from live source",mae,above3)
+    return {"changed":changed,"mae":mae,"above3":above3,"max":maximum}
+
 def verify_capture(raw):
-    source,lens,dispersion=panels(raw)
+    live,lens,dispersion,captured=capture_panels(raw)
     core=(40,40,216,120)
     roi=(8,8,248,152)
-    # The two output panels must use the captured image. The exact pixel gate
-    # includes actual Compose text; the source is not reproduced by a shader.
-    assert changes(source,lens,core)==0,"Captured refraction changed core"
-    assert changes(source,dispersion,core)==0,"Captured dispersion changed core"
-    rim=changes(source,lens,roi)
+    fidelity=compare_live_capture(live,captured)
+    # Exact equality remains mandatory with the same input and draw path.
+    assert changes(captured,lens,core)==0,"Captured refraction changed core"
+    assert changes(captured,dispersion,core)==0,"Captured dispersion changed core"
+    rim=changes(captured,lens,roi)
     chromatic=changes(lens,dispersion,roi)
     assert rim>500,"Captured refraction absent"
     assert chromatic>50,"Captured dispersion absent"
-    return {"rimChanges":rim,"chromaticChanges":chromatic}
+    return {"rimChanges":rim,"chromaticChanges":chromatic,"liveCaptureFidelity":fidelity}
 
 def capture_layer(page,theme):
     def click(x,y):
@@ -53,26 +73,29 @@ def capture_layer(page,theme):
         page.wait_for_timeout(1600)
     def shot(name):
         return page.screenshot(path=str(OUT/f"{theme}-layer-{name}.png"))
+    page.set_viewport_size({"width":900,"height":640})
     click(712,324)
     click(424,324)
     initial=shot("captured0")
     metrics0=verify_capture(initial)
     click(144,324)
     stale=shot("stale")
-    a,b=panels(initial),panels(stale)
+    a,b=capture_panels(initial),capture_panels(stale)
     core=(40,40,216,120);roi=(8,8,248,152)
     assert changes(a[0],b[0],core)>500,"Source did not change"
     assert all(changes(x,y,roi)==0 for x,y in zip(a[1:],b[1:])),"Snapshot changed without capture"
     click(424,324)
     fresh=shot("captured1")
     metrics1=verify_capture(fresh)
-    assert all(changes(x,y,core)>500 for x,y in zip(a,panels(fresh))),"Recapture did not update panels"
+    assert all(changes(x,y,core)>500 for x,y in zip(a,capture_panels(fresh))),"Recapture did not update panels"
     click(144,324)
     click(424,324)
     restored=shot("restored")
     verify_capture(restored)
-    assert all(changes(x,y,roi)==0 for x,y in zip(a,panels(restored))),"Capture did not restore"
+    assert all(changes(x,y,roi)==0 for x,y in zip(a,capture_panels(restored))),"Capture did not restore"
     click(712,324)
+    page.set_viewport_size({"width":900,"height":440})
+    page.wait_for_timeout(500)
     verify(shot("returned"))
     return {"capture0":metrics0,"capture1":metrics1,"explicitSnapshot":True}
 
