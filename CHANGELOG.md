@@ -166,3 +166,5 @@
 - [nous-catalog-review-010] [main] **Validação:** Registra arraste, teclado e morph .40 aprovados, atualiza Reference para evidências e coordenadas .40, corrige verificação do cabeçalho real do catálogo e adiciona teste de launch sem extra. Sem novo Maven.
 
 - [nous-reference-003] [main] **Melhorias:** Separa os laboratórios da longa página Style em diretório nativo de três famílias com entrada direta e retorno, reduzindo dependência de rolagem. Registra evidência parcial e reprovação do roteiro anterior. Verificador exige alcance de todos os 13 rótulos por seleção de família e abertura real. Sem novo Maven.
+
+- [nous-wasm-probe-001] [main] **Engenharia:** Prepara prova isolada Kotlin/Wasm de sete arquivos reais da fundação, com quatro testes no Chromium e CI separado. Não altera código Android, Maven, publicação Pages ou consumidores. Registra CI do diretório aprovado e review disparado.

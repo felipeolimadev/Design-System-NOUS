@@ -1,0 +1,43 @@
+name: NOUS WASM Foundation Probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - spikes/wasm-foundation/**
+      - .github/workflows/wasm-foundation-probe.yml
+      - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousSpacing.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousFeedbackColors.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousSelectionColors.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt
+      - backdrop/src/main/java/com/kyant/backdrop/OpticalResolution.kt
+permissions:
+  contents: read
+concurrency:
+  group: nous-wasm-probe-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Compile and execute shared contracts in Chromium
+        run: gradle -p spikes/wasm-foundation wasmJsBrowserTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wasm-foundation-contracts
+          path: |
+            spikes/wasm-foundation/build/reports/tests
+            spikes/wasm-foundation/build/test-results
+          if-no-files-found: warn

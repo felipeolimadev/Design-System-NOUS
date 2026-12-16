@@ -88,3 +88,5 @@
 - .40 trace/keyboard/morph 49700987250/49700990504/49700994365 aprovados. Trace confirma três callbacks por tema com delta UP dominante e estados corretos, oito PNGs revisados. Directory retry 49701102085 falhou por diferença de caixa no cabeçalho, XML real mostra DESIGN SYSTEM e Style; gate corrigido e teste de inicialização sem extra adicionado. Nova repetição pendente.
 
 - Directory 49702512263: três rótulos alcançados de 13, quatro screenshots claros, gate reprovado. Diretório separado por família em catálogo candidato, verifica alcance sem scroll, retorno e abertura; CI/review pendentes. Reference .40 publicada 49702514217.
+
+- Diretório CI 49703871666 aprovado; review 49704894141 pendente. WASM foundation probe preparado: sete arquivos originais, quatro testes de contratos, workflow Chromium isolado. Compilação/execução pendentes; não é preview nem equivalência visual.

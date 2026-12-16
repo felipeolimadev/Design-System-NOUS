@@ -23,6 +23,8 @@ on:
       - docs/**
       - reference/**
       - .github/workflows/reference-pages.yml
+      - spikes/wasm-foundation/**
+      - .github/workflows/wasm-foundation-probe.yml
 concurrency:
   group: nous-catalog-${{ github.ref }}
   cancel-in-progress: false
