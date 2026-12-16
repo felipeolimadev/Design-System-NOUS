@@ -246,3 +246,5 @@
 - [nous-reference-012] [main] **Acessibilidade:** Registra publicação da Reference e regressão Android .45 aprovadas; prepara observação de movimento reduzido durante carregamento com listener por montagem e descarte, testes sem recarregar e repouso. Sem mudança Android/Maven.
 
 - [artefact.46] [main] **Reference:** Registra preferência dinâmica de movimento aprovada e extrai estrutura original do GlassToast para WASM, preservando wrapper Android. Espécime opaco com ação opcional, expiração e gates de interação; CI pendente, sem migração de consumidores.
+
+- [nous-reference-013] [main] **Acessibilidade:** Registra .46 publicada e Toast WASM validado; prepara suspensão de expiração durante foco da ação e restauração do foco, com novo prazo após blur e testes de teclado. Atualiza coordenadas .46. Sem alteração Android/Maven ou consumidores.

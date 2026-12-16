@@ -168,3 +168,5 @@
 - .45 WASM 49754953109, Pages 49754953181 e catálogo Android 49754950051 aprovados; publicação recuperada do 429. Candidato live reduced-motion via listener com descarte, gates de cinco frames animado/estático/retorno e idle; CI pendente.
 
 - Live motion 49756582519/49756582437 aprovados; captura 16979482636. .46 candidata compartilha layout GlassToastContent, Android preservado, web com ação opcional e expiração/substituição, gates visuais e de interação pendentes.
+
+- .46 Android 49758322422/Maven 49758322469/WASM 49758322494 (16979994591)/Pages 49758322476 (16979919390) aprovados. Toast candidato web-only pausa expiração no foco da ação, restaura foco ao gatilho, novo prazo 6s no blur. Gates Tab/Espaço e timeout preparados, CI pendente; sem alegação WCAG/físico.

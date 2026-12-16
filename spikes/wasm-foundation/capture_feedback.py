@@ -134,6 +134,52 @@ def verify_toast(page, shot, accent, embedded=False):
     assert difference(acted,expired,toast_roi)==0, "Toast failed to expire"
     assert difference(acted,expired,count_roi)==0, "Plain message changed undo status"
 
+def verify_toast_keyboard(page, shot, accent):
+    """Actual Tab/Space; no test-only access to Compose state."""
+    toast_roi=(24,400,336,506)
+    count_roi=(24,375,336,400)
+    def difference(a,b,roi):
+        first=Image.open(BytesIO(a)).convert("RGB").crop(roi)
+        second=Image.open(BytesIO(b)).convert("RGB").crop(roi)
+        return sum(max(px)>0 for px in ImageChops.difference(first,second).getdata())
+    initial=shot("idle")
+    def focus_action():
+        page.mouse.click(100,350)
+        page.mouse.move(2,2)
+        page.wait_for_timeout(650)
+        assert difference(initial,shot("shown"),toast_roi)>500
+        # Show undo -> Show message -> Undo. Both controls remain in traversal.
+        page.keyboard.press("Tab")
+        page.keyboard.press("Tab")
+        page.wait_for_timeout(300)
+    focus_action()
+    # Wait past the original six-second deadline while action has focus.
+    page.wait_for_timeout(6500)
+    held=shot("held-beyond-timeout")
+    assert difference(initial,held,toast_roi)>500, "Focused action expired"
+    assert difference(initial,held,count_roi)==0, "Focus changed undo count"
+    page.keyboard.press("Space")
+    page.wait_for_timeout(400)
+    acted=shot("keyboard-acted")
+    assert difference(initial,acted,toast_roi)==0, "Space did not dismiss focused action"
+    assert difference(initial,acted,count_roi)>10, "Space did not invoke Undo"
+    # Focus restoration to Show undo: a second Space must reopen the message.
+    page.keyboard.press("Space")
+    page.wait_for_timeout(650)
+    reopened=shot("keyboard-reopened")
+    assert difference(acted,reopened,toast_roi)>500, "Trigger focus was not restored"
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(6500)
+    assert difference(acted,shot("second-held"),toast_roi)>500, "Second focused action expired"
+    page.keyboard.press("Shift+Tab")
+    page.wait_for_timeout(1000)
+    assert difference(acted,shot("blur-grace"),toast_roi)>500, "No fresh interval after blur"
+    page.wait_for_timeout(5600)
+    expired=shot("blur-expired")
+    assert difference(acted,expired,toast_roi)==0, "Unfocused action did not expire"
+    assert difference(acted,expired,count_roi)==0, "Expiry invoked action"
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(DIST)))
@@ -157,6 +203,8 @@ def main():
                     page.set_viewport_size({"width":360,"height":510})
                     page.wait_for_timeout(500)
                     verify_toast(page,lambda name:page.screenshot(path=str(OUT/f"{prefix}-toast-{name}.png")),accent)
+                    if not reduced:
+                        verify_toast_keyboard(page,lambda name:page.screenshot(path=str(OUT/f"{theme}-feedback-toast-keyboard-{name}.png")),accent)
                     assert wasm and not errors,(wasm,errors)
                     page.close()
             browser.close()

@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
@@ -104,8 +106,12 @@ private fun ToastSpecimen(modifier: Modifier, ink: Color, accent: Color, surface
     var undoCount by remember { mutableIntStateOf(0) }
     var showFocused by remember { mutableStateOf(false) }
     var hasAction by remember { mutableStateOf(true) }
-    LaunchedEffect(generation, visible) {
-        if (visible) {
+    var actionFocused by remember { mutableStateOf(false) }
+    val showUndoFocus = remember { FocusRequester() }
+    // Specimen lifetime only. Never expire an action while it owns focus.
+    // On blur, grant a fresh full interval instead of a short remainder.
+    LaunchedEffect(generation, visible, actionFocused) {
+        if (visible && !actionFocused) {
             delay(6000)
             visible = false
         }
@@ -116,14 +122,15 @@ private fun ToastSpecimen(modifier: Modifier, ink: Color, accent: Color, surface
             Box(Modifier.height(44.dp).weight(1f)
                 .clip(RoundedCornerShape(12.dp)).background(surface)
                 .border(2.dp, if (showFocused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+                .focusRequester(showUndoFocus)
                 .onFocusChanged { showFocused = it.isFocused }
-                .clickable(role = Role.Button) { hasAction = true; generation++; visible = true },
+                .clickable(role = Role.Button) { actionFocused = false; hasAction = true; generation++; visible = true },
                 contentAlignment = Alignment.Center) {
                 BasicText("Show undo", style = TextStyle(color = ink, fontSize = 14.sp))
             }
             Box(Modifier.height(44.dp).weight(1f)
                 .clip(RoundedCornerShape(12.dp)).background(surface)
-                .clickable(role = Role.Button) { hasAction = false; generation++; visible = true },
+                .clickable(role = Role.Button) { actionFocused = false; hasAction = false; generation++; visible = true },
                 contentAlignment = Alignment.Center) {
                 BasicText("Show message", style = TextStyle(color = ink, fontSize = 14.sp))
             }
@@ -147,7 +154,14 @@ private fun ToastSpecimen(modifier: Modifier, ink: Color, accent: Color, surface
                             style = TextStyle(color = ink, fontSize = 14.sp), maxLines = 3) },
                         action = {
                             Box(Modifier.height(38.dp).clip(shape).background(accent)
-                                .clickable(role = Role.Button) { undoCount++; visible = false }
+                                .border(2.dp, if (actionFocused) ink else Color.Transparent, shape)
+                                .onFocusChanged { actionFocused = it.isFocused }
+                                .clickable(role = Role.Button) {
+                                    // Avoid losing keyboard focus when the action disappears.
+                                    if (actionFocused) showUndoFocus.requestFocus()
+                                    undoCount++
+                                    visible = false
+                                }
                                 .padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                                 // Match accent against a contrasting ink in either palette.
                                 BasicText("Undo", style = TextStyle(color = if (accent.red > .5f) Color(0xFF19251E) else Color.White, fontSize = 14.sp))

@@ -207,3 +207,15 @@ with replacement cancellation. Duration/state are fixture-only decisions.
 Tests exercise real action and dismissal, plain variant, replacement/expiry
 and unchanged action status, integrated desktop/mobile. No claim of
 screen-reader or optical parity. CI and previews pending.
+
+## Toast .46 approved / focus lifetime candidate
+Android 49758322422, Maven 49758322469, WASM 49758322494 (16979994591),
+Pages 49758322476 (16979919390) passed. Real screenshots of optional action,
+Undo, replacement and expiration inspected in both themes. Web-only lifetime
+now pauses while Undo owns focus and starts a full six-second interval on blur;
+focus returns to Show undo before removing a focused action. This is an
+explicit specimen policy, not a change to Android Toast or a claim of WCAG
+conformance. Standalone gate uses real Tab/Space, waits beyond original timeout,
+checks action/count, reopens by restored focus, then tests expiry after blur.
+Existing pointer, replacement, reduced motion and embedded gates retained.
+New CI pending.
