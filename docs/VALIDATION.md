@@ -180,3 +180,5 @@
 - Navegação direcional 49765542694/49765542920 aprovada, deploy concluído. Tint retangular observado. Candidato clip e drag web com checks de canto, centro da cápsula e destino durante/apos gesto, reversão e vertical; CI pendente.
 
 - Reference lifecycle: candidato desmonta espécime WASM quando excluído pela busca, preserva contexto quando ainda corresponde e não remonta ao limpar filtro. Gates reais de detach e estado do botão em três viewports, inclusive loader ativo. Sem medição de CPU/GPU; CI pendente.
+
+- 49767814278/49767814178 falharam no drag-grab por tonalidade pressionada não reconhecida; clip claro passou. Comparador discreto de tint corrigido e replay de cinco capturas claro aprovado; dark pressionado e gesto ainda pendentes, CI requerido.

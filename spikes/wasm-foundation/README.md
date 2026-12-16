@@ -251,3 +251,15 @@ capsule centroid before/during/after gesture, unchanged label until release,
 reverse and vertical-only movement. Existing keyboard and embedded gates
 preserved. CI pending; not frame continuity, physical RTL/touch, GPU or
 Android drag parity evidence.
+
+## Pressed-capsule diagnostic
+WASM 49767814278 (16985635181) and Pages 49767814178 failed at drag-grab,
+before movement; rounded corner equality passed in light. Actual capsule
+fill changes from (185,210,184) to (166,189,165) focused and
+(129,147,128) focused+pressed. Recognize discrete fill variants with factors
+1/.9/.78/.702 and the existing channel tolerance of 3, no broad brightness
+threshold. Replayed against five real light captures: centroids 78.0/78.5/
+78.5/179.73/280.99 for initial/focus/grab/second/third; sample counts
+492/462/462/457/452. Dark pressed palette is a prediction, not evidence.
+Preserve all geometry, label, focus, drag and cancellation assertions.
+No component or lifecycle change in this correction. Repeat CI required.

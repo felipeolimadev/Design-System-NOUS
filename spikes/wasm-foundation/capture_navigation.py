@@ -103,16 +103,18 @@ def verify_navigation(page, shot, theme, embedded=False):
         focus_is(focused_home,0)
         corner=(29,101,34,106)
         assert ImageChops.difference(img(initial).crop(corner),img(focused_home).crop(corner)).getbbox() is None, "Rectangular focus leaked"
-        # Locate the moving capsule from the actual pixel strip. A focused
-        # cell can darken part of the selection, so accept its observed
-        # focus tint as well as the original fill.
-        tinted=(62,88,68) if theme=="dark" else (166,189,165)
+        # The Compose indication multiplies the fill by ~0.9 when focused
+        # and ~0.78 when pressed (observed combined ~0.702). Accept the
+        # discrete palette variants, not arbitrary darker pixels or the
+        # track. Dark pressed colors are a prediction to be checked by CI.
+        capsule_colors=[tuple(round(v*factor) for v in selected_color)
+                        for factor in (1.0,.9,.78,.702)]
         def capsule_center(raw):
             raster=img(raw)
             points=[x for y in range(105,111) for x in range(28,int(20+w))
                 if any(all(abs(a-b)<=3 for a,b in zip(raster.getpixel((x,y)),color))
-                       for color in (selected_color,tinted))]
-            assert len(points)>150, "Missing moving capsule"
+                       for color in capsule_colors)]
+            assert len(points)>150, ("Missing moving capsule",theme,len(points))
             return sum(points)/len(points)
         x=center(0)-18
         page.mouse.move(x,128)
