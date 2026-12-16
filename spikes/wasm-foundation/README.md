@@ -18,3 +18,13 @@ Próxima etapa, somente após aprovação: localizar uma primitiva visual real c
 multiplataforma, separar dependências de tema e backend sem alterar APIs Android, compilar
 o mesmo source em WASM e capturar interação real em navegador. Não desenhar cópias CSS
 ou afirmar paridade óptica. Shader AGSL/RenderEffect requer investigação independente.
+
+## Visual probe — GlassTick
+O CI inicial 49705096401 executou os quatro contratos em ChromeHeadless158, sem falhas.
+A segunda fatia extrai o corpo de desenho de GlassTick em GlassTickVisual, com
+ink, accent, vetor e AnimationSpec explícitos; o wrapper Android mantém os mesmos
+inputs e assinatura. O fixture WASM usa o mesmo arquivo e ícone Material Rounded Check
+da biblioteca multiplataforma 1.7.3, spring base explícita (não simula preferências Android).
+Captura Chromium por clique off/on/off nos dois temas com teste de pixels no glyph,
+resposta .wasm e ausência de page errors. Não prova equivalência pixel a pixel,
+acessibilidade integral ou refração. Não publicar no Pages antes de passar.

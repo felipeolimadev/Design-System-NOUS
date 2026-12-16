@@ -8,7 +8,9 @@ plugins {
 // of production code. The explicit allowlist is intentionally not recursive.
 kotlin {
     wasmJs {
+        binaries.executable()
         browser {
+            commonWebpackConfig { outputFileName = "nous-tick-probe.js" }
             testTask {
                 useKarma { useChromeHeadless() }
             }
@@ -22,6 +24,7 @@ kotlin {
                 "com/nous/designsystem/ui/foundation/NousSpacing.kt",
                 "com/nous/designsystem/ui/foundation/NousFeedbackColors.kt",
                 "com/nous/designsystem/ui/foundation/NousSelectionColors.kt",
+                "com/nous/designsystem/ui/glass/GlassTickVisual.kt",
                 "com/nous/designsystem/ui/glass/SliderAccessibility.kt",
                 "com/nous/designsystem/ui/glass/ToggleDragResolution.kt",
                 "com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt",
@@ -30,6 +33,9 @@ kotlin {
             dependencies {
                 implementation(compose.runtime)
                 implementation(compose.ui)
+                implementation(compose.foundation)
+                implementation(compose.material3)
+                implementation("org.jetbrains.compose.material:material-icons-core:1.7.3")
             }
         }
         commonTest.dependencies {

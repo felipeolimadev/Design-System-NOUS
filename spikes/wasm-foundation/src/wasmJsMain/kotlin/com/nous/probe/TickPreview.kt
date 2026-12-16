@@ -1,0 +1,55 @@
+package com.nous.probe
+
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.ComposeViewport
+import com.nous.designsystem.ui.foundation.*
+import com.nous.designsystem.ui.glass.GlassTickVisual
+
+@OptIn(ExperimentalComposeUiApi::class)
+fun main() {
+    ComposeViewport { TickPreview() }
+}
+
+/** Fixture only: platform-specific ink and motion are explicit, not a fake Android theme. */
+@Composable
+private fun TickPreview() {
+    val dark = isSystemInDarkTheme()
+    val canvas = if (dark) Color(0xFF19251E) else Color(0xFFF2F4ED)
+    val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
+    val accent = if (dark) Color(0xFF9BC8A5) else Color(0xFF416548)
+    var selected by remember { mutableStateOf(false) }
+    ProvideNousSelectionColors(NousSelectionColors(choice = accent)) {
+        Box(Modifier.fillMaxSize().background(canvas)) {
+            Column(Modifier.offset(32.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                BasicText("NOUS / WASM PROBE", style = TextStyle(color = ink, fontSize = 12.sp))
+                BasicText("GlassTick", style = TextStyle(color = ink, fontSize = 28.sp))
+            }
+            Row(Modifier.offset(32.dp, 112.dp).size(320.dp, 64.dp)
+                .clickable { selected = !selected }.padding(start = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                GlassTickVisual(selected, Modifier,
+                    selectionAccent(LocalNousSelectionColors.current.choice, accent),
+                    ink, Icons.Rounded.Check, spring(.58f, 420f, .0005f))
+                BasicText(if (selected) "Selected" else "Select item", style = TextStyle(color = ink, fontSize = 16.sp))
+            }
+            BasicText("Shared drawing primitive • experimental web fixture",
+                Modifier.offset(32.dp, 200.dp), style = TextStyle(color = ink, fontSize = 13.sp))
+        }
+    }
+}

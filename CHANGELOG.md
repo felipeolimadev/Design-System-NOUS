@@ -168,3 +168,5 @@
 - [nous-reference-003] [main] **Melhorias:** Separa os laboratórios da longa página Style em diretório nativo de três famílias com entrada direta e retorno, reduzindo dependência de rolagem. Registra evidência parcial e reprovação do roteiro anterior. Verificador exige alcance de todos os 13 rótulos por seleção de família e abertura real. Sem novo Maven.
 
 - [nous-wasm-probe-001] [main] **Engenharia:** Prepara prova isolada Kotlin/Wasm de sete arquivos reais da fundação, com quatro testes no Chromium e CI separado. Não altera código Android, Maven, publicação Pages ou consumidores. Registra CI do diretório aprovado e review disparado.
+
+- [nous-wasm-probe-002] [main] **Engenharia:** Extrai o desenho existente de GlassTick para primitiva compartilhada, preservando wrapper Android, e prepara prova visual Compose/Wasm com cliques e screenshots nos dois temas. Registra contratos WASM e diretório aprovados. Versão pareada .41 candidata; CI e preview pendentes.

@@ -78,15 +78,6 @@ fun GlassRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modi
 /** A round tick for picking things (pages, files): a faint ring, springing into a mint disc with a check. */
 @Composable
 fun GlassTick(selected: Boolean, modifier: Modifier = Modifier, accent: Color = selectionAccent(LocalNousSelectionColors.current.choice, Candy.Mint)) {
-    val c = clear
-    val on by animateFloatAsState(if (selected) 1f else 0f, GlassMotion.morph(), label = "tick")
-    Box(modifier.size(24.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(22.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.55f)).border(2.dp, c.ink.copy(alpha = 0.35f), CircleShape))
-        Box(
-            Modifier.size(22.dp).graphicsLayer { scaleX = on.coerceAtLeast(0f); scaleY = on.coerceAtLeast(0f) }.clip(CircleShape).background(accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.material3.Icon(com.nous.designsystem.ui.LucideIcons.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
-        }
-    }
+    GlassTickVisual(selected, modifier, accent, clear.ink,
+        com.nous.designsystem.ui.LucideIcons.Check, GlassMotion.morph())
 }

@@ -9,6 +9,7 @@ on:
       - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousSpacing.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousFeedbackColors.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousSelectionColors.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassTickVisual.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt
@@ -33,6 +34,19 @@ jobs:
           gradle-version: '8.14.3'
       - name: Compile and execute shared contracts in Chromium
         run: gradle -p spikes/wasm-foundation wasmJsBrowserTest --stacktrace
+      - name: Build shared visual primitive
+        run: gradle -p spikes/wasm-foundation wasmJsBrowserDistribution --stacktrace
+      - name: Capture real Compose/Wasm interaction
+        run: |
+          python3 -m pip install playwright pillow
+          python3 -m playwright install chromium
+          python3 spikes/wasm-foundation/capture_tick.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wasm-tick-evidence
+          path: spikes/wasm-foundation/build/tick-evidence
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

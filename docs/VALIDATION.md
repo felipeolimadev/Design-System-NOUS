@@ -90,3 +90,5 @@
 - Directory 49702512263: três rótulos alcançados de 13, quatro screenshots claros, gate reprovado. Diretório separado por família em catálogo candidato, verifica alcance sem scroll, retorno e abertura; CI/review pendentes. Reference .40 publicada 49702514217.
 
 - Diretório CI 49703871666 aprovado; review 49704894141 pendente. WASM foundation probe preparado: sete arquivos originais, quatro testes de contratos, workflow Chromium isolado. Compilação/execução pendentes; não é preview nem equivalência visual.
+
+- Directory 49704894141 aprovado, 13/13 em ambos temas e abertura real. WASM 49705096401 aprovado, quatro testes browser sem falhas; .41 candidata GlassTickVisual compartilhado com captura real Chromium e teste de pixels após clique; CI pendente. Não equivale a paridade óptica ou acessibilidade integral.
