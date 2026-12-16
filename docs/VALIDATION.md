@@ -160,3 +160,5 @@
 - .44 review Android 49748250921 aprovado (16976405102); WASM 49748597762/Pages 49748597775 reprovados em midpoint claro, PNG 16976330798 confirma polegar centralizado com tint de pressão RGB 229. Comparador geométrico corrigido e testado offline em quatro PNGs reais (1 midpoint aceito, 3 estados finais rejeitados); restante da sequência e ambos temas pendentes.
 
 - Switch arraste 49750107979/49750107987 aprovados (16976212292/16975713974). .45 candidata compartilha indicador morphing original, prova start/stop, frames alterados e reduced motion estático; CI e evidência Android pendentes.
+
+- .45 Android 49751827138/Maven 49751827474 aprovados. WASM 49751827545/Pages 49751827930 reprovados por API Expressive ausente/interna. POM/source jar de Material3 WASM 1.11.0-alpha07 confirmam API pública; pin isolado candidato, preserva todos gates, nova execução pendente. Sem previews de loader.

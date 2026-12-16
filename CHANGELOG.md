@@ -238,3 +238,5 @@
 - [nous-reference-009] [main] **Testes:** Registra regressão Android .44 aprovada e corrige falso negativo de cor no gate intermediário de arraste web do switch, preservando geometria, contraste, limites e testes finais. Validado offline com capturas reais; CI completo pendente. Sem mudança Android/Maven.
 
 - [artefact.45] [main] **Reference:** Registra gesto do switch aprovado e extrai indicador morphing original do GlassLoader para uso compartilhado, mantendo wrapper óptico Android. Espécime web independente com início/parada, fallback estático e gates visuais. CI pendente; sem migração de consumidores.
+
+- [nous-reference-010] [main] **Compatibilidade:** Registra .45 Android/Maven aprovados e falha Expressive no WASM. Fixa Material3 1.11.0-alpha07 exclusivamente no spike web após inspeção das APIs publicadas, preservando indicador e testes; compatibilidade ainda pendente. Sem alterar artefatos Android ou consumidores.

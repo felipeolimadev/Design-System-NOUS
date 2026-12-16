@@ -153,3 +153,18 @@ Gates compare actual animated pixels across five samples, exact idle restoration
 and static reduced-motion alternative in both themes; embedded desktop/mobile
 checks preserve selection gates and iframe disposal. Not frame-rate, screen-reader
 or optical parity evidence. CI, paired Maven .45 and Pages pending.
+
+## Expressive API compatibility candidate
+Android .45 validation 49751827138 and Maven 49751827474 passed.
+WASM 49751827545 and Pages 49751827930 failed at compileKotlinWasmJs:
+ExperimentalMaterial3ExpressiveApi internal, LoadingIndicator and defaults
+unresolved. No feedback PNGs generated. Inspected published Maven POMs and
+source jars: material3-wasm-js 1.11.0-alpha07 exposes the public opt-in,
+LoadingIndicator(modifier,color,polygons), and IndeterminateIndicatorPolygons
+with seven original shapes. Its POM requires Compose 1.11.0-beta03 and Kotlin
+2.3.20, so test it against the existing 1.11.1/2.3.21 toolchain. Newer 1.13.0
+requires Compose 1.13.0 and Kotlin 2.4.20, not an isolated change.
+Pin only the WASM Material3 dependency to 1.11.0-alpha07; do not upgrade
+Android, change shared source or weaken selection/feedback gates. Compatibility
+and visual fidelity remain pending until CI passes. Alpha dependency is
+experimental; no production promotion or platform parity claim.

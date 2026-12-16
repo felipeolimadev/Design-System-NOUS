@@ -38,7 +38,10 @@ kotlin {
                 implementation(compose.runtime)
                 implementation(compose.ui)
                 implementation(compose.foundation)
-                implementation(compose.material3)
+                // Explicit compatible expressive API candidate for this isolated WASM build.
+                // 1.11.0-alpha07 POM targets Compose 1.11.0-beta03 / Kotlin 2.3.20;
+                // keep our Compose 1.11.1 / Kotlin 2.3.21 toolchain and test.
+                implementation("org.jetbrains.compose.material3:material3:1.11.0-alpha07")
                 implementation("org.jetbrains.compose.material:material-icons-core:1.7.3")
             }
         }
