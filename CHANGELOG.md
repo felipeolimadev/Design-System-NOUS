@@ -336,3 +336,5 @@
 - [catalog-style-editorial-20261216] [main] **Melhorias:** Refina Style com escolhas nativas de tema, material e fundo editorial/óptico efetivo; conserva configurações originais de wallpaper em diagnóstico, espécime Settings row e créditos. Contagens excluem All specimens. Revisão Android pendente. Sem mudança de biblioteca ou consumidor.
 
 - [catalog-backdrop-review-20261216] [main] **Validação:** Acrescenta revisão do novo Style, seleção e restauração de fundo óptico com semântica nativa e capturas comparáveis em ambos temas. Sem alteração de APK ou novos inputs do workflow.
+
+- [catalog-action-contrast-20261216] [main] **Correções:** Medição amostral em captura Android identificou 4.06:1 no botão primário claro. Escurece a cor de ação do catálogo para reservar margem de iluminação óptica; recaptura obrigatória. Tema escuro, biblioteca e consumidores preservados.

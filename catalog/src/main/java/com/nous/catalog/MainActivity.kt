@@ -156,7 +156,8 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
     ) }
     CatalogTheme {
         val palette = catalogEditorialPalette()
-        val actionFill = if (clear.dark) Color(0xFF4C707E) else Color(0xFF3D6577)
+        // Reserve luminance headroom for optical highlights behind white action labels.
+        val actionFill = if (clear.dark) Color(0xFF4C707E) else Color(0xFF2B4D5F)
         LabSystemBars(clear.dark)
         val appearance = if (customAppearance) GlassComponentAppearance(
             body = ClearType.Body.copy(fontFamily = FontFamily.SansSerif),
