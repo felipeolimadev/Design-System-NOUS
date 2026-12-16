@@ -82,3 +82,5 @@
 - Catálogo instrumentado 49697359893 aprovado; toggle_trace_review 49698461704 em execução. catalog_directory_review=true valida acesso aos 13 laboratórios agrupados no catálogo, abertura real do laboratório reduzido e capturas claro/escuro; CI pendente.
 
 - .39 trace 49698461704 artifact 16952334871 reprovado com diagnóstico: MOVE -6,574px, UP -74,426px, total -81px, consumo zero, nenhum callback. .40 candidata inclui delta final no acumulador do switch e restaura estado em cancelamento, três testes adicionais. Repetir trace/drag e regressões. Directory CI 49698653326 aprovado, review 49699793673 pendente.
+
+- .40 CI/Maven aprovados 49699980388/49699980293, reviews trace/keyboard/morph 49700987250/49700990504/49700994365 pendentes. Directory 49699793673 bloqueado por ANR externo Quickstep antes da navegação; artifact 16954871446 preservado. Novo roteiro reutiliza recovery estrito; classificação do dump real e rejeição de ANR do catálogo verificadas. Repetição pendente.

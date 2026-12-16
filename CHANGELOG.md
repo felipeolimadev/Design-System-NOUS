@@ -160,3 +160,5 @@
 - [nous-reference-002] [main] **Melhorias:** Organiza os 13 laboratórios nativos da aba Style por fundação, engenharia óptica e movimento/interação, com descrições e navegação do Design System. Acrescenta review de alcance e abertura real. Registra CI do catálogo instrumentado e execução do trace. Sem novo Maven.
 
 - [nous-accessibility-005] [main] **Correções:** Aplica o deslocamento horizontal do evento UP antes da decisão de GlassToggle, após trace confirmar descarte de 74,43 de 81px. Cancela sem commit e mantém motor compartilhado, efeitos e APIs. Três testes de replay preparados. Versão pareada .40 candidata, CI e reviews pendentes.
+
+- [nous-catalog-review-009] [main] **Correções:** Reutiliza inicialização com recuperação estrita de ANR externo no review de diretório, após bloqueio Quickstep confirmado. Preserva gates e APK original. Registra publicação .40 e execução dos três reviews de regressão. Sem novo Maven.

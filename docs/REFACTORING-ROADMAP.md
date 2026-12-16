@@ -168,3 +168,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## R2/R6 / R7 — rodada 035
 - CI da organização nativa 49698653326 aprovado; catalog_directory_review 49699793673 disparado para SHA 89b4151.
 - Trace .39 49698461704 demonstrou descarte de delta UP (74,43 de 81px) no recognizer do switch, sem consumo externo. .40 candidata aplica delta final antes da resolução e cancela sem commit, isoladamente em GlassToggle, três testes de replay e limites. Próxima: verificar CI .40, repetir trace e review de arraste nos dois temas, teclado e morph; verificar directory review e inspecionar capturas. Validação física e WASM pendentes, nenhum consumidor alterado.
+
+## R2/R6 / R7 — rodada 036
+- .40 CI/Maven aprovados; trace 49700987250, keyboard 49700990504, morph 49700994365 disparados. Aguardar resultados antes de promover correção.
+- Directory review 49699793673 (artifact 16954871446) bloqueado antes de abrir Style: árvore mostra Quickstep isn't responding e dumpsys confirma ANR do launcher3. O roteiro usava ui.launch legado, que não reconhece esse título. Reutiliza launch_lab com extra opcional e recovery estrito de ANR externo; dump real classificado corretamente e variante de ANR do catálogo rejeitada. Mantém verificação dos 13 rótulos e abertura de Reduced morph. Repetir no APK original 89b4151; nenhuma alteração visual, de módulos ou consumidores. Próxima: conferir reviews .40 e diretório, revisar capturas, avançar R7 e PE independente.

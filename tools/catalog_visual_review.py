@@ -51,13 +51,14 @@ def confirmed_launcher_anr(window_dump):
         and "isVisible=true" in block)
 
 def launch_lab(theme, extra, expected, extra_args=()):
-    prefix = theme+"-"+extra
+    prefix = theme+"-"+(extra or "catalog")
     ui.shell("am","force-stop",ui.pkg)
     ui.shell("pm","clear",ui.pkg)
     ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
     ui.shell("input","keyevent","82")
     def start():
-        result = ui.shell("am","start","-W","-n",ui.activity,"--ez",extra,"true",*extra_args)
+        args = ("--ez",extra,"true") if extra else ()
+        result = ui.shell("am","start","-W","-n",ui.activity,*args,*extra_args)
         with (ui.out/(prefix+"-launch.txt")).open("a") as log:
             log.write(result+"\n")
         assert "Error:" not in result, result
@@ -92,7 +93,7 @@ def launch_lab(theme, extra, expected, extra_args=()):
             continue
         # Never dismiss an ANR of the catalog itself.
         time.sleep(2)
-    raise AssertionError("Lab did not become visible: "+extra)
+    raise AssertionError("Lab did not become visible: "+(extra or "catalog"))
 
 def capture_export(theme):
     launch_lab(theme,"export_lab",("Run baseline","Run candidate"))
@@ -665,10 +666,8 @@ def capture_feedback(theme):
     ui.capture(theme+"-feedback-action")
 
 def capture_catalog_directory(theme):
-    ui.shell("am","force-stop",ui.pkg)
-    ui.shell("pm","clear",ui.pkg)
-    ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-    ui.launch(theme+"-directory")
+    # Use the same strict launcher-ANR recovery as the other lab reviews.
+    launch_lab(theme,None,("Design system","Style"))
     ui.tap_text("Style",timeout=45)
     seen=set()
     expected={"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab",
