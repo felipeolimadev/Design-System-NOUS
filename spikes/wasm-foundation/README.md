@@ -181,3 +181,16 @@ before compilation: Maven Central returned HTTP 429 resolving the Material3
 POM. Deploy skipped. Update verified .45 coordinates and evidence; allow the
 normal Pages trigger to retry without changing repositories, dependencies or
 gates. No second simultaneous retry. Embedded and deploy pending.
+
+## Pages published / live motion preference candidate
+Runs 49754953109 (WASM), 49754953181 (Pages, artifact 16979420943),
+49754950051 (Android catalog regression, artifact 16978592472) passed.
+Pages recovered from the earlier HTTP 429 with unchanged dependency.
+Web feedback now subscribes once to matchMedia change while mounted, reads
+initial preference and releases listener in DisposableEffect.onDispose.
+Running state stays independent: switch animated/static/animated without a
+reload or new start action; preference changes while idle must not start
+loading. New standalone gates sample five frames per state, preserve all
+previous initial preference, stop, exact ROI restoration and embed checks.
+No polling; actual listener disposal, background frame cost, screen readers
+and physical GPU remain unproven. CI pending. Android/Maven .45 unchanged.

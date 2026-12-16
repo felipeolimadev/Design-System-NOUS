@@ -242,3 +242,5 @@
 - [nous-reference-010] [main] **Compatibilidade:** Registra .45 Android/Maven aprovados e falha Expressive no WASM. Fixa Material3 1.11.0-alpha07 exclusivamente no spike web após inspeção das APIs publicadas, preservando indicador e testes; compatibilidade ainda pendente. Sem alterar artefatos Android ou consumidores.
 
 - [nous-reference-011] [main] **Documentação e validação:** Registra compatibilidade Expressive aprovada no laboratório WASM, regressão dos controles e evidências de movimento/parada/reduzido. Corrige coordenadas .45 e registra bloqueio temporário Maven Central no Pages; novo CI mantém todos gates. Sem alteração Android ou consumidores.
+
+- [nous-reference-012] [main] **Acessibilidade:** Registra publicação da Reference e regressão Android .45 aprovadas; prepara observação de movimento reduzido durante carregamento com listener por montagem e descarte, testes sem recarregar e repouso. Sem mudança Android/Maven.

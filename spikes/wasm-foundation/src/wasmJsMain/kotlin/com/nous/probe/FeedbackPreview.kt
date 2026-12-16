@@ -25,6 +25,19 @@ import com.nous.designsystem.ui.glass.GlassLoaderIndicator
 internal fun feedbackRoute(): Boolean = js("window.location.search === '?demo=feedback'")
 private fun reducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
 
+// One media-query subscription per mounted specimen; no polling.
+private fun observeReducedMotion(update: (Boolean) -> Unit): JsAny = js("""
+    (() => {
+        const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const listener = event => update(event.matches);
+        media.addEventListener('change', listener);
+        update(media.matches);
+        return () => media.removeEventListener('change', listener);
+    })()
+""")
+private fun disposeReducedMotion(subscription: JsAny): Unit = js("subscription()")
+
+
 /** Web specimen, not an optical port of the Android container. */
 @Composable
 internal fun FeedbackPreview() {
@@ -33,7 +46,11 @@ internal fun FeedbackPreview() {
     val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
     val accent = if (dark) Color(0xFF9BC8A5) else Color(0xFF416548)
     val surface = if (dark) Color(0xFF293C30) else Color(0xFFE0E7DA)
-    val reduced = remember { reducedMotion() }
+    var reduced by remember { mutableStateOf(reducedMotion()) }
+    DisposableEffect(Unit) {
+        val subscription = observeReducedMotion { reduced = it }
+        onDispose { disposeReducedMotion(subscription) }
+    }
     var running by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().background(canvas)) {
