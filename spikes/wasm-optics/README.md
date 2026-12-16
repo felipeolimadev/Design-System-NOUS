@@ -216,3 +216,18 @@ a viewport resize; timing is a hypothesis, not a proven cause. Move the
 three controls into a single row within the existing 900x880 viewport and
 remove this resize. Keep pool event, pixel, gesture and idle gates intact.
 No claims of reuse in Compose or performance improvement until replay passes.
+
+## Builder reuse interaction approved / construction telemetry
+Run 49730581151 (artifact 16967947368): both themes, identical 22 forward and 20
+reverse positions, 126 new builders in the baseline gesture vs zero in the
+candidate gesture, with three pool builders at initialization. Initial,
+intermediate x65, endpoints and restored panels equal. No extra capture,
+compilation or idle rebuild. Raster safety contract remains approved.
+
+Add synchronous positioned-frame construction timings using Kotlin monotonic
+clock, before console logging. Reports raw nanosecond samples, nearest-rank
+P50/P90/P95/P99, total, maximum and zero samples (clock quantization), and
+whether actual position sequences match. Excludes pool initialization,
+disposal, composition scheduling, input, raster/draw, GPU and frame presentation.
+One fixed-order A/B gesture per theme, not a statistically robust benchmark;
+no speed threshold or FPS claim. Existing visual/work gates remain. CI pending.

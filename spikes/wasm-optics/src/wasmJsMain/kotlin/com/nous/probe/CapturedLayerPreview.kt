@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlin.time.TimeSource
 
 private class RecordedRevision { var value = -1 }
 
@@ -215,11 +216,17 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             }
             DisposableEffect(pool) { onDispose { pool?.close() } }
             val lens = remember(active, originX, reusePositionAdapter, pool) {
-                (pool?.frame(originX, originY) ?: PositionedLens(active.source, originX, originY, lensPrograms, reusePositionAdapter)).also {
-                    println("NOUS_POSITION_ADAPTER cache=" + reusePositionAdapter +
-                        " x=" + originX.toInt() + " compiled=" + it.adapterCompilations +
-                        " builders=" + it.builderCount + " lensCompiled=" + it.lensCompilations)
-                }
+                // Synchronous construction only: excludes draw, disposal, input,
+                // Compose scheduling, logging and GPU execution. Clock may quantize.
+                val start = TimeSource.Monotonic.markNow()
+                val next = pool?.frame(originX, originY)
+                    ?: PositionedLens(active.source, originX, originY, lensPrograms, reusePositionAdapter)
+                val elapsed = start.elapsedNow().inWholeNanoseconds
+                println("NOUS_POSITION_ADAPTER cache=" + reusePositionAdapter +
+                    " x=" + originX.toInt() + " compiled=" + next.adapterCompilations +
+                    " builders=" + next.builderCount + " lensCompiled=" + next.lensCompilations +
+                    " constructionNs=" + elapsed)
+                next
             }
             DisposableEffect(lens) { onDispose { lens.close() } }
             val base = remember(active.source) { ShaderBrush(active.source.asComposeShader()) }

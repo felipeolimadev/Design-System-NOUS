@@ -208,3 +208,5 @@
 - [nous-wasm-optics-015] [main] **Testes:** Registra segundo timeout do teste de builders; limita raster ao extent efetivo da lente, acrescenta logs e comparação não-vacuosa e define orçamento de 15s no harness. Sem alterar shaders ou implementação produtiva; repetição pendente.
 
 - [nous-wasm-optics-016] [main] **Correções:** Registra contratos raster dos builders aprovados e reorganiza os três controles do laboratório na mesma linha para evitar resize antes do clique de ativação. Preserva gates de interação e pixels. Sem novo Maven.
+
+- [nous-wasm-optics-017] [main] **Engenharia:** Registra A/B de builders aprovado e instrumenta duração síncrona da construção por posição, com amostras brutas, percentis e contagem de zeros, preservando gates e sem alegar desempenho GPU. Sem novo Maven ou consumidores.

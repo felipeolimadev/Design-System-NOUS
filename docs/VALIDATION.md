@@ -130,3 +130,5 @@
 - Builder reuse 49728097820 repetiu timeout de 2s (artifact 16966951746), original aprovado. Reduz readback ao extent integral da lente 128x80, acrescenta mudança não-vacuosa e logs de etapas; orçamento explícito 15s para testes raster. Assertions existentes e gates visuais preservados, CI pendente.
 
 - 49729323088: raster 2/2 aprovado (artifact 16966773678), imutabilidade e igualdade integral da lente. Browser pool_events vazio, screenshot Builders: recreate (artifact 16966524103). Seletor reposicionado para viewport já ativa, sem resize no momento do clique. Gate integral preservado; replay pendente.
+
+- Builder A/B 49730581151 aprovado, artifact 16967947368: 42 posições iguais em ambos métodos/temas, 126→0 builders durante gesto, 3 iniciais, pixels iguais e zero recaptura/compilação. Telemetria de construção síncrona por posição, ns/P50/90/95/99 e quantização preparada; CI pendente. Não mede FPS.

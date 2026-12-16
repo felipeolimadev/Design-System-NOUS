@@ -6,6 +6,7 @@ from pathlib import Path
 from threading import Thread
 import json
 import re
+import math
 
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
@@ -86,10 +87,20 @@ def verify_positioned(raw,x):
     assert rim>100 and chromatic>10, ("Missing positioned optics",rim,chromatic)
     return {"x":x,"rimChanges":rim,"chromaticChanges":chromatic}
 
+def duration_summary(samples):
+    """Nearest-rank percentiles; integer ns from the WASM monotonic clock."""
+    assert samples and all(isinstance(n,int) and n>=0 for n in samples)
+    ordered=sorted(samples)
+    return {"count":len(ordered),"zeroSamples":ordered.count(0),
+            "totalNs":sum(ordered),"maxNs":ordered[-1],
+            **{"p"+str(p)+"Ns":ordered[math.ceil(len(ordered)*p/100)-1]
+               for p in (50,90,95,99)}}
+
 def capture_layer(page,theme):
     compilation_events=[]
     adapter_events=[]
     builder_events=[]
+    construction_ns=[]
     pool_events=[]
     def on_console(message):
         match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface) cache=(true|false) compiled=(\d+)",message.text)
@@ -104,6 +115,9 @@ def capture_layer(page,theme):
             work=re.search(r"builders=(\d+) lensCompiled=(\d+)",message.text)
             assert work, "Positioned lens missing work counters"
             builder_events.append([int(work[1]),int(work[2])])
+            timing=re.search(r"constructionNs=(\d+)",message.text)
+            assert timing, "Missing synchronous construction timing"
+            construction_ns.append(int(timing[1]))
     page.on("console",on_console)
     def click(x,y):
         page.mouse.click(x,y)
@@ -281,7 +295,8 @@ def capture_layer(page,theme):
     drag_metrics={"middle":mid_metrics,"forwardPositions":[e[1] for e in forward],
         "reversePositions":[e[1] for e in backward],"adapterCompilations":sum(e[2] for e in adapter_events[start:]),
         "lensCompilations":sum(e[1] for e in builder_events[start:]),
-        "builderCreations":sum(e[0] for e in builder_events[start:]),"extraCaptures":0}
+         "builderCreations":sum(e[0] for e in builder_events[start:]),"extraCaptures":0,
+        "constructionNs":construction_ns[start:],"constructionSummary":duration_summary(construction_ns[start:])}
     # A/B: warmed programs and the same snapshot, only builder ownership changes.
     # All three controls are inside the already active 900x880 viewport.
     # Avoid dispatching a click before Compose processes a viewport resize.
@@ -334,7 +349,11 @@ def capture_layer(page,theme):
     pool_metrics={"initialBuilderCreations":sum(e[0] for e in pool_events),
         "gestureBuilderCreations":sum(e[0] for e in builder_events[pool_start:]),
         "forwardPositions":[e[1] for e in pool_forward],"reversePositions":[e[1] for e in pool_backward],
-        "extraCaptures":0,"adapterCompilations":0,"lensCompilations":0}
+         "extraCaptures":0,"adapterCompilations":0,"lensCompilations":0,
+        "constructionNs":construction_ns[pool_start:],
+        "constructionSummary":duration_summary(construction_ns[pool_start:]),
+        "samePositionSequence": [e[1] for e in forward+backward]==[e[1] for e in pool_forward+pool_backward]}
+    assert len(construction_ns)==len(adapter_events), "Timing sample count differs"
     click(424,840)
     click(712,574)
     click(712,324)
