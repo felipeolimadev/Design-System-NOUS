@@ -134,3 +134,5 @@
 - Builder A/B 49730581151 aprovado, artifact 16967947368: 42 posições iguais em ambos métodos/temas, 126→0 builders durante gesto, 3 iniciais, pixels iguais e zero recaptura/compilação. Telemetria de construção síncrona por posição, ns/P50/90/95/99 e quantização preparada; CI pendente. Não mede FPS.
 
 - Telemetria 49731918252 aprovada: 42 posições idênticas; claro 2,5/1,7ms, escuro 2,7/1,2ms construção acumulada, relógio quantizado e muitos zeros. Novo teste em lotes pareados 336 atualizações, 6 pares AB/BA, warmup, inclui descarte e exporta JSON; CI pendente, sem gate temporal.
+
+- Benchmark 49733172920 aprovado: 4032 atualizações, 6 pares, mediana 9,65/2,40ms, diferença pareada 7,25ms, reuso melhor em todos; sem alegação FPS. Diagnóstico separado de backend real canvas/CDP com controle --disable-gpu e gates ópticos preparado, CI pendente.

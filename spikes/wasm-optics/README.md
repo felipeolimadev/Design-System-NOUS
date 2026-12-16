@@ -246,3 +246,21 @@ GPU, raster, input or presentation). Checks exact builder counts, no program
 compilations, retains previous raster/visual gates. No speed threshold. Exports
 raw pair totals and paired median differences from test XML to JSON artifact.
 No real-device claim; CI pending.
+
+## Paired benchmark approved / graphics backend observation
+Run 49733172920 (contracts artifact 16968894579; visual 16969670573) passed.
+Six paired 336-update batches, 4032 measured updates. Baseline ms
+30.5/11.7/10.2/9.1/8.5/8.5; reuse 3.4/3.2/2.4/2.4/2.2/2.3.
+Median 9.65 vs 2.40 ms (-75.13%), paired median difference 7.25 ms.
+No zero batches. First batch unusually high; reuse faster in all six.
+Synchronous construction/counting/disposal only, warmed pool, no GPU/FPS claim.
+
+New separate browser diagnostic observes actual successful getContext calls
+in the page realm (HTMLCanvasElement/OffscreenCanvas), without requesting new
+contexts, and records dimensions, context type and available renderer metadata
+after rendering. CDP SystemInfo GPU metadata is browser-wide, not evidence of a
+particular surface. Default and --disable-gpu control run the actual procedural
+and captured fixtures with unchanged pixel gates; only default must render,
+control failure is recorded. Worker contexts may escape instrumentation;
+absence of observations does not prove a software path. No physical GPU,
+readback-free path or timing claim. Separate JSON/screenshots artifact pending.

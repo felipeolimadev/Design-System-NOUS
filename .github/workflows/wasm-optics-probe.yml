@@ -36,6 +36,14 @@ jobs:
           python3 -m pip install playwright pillow
           python3 -m playwright install chromium
           python3 spikes/wasm-optics/capture_optics.py
+      - name: Observe actual browser graphics backend
+        run: python3 spikes/wasm-optics/inspect_graphics_backend.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wasm-optics-graphics-backend
+          path: spikes/wasm-optics/build/graphics-backend-evidence
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
