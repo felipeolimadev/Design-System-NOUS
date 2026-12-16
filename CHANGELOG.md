@@ -220,3 +220,5 @@
 - [nous-wasm-optics-021] [main] **Diagnóstico:** Registra reprovação do Picture Shader e adiciona replay direto e controle nativo para localizar a perda de conteúdo, com métricas antes do gate de fidelidade preservado. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-022] [main] **Correções:** Isola incompatibilidade Picture-as-shader confirmada, retira candidato do seletor normal e mantém diagnóstico explícito com gate estrito. Suite regular reporta experimento não executado, preserva regressões anteriores e não promove caminho reprovado. Sem novo Maven.
+
+- [nous-reference-004] [main] **Acessibilidade e documentação:** Registra regressão óptica aprovada após quarentena, corrige referências .42 e prepara semântica de checkbox e foco visível no espécime WASM de seleção, com testes de teclado e capturas. Sem alteração Android ou Maven.

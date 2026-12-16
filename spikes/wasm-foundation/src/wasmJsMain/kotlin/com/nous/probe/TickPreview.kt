@@ -2,7 +2,10 @@ package com.nous.probe
 
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -37,6 +40,7 @@ private fun TickPreview() {
     val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
     val accent = if (dark) Color(0xFF9BC8A5) else Color(0xFF416548)
     var selected by remember { mutableStateOf(false) }
+    var tickFocused by remember { mutableStateOf(false) }
     var choice by remember { mutableIntStateOf(0) }
     ProvideNousSelectionColors(NousSelectionColors(choice = accent)) {
         Box(Modifier.fillMaxSize().background(canvas)) {
@@ -45,7 +49,10 @@ private fun TickPreview() {
                 BasicText("Selection", style = TextStyle(color = ink, fontSize = 28.sp))
             }
             Row(Modifier.offset(y = 112.dp).padding(horizontal = 32.dp).widthIn(max = 320.dp).fillMaxWidth().height(64.dp)
-                .clickable { selected = !selected }.padding(start = 16.dp),
+                .border(2.dp, if (tickFocused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+                .onFocusChanged { tickFocused = it.isFocused }
+                .toggleable(value = selected, role = Role.Checkbox, onValueChange = { selected = it })
+                .padding(start = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 GlassTickVisual(selected, Modifier,
@@ -56,7 +63,10 @@ private fun TickPreview() {
             Column(Modifier.offset(y = 192.dp).padding(horizontal = 32.dp)
                 .widthIn(max = 320.dp).fillMaxWidth().selectableGroup()) {
                 for (index in 0..1) {
+                    var focused by remember(index) { mutableStateOf(false) }
                     Row(Modifier.fillMaxWidth().height(64.dp)
+                        .border(2.dp, if (focused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+                        .onFocusChanged { focused = it.isFocused }
                         .selectable(selected = choice == index, role = Role.RadioButton, onClick = { choice = index })
                         .padding(start = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,

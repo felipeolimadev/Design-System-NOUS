@@ -54,12 +54,12 @@
       <article data-entry class="native-preview" id="tick-preview">
         <span class="index">COMPOSE / WASM · EXPERIMENTAL</span>
         <h3>GlassTick &amp; GlassRadio — exemplos interativos</h3>
-        <p>O Tick usa a primitiva de desenho da .41; o Radio usa a extração candidata da .42. Marque ou desmarque o Tick e escolha entre duas opções mutuamente exclusivas. A base Maven verificada permanece .41 até confirmação da publicação .42. A interface ao redor, a paleta e a política de movimento pertencem ao espécime web, não ao tema Android completo. Não há refração neste componente.</p>
+        <p>As primitivas de desenho de Tick e Radio são compartilhadas com a versão Maven .42, já publicada. Marque ou desmarque o Tick e escolha entre duas opções mutuamente exclusivas. O exemplo web usa semântica de checkbox e radio e indica o foco de teclado; a validação de leitores de tela permanece pendente. A interface ao redor, a paleta e a política de movimento pertencem ao espécime web, não ao tema Android completo. Não há refração neste componente.</p>
         <button id="load-tick" type="button" aria-controls="tick-host" aria-expanded="false">Carregar exemplo nativo</button>
         <div id="tick-host" hidden></div>
         <a href="previews/tick/index.html">Abrir exemplo em página própria</a>
-        <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49707839641">Evidências WASM claro/escuro</a>
-        <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49707760322">Regressão Android .41</a>
+        <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49710608386">Evidências WASM claro/escuro</a>
+        <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49711590934">Regressão Android .42</a>
       </article>
     </div>
   </section>
@@ -88,6 +88,7 @@
   <section id="optics" data-section>
     <div class="section-head"><span class="index">08 / MATERIALS</span><h2>Material por intenção.</h2><p>A óptica é uma decisão de superfície, não um estilo obrigatório.</p></div>
     <div class="entries"><article data-entry><h3>Editorial · Static · Frosted · Refractive</h3><p>Materiais explícitos e fallback opaco. Os caminhos não ópticos evitaram capturas no espécime validado.</p><code>NousMaterial · Modifier.nousMaterial</code><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49666987815">Laboratório .26</a></article>
+    <article data-entry><h3>Óptica no navegador</h3><p>Refração e dispersão originais executadas em Compose/WebAssembly; captura Bitmap e Skia Surface, arraste e reuso validados em laboratório WebGL2/SwiftShader. Picture Shader reprovado e isolado; GPU física e backend contínuo sem raster intermediário permanecem pendentes.</p><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49738652358">Regressão óptica aprovada</a><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49737331644">Diagnóstico Picture Shader</a></article>
     <article data-entry><h3>Qualidade adaptativa</h3><p>Perfis e política experimental de deadline/térmica. Validação física pendente.</p><code>GlassPerformanceHost · GlassDeadlinePerformanceHost</code></article>
     <article data-entry><h3>Resolução óptica experimental</h3><p>Escalas explícitas para fosco e lente; não ativadas automaticamente. 25% apresentou perda visual relevante na lente.</p><code>OpticalResolution · drawScaledFrostedBackdrop · drawScaledDispersiveBackdrop</code><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49676913654">Dispersão .30</a></article></div>
   </section>

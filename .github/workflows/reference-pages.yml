@@ -49,6 +49,7 @@ jobs:
           python3 -m playwright install chromium
           python3 tools/test_reference_browser.py
           python3 spikes/wasm-foundation/capture_tick.py
+          cp spikes/wasm-foundation/build/tick-evidence/*-keyboard-*.png build/reference-browser/
           python3 tools/test_reference_wasm.py
       - uses: actions/upload-artifact@v4
         with:

@@ -41,3 +41,14 @@ standalone e embedded verificam ambos glyphs, reversão e independência do Tick
 CI e publicação da extensão pendentes.
 
 - .42 Android CI/Maven 49710608616/49710608315, probe 49710608386 e Pages 49710608391 aprovados; Radio e Tick publicados. Review Android adicional 49711590934 pendente.
+
+## Keyboard selection candidate
+.42 standalone/Pages and Android selection reviews passed (49710608386,
+49710608391, 49711590934). Correct stale .41 copy in Reference. Web-only Tick
+wrapper uses toggleable Role.Checkbox; Radio retains selectableGroup/selectable.
+Explicit focus outline outside shared glyphs, same layout/drawing code.
+Standalone gate reloads fixture, traverses actual Tab focus, checks outline
+pixels, Space toggles Tick both ways and selects second Radio independently.
+Existing pointer, color, embedded/mobile gates remain. Keyboard screenshots
+staged in Pages evidence only. Screen-reader compatibility not established.
+CI and publication pending.

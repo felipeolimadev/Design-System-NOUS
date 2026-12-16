@@ -21,6 +21,40 @@ def verify_radio(raw, accent, choice):
     assert counts[choice] > 140 and counts[1-choice] < 15, ("Radio exclusivity",choice,counts)
     return counts
 
+def focus_by_tab(page, accent, y):
+    # Inspect the actual Compose focus outline, outside the glyph.
+    for _ in range(8):
+        page.keyboard.press("Tab")
+        page.wait_for_timeout(250)
+        raw = page.screenshot()
+        if accent_pixels(raw, accent, (32,y-14,36,y+14)) > 20:
+            return raw
+    raise AssertionError(f"Keyboard focus did not reach row at y={y}")
+
+def verify_keyboard(page, accent, theme):
+    page.reload(wait_until="load")
+    page.locator("canvas").first.wait_for(timeout=60000)
+    page.wait_for_timeout(3500)
+    page.mouse.move(760,390)
+    tick_focus=focus_by_tab(page,accent,144)
+    assert accent_pixels(tick_focus,accent)<15
+    (OUT/f"{theme}-keyboard-focus.png").write_bytes(tick_focus)
+    page.keyboard.press("Space")
+    page.wait_for_timeout(1800)
+    on=page.screenshot(path=str(OUT/f"{theme}-keyboard-on.png"))
+    assert accent_pixels(on,accent)>140, "Space did not select Tick"
+    page.keyboard.press("Space")
+    page.wait_for_timeout(1800)
+    off=page.screenshot(path=str(OUT/f"{theme}-keyboard-restored.png"))
+    assert accent_pixels(off,accent)<15, "Space did not restore Tick"
+    verify_radio(off,accent,0)
+    focus_by_tab(page,accent,288)
+    page.keyboard.press("Space")
+    page.wait_for_timeout(1800)
+    radio=page.screenshot(path=str(OUT/f"{theme}-keyboard-radio.png"))
+    verify_radio(radio,accent,1)
+    assert accent_pixels(radio,accent)<15, "Keyboard Radio changed Tick"
+
 def main():
     assert (DIST / "index.html").is_file(), "Missing browser distribution"
     assert list(DIST.rglob("*.wasm")), "Missing Wasm binary"
@@ -64,6 +98,7 @@ def main():
                     counts=verify_radio(raw,accent,choice)
                     assert accent_pixels(raw,accent)<15, "Radio changed tick"
                     print(theme,"radio",choice,"accent pixels:",counts,flush=True)
+                verify_keyboard(page,accent,theme)
                 assert not errors, errors
                 print(theme, "accent pixels:",accent_pixels(before,accent),accent_pixels(after,accent),accent_pixels(restored,accent))
                 page.close()
