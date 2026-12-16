@@ -1,0 +1,83 @@
+package com.nous.probe
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nous.designsystem.ui.glass.GlassTabContent
+
+internal fun navigationRoute(): Boolean = js("window.location.search === '?demo=navigation'")
+
+/** Shared cell content only; opaque capsule and motion belong to this web specimen. */
+@Composable
+internal fun NavigationPreview() {
+    val dark = isSystemInDarkTheme()
+    val canvas = if (dark) Color(0xFF19251E) else Color(0xFFF2F4ED)
+    val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
+    val accent = if (dark) Color(0xFF9BC8A5) else Color(0xFF416548)
+    val surface = if (dark) Color(0xFF293C30) else Color(0xFFE0E7DA)
+    val selection = if (dark) Color(0xFF45624C) else Color(0xFFB9D2B8)
+    val labels = listOf("Home", "Search", "Saved")
+    val icons = listOf(Icons.Filled.Home, Icons.Filled.Search, Icons.Filled.Favorite)
+    var selected by remember { mutableIntStateOf(0) }
+    var reduced by remember { mutableStateOf(reducedMotion()) }
+    DisposableEffect(Unit) {
+        val subscription = observeReducedMotion { reduced = it }
+        onDispose { disposeReducedMotion(subscription) }
+    }
+    val animated by animateFloatAsState(selected.toFloat(),
+        if (reduced) snap() else spring(.8f, 420f), label = "web tab capsule")
+    val position = if (reduced) selected.toFloat() else animated.coerceIn(0f, 2f)
+    val shape = RoundedCornerShape(50)
+    Box(Modifier.fillMaxSize().background(canvas)) {
+        Column(Modifier.offset(24.dp,20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            BasicText("NOUS / NAVIGATION", style=TextStyle(color=accent,fontSize=11.sp))
+            BasicText("Destinations", style=TextStyle(color=ink,fontSize=26.sp))
+        }
+        BoxWithConstraints(Modifier.offset(y=96.dp).padding(horizontal=24.dp)
+            .widthIn(max=360.dp).fillMaxWidth().height(64.dp)
+            .background(surface,shape).padding(4.dp), contentAlignment=Alignment.CenterStart) {
+            val cellWidth=maxWidth/3
+            Box(Modifier.offset(x=cellWidth*position).width(cellWidth).fillMaxHeight()
+                .background(selection,shape))
+            Row(Modifier.fillMaxSize().selectableGroup(), verticalAlignment=Alignment.CenterVertically) {
+                labels.forEachIndexed { i,label ->
+                    var focused by remember(i) { mutableStateOf(false) }
+                    Column(Modifier.weight(1f).fillMaxHeight()
+                        .border(2.dp,if (focused) accent else Color.Transparent,shape)
+                        .onFocusChanged { focused=it.isFocused }
+                        .selectable(selected==i,role=Role.Tab,onClick={ selected=i }),
+                        horizontalAlignment=Alignment.CenterHorizontally,
+                        verticalArrangement=Arrangement.Center) {
+                        GlassTabContent(label,icons[i],1f,TextStyle(fontSize=13.sp),ink,
+                            if (selected==i) accent else ink,1)
+                    }
+                }
+            }
+        }
+        BasicText("Current destination · "+labels[selected],Modifier.offset(24.dp,184.dp),
+            style=TextStyle(color=ink,fontSize=16.sp))
+        BasicText("Shared tab content · opaque web capsule",Modifier.offset(24.dp,218.dp),
+            style=TextStyle(color=ink.copy(alpha=.75f),fontSize=12.sp))
+    }
+}

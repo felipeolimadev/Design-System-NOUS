@@ -32,10 +32,10 @@ import com.nous.designsystem.ui.glass.GlassToastContent
 import kotlinx.coroutines.delay
 
 internal fun feedbackRoute(): Boolean = js("window.location.search === '?demo=feedback'")
-private fun reducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
+internal fun reducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
 
 // One media-query subscription per mounted specimen; no polling.
-private fun observeReducedMotion(update: (Boolean) -> Unit): JsAny = js("""
+internal fun observeReducedMotion(update: (Boolean) -> Unit): JsAny = js("""
     (() => {
         const media = window.matchMedia('(prefers-reduced-motion: reduce)');
         const listener = event => update(event.matches);
@@ -44,7 +44,7 @@ private fun observeReducedMotion(update: (Boolean) -> Unit): JsAny = js("""
         return () => media.removeEventListener('change', listener);
     })()
 """)
-private fun disposeReducedMotion(subscription: JsAny): Unit = js("subscription()")
+internal fun disposeReducedMotion(subscription: JsAny): Unit = js("subscription()")
 
 
 /** Web specimen, not an optical port of the Android container. */

@@ -72,3 +72,24 @@ loadFeedback.addEventListener("click", () => {
     loadFeedback.textContent = "Carregar exemplo nativo";
   }
 });
+
+// Independent lazy navigation specimen.
+const loadNavigation = document.getElementById("load-navigation");
+const navigationHost = document.getElementById("navigation-host");
+loadNavigation.addEventListener("click", () => {
+  if (navigationHost.hidden) {
+    const frame = document.createElement("iframe");
+    frame.id = "navigation-preview-frame";
+    frame.title = "GlassTabs interativo, Compose WebAssembly";
+    frame.src = "previews/tick/index.html?demo=navigation";
+    navigationHost.replaceChildren(frame);
+    navigationHost.hidden = false;
+    loadNavigation.setAttribute("aria-expanded", "true");
+    loadNavigation.textContent = "Fechar exemplo";
+  } else {
+    navigationHost.replaceChildren();
+    navigationHost.hidden = true;
+    loadNavigation.setAttribute("aria-expanded", "false");
+    loadNavigation.textContent = "Carregar exemplo nativo";
+  }
+});

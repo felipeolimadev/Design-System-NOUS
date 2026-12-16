@@ -55,7 +55,12 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     val feedback = feedbackRoute()
-    ComposeViewport { if (feedback) FeedbackPreview() else TickPreview() }
+    val navigation = navigationRoute()
+    ComposeViewport { when {
+        feedback -> FeedbackPreview()
+        navigation -> NavigationPreview()
+        else -> TickPreview()
+    } }
 }
 
 /** Fixture only: platform-specific ink and motion are explicit, not a fake Android theme. */

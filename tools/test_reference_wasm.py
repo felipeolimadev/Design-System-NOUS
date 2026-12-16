@@ -10,6 +10,7 @@ def main():
     sys.path.insert(0, str(ROOT / "spikes/wasm-foundation"))
     from capture_tick import accent_pixels, verify_radio, verify_track, verify_switch
     from capture_feedback import verify_feedback, verify_toast
+    from capture_navigation import verify_navigation
     from playwright.sync_api import sync_playwright
     stage = ROOT / "build/reference-site"
     assert list((stage / "previews/tick").rglob("*.wasm"))
@@ -100,6 +101,14 @@ def main():
                 verify_toast(page,lambda state:feedback.screenshot(path=str(out/f"{name}-feedback-toast-{state}.png")),accent,embedded=True)
                 page.locator("#load-feedback").click()
                 assert page.locator("#feedback-preview-frame").count()==0
+                assert page.locator("#navigation-preview-frame").count()==0
+                page.locator("#load-navigation").click()
+                navigation=page.locator("#navigation-preview-frame")
+                page.frame_locator("#navigation-preview-frame").locator("canvas").first.wait_for(timeout=60000)
+                page.wait_for_timeout(3500)
+                verify_navigation(page,lambda state:navigation.screenshot(path=str(out/f"{name}-navigation-{state}.png")),theme,embedded=True)
+                page.locator("#load-navigation").click()
+                assert page.locator("#navigation-preview-frame").count()==0
                 assert not errors, errors
                 page.close()
             browser.close()

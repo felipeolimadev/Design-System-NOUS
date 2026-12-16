@@ -248,3 +248,5 @@
 - [artefact.46] [main] **Reference:** Registra preferência dinâmica de movimento aprovada e extrai estrutura original do GlassToast para WASM, preservando wrapper Android. Espécime opaco com ação opcional, expiração e gates de interação; CI pendente, sem migração de consumidores.
 
 - [nous-reference-013] [main] **Acessibilidade:** Registra .46 publicada e Toast WASM validado; prepara suspensão de expiração durante foco da ação e restauração do foco, com novo prazo após blur e testes de teclado. Atualiza coordenadas .46. Sem alteração Android/Maven ou consumidores.
+
+- [artefact.47] [main] **Reference:** Registra Toast acessível aprovado e prepara compartilhamento dos filhos visuais do GlassTabs com espécime web independente, cápsula opaca e testes de navegação. Preserva Android óptico e não migra consumidores; CI pendente.

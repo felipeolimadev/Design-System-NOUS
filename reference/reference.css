@@ -11,3 +11,5 @@
 
 #feedback-host{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #feedback-preview-frame{display:block;width:100%;height:510px;border:0;background:var(--panel)}
+
+#navigation-preview-frame{display:block;width:100%;height:260px;border:0;background:var(--panel)}

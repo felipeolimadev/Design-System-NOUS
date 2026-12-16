@@ -219,3 +219,6 @@ conformance. Standalone gate uses real Tab/Space, waits beyond original timeout,
 checks action/count, reopens by restored focus, then tests expiry after blur.
 Existing pointer, replacement, reduced motion and embedded gates retained.
 New CI pending.
+
+## Navigation candidate
+Toast keyboard 49759994137 and Pages 49759994243 passed. .47 shares optical tab cell children and label reveal, not optical container, gesture or motion. Independent navigation route and lazy iframe, opaque capsule, three selections, pointer/keyboard and embedded gates. Reduced-motion preference observed; dynamic motion test and physical/accessibility parity pending. CI pending.

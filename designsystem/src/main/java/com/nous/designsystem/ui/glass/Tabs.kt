@@ -218,9 +218,8 @@ fun GlassTabs(
                     // Recent on pink) was the hardest thing on screen to read (#158). Every label is
                     // semibold, so none thins out over the glass.
                     val ink = if (tinted) selectedInk else c.ink
-                    if (t.icon != null) Icon(t.icon, null, tint = if (tinted) accent else ink, modifier = Modifier.size(if (t.label.isEmpty()) 24.dp else (24f - 2f * reveal).dp))
-                    if (t.icon != null && t.label.isNotEmpty()) Spacer(Modifier.height((3f * reveal).dp))
-                    if (t.label.isNotEmpty()) Text(t.label, modifier = Modifier.tabLabelReveal(reveal), style = textStyle.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = labelLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    GlassTabContent(t.label, t.icon, reveal, textStyle, ink,
+                        if (tinted) accent else ink, labelLines)
                 }
             }
         }
@@ -344,12 +343,3 @@ fun GlassTabs(
         )
     }
 }
-
-/** Keep both optical copies of a tab in composition; fade and collapse the same label
- * continuously rather than replacing the tab subtree when the dock compacts. */
-private fun Modifier.tabLabelReveal(reveal: Float): Modifier =
-    this.clipToBounds().layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints.copy(minHeight = 0))
-        val h = (placeable.height * reveal).fastRoundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(placeable.width, h) { placeable.placeRelative(0, 0) }
-    }.alpha(reveal)
