@@ -328,3 +328,5 @@
 - [catalog-directory-evidence-20261216] [main] **Validação:** Registra revisão Android aprovada do diretório editorial, incluindo busca, 15 laboratórios por tema e navegação de espécimes no APK fb2ad36. Capturas reais de Controls revisadas; acabamento adicional e revisão integral pendentes.
 
 - [editorial-review-refinement-20261216] [main] **Melhorias:** Após inspeção de 32 capturas Android reais, refina contraste dos controles neutros, cards e atalho Dock no catálogo; FeltSlider, StraightenDial, ToolTab e Chip reutilizam papéis de seleção existentes com fallback legado. Nova validação visual pendente.
+
+- [catalog-theme-override-review-20261216] [main] **Validação:** Acrescenta revisão de tema explícito oposto ao sistema no catálogo e Motion Feedback, com capturas de ida e retorno. Preserva os 25 parâmetros e os gates existentes.

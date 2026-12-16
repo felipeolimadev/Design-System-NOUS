@@ -271,5 +271,14 @@ class CatalogRowTargetTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             lab.catalog_row_target(t,"Buttons")
 
+class CatalogThemeOverrideTest(unittest.TestCase):
+    def test_requests_opposite_to_system(self):
+        self.assertEqual(lab.explicit_theme_label("dark"),"Light")
+        self.assertEqual(lab.explicit_theme_label("light"),"Dark")
+
+    def test_rejects_unknown_system_theme(self):
+        with self.assertRaises(ValueError):
+            lab.explicit_theme_label("auto")
+
 if __name__=="__main__":
     unittest.main()

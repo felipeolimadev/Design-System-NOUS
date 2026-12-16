@@ -863,6 +863,50 @@ def capture_catalog_directory(theme):
     assert ui.find_label("Component catalogue") is not None
     (ui.out/(theme+"-directory-results.json")).write_text(json.dumps(seen,indent=2))
 
+def explicit_theme_label(system_theme):
+    if system_theme not in ("light","dark"):
+        raise ValueError("Expected light or dark system theme")
+    return "Light" if system_theme=="dark" else "Dark"
+
+
+def capture_catalog_theme_override(theme):
+    """Exercise the actual Style picker, not an intent or global theme change.
+    PNGs must be inspected for effective appearance; route checks alone are
+    not sufficient to approve the theme propagation contract.
+    """
+    launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Style"))
+    prefix=theme+"-system-opposite"
+    ui.capture(prefix+"-auto-index")
+    open_catalog_row("Style","Auto","Component catalogue")
+    choice=explicit_theme_label(theme)
+    bounds=catalog_row_target(ui.tree(),choice)
+    assert bounds is not None, "Missing theme picker: "+choice
+    x1,y1,x2,y2=bounds
+    ui.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+    time.sleep(3)
+    ui.capture(prefix+"-style")
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    time.sleep(2)
+    assert ui.find_label("Component catalogue") is not None
+    ui.capture(prefix+"-explicit-index")
+    open_catalog_row("Laboratories","Foundation","Component catalogue")
+    ui.tap_text("Motion",timeout=45)
+    open_catalog_row("Motion feedback lab","Motion feedback","Motion & interaction")
+    ui.capture(prefix+"-motion-feedback")
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    time.sleep(2)
+    assert ui.find_label("Motion feedback lab") is not None
+    ui.capture(prefix+"-return-labs")
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    time.sleep(2)
+    assert ui.find_label("Component catalogue") is not None
+    ui.capture(prefix+"-return-index")
+    (ui.out/(prefix+"-theme-result.json")).write_text(json.dumps({
+        "systemTheme":theme,"requestedTheme":choice.lower(),
+        "routeChecksPassed":True,"pixelReview":"pending"
+    },indent=2))
+
+
 def capture_editorial_families(theme):
     """Capture isolated specimens on the exact signed candidate.
     Presence gates are not visual approval or quantitative contrast tests.
@@ -1064,6 +1108,9 @@ def main():
         return
     if "--text-action" in sys.argv:
         run_labs(capture_text_action,"text-action")
+        return
+    if "--catalog-theme-override" in sys.argv:
+        run_labs(capture_catalog_theme_override,"catalog-theme-override")
         return
     if "--editorial-families" in sys.argv:
         run_labs(capture_editorial_families,"editorial-families")
