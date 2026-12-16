@@ -19,12 +19,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import com.nous.designsystem.ui.glass.*
+import com.nous.designsystem.ui.foundation.LocalNousSelectionColors
+import com.nous.designsystem.ui.foundation.LocalNousSliderAppearance
+import com.nous.designsystem.ui.foundation.resolveTrack
+import com.nous.designsystem.ui.foundation.selectionAccent
 import com.nous.designsystem.ui.theme.*
 import kotlin.math.*
 
 @Composable
 fun FeltSlider(value: Float, range: ClosedFloatingPointRange<Float>, ink: Color, modifier: Modifier, key: Any, onChange: (Float) -> Unit) {
     val feel = rememberFeel()
+    val accent = selectionAccent(LocalNousSelectionColors.current.adjustment, Candy.Sky)
+    val track = LocalNousSliderAppearance.current.resolveTrack(ink.copy(alpha = 0.22f))
     val notch = remember(key) { intArrayOf(Int.MIN_VALUE) }
     Slider(
         value = value,
@@ -41,7 +47,7 @@ fun FeltSlider(value: Float, range: ClosedFloatingPointRange<Float>, ink: Color,
         },
         valueRange = range,
         modifier = modifier,
-        colors = SliderDefaults.colors(thumbColor = Candy.Sky, activeTrackColor = Candy.Sky, inactiveTrackColor = ink.copy(alpha = 0.22f)),
+        colors = SliderDefaults.colors(thumbColor = accent, activeTrackColor = accent, inactiveTrackColor = track),
     )
 }
 
@@ -54,6 +60,8 @@ fun StraightenDial(angle: Float, ink: Color, modifier: Modifier, onChange: (Floa
     val feel = rememberFeel()
     val density = LocalDensity.current.density
     val perDegree = 9f * density
+    val adjustment = LocalNousSelectionColors.current.adjustment
+    val needle = selectionAccent(adjustment, Candy.Sky)
     val current by rememberUpdatedState(angle)
     Box(
         modifier
@@ -91,12 +99,12 @@ fun StraightenDial(angle: Float, ink: Color, modifier: Modifier, onChange: (Floa
                 val major = deg % 5 == 0
                 val h = (if (deg == 0) 22f else if (major) 15f else 8f) * density
                 drawLine(
-                    (if (deg == 0) Candy.Lemon else ink).copy(alpha = (if (major) 0.85f else 0.45f) * fade),
+                    (if (deg == 0) adjustment ?: Candy.Lemon else ink).copy(alpha = (if (major) 0.85f else 0.45f) * fade),
                     Offset(x, mid - h / 2f), Offset(x, mid + h / 2f), (if (major) 1.6f else 1.1f) * density, StrokeCap.Round,
                 )
             }
-            drawLine(Candy.Sky, Offset(cx, mid - 15f * density), Offset(cx, mid + 15f * density), 3f * density, StrokeCap.Round)
-            drawCircle(Candy.Sky, 3f * density, Offset(cx, mid - 18f * density))
+            drawLine(needle, Offset(cx, mid - 15f * density), Offset(cx, mid + 15f * density), 3f * density, StrokeCap.Round)
+            drawCircle(needle, 3f * density, Offset(cx, mid - 18f * density))
         }
     }
 }
@@ -104,14 +112,16 @@ fun StraightenDial(angle: Float, ink: Color, modifier: Modifier, onChange: (Floa
 /** An icon over its name, lit when in use; a dot when it changes the picture. */
 @Composable
 fun ToolTab(icon: ImageVector, label: String, selected: Boolean, dot: Boolean = false, onClick: () -> Unit) {
-    val ink = LocalGlassInk.current
+    val choice = LocalNousSelectionColors.current.choice
+    val accent = selectionAccent(choice, Candy.Sky)
+    val ink = if (choice != null) clear.ink else LocalGlassInk.current
     Column(
         Modifier.width(68.dp).height(62.dp).pressable(onClick, pressedScale = 0.9f).padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(34.dp).clip(ChromeCapsule).background(if (selected) Candy.Sky else Color.Transparent), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(34.dp).clip(ChromeCapsule).background(if (selected) accent else Color.Transparent), contentAlignment = Alignment.Center) {
                 GlassIcon(icon, null, Modifier.size(19.dp), tint = if (selected) Color.White else ink)
             }
             if (dot && !selected) Box(Modifier.align(Alignment.TopEnd).size(7.dp).clip(CircleShape).background(Candy.Lemon))
@@ -130,9 +140,11 @@ fun ToolTab(icon: ImageVector, label: String, selected: Boolean, dot: Boolean = 
 /** A capsule to pick, lit when picked. */
 @Composable
 fun Chip(label: String, on: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
-    val ink = LocalGlassInk.current
+    val choice = LocalNousSelectionColors.current.choice
+    val accent = selectionAccent(choice, Candy.Sky)
+    val ink = if (choice != null) clear.ink else LocalGlassInk.current
     Row(
-        Modifier.height(38.dp).clip(ChromeCapsule).background(if (on) Candy.Sky else ink.copy(alpha = 0.08f))
+        Modifier.height(if (choice != null) 48.dp else 38.dp).clip(ChromeCapsule).background(if (on) accent else ink.copy(alpha = 0.08f))
             .pressable(onClick, pressedScale = 0.92f).padding(horizontal = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

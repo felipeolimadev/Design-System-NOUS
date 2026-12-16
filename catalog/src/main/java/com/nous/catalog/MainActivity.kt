@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontFamily
@@ -171,7 +172,11 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
             typography = NousTypography(body = ClearType.Body, actionLabel = ClearType.BodyStrong),
             shapes = NousShapes(card = RoundedCornerShape(22.dp)),
         ) else NousThemeConfig()
-        val paperTone = CardTone(palette.panel, palette.ground, palette.ink, palette.ink)
+        val paperTone = CardTone(palette.panel, if (clear.dark) Color(0xFF303A40) else Color(0xFFF8F5ED), palette.ink, palette.ink)
+        val editorialEdge = if (clear.dark) Color(0xFF57666D) else Color(0xFFB9C4C7)
+        val neutralWash = if (clear.dark) Color(0xFF34424B) else Color(0xFFE1E6E6)
+        val shortcutFill = if (clear.dark) Color(0xFFD4E1E4) else Color(0xFFFAF9F6)
+        val shortcutInk = Color(0xFF233039)
         val checklistTone = if (clear.dark) CardTone(Color(0xFF2D403D), Color(0xFF263532), palette.ink, Color(0xFFB0D0C0))
             else CardTone(Color(0xFFF2F5EF), Color(0xFFE2EAE3), palette.ink, Color(0xFF365E50))
         val voiceTone = if (clear.dark) CardTone(Color(0xFF303C46), Color(0xFF222E36), palette.ink, palette.accent)
@@ -192,7 +197,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
             LocalOverlayMaterial provides overlayMaterial,
             LocalNousBarAppearance provides if (page == 2) NousBarAppearance(
                 adaptiveTitle = true, selectionFill = actionFill,
-                shortcutFill = palette.panel, shortcutInk = palette.ink,
+                shortcutFill = shortcutFill, shortcutInk = shortcutInk,
             ) else NousBarAppearance(),
             LocalGlassComponentAppearance provides appearance,
             LocalNousThemeConfig provides specimenConfig,
@@ -202,10 +207,10 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
             ) else NousEditorialTypography(),
             LocalNousCardAppearance provides if (page == 1) NousCardAppearance(
                 checklist = checklistTone, note = paperTone, voice = voiceTone,
-                edge = palette.line, lightStrength = .4f, useToneInClean = true,
+                edge = editorialEdge, lightStrength = .4f, useToneInClean = true,
             ) else NousCardAppearance(),
             LocalNousSelectionColors provides if (page == 0)
-                NousSelectionColors(actionFill, actionFill, actionFill) else NousSelectionColors(),
+                NousSelectionColors(actionFill, actionFill, palette.accent) else NousSelectionColors(),
             LocalNousFeedbackColors provides if (page == 0)
                 NousFeedbackColors(rowIcon = palette.accent, focusRing = palette.accent) else NousFeedbackColors(),
         ) {
@@ -270,18 +275,18 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                             if (visible("buttons")) CatalogSpecimen("01", "Buttons", "Actions with optical depth", solid = false) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    GlassPill(onClick = { toast = "Pill" }) {
+                                    GlassPill(onClick = { toast = "Pill" }, surface = neutralWash, modifier = Modifier.border(1.dp, editorialEdge, RoundedCornerShape(16.dp))) {
                                         Text("Neutral", color = LocalGlassInk.current, style = ClearType.BodyStrong)
                                     }
                                     GlassPill(onClick = { toast = "Primary" }, tint = actionFill) {
                                         Text("Primary", color = Color.White, style = ClearType.BodyStrong)
                                     }
-                                    GlassCircle(onClick = { toast = "Circle" }, label = "Circle") {
+                                    GlassCircle(onClick = { toast = "Circle" }, label = "Circle", surface = neutralWash, modifier = Modifier.border(1.dp, editorialEdge, androidx.compose.foundation.shape.CircleShape)) {
                                         GlassIcon(LucideIcons.Check, null)
                                     }
                                 }
-                                GlassChip(onClick = { checked = !checked }) {
-                                    Text("Filter", color = LocalGlassInk.current, style = ClearType.Label)
+                                GlassChip(onClick = { checked = !checked }, height = 48.dp, surface = neutralWash, modifier = Modifier.border(1.dp, editorialEdge, androidx.compose.foundation.shape.CircleShape)) {
+                                    Text("Filter", color = palette.ink, style = ClearType.Label)
                                 }
                             }
                             if (visible("selection")) CatalogSpecimen("02", "Selection", "Independent control materials") {

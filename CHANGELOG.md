@@ -326,3 +326,5 @@
 - [catalog-row-review-20261216] [main] **Correções:** O harness de revisão resolve a linha clicável a partir do rótulo nativo, exige navegação efetiva e registra tentativas limitadas. Evidência de duas falhas em Buttons preservada; três testes de seleção semântica adicionais. Sem mudança de APK.
 
 - [catalog-directory-evidence-20261216] [main] **Validação:** Registra revisão Android aprovada do diretório editorial, incluindo busca, 15 laboratórios por tema e navegação de espécimes no APK fb2ad36. Capturas reais de Controls revisadas; acabamento adicional e revisão integral pendentes.
+
+- [editorial-review-refinement-20261216] [main] **Melhorias:** Após inspeção de 32 capturas Android reais, refina contraste dos controles neutros, cards e atalho Dock no catálogo; FeltSlider, StraightenDial, ToolTab e Chip reutilizam papéis de seleção existentes com fallback legado. Nova validação visual pendente.
