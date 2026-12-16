@@ -33,3 +33,12 @@ The browser test compares equal-sized ROIs, checks core/rim/dispersion and resto
 pixels, and captures both system themes. Native Skia resources are scoped to each
 phase and disposed. Fixed desktop 900×440 at DPR 1; no actual captured backdrop,
 GPU claims, blur or Pages publication. Compilation and visual evidence pending.
+
+## Compose 1.11.1 shader adapter
+Run 49714335325 failed at compileKotlinWasmJs: ShaderBrush expects a Compose
+Shader, not org.jetbrains.skia.Shader. Compose Multiplatform 1.11.1 documents
+the new non-Android wrapper and asComposeShader() conversion:
+https://kotlinlang.org/docs/multiplatform/whats-new-compose-111.html
+Apply that conversion at the drawing boundary; retain the native Shader for
+RuntimeShaderBuilder.child(), resource cleanup, shader source and pixel gates.
+The earlier raster contract remains valid; new executable and capture are pending.

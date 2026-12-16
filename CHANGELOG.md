@@ -182,3 +182,5 @@
 - [nous-wasm-optics-002] [main] **Correções:** Substitui acesso interno a awaitSkiko pelo callback público de inicialização no teste óptico, sem alterar shader ou critérios. Registra regressão Android .42 e Reference aprovadas; prova óptica ainda pendente. Sem novo Maven.
 
 - [nous-wasm-optics-003] [main] **Engenharia:** Registra execução SkSL original aprovada no raster WASM e prepara prova visual Compose com fonte procedural mutável, refração e dispersão, comparação de pixels e capturas. Preserva teste anterior, módulos Android e consumidores; CI visual pendente.
+
+- [nous-wasm-optics-004] [main] **Correções:** Adapta Shader do Skia ao wrapper Compose 1.11.1 na prova visual WASM, após erro de tipo confirmado. Preserva shaders, teste raster e gates de captura. Sem novo Maven ou consumidor.

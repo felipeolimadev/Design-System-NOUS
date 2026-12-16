@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,7 +104,7 @@ private fun OpticsPreview() {
         panels.forEachIndexed { index, (label, shader) ->
             val left = (24 + index * 280).dp
             BasicText(label, Modifier.offset(left, 90.dp), style = TextStyle(color = ink, fontSize = 14.sp))
-            val brush = remember(shader) { ShaderBrush(shader) }
+            val brush = remember(shader) { ShaderBrush(shader.asComposeShader()) }
             Canvas(Modifier.offset(left, 112.dp).size(256.dp, 160.dp)) {
                 drawRoundRect(brush = brush, cornerRadius = CornerRadius(24f, 24f))
             }

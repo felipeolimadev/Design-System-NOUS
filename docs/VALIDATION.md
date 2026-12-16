@@ -104,3 +104,5 @@
 - .42 selection accessibility 49711590934 aprovado; Pages 49711869269 e foundation 49711869282 aprovados. Optics 49711869252 falhou antes da execução por acesso a awaitSkiko interno; corrige inicialização via onWasmReady documentado, preservando gates e fontes. Repetição pendente.
 
 - Optics 49713076211 aprovado, XML 1/1, rimChanges=9685, chromaticChanges=3040, núcleo invariável e escala 1 equivalente no ROI. Prova Compose ShaderBrush interativa preparada, exige seis capturas claro/escuro e igualdade/restauração; CI pendente. Não comprova captura dinâmica de backdrop ou GPU.
+
+- Optics visual 49714335325 falhou na compilação por mudança de tipo Shader em Compose 1.11.1; usa asComposeShader() documentado sem alterar fontes, uniforms ou gates. Raster 49713076211 permanece aprovado; novo preview pendente.
