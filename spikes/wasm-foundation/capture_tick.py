@@ -68,12 +68,18 @@ def verify_keyboard(page, accent, theme):
 
 
 def verify_track(raw,accent,fraction,width=320):
-    # Compare three interior scanlines, avoiding rounded end antialiasing.
     img=Image.open(BytesIO(raw)).convert("RGB")
+    # Thumb position follows constrained travel (width-40); allow shadow guard.
+    left=32+round((width-40)*fraction)
+    right=left+40
+    scan=[x for x in range(36,32+width-4) if not left-5<=x<=right+5]
     counts=[sum(all(abs(a-b)<=3 for a,b in zip(img.getpixel((x,y)),accent))
-                for x in range(36,32+width-4)) for y in (387,388,389)]
-    expected=max(0,min(width-8,round(width*fraction)-4))
+                for x in scan) for y in (387,388,389)]
+    expected=sum(x<32+round(width*fraction) for x in scan)
     assert all(abs(n-expected)<=5 for n in counts), ("Track extent",fraction,counts,expected)
+    # A distinct white opaque thumb must be present at its expected center.
+    white=sum(min(px)>=247 for px in img.crop((left+8,380,right-8,396)).getdata())
+    assert white>250, ("Thumb geometry/fill",fraction,white)
     return counts
 
 def verify_slider(page,accent,theme):
@@ -94,6 +100,33 @@ def verify_slider(page,accent,theme):
     page.wait_for_timeout(300)
     verify_track(page.screenshot(path=str(OUT/f"{theme}-track-key-restored.png")),accent,.75)
     verify_radio(page.screenshot(),accent,0)
+    # Actual continuous pointer gesture; check intermediate state while held.
+    page.mouse.move(272,388)
+    page.mouse.down()
+    page.mouse.move(192,388,steps=12)
+    page.wait_for_timeout(300)
+    verify_track(page.screenshot(path=str(OUT/f"{theme}-track-drag-middle.png")),accent,.5)
+    page.mouse.move(112,388,steps=12)
+    page.mouse.up()
+    page.mouse.move(760,460)
+    page.wait_for_timeout(300)
+    verify_track(page.screenshot(path=str(OUT/f"{theme}-track-drag-end.png")),accent,.25)
+    page.mouse.move(112,388)
+    page.mouse.down()
+    page.mouse.move(370,388,steps=16)
+    page.mouse.up()
+    page.mouse.move(760,460)
+    page.wait_for_timeout(300)
+    verify_track(page.screenshot(path=str(OUT/f"{theme}-track-drag-max.png")),accent,1)
+    page.mouse.move(350,388)
+    page.mouse.down()
+    page.mouse.move(12,388,steps=20)
+    page.mouse.up()
+    page.mouse.move(760,460)
+    page.wait_for_timeout(300)
+    verify_track(page.screenshot(path=str(OUT/f"{theme}-track-drag-min.png")),accent,0)
+    verify_radio(page.screenshot(),accent,0)
+    assert accent_pixels(page.screenshot(),accent)<15
 
 def main():
     assert (DIST / "index.html").is_file(), "Missing browser distribution"

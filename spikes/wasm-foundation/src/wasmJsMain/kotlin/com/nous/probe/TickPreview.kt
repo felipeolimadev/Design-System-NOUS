@@ -4,7 +4,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.focus.onFocusChanged
@@ -125,14 +128,38 @@ private fun TickPreview() {
                 }
                 .focusable()
                 .pointerInput(Unit) {
-                    detectTapGestures { point -> adjustment = (point.x / size.width.coerceAtLeast(1).toFloat()).coerceIn(0f,1f) }
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = true)
+                        fun adjust(x: Float) {
+                            adjustment = (x / size.width.coerceAtLeast(1).toFloat()).coerceIn(0f,1f)
+                        }
+                        adjust(down.position.x)
+                        down.consume()
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Main)
+                            val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (pointer.isConsumed) break
+                            adjust(pointer.position.x)
+                            pointer.consume()
+                            if (!pointer.pressed) break
+                        }
+                    }
                 }, contentAlignment = Alignment.Center) {
-                // Only the track is shared; the optical thumb and drag are not ported.
                 GlassSliderTrack({ adjustment },
                     if (dark) Color(0xFF787880).copy(alpha = .36f) else Color(0xFF787878).copy(alpha = .2f),
                     accent, RoundedCornerShape(50))
+                // Web-only opaque thumb, explicitly not the Android optical thumb.
+                // Keep the shared track visible for diagnostic comparison.
+                BoxWithConstraints(Modifier.fillMaxWidth().height(24.dp)) {
+                    val travel = (maxWidth - 40.dp).coerceAtLeast(0.dp)
+                    val thumbShape = RoundedCornerShape(50)
+                    Box(Modifier.offset(x = travel * adjustment).size(40.dp,24.dp)
+                        .shadow(2.dp, thumbShape)
+                        .background(Color.White, thumbShape)
+                        .border(1.dp, ink.copy(alpha = .16f), thumbShape))
+                }
             }
-            BasicText("Shared track · tap / arrows · optical thumb not ported",
+            BasicText("Shared track · drag / arrows · opaque web thumb",
                 Modifier.offset(y = 436.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 12.sp))
         }
     }

@@ -78,3 +78,16 @@ tap and shared keyboard/accessible target helpers. Not full slider parity.
 Standalone pixel gates 50/25/75%, arrow 80/75%, embedded desktop/mobile
 track width; prior selection gates retained. No screen-reader, physical or
 optical-thumb claim. CI, Maven, Pages and Android regression pending.
+
+## Shared track approved / opaque web thumb
+.43 Android CI/Maven 49742939173/49742939180, standalone 49742938922
+(artifact 16973876135) and Pages 49742938943 (16973019852) passed.
+Real captures show 25/75 and 80% by keyboard in both themes; embedded
+desktop/mobile passed. Android selection review 49743958647 dispatched.
+Web-only opaque 40x24 thumb with outline and shadow, bounded travel,
+shared track unchanged; pointer gesture uses explicit down/move/up and
+clamp. No optical thumb or Android drag parity claim. Track pixel gate
+excludes only known thumb footprint plus shadow guard, retains original
+tolerance and separately checks white thumb position. New real held/moved,
+release and both out-of-range endpoints tests. Existing keyboard, tick,
+radio and embedded gates remain. CI pending. No new Maven.
