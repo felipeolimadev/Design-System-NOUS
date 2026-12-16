@@ -20,3 +20,5 @@ Exemplo no catálogo, Motion & interaction > Motion feedback lab; launch extra m
 - Sem alteração de versões Maven ou consumidores até gates. Publicação separada após validação.
 
 - Revisão dedicada: motion-feedback-review.yml recebe run_id e source_sha, reutilizando catalog-visual-review.yml sem ultrapassar o limite de 25 inputs do dispatch anterior.
+
+- Run 49818380233: job build aprovado (AARs, testes JVM, APK assinado); publish-catalog falhou HTTP 403. O review permite artefato do build aprovado sem inferir publicação de release. O canal rolling não deve ser usado até reconciliação dos metadados.

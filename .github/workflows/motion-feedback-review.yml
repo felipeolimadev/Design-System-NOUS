@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful Artefact Foundation Validation run ID
+        description: Completed Artefact Foundation Validation run ID with successful build job
         required: true
         type: string
       source_sha:

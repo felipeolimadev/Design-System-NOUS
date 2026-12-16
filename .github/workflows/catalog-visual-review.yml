@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful Artefact Foundation Validation run ID
+        description: Completed Artefact Foundation Validation run ID with successful build job
         required: true
         default: '49615477864'
         type: string
@@ -159,8 +159,8 @@ jobs:
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           mkdir -p review
-          gh run view "$RUN_ID" --json conclusion,headSha,headBranch,workflowName,url > review/source.json
-          jq -e --arg sha "$SOURCE_SHA" '.conclusion=="success" and .headSha==$sha and .headBranch=="main" and .workflowName=="Artefact Foundation Validation"' review/source.json
+          gh run view "$RUN_ID" --json status,conclusion,headSha,headBranch,workflowName,url,jobs > review/source.json
+          jq -e --arg sha "$SOURCE_SHA" '.status=="completed" and .headSha==$sha and .headBranch=="main" and .workflowName=="Artefact Foundation Validation" and ([.jobs[] | select(.name=="build" and .conclusion=="success")] | length)==1' review/source.json
           gh run download "$RUN_ID" -n signed-catalog -D review
           test -s review/Design-System.apk
           mv review/Design-System.apk review/catalog.apk

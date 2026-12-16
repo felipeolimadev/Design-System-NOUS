@@ -286,3 +286,5 @@
 - [nous-motion-feedback-r2] [main] **Novidades:** Candidato DistortionWave e TransientFeedback, refinamento de alto contraste do ActivityBeam, demonstração nativa de estados e captura de sequência; correção do caminho de revisão Controls para recuperação verificada de ANR do launcher. Testes e validação visual pendentes; sem publicação Maven ou consumidores.
 
 - [nous-motion-feedback-r2-ci] [main] **Infraestrutura:** Mantém os 25 parâmetros históricos de revisão e cria entrada dedicada reutilizando o job de captura, após falha de definição do workflow. Sem mudança de biblioteca ou Maven.
+
+- [nous-motion-feedback-r2-review-gate] [main] **Validação:** Separa gate de captura nativa da publicação de prerelease; exige job build aprovado, run concluído, SHA/branch/workflow exatos e APK assinado do artefato. Publicação do candidato 295f6bd falhou com HTTP 403 e precisa recuperação separada.
