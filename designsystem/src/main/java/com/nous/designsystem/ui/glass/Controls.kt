@@ -298,26 +298,21 @@ fun GlassSlider(
         LaunchedEffect(current, dragging, drag) {
             if (!dragging && abs(drag.targetValue - current) > 0.001f) drag.updateValue(current)
         }
-        Box(Modifier.layerBackdrop(trackLayer)) {
-            Box(
-                Modifier.clip(Capsule).background(track)
-                    .pointerInput(width, isLtr, range.start, range.endInclusive) {
-                        detectTapGestures { p ->
-                            val delta = (range.endInclusive - range.start) * (p.x / width.toFloat())
-                            val target = (if (isLtr) range.start + delta else range.endInclusive - delta).coerceIn(range)
-                            drag.animateToValue(target)
-                            change(target)
-                        }
-                    }
-                    .height(6.dp).fillMaxWidth(),
-            )
-            Box(
-                Modifier.clip(Capsule).background(accent).height(6.dp).layout { m, cons ->
-                    val p = m.measure(cons)
-                    layout((cons.maxWidth * drag.progress).fastRoundToInt(), p.height) { p.place(0, 0) }
-                },
-            )
-        }
+        GlassSliderTrack(
+            progress = { drag.progress },
+            track = track,
+            accent = accent,
+            shape = Capsule,
+            modifier = Modifier.layerBackdrop(trackLayer),
+            trackInteraction = Modifier.pointerInput(width, isLtr, range.start, range.endInclusive) {
+                detectTapGestures { p ->
+                    val delta = (range.endInclusive - range.start) * (p.x / width.toFloat())
+                    val target = (if (isLtr) range.start + delta else range.endInclusive - delta).coerceIn(range)
+                    drag.animateToValue(target)
+                    change(target)
+                }
+            },
+        )
         Box(
             Modifier
                 .graphicsLayer {

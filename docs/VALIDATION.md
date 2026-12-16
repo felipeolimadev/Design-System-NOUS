@@ -146,3 +146,5 @@
 - Quarentena Picture 49738652358 aprovada: baseline nos dois temas, Picture status not-run (artifact 16972100609). Reference candidata corrige evidência .42, registra óptica sem promover Picture, adiciona semântica checkbox e outline de foco e gates Tab/Espaço no Chromium; CI pendente.
 
 - 49740033047/49740033037 reprovaram comparador de cor no Tick focado; artifact 16971942966 confirma seleção real após Espaço e 298 pixels com tint de foco (58/91/65 vs 65/101/72). Harness compara glyph após transferência de foco por Tab/Shift+Tab, preservando gates de cor e foco, sem clique. Capturas Pages também em falha; novo CI pendente.
+
+- Keyboard 49741447496 e Pages 49741447336 aprovados, evidências 16971683653/16973245912. .43 extrai trilha do Slider com wrappers específicos, testes de extensão visual e toque/setas em WASM e embedded; CI/Android review pendentes.

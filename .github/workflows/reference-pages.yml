@@ -13,6 +13,7 @@ on:
       - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousSelectionColors.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassTickVisual.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassRadioVisual.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassSliderTrack.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt

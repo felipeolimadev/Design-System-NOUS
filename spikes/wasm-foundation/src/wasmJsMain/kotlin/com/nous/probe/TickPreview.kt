@@ -3,9 +3,21 @@ package com.nous.probe
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -26,6 +38,10 @@ import androidx.compose.ui.window.ComposeViewport
 import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.glass.GlassTickVisual
 import com.nous.designsystem.ui.glass.GlassRadioVisual
+import com.nous.designsystem.ui.glass.GlassSliderTrack
+import com.nous.designsystem.ui.glass.accessibleSliderTarget
+import com.nous.designsystem.ui.glass.keyboardSliderTarget
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -42,6 +58,8 @@ private fun TickPreview() {
     var selected by remember { mutableStateOf(false) }
     var tickFocused by remember { mutableStateOf(false) }
     var choice by remember { mutableIntStateOf(0) }
+    var adjustment by remember { mutableFloatStateOf(.5f) }
+    var adjustmentFocused by remember { mutableStateOf(false) }
     ProvideNousSelectionColors(NousSelectionColors(choice = accent)) {
         Box(Modifier.fillMaxSize().background(canvas)) {
             Column(Modifier.offset(32.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -79,8 +97,43 @@ private fun TickPreview() {
                     }
                 }
             }
-            BasicText("Shared drawing primitives • experimental web fixture",
-                Modifier.offset(y = 340.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 13.sp))
+            BasicText("Adjustment · " + (adjustment * 100).roundToInt() + "%",
+                Modifier.offset(y = 336.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 16.sp))
+            Box(Modifier.offset(y = 364.dp).padding(horizontal = 32.dp).widthIn(max = 320.dp)
+                .fillMaxWidth().height(48.dp)
+                .border(2.dp, if (adjustmentFocused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+                .semantics {
+                    progressBarRangeInfo = ProgressBarRangeInfo(adjustment, 0f..1f)
+                    setProgress { requested ->
+                        val target = accessibleSliderTarget(adjustment, requested, 0f..1f)
+                        if (target == null) false else { adjustment = target; true }
+                    }
+                }
+                .onFocusChanged { adjustmentFocused = it.isFocused }
+                .onPreviewKeyEvent { event ->
+                    val increase = when (event.key) {
+                        Key.DirectionRight, Key.DirectionUp -> true
+                        Key.DirectionLeft, Key.DirectionDown -> false
+                        else -> null
+                    }
+                    if (increase == null) false else {
+                        if (event.type == KeyEventType.KeyDown) {
+                            keyboardSliderTarget(adjustment, 0f..1f, increase)?.let { adjustment = it }
+                        }
+                        true
+                    }
+                }
+                .focusable()
+                .pointerInput(Unit) {
+                    detectTapGestures { point -> adjustment = (point.x / size.width.coerceAtLeast(1).toFloat()).coerceIn(0f,1f) }
+                }, contentAlignment = Alignment.Center) {
+                // Only the track is shared; the optical thumb and drag are not ported.
+                GlassSliderTrack({ adjustment },
+                    if (dark) Color(0xFF787880).copy(alpha = .36f) else Color(0xFF787878).copy(alpha = .2f),
+                    accent, RoundedCornerShape(50))
+            }
+            BasicText("Shared track · tap / arrows · optical thumb not ported",
+                Modifier.offset(y = 436.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 12.sp))
         }
     }
 }

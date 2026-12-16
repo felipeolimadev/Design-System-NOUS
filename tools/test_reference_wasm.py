@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 def main():
     sys.path.insert(0, str(ROOT / "spikes/wasm-foundation"))
-    from capture_tick import accent_pixels, verify_radio
+    from capture_tick import accent_pixels, verify_radio, verify_track
     from playwright.sync_api import sync_playwright
     stage = ROOT / "build/reference-site"
     assert list((stage / "previews/tick").rglob("*.wasm"))
@@ -57,6 +57,14 @@ def main():
                     raw=frame.screenshot(path=str(out / f"{name}-wasm-radio-{choice}.png"))
                     verify_radio(raw, accent, choice)
                     assert accent_pixels(raw,accent)<15, "Radio changed tick"
+                # Width can be narrower than the nominal 320 dp fixture.
+                track_width=min(320,frame.bounding_box()["width"]-64)
+                assert track_width>160
+                verify_track(frame.screenshot(),accent,.5,int(track_width))
+                canvas.click(position={"x":32+track_width*.75,"y":388})
+                page.mouse.move(2,2)
+                page.wait_for_timeout(500)
+                verify_track(frame.screenshot(path=str(out / f"{name}-wasm-track.png")),accent,.75,int(track_width))
                 page.locator("#load-tick").click()
                 assert page.locator("#tick-preview-frame").count() == 0
                 assert not errors, errors

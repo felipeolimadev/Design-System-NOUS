@@ -66,3 +66,15 @@ Check Tick on and restored, Radio exclusivity after focus returns to Tick.
 No pointer activation, no tolerance relaxation, no component changes.
 Pages uploads diagnostic screenshots even on failure, while deploy still
 requires build success. Dark and complete keyboard sequence not yet validated.
+
+## Keyboard approved / shared adjustment track candidate
+49741447496 (16971683653) and Pages 49741447336 (16973245912) passed keyboard
+Tab/Shift+Tab, Space, exclusivity, focus outlines and embedded pointer checks.
+Candidate .43 extracts the actual two track boxes of GlassSlider into
+GlassSliderTrack. Android passes its original Capsule, layerBackdrop, tap
+modifier and drag.progress provider; optical thumb, gesture and defaults remain.
+Web fixture uses shared track, explicit circular shape and palette, fixed LTR,
+tap and shared keyboard/accessible target helpers. Not full slider parity.
+Standalone pixel gates 50/25/75%, arrow 80/75%, embedded desktop/mobile
+track width; prior selection gates retained. No screen-reader, physical or
+optical-thumb claim. CI, Maven, Pages and Android regression pending.

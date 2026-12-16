@@ -67,6 +67,34 @@ def verify_keyboard(page, accent, theme):
     assert accent_pixels(radio,accent)<15, "Keyboard Radio changed Tick"
 
 
+def verify_track(raw,accent,fraction,width=320):
+    # Compare three interior scanlines, avoiding rounded end antialiasing.
+    img=Image.open(BytesIO(raw)).convert("RGB")
+    counts=[sum(all(abs(a-b)<=3 for a,b in zip(img.getpixel((x,y)),accent))
+                for x in range(36,32+width-4)) for y in (387,388,389)]
+    expected=max(0,min(width-8,round(width*fraction)-4))
+    assert all(abs(n-expected)<=5 for n in counts), ("Track extent",fraction,counts,expected)
+    return counts
+
+def verify_slider(page,accent,theme):
+    page.reload(wait_until="load")
+    page.locator("canvas").first.wait_for(timeout=60000)
+    page.wait_for_timeout(3500)
+    verify_track(page.screenshot(path=str(OUT/f"{theme}-track-half.png")),accent,.5)
+    for x,fraction in ((112,.25),(272,.75)):
+        page.mouse.click(x,388)
+        page.mouse.move(760,460)
+        page.wait_for_timeout(500)
+        verify_track(page.screenshot(path=str(OUT/f"{theme}-track-{int(fraction*100)}.png")),accent,fraction)
+    focus_by_tab(page,accent,388)
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(300)
+    verify_track(page.screenshot(path=str(OUT/f"{theme}-track-key-up.png")),accent,.8)
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_timeout(300)
+    verify_track(page.screenshot(path=str(OUT/f"{theme}-track-key-restored.png")),accent,.75)
+    verify_radio(page.screenshot(),accent,0)
+
 def main():
     assert (DIST / "index.html").is_file(), "Missing browser distribution"
     assert list(DIST.rglob("*.wasm")), "Missing Wasm binary"
@@ -77,7 +105,7 @@ def main():
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True)
             for theme,accent in (("light",(65,101,72)),("dark",(155,200,165))):
-                page=browser.new_page(viewport={"width":800,"height":420},device_scale_factor=1,color_scheme=theme)
+                page=browser.new_page(viewport={"width":800,"height":480},device_scale_factor=1,color_scheme=theme)
                 errors=[]
                 wasm=[]
                 page.on("pageerror",lambda error: errors.append(str(error)))
@@ -111,6 +139,7 @@ def main():
                     assert accent_pixels(raw,accent)<15, "Radio changed tick"
                     print(theme,"radio",choice,"accent pixels:",counts,flush=True)
                 verify_keyboard(page,accent,theme)
+                verify_slider(page,accent,theme)
                 assert not errors, errors
                 print(theme, "accent pixels:",accent_pixels(before,accent),accent_pixels(after,accent),accent_pixels(restored,accent))
                 page.close()

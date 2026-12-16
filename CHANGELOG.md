@@ -224,3 +224,5 @@
 - [nous-reference-004] [main] **Acessibilidade e documentação:** Registra regressão óptica aprovada após quarentena, corrige referências .42 e prepara semântica de checkbox e foco visível no espécime WASM de seleção, com testes de teclado e capturas. Sem alteração Android ou Maven.
 
 - [nous-reference-005] [main] **Testes:** Corrige falso negativo na validação de seleção por teclado sob tonalidade de foco do Compose. Compara os glyphs sem foco após navegação real, mantém capturas focadas e thresholds e preserva diagnóstico em falhas Pages. Sem mudança de componente, Android ou Maven.
+
+- [artefact.43] [main] **Reference:** Extrai a trilha original do GlassSlider para desenho compartilhável, preservando o wrapper óptico Android e acrescentando espécime web de ajuste por toque/setas, gates de extensão e integração. Mantém .42 como base verificada até publicação .43; sem migração de consumidores.
