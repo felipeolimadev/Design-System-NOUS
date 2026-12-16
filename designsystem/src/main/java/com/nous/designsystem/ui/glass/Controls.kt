@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -123,6 +124,8 @@ fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
     val scope = rememberCoroutineScope()
     val current by rememberUpdatedState(checked)
     val change by rememberUpdatedState(onChange)
+    val keyboardSource = remember { MutableInteractionSource() }
+    val keyboardActivation = remember { ToggleKeyboardActivation() }
     var didDrag by remember { mutableStateOf(false) }
     var fraction by remember { mutableFloatStateOf(if (checked) 1f else 0f) }
     val drag = remember(scope) {
@@ -156,11 +159,29 @@ fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
     val stretch = rememberLiquidStretchState(stretchFactor = 0.4f, minScale = 0.85f, maxScale = 1.2f)
     LaunchedEffect(drag, stretch) { snapshotFlow { drag.value }.collect { stretch.onPositionSample(it * dragWidth) } }
     Box(
-        modifier.clip(Capsule).then(drag.modifier).semantics {
-            role = Role.Switch
-            toggleableState = ToggleableState(current)
-            onClick { change(!current); true }
-        },
+        modifier
+            .focusRing(keyboardSource, corner = 14.dp)
+            .onFocusChanged { if (!it.isFocused) keyboardActivation.cancel() }
+            .onPreviewKeyEvent { event ->
+                val activation = event.key == Key.Enter || event.key == Key.Spacebar ||
+                    event.key == Key.DirectionCenter || event.key == Key.NumPadEnter
+                if (!activation) false
+                else {
+                    val key = event.key.keyCode
+                    when (event.type) {
+                        KeyEventType.KeyDown -> keyboardActivation.down(key)
+                        KeyEventType.KeyUp -> { if (keyboardActivation.up(key)) change(!current) }
+                        else -> Unit
+                    }
+                    true
+                }
+            }
+            .focusable(interactionSource = keyboardSource)
+            .clip(Capsule).then(drag.modifier).semantics {
+                role = Role.Switch
+                toggleableState = ToggleableState(current)
+                onClick { change(!current); true }
+            },
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.layerBackdrop(trackLayer).clip(Capsule).drawBehind { drawRect(lerp(track, accent, drag.value)) }.size(64.dp, 28.dp))

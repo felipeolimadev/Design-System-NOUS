@@ -66,3 +66,5 @@
 - .36 CI/Maven aprovados; seleção/arraste 49689103216 pendente. .37 selection_keyboard_review=true exige foco real na árvore, 65→70→75→70→65 por setas, estado Spatial independente, dez capturas previstas; três testes JVM preparados. RTL lógico testado, físico pendente.
 
 - .37 CI/Maven 49689312584/49689312626 aprovados; teclado 49690506571 pendente. .36 review 49689103216 bloqueado no gate que não reconhecia nós irmãos virtuais; XML confirma estado e papel. Novo verificador preserva unicidade, relação geométrica e estado explícito; três testes adicionais. Arraste ainda não executado.
+
+- .36 review 49690710457 e .37 review 49690506571 aprovados claro/escuro; evidência de seleção, arraste 65→37 e teclado 65→70→75→70→65. .38 toggle_keyboard_review=true verifica foco, Enter/Espaço/D-pad central, toque, checked e independência; três testes JVM preparados. Não equivale a validação física ou TalkBack.

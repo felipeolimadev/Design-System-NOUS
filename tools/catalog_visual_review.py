@@ -557,6 +557,38 @@ def capture_selection_keyboard(theme):
         assert_value(value)
         ui.capture(theme+"-slider-keyboard-"+key.lower().replace("keycode_dpad_",""))
 
+def capture_toggle_keyboard(theme):
+    launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle","Spatial toggle"))
+    def assert_state(value, focused=True):
+        assert ui.find_label(f"Editorial toggle: {value} | Choice: On | Value: 65") is not None, "Unexpected switch state"
+        assert ui.find_label("Spatial toggle: On | Choice: On | Value: 65") is not None, "Switch changed other scope"
+        if focused:
+            assert has_keyboard_focus(ui.tree(),"Editorial toggle"), "Switch lost focus"
+        nodes=[n for n in ui.tree().iter("node") if n.get("package")==ui.pkg]
+        label=next((n for n in nodes if ui.matches(n,"Editorial toggle")),None)
+        assert label is not None, "Missing switch label"
+        # State can be on the label or on its focused ancestor.
+        owners=[n for n in nodes if n.get("checkable")=="true" and label in list(n.iter("node"))]
+        assert len(owners)==1 and (owners[0].get("checked")=="true")== (value=="On"), "Switch checked state differs"
+    for _ in range(19):
+        if has_keyboard_focus(ui.tree(),"Editorial toggle"):
+            break
+        ui.shell("input","keyevent","KEYCODE_TAB")
+        time.sleep(.4)
+    else:
+        raise AssertionError("Keyboard could not reach switch")
+    assert_state("On")
+    ui.capture(theme+"-toggle-keyboard-focus")
+    for key,value in (("KEYCODE_ENTER","Off"),("KEYCODE_SPACE","On"),("KEYCODE_DPAD_CENTER","Off")):
+        ui.shell("input","keyevent",key)
+        time.sleep(2)
+        assert_state(value)
+        ui.capture(theme+"-toggle-keyboard-"+key.lower().replace("keycode_",""))
+    ui.tap_text("Editorial toggle")
+    time.sleep(2)
+    assert_state("On",focused=False)
+    ui.capture(theme+"-toggle-keyboard-touch")
+
 def capture_feedback(theme):
     launch_lab(theme,"feedback_lab",("Feedback colors lab","Focus editorial","Focus spatial"))
     for target in ("Editorial","Spatial"):
@@ -631,6 +663,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--toggle-keyboard" in sys.argv:
+        run_labs(capture_toggle_keyboard,"toggle-keyboard")
         return
     if "--selection-keyboard" in sys.argv:
         run_labs(capture_selection_keyboard,"selection-keyboard")

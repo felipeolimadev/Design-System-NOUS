@@ -144,3 +144,5 @@
 - [nous-accessibility-002] [main] **Melhorias:** Permite focar e ajustar GlassSlider por teclado com passo de 5%, espelhamento horizontal em RTL, limites e ring semântico. Preserva gestos e defaults; adiciona três testes JVM e review de teclado. Registra publicação .36. Versão pareada .37 candidata; CI e previews pendentes.
 
 - [nous-catalog-review-006] [main] **Correções:** Reconhece papel e rótulo de radio em irmãos virtuais co-localizados com estado no pai focável, valida bounds e rejeita ambiguidade. Três testes adicionais; registra publicação .37 e repetição do review .36. Sem novo Maven.
+
+- [nous-accessibility-003] [main] **Melhorias:** Acrescenta foco de teclado e ativação do GlassToggle com gate de press/release, cancelamento por perda de foco, ring semântico e preservação do gesto óptico. Testes JVM e review preparados; registra seleção/arraste .36 e teclado .37 aprovados. Versão pareada .38 candidata, CI pendente.

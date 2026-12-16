@@ -141,3 +141,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R2/R6 — rodada 028
 - .37 publicada (49689312584/49689312626); teclado 49690506571 disparado. .36 49689103216 falhou antes do arraste no gate de papel radio, XML confirma papel/rótulo em irmãos co-localizados e estado no pai focável; corrigido harness, três testes. Repetir review .36 sem alterar módulos/pins. Próxima: verificar ambos reviews, não aprovar arraste/teclado sem execução; manter TalkBack/RTL/físico pendentes.
+
+## R2/R6 — rodada 029
+- .36 seleção/arraste 49690710457 e .37 teclado 49690506571 aprovados nos dois temas; valores 65→37 no arraste e 65→70→75→70→65 nas setas, Spatial inalterado. CI do harness 49690693220 aprovado. .38 candidata cobre foco/ativação do switch sem mudar desenho ou gesto, gate de tecla completa e três testes JVM. Próxima: CI, toggle_keyboard_review, revisar estados e revalidar toque/arraste de switch e menu. TalkBack/RTL/físico pendentes, sem consumidores.
