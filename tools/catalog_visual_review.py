@@ -681,8 +681,25 @@ def capture_feedback(theme):
                for node in ui.tree().iter("node") if node.get("package")==ui.pkg), "Row did not activate once"
     ui.capture(theme+"-feedback-action")
 
+def verify_disabled_action(tree, label):
+    nodes=[n for n in tree.iter("node") if n.get("package")==ui.pkg]
+    matching=[n for n in nodes if ui.matches(n,label)]
+    assert matching, "Missing disabled action label"
+    # Android may split role and content description into sibling nodes with
+    # identical bounds. Resolve the full button, not just the text glyph.
+    bounds={n.get("bounds") for n in matching}
+    buttons=[n for n in nodes if n.get("class")=="android.widget.Button"
+             and n.get("bounds") in bounds]
+    assert len(buttons)==1, "Expected one role-bearing disabled action"
+    button=buttons[0]
+    assert button.get("enabled")=="false", "Disabled action exported as enabled"
+    assert button.get("clickable")=="false", "Disabled action still clickable"
+    assert button.get("focused")=="false", "Disabled action owns keyboard focus"
+    assert button.get("focusable")=="false", "Disabled action accepts keyboard focus"
+    return {k:button.get(k) for k in ("class","enabled","clickable","focusable","focused","bounds")}
+
 def capture_text_action(theme):
-    """Baseline observation: callback blocking is a gate; disabled UI semantics are reported."""
+    """Regression: disabled role, no activation or focus in both materials."""
     launch_lab(theme,"text_action_lab",("Text action lab","Mode: Optical","Unavailable action"))
     results={}
     for index,mode in enumerate(("Optical","Clean")):
@@ -697,6 +714,7 @@ def capture_text_action(theme):
         nodes=[n for n in tree.iter("node") if n.get("package")==ui.pkg and ui.matches(n,"Unavailable action")]
         assert nodes, "Missing unavailable action label"
         results[mode]={"nodes":[{k:n.get(k) for k in ("class","enabled","clickable","focusable","focused","bounds")} for n in nodes]}
+        results[mode]["disabledButton"]=verify_disabled_action(tree,"Unavailable action")
         ui.tap_text("Unavailable action")
         assert ui.find_label(expected) is not None, "Disabled pointer invoked callback"
         ui.tap_text("Save action")
@@ -707,6 +725,7 @@ def capture_text_action(theme):
         time.sleep(1)
         ui.capture(prefix+"-focus")
         results[mode]["requestedFocusReached"]=ui.find_label("Unavailable focus: Yes") is not None
+        assert not results[mode]["requestedFocusReached"], "Disabled focus request succeeded"
         ui.shell("input","keyevent","KEYCODE_ENTER")
         time.sleep(2)
         assert ui.find_label(expected) is not None, "Disabled keyboard invoked callback"

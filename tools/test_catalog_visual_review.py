@@ -205,3 +205,28 @@ class ToggleDragTest(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class DisabledActionSemanticsTest(unittest.TestCase):
+    def tree(self, **overrides):
+        root=ET.Element("hierarchy")
+        bounds="[0,0][200,48]"
+        ET.SubElement(root,"node",{"package":lab.ui.pkg,"bounds":bounds,
+                                   "content-desc":"Unavailable action"})
+        attrs={"package":lab.ui.pkg,"bounds":bounds,"class":"android.widget.Button",
+               "enabled":"false","clickable":"false","focusable":"false","focused":"false"}
+        attrs.update(overrides)
+        ET.SubElement(root,"node",attrs)
+        return root
+
+    def test_split_role_resolved(self):
+        self.assertEqual(lab.verify_disabled_action(self.tree(),"Unavailable action")["enabled"],"false")
+
+    def test_legacy_enabled_rejected(self):
+        with self.assertRaises(AssertionError):
+            lab.verify_disabled_action(self.tree(enabled="true"),"Unavailable action")
+
+    def test_interaction_or_focus_rejected(self):
+        for key in ("clickable","focusable","focused"):
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                lab.verify_disabled_action(self.tree(**{key:"true"}),"Unavailable action")

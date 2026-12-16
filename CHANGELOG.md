@@ -270,3 +270,5 @@
 - [nous-catalog-actions-001] [main] **Validação:** Prepara laboratório Android de ações, com contadores, foco e estados desabilitados em material óptico e clean. Registra limitação legada sem alterar artefato Maven .48. Sem consumidores.
 
 - [nous-reference-021] [main] **Validação:** Corrige expectativa de foco circular do GlassTextAction web a partir de capturas reais: exige que Tab pule desabilitado e retorne a Save, e que Espaço execute apenas a ação focada. Registra laboratório Android publicado e revisão baseline disparada. Sem alteração Maven ou consumidores.
+
+- [artefact.49] [main] **Acessibilidade:** Corrige semântica do GlassTextAction desabilitado em vidro e Clean; mantém assinatura pública e desenho em repouso, remove ativação, foco e gestos de pressão no estado desabilitado. Registra baseline real .48 e prepara gates nativos. CI pendente; sem consumidores.

@@ -32,7 +32,8 @@ fun AuroraScreen(mood: AuroraMood = AuroraMoods.Tools, content: @Composable () -
 @Composable
 fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, primary: Boolean = false, accent: Color = LocalNousThemeConfig.current.colors.actionPrimary ?: Candy.Sky) {
     val c = clear
-    GlassPill(
+    GlassPillWithEnabled(
+        enabled = enabled,
         onClick = { if (enabled) onClick() },
         modifier = modifier,
         tint = if (primary && enabled) accent else Color.Unspecified,

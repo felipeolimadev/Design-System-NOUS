@@ -192,3 +192,5 @@
 - .48 Android/Maven 49776183626/49776183650 aprovados; review 49776907499 disparado. Lab Text action baseline preparado, ações e tentativa de foco em modos óptico/clean, verifica contadores e registra semântica real do disabled sem confundir bloqueio de callback com acessibilidade. Build e captura pendentes.
 
 - .48 Android review 49776907499 aprovado; lab de ações 49777179912 aprovado/publicado, baseline 49777582597 disparado. WASM 49776183618 falhou na expectativa pós-Tab: capturas comprovam wrap para Save, Unavailable pulado, 1/1/0→2/1/0 após Espaço. Novo gate verifica foco e compara status com segunda ativação por ponteiro; validação completa pendente.
+
+- .48 baseline 49777582597/16987722812: role Android enabled=true nos quatro casos, callbacks bloqueados e foco solicitado não atingiu alvo. .49 candidata preserva assinatura pública e superfície, remove interação disabled e declara role/disabled explícitos. Gate exige role único sem foco/clique, mantém bloqueio de callbacks e testa nós divididos. CI, screenshots e TalkBack pendentes. WASM .48 49778003957 aprovado.

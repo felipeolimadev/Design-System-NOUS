@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +46,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -87,6 +90,7 @@ private fun Modifier.glassControl(
     edge: () -> Color = { Color.Unspecified },
     /** How much it is over light print ([InkProbe.lift]): its glass is lifted to white, read while drawing. */
     lift: () -> Float = { 0f },
+    enabled: Boolean = true,
 ): Modifier {
     val backdrop = LocalBackdrop.current
     if (solidGlass) {
@@ -96,15 +100,16 @@ private fun Modifier.glassControl(
             drawRect(if (accent.isSpecified) accent.compositeOver(panel) else panel)
             if (surface.isSpecified) drawRect(surface)
             fill?.invoke()?.let { drawRect(it) }
-        }.pressable(onClick, onLongClick, feel = tap)
+        }.then(if (enabled) Modifier.pressable(onClick, onLongClick, feel = tap)
             .then(if (label == null) Modifier else Modifier.semantics { contentDescription = label })
+        else Modifier.unavailableGlassAction(label))
     }
     // Adaptive luminance on: the glass reads the screen around it and turns to suit, its frost,
     // colour and tint set by that instead of the glass preset. [adaptWash] false keeps the milk or
     // smoke off a control whose ink is the caller's (a chip's label), where only the glass adapts.
     val around = rememberSurroundLuminance()
     aroundOut?.invoke(around)
-    val scope = rememberCoroutineScope()
+    val scope = key(enabled) { rememberCoroutineScope() }
     val haptics = LocalHaptics.current
     val currentHaptics by rememberUpdatedState(haptics)
     val hasLongClick by rememberUpdatedState(onLongClick != null)
@@ -119,8 +124,8 @@ private fun Modifier.glassControl(
     if (overlays != null) LaunchedEffect(overlays, highlight) {
         androidx.compose.runtime.snapshotFlow { overlays.entries.isNotEmpty() }.collect { if (it) highlight.settle() }
     }
-    val source = remember { MutableInteractionSource() }
-    val armed = remember { booleanArrayOf(false) }
+    val source = remember(enabled) { MutableInteractionSource() }
+    val armed = remember(enabled) { booleanArrayOf(false) }
     val currentLongClick by rememberUpdatedState(onLongClick)
     LaunchedEffect(source) {
         source.interactions.collect { i ->
@@ -144,7 +149,7 @@ private fun Modifier.glassControl(
                 lift().let { if (it > 0.01f) { blur(6.dp.toPx() * it); pageLift(it) } }
             },
             highlight = { glassHighlight(style) },
-            layerBlock = { liquidPressTransform(highlight) },
+            layerBlock = { if (enabled) liquidPressTransform(highlight) },
             onDrawSurface = {
                 // tintAt is read here, while drawing, so a colour that follows a pager recomposes nothing
                 val t = tintAt?.invoke() ?: tint
@@ -163,7 +168,7 @@ private fun Modifier.glassControl(
                 drawGlassEdge(shape, edge(), if (style.contour == GlassContour.None) 0f else style.edgeStrength)
             },
         )
-        .focusRing(source, corner = 100.dp)
+        .then(if (enabled) Modifier.focusRing(source, corner = 100.dp)
         .combinedClickable(
             interactionSource = source,
             indication = null,
@@ -174,7 +179,16 @@ private fun Modifier.glassControl(
         .then(highlight.modifier)
         .then(highlight.gestureModifier)
         .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
+        else Modifier.unavailableGlassAction(label))
 }
+
+/** Keep the disabled label and button role, without an activation or focus target. */
+private fun Modifier.unavailableGlassAction(label: String?): Modifier =
+    semantics(mergeDescendants = true) {
+        role = Role.Button
+        disabled()
+        if (label != null) contentDescription = label
+    }
 
 /** How long Back's glass plays before its screen goes: the press shows, then it springs back. */
 const val BackBeatMillis = 300L
@@ -276,13 +290,34 @@ fun GlassPill(
     shape: Shape = LocalNousThemeConfig.current.shapes.action ?: ChromeCapsule,
     content: @Composable RowScope.() -> Unit,
 ) {
+    GlassPillWithEnabled(onClick, modifier, tint, surface, height, blur, horizontalPadding,
+        onLongClick, label, tintAt, tap, shape, enabled = true, content = content)
+}
+
+@Composable
+internal fun GlassPillWithEnabled(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+    surface: Color = Color.Unspecified,
+    height: Dp = 48.dp,
+    blur: Dp = 2.dp,
+    horizontalPadding: Dp = 16.dp,
+    onLongClick: (() -> Unit)? = null,
+    label: String? = null,
+    tintAt: (() -> Color)? = null,
+    tap: Feel? = Feel.Tap,
+    shape: Shape = LocalNousThemeConfig.current.shapes.action ?: ChromeCapsule,
+    enabled: Boolean,
+    content: @Composable RowScope.() -> Unit,
+) {
     val candy = tint.isSpecified || tintAt != null
     val probe = if (candy) InkProbe(Modifier, Color.White) else rememberGlassInk(clear.ink)
     CompositionLocalProvider(LocalGlassInk provides probe.color) {
         Row(
             modifier
                 .then(probe.modifier)
-                .glassControl(shape, onClick, onLongClick, tint, if (tintAt != null) Color.Unspecified else surface, blur, label, tap = tap, bloom = true, tintAt = tintAt, edge = { probe.edge }, lift = { probe.lift })
+                .glassControl(shape, onClick, onLongClick, tint, if (tintAt != null) Color.Unspecified else surface, blur, label, tap = tap, bloom = true, tintAt = tintAt, edge = { probe.edge }, lift = { probe.lift }, enabled = enabled)
                 .height(height)
                 .padding(horizontal = horizontalPadding),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
