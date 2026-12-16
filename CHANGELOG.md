@@ -278,3 +278,5 @@
 - [nous-catalog-actions-002] [main] **Validação:** Distingue proprietário desabilitado de nó virtual de papel Button na árvore Android real. Mantém gate de ausência de foco/clique e rejeição do legado .48; repetição da revisão .49 pendente.
 
 - [nous-art-direction-002] [main] **Catálogo:** Inicia composição editorial da tela Controls em seis famílias, fundo mineral, acento unificado, superfícies sólidas de conteúdo e ações ópticas em destaque. Usa escopos semânticos existentes, preserva componentes e comportamento. Candidato a revisão visual, sem alterar Maven ou consumidores.
+
+- [nous-motion-feedback-r1] [main] **Novidades:** Prepara ActivityBeam com perímetro AGSL, fallback Canvas, parâmetros e política de movimento, créditos MIT e laboratório Android. Testes e evidências Android pendentes; sem nova coordenada Maven, sem consumidores.

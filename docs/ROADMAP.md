@@ -13,3 +13,5 @@ Decisão do responsável em 15/12/2026: promover Artefact Foundation à main, de
 - Execução da refatoração aprovada: [REFACTORING-ROADMAP.md](REFACTORING-ROADMAP.md) e [VALIDATION.md](VALIDATION.md).
 
 - P0: [Performance Engineering](PERFORMANCE-ENGINEERING.md) integra instrumentação, captura, cache e política adaptativa; P1 inclui resolução óptica, shaders, materiais, barras e morphing; P2 validação integrada. Mantidas R1/R2 e demais obrigações.
+
+- Motion Feedback System: [R1](MOTION-FEEDBACK.md), ActivityBeam candidato; DistortionWave, TransientFeedback e catálogo web pendentes. Sem integração de consumidores.

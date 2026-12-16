@@ -29,3 +29,6 @@ Ferramentas de desenvolvimento não distribuídas como parte da biblioteca: Grad
 Manutenção: revisar este inventário, o índice TSV e os textos integrais quando houver alterações de dependências, recursos ou código incorporado. A lista cobre dependências declaradas e transitivas identificadas, não é ainda uma SBOM certificada da árvore Gradle resolvida.
 
 O CI verifica a existência e legibilidade de cada aviso offline e exporta a árvore efetivamente resolvida de `debugRuntimeClasspath` como evidência de auditoria. A árvore deve ser revisada quando dependências mudarem.
+
+### Border Beam Android
+- MIT, copyright (c) 2026 ismnoiet. Pinned source: https://github.com/ismnoiet/border-beam-android/tree/0855cf96819203fa803c4f3b5be1657e8b4620d7. Reused rounded-box SDF and perimeter parametrization; NOUS lifecycle, semantic palette, envelope, halo and Canvas path implementation. Full notice: designsystem/src/main/assets/nous_credits/border-beam-android.txt.

@@ -55,7 +55,9 @@ class MainActivity : ComponentActivity() {
             var feedbackLab by remember { mutableStateOf(intent.getBooleanExtra("feedback_lab", false)) }
             var selectionLab by remember { mutableStateOf(intent.getBooleanExtra("selection_lab", false)) }
             var textActionLab by remember { mutableStateOf(intent.getBooleanExtra("text_action_lab", false)) }
-            if (textActionLab) TextActionLab { textActionLab = false }
+            var motionFeedbackLab by remember { mutableStateOf(intent.getBooleanExtra("motion_feedback_lab", false)) }
+            if (motionFeedbackLab) MotionFeedbackLab { motionFeedbackLab = false }
+            else if (textActionLab) TextActionLab { textActionLab = false }
             else if (exportLab) ExportCaptureLab { exportLab = false }
             else if (themeLab) ThemeFoundationLab { themeLab = false }
             else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
@@ -70,12 +72,12 @@ class MainActivity : ComponentActivity() {
             else if (feedbackLab) FeedbackColorsLab { feedbackLab = false }
             else if (selectionLab) SelectionColorsLab(trace = intent.getBooleanExtra("selection_trace", false)) { selectionLab = false }
             else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
-                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true }, onTextActionLab = { textActionLab = true })
+                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true }, onTextActionLab = { textActionLab = true }, onMotionFeedbackLab = { motionFeedbackLab = true })
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit) {
+private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit, onMotionFeedbackLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -298,6 +300,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                             2 -> CatalogLabGroup("Motion & interaction", LucideIcons.Ellipsis, listOf(
                                 CatalogLabEntry("Morph lifecycle lab", "Open, select and dismiss", onMorphLab),
                                 CatalogLabEntry("Reduced morph lab", "Reduced motion lifecycle", onReducedMorphLab),
+                                CatalogLabEntry("Motion feedback lab", "Activity beam, material and motion", onMotionFeedbackLab),
                             ))
                             else -> Unit
                         }
