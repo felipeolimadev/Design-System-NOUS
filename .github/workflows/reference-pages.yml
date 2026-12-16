@@ -14,6 +14,7 @@ on:
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassTickVisual.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassRadioVisual.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassSliderTrack.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassToggleTrack.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt
@@ -57,6 +58,7 @@ jobs:
           mkdir -p build/reference-browser
           find spikes/wasm-foundation/build/tick-evidence -name '*-keyboard-*.png' -exec cp {} build/reference-browser/ \; || true
           find spikes/wasm-foundation/build/tick-evidence -name '*-track-*.png' -exec cp {} build/reference-browser/ \; || true
+          find spikes/wasm-foundation/build/tick-evidence -name '*-switch-*.png' -exec cp {} build/reference-browser/ \; || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

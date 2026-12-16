@@ -152,3 +152,5 @@
 - .43 Android/Maven/WASM/Pages aprovados (49742939173/49742939180/49742938922/49742938943); preview track 16973876135 inspecionado, review Android 49743958647 em execução. Candidato thumb opaco web e arraste real, gates de posição/fill/extensão e extremos, CI pendente.
 
 - .43 review Android 49743958647 aprovado; WASM 49744250733 (16973968241) e Pages 49744250644 aprovados, arraste e extremos. Candidato web de pega ancorada por delta/travel mantém tap absoluto, gate de borda/retorno/embedded mobile; CI pendente.
+
+- Contato Slider 49745675110 e Pages 49745674988 aprovados, artifacts 16973977902/16975020624. .44 candidata compartilha trilha original de switch, gates on/off por clique/teclado, cores/posição do polegar e integração responsiva; CI pendente.

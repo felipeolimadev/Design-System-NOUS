@@ -1,6 +1,7 @@
 package com.nous.probe
 
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -42,6 +43,7 @@ import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.glass.GlassTickVisual
 import com.nous.designsystem.ui.glass.GlassRadioVisual
 import com.nous.designsystem.ui.glass.GlassSliderTrack
+import com.nous.designsystem.ui.glass.GlassToggleTrack
 import com.nous.designsystem.ui.glass.accessibleSliderTarget
 import com.nous.designsystem.ui.glass.keyboardSliderTarget
 import kotlin.math.roundToInt
@@ -64,6 +66,9 @@ private fun TickPreview() {
     var adjustment by remember { mutableFloatStateOf(.5f) }
     var adjustmentFocused by remember { mutableStateOf(false) }
     val currentAdjustment by rememberUpdatedState(adjustment)
+    var enabled by remember { mutableStateOf(false) }
+    var switchFocused by remember { mutableStateOf(false) }
+    val switchProgress by animateFloatAsState(if (enabled) 1f else 0f, spring(.58f, 420f, .0005f), label = "web switch")
     ProvideNousSelectionColors(NousSelectionColors(choice = accent)) {
         Box(Modifier.fillMaxSize().background(canvas)) {
             Column(Modifier.offset(32.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -173,6 +178,28 @@ private fun TickPreview() {
             }
             BasicText("Shared track · drag / arrows · opaque web thumb",
                 Modifier.offset(y = 436.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 12.sp))
+            Row(Modifier.offset(y = 474.dp).padding(horizontal = 32.dp)
+                .widthIn(max = 320.dp).fillMaxWidth().height(64.dp)
+                .border(2.dp, if (switchFocused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+                .onFocusChanged { switchFocused = it.isFocused }
+                .toggleable(value = enabled, role = Role.Switch, onValueChange = { enabled = it })
+                .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                BasicText("Switch · " + (if (enabled) "On" else "Off"), style = TextStyle(color = ink, fontSize = 16.sp))
+                Spacer(Modifier.weight(1f))
+                val shape = RoundedCornerShape(50)
+                Box(Modifier.size(64.dp, 28.dp), contentAlignment = Alignment.CenterStart) {
+                    GlassToggleTrack({ switchProgress.coerceIn(0f, 1f) },
+                        if (dark) Color(0xFF787880).copy(alpha = .36f) else Color(0xFF787878).copy(alpha = .2f),
+                        accent, shape)
+                    // Web-only opaque thumb, not the Android refractive gesture.
+                    Box(Modifier.offset(x = 2.dp + 20.dp * switchProgress.coerceIn(0f, 1f))
+                        .size(40.dp, 24.dp).shadow(2.dp, shape)
+                        .background(Color.White, shape)
+                        .border(1.dp, ink.copy(alpha = .16f), shape))
+                }
+            }
+            BasicText("Shared switch track · tap / Space · no optical drag",
+                Modifier.offset(y = 550.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 12.sp))
         }
     }
 }

@@ -211,7 +211,7 @@ fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifie
             },
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.layerBackdrop(trackLayer).clip(Capsule).drawBehind { drawRect(lerp(track, accent, drag.value)) }.size(64.dp, 28.dp))
+        GlassToggleTrack({ drag.value }, track, accent, Capsule, Modifier.layerBackdrop(trackLayer))
         Box(
             Modifier
                 .graphicsLayer {

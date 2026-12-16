@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 def main():
     sys.path.insert(0, str(ROOT / "spikes/wasm-foundation"))
-    from capture_tick import accent_pixels, verify_radio, verify_track
+    from capture_tick import accent_pixels, verify_radio, verify_track, verify_switch
     from playwright.sync_api import sync_playwright
     stage = ROOT / "build/reference-site"
     assert list((stage / "previews/tick").rglob("*.wasm"))
@@ -80,6 +80,14 @@ def main():
                 page.mouse.move(2,2)
                 page.wait_for_timeout(500)
                 verify_track(frame.screenshot(path=str(out / f"{name}-wasm-grab-moved.png")),accent,.85,int(track_width))
+                verify_switch(frame.screenshot(),accent,False,int(track_width))
+                for enabled in (True,False):
+                    canvas.click(position={"x":32+track_width-48,"y":506})
+                    page.mouse.move(2,2)
+                    page.wait_for_timeout(1800)
+                    raw=frame.screenshot(path=str(out / f"{name}-wasm-switch-{int(enabled)}.png"))
+                    verify_switch(raw,accent,enabled,int(track_width))
+                    verify_track(raw,accent,.85,int(track_width))
                 page.locator("#load-tick").click()
                 assert page.locator("#tick-preview-frame").count() == 0
                 assert not errors, errors

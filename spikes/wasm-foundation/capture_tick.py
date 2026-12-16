@@ -141,6 +141,41 @@ def verify_slider(page,accent,theme):
     verify_radio(page.screenshot(),accent,0)
     assert accent_pixels(page.screenshot(),accent)<15
 
+def verify_switch(raw,accent,enabled,width=320):
+    img=Image.open(BytesIO(raw)).convert("RGB")
+    left=32+width-16-64
+    y=506
+    fill=accent_pixels(raw,accent,(left+7,y-5,left+16,y+5))
+    assert (fill>50 if enabled else fill<5), ("Switch track",enabled,fill)
+    # Thumb occupies x=2..42 when off and x=22..62 when on.
+    def white(x):
+        return sum(min(px)>=247 for px in img.crop((left+x,y-5,left+x+8,y+5)).getdata())
+    near,far=white(12),white(44)
+    assert (far>50 and near<5 if enabled else near>50 and far<5), ("Switch thumb",enabled,near,far)
+
+def verify_switch_interaction(page,accent,theme):
+    page.reload(wait_until="load")
+    page.locator("canvas").first.wait_for(timeout=60000)
+    page.wait_for_timeout(3500)
+    verify_switch(page.screenshot(path=str(OUT/f"{theme}-switch-off.png")),accent,False)
+    for enabled in (True,False):
+        page.mouse.click(310,506)
+        page.mouse.move(760,570)
+        page.wait_for_timeout(1800)
+        verify_switch(page.screenshot(path=str(OUT/f"{theme}-switch-pointer-{int(enabled)}.png")),accent,enabled)
+    # Keyboard activation independently; transfer focus before strict color check.
+    for enabled in (True,False):
+        focus_by_tab(page,accent,506)
+        page.keyboard.press("Space")
+        page.wait_for_timeout(1800)
+        page.screenshot(path=str(OUT/f"{theme}-switch-key-focus-{int(enabled)}.png"))
+        raw=focus_by_tab(page,accent,388,key="Shift+Tab")
+        (OUT/f"{theme}-switch-key-{int(enabled)}.png").write_bytes(raw)
+        verify_switch(raw,accent,enabled)
+        verify_radio(raw,accent,0)
+        assert accent_pixels(raw,accent)<15
+        verify_track(raw,accent,.5)
+
 def main():
     assert (DIST / "index.html").is_file(), "Missing browser distribution"
     assert list(DIST.rglob("*.wasm")), "Missing Wasm binary"
@@ -151,7 +186,7 @@ def main():
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True)
             for theme,accent in (("light",(65,101,72)),("dark",(155,200,165))):
-                page=browser.new_page(viewport={"width":800,"height":480},device_scale_factor=1,color_scheme=theme)
+                page=browser.new_page(viewport={"width":800,"height":590},device_scale_factor=1,color_scheme=theme)
                 errors=[]
                 wasm=[]
                 page.on("pageerror",lambda error: errors.append(str(error)))
@@ -186,6 +221,7 @@ def main():
                     print(theme,"radio",choice,"accent pixels:",counts,flush=True)
                 verify_keyboard(page,accent,theme)
                 verify_slider(page,accent,theme)
+                verify_switch_interaction(page,accent,theme)
                 assert not errors, errors
                 print(theme, "accent pixels:",accent_pixels(before,accent),accent_pixels(after,accent),accent_pixels(restored,accent))
                 page.close()

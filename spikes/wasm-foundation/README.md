@@ -104,3 +104,14 @@ or Maven. Standalone gate checks no jump at 75%, +5% and reversal, and
 retains continuous drag/limits; embedded gate verifies narrower frame
 geometry and +10% movement. Mouse pointer on mobile-size viewport is not
 a real touchscreen test. New CI pending.
+
+## Switch track candidate
+Contact-point refinement passed 49745675110 (16973977902) and Pages
+49745674988 (16975020624), no jump and proportional reverse at desktop/mobile.
+.44 extracts only the original 64x28dp switch track, retaining the Android
+modifier order, Capsule, recorded layer and draw-time progress. Web supplies
+the same dimensions, a 40x24 opaque thumb and animation, toggleable Role.Switch,
+visible focus, pointer/Space activation. No optical drag or haptics port.
+Standalone strict track/white-thumb checks on/off, focus transfer, independence;
+embedded pointer check at actual responsive width. Existing gates unchanged.
+CI Android/Maven/WASM/Pages pending, .43 remains verified in Reference.
