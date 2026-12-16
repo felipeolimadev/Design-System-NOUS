@@ -1,0 +1,100 @@
+package com.nous.probe
+
+import com.kyant.backdrop.RoundedRectRefractionShaderString
+import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
+import com.kyant.backdrop.ScaledDispersionShaderString
+import kotlinx.coroutines.await
+import kotlinx.coroutines.test.runTest
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Canvas
+import org.jetbrains.skia.Paint
+import org.jetbrains.skia.Rect
+import org.jetbrains.skia.RuntimeEffect
+import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.Shader
+import org.jetbrains.skiko.wasm.awaitSkiko
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Offline software raster fixture only: no Compose backdrop capture or GPU claim. */
+class OpticsProbeTest {
+    private val width = 256
+    private val height = 160
+
+    private fun render(shader: Shader): IntArray {
+        val bitmap = Bitmap()
+        check(bitmap.allocN32Pixels(width, height))
+        val canvas = Canvas(bitmap)
+        val paint = Paint()
+        try {
+            paint.shader = shader
+            canvas.drawRect(Rect.makeWH(width.toFloat(), height.toFloat()), paint)
+            return IntArray(width * height) { bitmap.getColor(it % width, it / width) }
+        } finally {
+            paint.close()
+            canvas.close()
+            bitmap.close()
+        }
+    }
+
+    private fun lens(source: String, child: Shader, dispersion: Boolean, scaled: Boolean = false): IntArray {
+        val effect = RuntimeEffect.makeForShader(source)
+        val builder = RuntimeShaderBuilder(effect)
+        try {
+            builder.child("content", child)
+            builder.uniform("size", width.toFloat(), height.toFloat())
+            builder.uniform("offset", 0f, 0f)
+            builder.uniform("cornerRadii", 24f, 24f, 24f, 24f)
+            builder.uniform("refractionHeight", 24f)
+            builder.uniform("refractionAmount", -32f)
+            builder.uniform("depthEffect", 0f)
+            if (dispersion) builder.uniform("chromaticAberration", 1f)
+            if (scaled) builder.uniform("logicalSpreadMultiplier", 1f)
+            val shader = builder.makeShader()
+            try { return render(shader) } finally { shader.close() }
+        } finally {
+            builder.close()
+            effect.close()
+        }
+    }
+
+    @Test fun originalShaderSourceRendersWithUnchangedCoreAndRefractedRim() = runTest {
+        awaitSkiko.await()
+        val effect = RuntimeEffect.makeForShader("""
+            half4 main(float2 p) {
+                float stripe = step(8.0, mod(p.x + p.y, 16.0));
+                return half4(clamp(p.x / 256.0, 0.0, 1.0),
+                    clamp(p.y / 160.0, 0.0, 1.0), 0.2 + stripe * 0.6, 1.0);
+            }
+        """.trimIndent())
+        val builder = RuntimeShaderBuilder(effect)
+        val child = builder.makeShader()
+        try {
+            val baseline = render(child)
+            val refracted = lens(RoundedRectRefractionShaderString, child, false)
+            val dispersive = lens(RoundedRectRefractionWithDispersionShaderString, child, true)
+            val scaled = lens(ScaledDispersionShaderString, child, true, scaled = true)
+            var rimChanges = 0
+            var chromaticChanges = 0
+            for (y in 40 until height - 40) for (x in 40 until width - 40) {
+                val i = y * width + x
+                assertEquals(baseline[i], refracted[i], "Unrefracted core at $x,$y")
+                assertEquals(baseline[i], dispersive[i], "Dispersive core at $x,$y")
+            }
+            for (y in 8 until height - 8) for (x in 8 until width - 8) {
+                val i = y * width + x
+                if (baseline[i] != refracted[i]) rimChanges++
+                if (refracted[i] != dispersive[i]) chromaticChanges++
+                assertEquals(dispersive[i], scaled[i], "Scale=1 dispersion equivalence at $x,$y")
+            }
+            println("Optics fixture rimChanges=$rimChanges chromaticChanges=$chromaticChanges")
+            assertTrue(rimChanges > 500, "Refraction did not change the synthetic source")
+            assertTrue(chromaticChanges > 50, "Dispersion did not change refracted colors")
+        } finally {
+            child.close()
+            builder.close()
+            effect.close()
+        }
+    }
+}

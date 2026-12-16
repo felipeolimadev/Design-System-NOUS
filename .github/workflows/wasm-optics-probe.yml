@@ -1,0 +1,37 @@
+name: NOUS WASM Optics Probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - spikes/wasm-optics/**
+      - backdrop/src/main/java/com/kyant/backdrop/Shaders.kt
+      - .github/workflows/wasm-optics-probe.yml
+permissions:
+  contents: read
+concurrency:
+  group: nous-wasm-optics-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  optics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Compile original shader source and run raster contract
+        run: gradle -p spikes/wasm-optics wasmJsBrowserTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wasm-optics-contracts
+          path: |
+            spikes/wasm-optics/build/reports/tests
+            spikes/wasm-optics/build/test-results
+          if-no-files-found: warn

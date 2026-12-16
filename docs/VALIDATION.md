@@ -98,3 +98,5 @@
 - WASM 49707839641 aprovado, pixels accent 0/298/0 claro e 0/320/0 escuro, seis PNGs. Android seleção .41 49707760322 aprovado. Catálogo contraste CI 49707839571 aprovado, recaptura 49709063661 pendente. Pages candidata testa distribuição standalone e embutida sob subpath antes do deploy, publicação/preview pendentes.
 
 - Pages 49709366469 e WASM 49709366391 aprovados; diretório contraste 49709063661 aprovado. .42 GlassRadioVisual compartilhado; gates Radio exclusivos em ambos temas e embedded desktop/mobile, preservando Tick. CI e publicação pendentes; validação física/web integral pendentes.
+
+- .42 CI/Maven 49710608616/49710608315, WASM 49710608386 e Pages 49710608391 aprovados. Radio/Tick compartilhados nos dois temas, Android extra 49711590934 pendente. Prova Skiko/WASM independente preparada, test-only raster e fonte original; não valida GPU, captura ou paridade.

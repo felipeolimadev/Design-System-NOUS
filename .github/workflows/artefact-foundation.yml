@@ -25,6 +25,8 @@ on:
       - .github/workflows/reference-pages.yml
       - tools/test_reference_wasm.py
       - spikes/wasm-foundation/**
+      - spikes/wasm-optics/**
+      - .github/workflows/wasm-optics-probe.yml
       - .github/workflows/wasm-foundation-probe.yml
 concurrency:
   group: nous-catalog-${{ github.ref }}

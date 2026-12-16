@@ -39,3 +39,5 @@ Nove arquivos originais na allowlist. Fixture web usa selectableGroup/selectable
 e duas escolhas exclusivas, sem alegar equivalência do pressable Android. Gates
 standalone e embedded verificam ambos glyphs, reversão e independência do Tick.
 CI e publicação da extensão pendentes.
+
+- .42 Android CI/Maven 49710608616/49710608315, probe 49710608386 e Pages 49710608391 aprovados; Radio e Tick publicados. Review Android adicional 49711590934 pendente.
