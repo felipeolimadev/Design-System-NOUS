@@ -38,10 +38,14 @@ def main():
                 assert wasm, "No successful Wasm response"
                 assert accent_pixels(before,accent)<15, "Unexpected initial accent"
                 page.mouse.click(60,144)
+                page.mouse.move(760,390)  # Compare resting state, not hover indication.
                 page.wait_for_timeout(2000)
                 after=page.screenshot(path=str(OUT/f"{theme}-on.png"))
-                assert accent_pixels(after,accent)>140, "Shared glyph did not render selected fill"
+                selected_pixels=accent_pixels(after,accent)
+                print(theme, "selected accent pixels:", selected_pixels, flush=True)
+                assert selected_pixels>140, "Shared glyph did not render selected fill"
                 page.mouse.click(60,144)
+                page.mouse.move(760,390)  # Compare resting state, not hover indication.
                 page.wait_for_timeout(2000)
                 restored=page.screenshot(path=str(OUT/f"{theme}-restored.png"))
                 assert accent_pixels(restored,accent)<15, "Shared glyph did not deselect"

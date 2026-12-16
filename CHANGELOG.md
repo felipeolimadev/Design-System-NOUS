@@ -170,3 +170,5 @@
 - [nous-wasm-probe-001] [main] **Engenharia:** Prepara prova isolada Kotlin/Wasm de sete arquivos reais da fundação, com quatro testes no Chromium e CI separado. Não altera código Android, Maven, publicação Pages ou consumidores. Registra CI do diretório aprovado e review disparado.
 
 - [nous-wasm-probe-002] [main] **Engenharia:** Extrai o desenho existente de GlassTick para primitiva compartilhada, preservando wrapper Android, e prepara prova visual Compose/Wasm com cliques e screenshots nos dois temas. Registra contratos WASM e diretório aprovados. Versão pareada .41 candidata; CI e preview pendentes.
+
+- [nous-wasm-probe-003] [main] **Correções:** Compara pixels do GlassTick WASM fora do estado hover sem relaxar gate; registra publicação .41 e evidência parcial de clique real. Refina contraste de ícones e barras do diretório nativo. Sem novo Maven ou alterações de consumidores.

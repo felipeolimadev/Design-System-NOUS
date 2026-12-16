@@ -92,3 +92,5 @@
 - Diretório CI 49703871666 aprovado; review 49704894141 pendente. WASM foundation probe preparado: sete arquivos originais, quatro testes de contratos, workflow Chromium isolado. Compilação/execução pendentes; não é preview nem equivalência visual.
 
 - Directory 49704894141 aprovado, 13/13 em ambos temas e abertura real. WASM 49705096401 aprovado, quatro testes browser sem falhas; .41 candidata GlassTickVisual compartilhado com captura real Chromium e teste de pixels após clique; CI pendente. Não equivale a paridade óptica ou acessibilidade integral.
+
+- .41 CI/Maven 49706461830/49706461862 aprovados. Selection review 49707760322 pendente. WASM 49706461976 compilou distribuição e mostrou clique real em light, mas gate de accent falhou com hover ativo (artifact 16957742666). Captura em repouso preparada, limiares mantidos. Diretório: tiles opacos de alto contraste com glyph branco e flags de barras scoped; recaptura pendente.

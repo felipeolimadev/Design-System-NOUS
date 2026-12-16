@@ -101,6 +101,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
         ToolbarAction("check", "Check", LucideIcons.Check)
     ) }
     NousTheme(theme, cleanAppearance = clean) {
+        if (page == 4) LabSystemBars(clear.dark)
         val appearance = if (customAppearance) GlassComponentAppearance(
             body = ClearType.Body.copy(fontFamily = FontFamily.SansSerif),
             bodyStrong = ClearType.BodyStrong.copy(fontFamily = FontFamily.SansSerif),
@@ -191,7 +192,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                         }
                         3 -> Column {
                             SettingsPanel {
-                                SettingRow(LucideIcons.Layers, clear.inkSoft, "Laboratories", { labGroup = 0; page = 4 },
+                                SettingRow(LucideIcons.Layers, if (clear.dark) Color(0xFF364F63) else Color(0xFF45586A), "Laboratories", { labGroup = 0; page = 4 },
                                     value = "13 native specimens", chevron = true, first = true)
                             }
                             ThemePicker(theme) { theme = it }
