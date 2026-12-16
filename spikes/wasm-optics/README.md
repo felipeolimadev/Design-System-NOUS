@@ -14,3 +14,10 @@ No shaders are rewritten, no platform fallback is silently substituted.
 Toolchain matches the successful foundation spike. CI compatibility and output
 remain to be verified. API reference: https://jetbrains.github.io/skiko/skiko/org.jetbrains.skia/-runtime-shader-builder/index.html
 and https://skia.org/docs/user/sksl/.
+
+## Initial compiler result
+Run 49711869252 failed at Kotlin compilation because awaitSkiko is internal in the
+resolved dependency; no shader executed. Use the documented onWasmReady callback
+(https://jetbrains.github.io/skiko/skiko/org.jetbrains.skiko.wasm/index.html)
+and suspend until runtime initialization. Retain all shader literals, pixel assertions
+and cleanup. This API correction remains subject to the actual resolved version's CI.

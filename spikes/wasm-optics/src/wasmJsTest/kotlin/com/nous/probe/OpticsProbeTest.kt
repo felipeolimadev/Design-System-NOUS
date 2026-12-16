@@ -3,7 +3,8 @@ package com.nous.probe
 import com.kyant.backdrop.RoundedRectRefractionShaderString
 import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
 import com.kyant.backdrop.ScaledDispersionShaderString
-import kotlinx.coroutines.await
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Canvas
@@ -12,7 +13,7 @@ import org.jetbrains.skia.Rect
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.Shader
-import org.jetbrains.skiko.wasm.awaitSkiko
+import org.jetbrains.skiko.wasm.onWasmReady
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -60,7 +61,10 @@ class OpticsProbeTest {
     }
 
     @Test fun originalShaderSourceRendersWithUnchangedCoreAndRefractedRim() = runTest {
-        awaitSkiko.await()
+        // Public runtime initialization callback; do not rely on internal Promise.
+        suspendCancellableCoroutine<Unit> { continuation ->
+            onWasmReady { if (continuation.isActive) continuation.resume(Unit) }
+        }
         val effect = RuntimeEffect.makeForShader("""
             half4 main(float2 p) {
                 float stripe = step(8.0, mod(p.x + p.y, 16.0));
