@@ -138,3 +138,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R2/R6 — rodada 027
 - .36 publicada (CI 49687866757, Maven 49687866520), review selection_accessibility 49689103216 disparado. .37 candidata acrescenta foco e ajuste do Slider por setas, preserva gesto e semântica .36; três testes JVM e review real de teclado preparados. Próxima: verificar CI, evidência de arraste .36 e selection_keyboard_review da .37; se falhar, corrigir antes de expandir. Não comprova TalkBack/RTL físico; sem consumidores.
+
+## R2/R6 — rodada 028
+- .37 publicada (49689312584/49689312626); teclado 49690506571 disparado. .36 49689103216 falhou antes do arraste no gate de papel radio, XML confirma papel/rótulo em irmãos co-localizados e estado no pai focável; corrigido harness, três testes. Repetir review .36 sem alterar módulos/pins. Próxima: verificar ambos reviews, não aprovar arraste/teclado sem execução; manter TalkBack/RTL/físico pendentes.

@@ -64,3 +64,5 @@
 - Feedback .34 49686334525 e selection .35 49686128865 aprovados claro/escuro; alvo focado real, ação única e estados independentes. .36 selection_accessibility_review=true valida papel/estado do radio, SeekBar e arraste preservando outro escopo. Três testes JVM e dois Python preparados; SetProgress real via serviço de acessibilidade e físico pendentes.
 
 - .36 CI/Maven aprovados; seleção/arraste 49689103216 pendente. .37 selection_keyboard_review=true exige foco real na árvore, 65→70→75→70→65 por setas, estado Spatial independente, dez capturas previstas; três testes JVM preparados. RTL lógico testado, físico pendente.
+
+- .37 CI/Maven 49689312584/49689312626 aprovados; teclado 49690506571 pendente. .36 review 49689103216 bloqueado no gate que não reconhecia nós irmãos virtuais; XML confirma estado e papel. Novo verificador preserva unicidade, relação geométrica e estado explícito; três testes adicionais. Arraste ainda não executado.

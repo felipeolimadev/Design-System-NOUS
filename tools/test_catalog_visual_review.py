@@ -139,5 +139,42 @@ class SelectionAccessibilityTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             lab.selection_accessible_node(self.tree(True),"Spatial adjustment","android.widget.SeekBar")
 
+class SplitRadioSemanticsTest(unittest.TestCase):
+    def tree(self, checked=True):
+        root=ET.Element("hierarchy")
+        owner=ET.SubElement(root,"node",{"package":lab.ui.pkg,"focusable":"true",
+            "enabled":"true","checkable":"true","checked":str(checked).lower(),
+            "bounds":"[0,0][132,132]"})
+        ET.SubElement(owner,"node",{"package":lab.ui.pkg,"content-desc":"Editorial choice",
+            "bounds":"[16,16][115,115]"})
+        ET.SubElement(owner,"node",{"package":lab.ui.pkg,"class":"android.widget.RadioButton",
+            "bounds":"[16,16][115,115]"})
+        return root
+
+    def test_split_role_and_state_owner(self):
+        lab.verify_radio_state(self.tree(True),"Editorial choice",True)
+        lab.verify_radio_state(self.tree(False),"Editorial choice",False)
+
+    def test_rejects_unrelated_role_or_missing_state(self):
+        for attr,val in (("bounds","[20,20][100,100]"),("class","android.view.View")):
+            root=self.tree()
+            root[0][1].set(attr,val)
+            with self.assertRaises(AssertionError):
+                lab.verify_radio_state(root,"Editorial choice",True)
+        root=self.tree(False)
+        root[0].set("checkable","false")
+        with self.assertRaises(AssertionError):
+            lab.verify_radio_state(root,"Editorial choice",False)
+
+    def test_rejects_duplicate_role_and_label_outside_target(self):
+        root=self.tree()
+        root[0].append(ET.Element("node",root[0][1].attrib))
+        with self.assertRaises(AssertionError):
+            lab.verify_radio_state(root,"Editorial choice",True)
+        root=self.tree()
+        root[0].set("bounds","[30,30][90,90]")
+        with self.assertRaises(AssertionError):
+            lab.verify_radio_state(root,"Editorial choice",True)
+
 if __name__=="__main__":
     unittest.main()

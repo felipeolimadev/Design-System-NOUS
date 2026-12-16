@@ -434,8 +434,41 @@ def selection_accessible_node(tree, label, class_name):
     assert len(matches)==1, "Expected one accessible "+class_name+" for "+label
     return matches[0]
 
+def radio_state_owner(tree,label):
+    """Android can export the role and label as siblings inside the real target.
+    Require one label, one associated RadioButton and an explicit state owner.
+    The split case permits a larger touch target, but not arbitrary ancestors.
+    """
+    nodes=[n for n in tree.iter("node") if n.get("package")==ui.pkg]
+    labels=[n for n in nodes if ui.matches(n,label)]
+    assert len(labels)==1, "Missing or duplicated radio label: "+label
+    desc=labels[0]
+    radios=[n for n in nodes if n.get("class")=="android.widget.RadioButton"
+            and desc in list(n.iter("node"))]
+    if radios:
+        assert len(radios)==1, "Ambiguous radio role: "+label
+        owner=radios[0]
+    else:
+        parents={child:parent for parent in nodes for child in parent if child in nodes}
+        owner=parents.get(desc)
+        assert owner is not None and owner.get("focusable")=="true", "No focusable radio owner: "+label
+        bounds=desc.get("bounds")
+        roles=[n for n in owner if n.get("package")==ui.pkg
+            and n.get("class")=="android.widget.RadioButton" and n.get("bounds")==bounds]
+        assert bounds and len(roles)==1, "Missing unique co-located radio role: "+label
+        def rect(n):
+            nums=re.findall(r"-?\d+",n.get("bounds",""))
+            assert len(nums)==4, "Invalid radio bounds"
+            return tuple(map(int,nums))
+        a,b,c,d=rect(owner)
+        x,y,z,w=rect(desc)
+        assert a<=x<z<=c and b<=y<w<=d, "Radio label outside touch target"
+    assert owner.get("enabled","true")=="true", "Disabled radio: "+label
+    assert owner.get("checkable")=="true" or owner.get("selected")=="true", "Missing explicit radio state: "+label
+    return owner
+
 def verify_radio_state(tree,label,selected):
-    radio=selection_accessible_node(tree,label,"android.widget.RadioButton")
+    radio=radio_state_owner(tree,label)
     # Android maps Compose selected to checked for radio roles on some versions.
     actual=radio.get("selected")=="true" or (radio.get("checkable")=="true" and radio.get("checked")=="true")
     assert actual==selected, "Wrong radio selection: "+label
