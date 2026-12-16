@@ -144,3 +144,5 @@
 - 49737331644: Picture rejeitado, replay exato 0 diferenças, shader vazio 14080 diferenças, MAE 70,304498; controle nativo MAE 146,30303. Separa reprodução opt-in picture_probe=true com gate estrito e relatório not-run no CI normal; regressões aprovadas preservadas, CI pendente.
 
 - Quarentena Picture 49738652358 aprovada: baseline nos dois temas, Picture status not-run (artifact 16972100609). Reference candidata corrige evidência .42, registra óptica sem promover Picture, adiciona semântica checkbox e outline de foco e gates Tab/Espaço no Chromium; CI pendente.
+
+- 49740033047/49740033037 reprovaram comparador de cor no Tick focado; artifact 16971942966 confirma seleção real após Espaço e 298 pixels com tint de foco (58/91/65 vs 65/101/72). Harness compara glyph após transferência de foco por Tab/Shift+Tab, preservando gates de cor e foco, sem clique. Capturas Pages também em falha; novo CI pendente.

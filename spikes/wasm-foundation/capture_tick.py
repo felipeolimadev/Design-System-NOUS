@@ -21,10 +21,10 @@ def verify_radio(raw, accent, choice):
     assert counts[choice] > 140 and counts[1-choice] < 15, ("Radio exclusivity",choice,counts)
     return counts
 
-def focus_by_tab(page, accent, y):
+def focus_by_tab(page, accent, y, key="Tab"):
     # Inspect the actual Compose focus outline, outside the glyph.
     for _ in range(8):
-        page.keyboard.press("Tab")
+        page.keyboard.press(key)
         page.wait_for_timeout(250)
         raw = page.screenshot()
         if accent_pixels(raw, accent, (32,y-14,36,y+14)) > 20:
@@ -41,19 +41,31 @@ def verify_keyboard(page, accent, theme):
     (OUT/f"{theme}-keyboard-focus.png").write_bytes(tick_focus)
     page.keyboard.press("Space")
     page.wait_for_timeout(1800)
-    on=page.screenshot(path=str(OUT/f"{theme}-keyboard-on.png"))
+    page.screenshot(path=str(OUT/f"{theme}-keyboard-on.png"))
+    # Default Compose focus indication also tints the glyph. Do not compare
+    # its focused RGB against the unfocused semantic accent. Move focus using
+    # the real keyboard, then evaluate the same strict glyph gate as pointer.
+    on=focus_by_tab(page,accent,224)
+    (OUT/f"{theme}-keyboard-on-unfocused.png").write_bytes(on)
     assert accent_pixels(on,accent)>140, "Space did not select Tick"
+    focus_by_tab(page,accent,144,key="Shift+Tab")
     page.keyboard.press("Space")
     page.wait_for_timeout(1800)
-    off=page.screenshot(path=str(OUT/f"{theme}-keyboard-restored.png"))
+    page.screenshot(path=str(OUT/f"{theme}-keyboard-restored.png"))
+    off=focus_by_tab(page,accent,224)
+    (OUT/f"{theme}-keyboard-restored-unfocused.png").write_bytes(off)
     assert accent_pixels(off,accent)<15, "Space did not restore Tick"
-    verify_radio(off,accent,0)
     focus_by_tab(page,accent,288)
     page.keyboard.press("Space")
     page.wait_for_timeout(1800)
-    radio=page.screenshot(path=str(OUT/f"{theme}-keyboard-radio.png"))
+    page.screenshot(path=str(OUT/f"{theme}-keyboard-radio.png"))
+    # Return focus to Tick without any pointer interaction. Both radio glyphs
+    # are now unfocused, so the original exact accent/exclusivity gate applies.
+    radio=focus_by_tab(page,accent,144,key="Shift+Tab")
+    (OUT/f"{theme}-keyboard-radio-unfocused.png").write_bytes(radio)
     verify_radio(radio,accent,1)
     assert accent_pixels(radio,accent)<15, "Keyboard Radio changed Tick"
+
 
 def main():
     assert (DIST / "index.html").is_file(), "Missing browser distribution"

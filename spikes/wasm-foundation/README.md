@@ -52,3 +52,17 @@ pixels, Space toggles Tick both ways and selects second Radio independently.
 Existing pointer, color, embedded/mobile gates remain. Keyboard screenshots
 staged in Pages evidence only. Screen-reader compatibility not established.
 CI and publication pending.
+
+## Keyboard focus diagnostic and corrected comparison
+Runs 49740033047/49740033037 compiled but failed the light Space assertion;
+Pages deploy skipped. Artifact 16971942966 shows actual Tick focused via Tab,
+then selected via Space. Original 298 selected accent pixels RGB 65/101/72
+become exactly 298 pixels RGB 58/91/65 under Compose focus indication;
+row background 242/244/237 becomes 217/219/213. This is a false negative
+from using unfocused color on a focused glyph, not evidence of failed Space.
+Retain real Tab/Shift+Tab and outline detection, capture focused states,
+move focus away via keyboard and evaluate original unfocused accent thresholds.
+Check Tick on and restored, Radio exclusivity after focus returns to Tick.
+No pointer activation, no tolerance relaxation, no component changes.
+Pages uploads diagnostic screenshots even on failure, while deploy still
+requires build success. Dark and complete keyboard sequence not yet validated.

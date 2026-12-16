@@ -49,9 +49,14 @@ jobs:
           python3 -m playwright install chromium
           python3 tools/test_reference_browser.py
           python3 spikes/wasm-foundation/capture_tick.py
-          cp spikes/wasm-foundation/build/tick-evidence/*-keyboard-*.png build/reference-browser/
           python3 tools/test_reference_wasm.py
+      - name: Collect keyboard evidence even on failure
+        if: always()
+        run: |
+          mkdir -p build/reference-browser
+          find spikes/wasm-foundation/build/tick-evidence -name '*-keyboard-*.png' -exec cp {} build/reference-browser/ \; || true
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: reference-browser-evidence
           path: build/reference-browser
