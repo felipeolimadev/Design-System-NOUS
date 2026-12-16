@@ -45,51 +45,55 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val catalogState = rememberSaveableStateHolder()
-            var exportLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("export_lab", false)) }
-            var themeLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("theme_lab", false)) }
-            var invalidationLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("invalidation_lab", false)) }
-            var deadlineLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("deadline_lab", false)) }
-            var resolutionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("resolution_lab", false)) }
-            var lensResolutionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("lens_resolution_lab", false)) }
-            var materialLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("material_lab", false)) }
-            var tabsLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("tabs_lab", false)) }
-            var morphLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("morph_lab", false)) }
-            var dispersionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("dispersion_lab", false)) }
-            var reducedMorphLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("reduced_morph_lab", false)) }
-            var feedbackLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("feedback_lab", false)) }
-            var selectionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("selection_lab", false)) }
-            var textActionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("text_action_lab", false)) }
-            var motionFeedbackLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("motion_feedback_lab", false)) }
-            BackHandler(enabled = motionFeedbackLab || textActionLab || exportLab || themeLab || invalidationLab || deadlineLab || resolutionLab || lensResolutionLab || materialLab || tabsLab || morphLab || dispersionLab || reducedMorphLab || feedbackLab || selectionLab) {
-                motionFeedbackLab = false; textActionLab = false; exportLab = false; themeLab = false
-                invalidationLab = false; deadlineLab = false; resolutionLab = false; lensResolutionLab = false
-                materialLab = false; tabsLab = false; morphLab = false; dispersionLab = false
-                reducedMorphLab = false; feedbackLab = false; selectionLab = false
+            var theme by rememberSaveable { mutableStateOf(ThemeChoice.System) }
+            val initialClean = savedCleanAppearance(this@MainActivity)
+            var clean by rememberSaveable { mutableStateOf(initialClean) }
+            CompositionLocalProvider(LocalCatalogAppearance provides CatalogAppearance(theme, clean)) {
+                var exportLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("export_lab", false)) }
+                var themeLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("theme_lab", false)) }
+                var invalidationLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("invalidation_lab", false)) }
+                var deadlineLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("deadline_lab", false)) }
+                var resolutionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("resolution_lab", false)) }
+                var lensResolutionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("lens_resolution_lab", false)) }
+                var materialLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("material_lab", false)) }
+                var tabsLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("tabs_lab", false)) }
+                var morphLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("morph_lab", false)) }
+                var dispersionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("dispersion_lab", false)) }
+                var reducedMorphLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("reduced_morph_lab", false)) }
+                var feedbackLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("feedback_lab", false)) }
+                var selectionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("selection_lab", false)) }
+                var textActionLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("text_action_lab", false)) }
+                var motionFeedbackLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("motion_feedback_lab", false)) }
+                BackHandler(enabled = motionFeedbackLab || textActionLab || exportLab || themeLab || invalidationLab || deadlineLab || resolutionLab || lensResolutionLab || materialLab || tabsLab || morphLab || dispersionLab || reducedMorphLab || feedbackLab || selectionLab) {
+                    motionFeedbackLab = false; textActionLab = false; exportLab = false; themeLab = false
+                    invalidationLab = false; deadlineLab = false; resolutionLab = false; lensResolutionLab = false
+                    materialLab = false; tabsLab = false; morphLab = false; dispersionLab = false
+                    reducedMorphLab = false; feedbackLab = false; selectionLab = false
+                }
+                if (motionFeedbackLab) MotionFeedbackLab { motionFeedbackLab = false }
+                else if (textActionLab) TextActionLab { textActionLab = false }
+                else if (exportLab) ExportCaptureLab { exportLab = false }
+                else if (themeLab) ThemeFoundationLab { themeLab = false }
+                else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
+                else if (deadlineLab) DeadlineQualityLab { deadlineLab = false }
+                else if (resolutionLab) OpticalResolutionLab { resolutionLab = false }
+                else if (lensResolutionLab) OpticalResolutionLab(refractive = true) { lensResolutionLab = false }
+                else if (materialLab) MaterialPolicyLab { materialLab = false }
+                else if (tabsLab) TabsOpticalLab { tabsLab = false }
+                else if (morphLab) MorphLifecycleLab { morphLab = false }
+                else if (dispersionLab) OpticalResolutionLab(dispersive = true) { dispersionLab = false }
+                else if (reducedMorphLab) MorphLifecycleLab(reduced = true) { reducedMorphLab = false }
+                else if (feedbackLab) FeedbackColorsLab { feedbackLab = false }
+                else if (selectionLab) SelectionColorsLab(trace = intent.getBooleanExtra("selection_trace", false)) { selectionLab = false }
+                else catalogState.SaveableStateProvider("catalog") { Catalog(onThemeChange = { theme = it }, onCleanChange = { clean = it }, onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
+                    onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true }, onTextActionLab = { textActionLab = true }, onMotionFeedbackLab = { motionFeedbackLab = true }) }
             }
-            if (motionFeedbackLab) MotionFeedbackLab { motionFeedbackLab = false }
-            else if (textActionLab) TextActionLab { textActionLab = false }
-            else if (exportLab) ExportCaptureLab { exportLab = false }
-            else if (themeLab) ThemeFoundationLab { themeLab = false }
-            else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
-            else if (deadlineLab) DeadlineQualityLab { deadlineLab = false }
-            else if (resolutionLab) OpticalResolutionLab { resolutionLab = false }
-            else if (lensResolutionLab) OpticalResolutionLab(refractive = true) { lensResolutionLab = false }
-            else if (materialLab) MaterialPolicyLab { materialLab = false }
-            else if (tabsLab) TabsOpticalLab { tabsLab = false }
-            else if (morphLab) MorphLifecycleLab { morphLab = false }
-            else if (dispersionLab) OpticalResolutionLab(dispersive = true) { dispersionLab = false }
-            else if (reducedMorphLab) MorphLifecycleLab(reduced = true) { reducedMorphLab = false }
-            else if (feedbackLab) FeedbackColorsLab { feedbackLab = false }
-            else if (selectionLab) SelectionColorsLab(trace = intent.getBooleanExtra("selection_trace", false)) { selectionLab = false }
-            else catalogState.SaveableStateProvider("catalog") { Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
-                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true }, onTextActionLab = { textActionLab = true }, onMotionFeedbackLab = { motionFeedbackLab = true }) }
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit, onMotionFeedbackLab: () -> Unit) {
-    var theme by rememberSaveable { mutableStateOf(ThemeChoice.System) }
-    var clean by rememberSaveable { mutableStateOf(false) }
+private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolean) -> Unit, onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit, onMotionFeedbackLab: () -> Unit) {
+    val (theme, clean) = LocalCatalogAppearance.current
     var customAppearance by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf(true) }
     var value by remember { mutableFloatStateOf(.5f) }
@@ -147,7 +151,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
         ToolbarAction("more", "More", LucideIcons.Ellipsis),
         ToolbarAction("check", "Check", LucideIcons.Check)
     ) }
-    NousTheme(theme, cleanAppearance = clean) {
+    CatalogTheme {
         val palette = catalogEditorialPalette()
         val actionFill = if (clear.dark) Color(0xFF4C707E) else Color(0xFF3D6577)
         LabSystemBars(clear.dark)
@@ -260,9 +264,9 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                                     GlassTick(checked)
                                 }
                             }
-                            if (visible("input")) CatalogSpecimen("03", "Input", "A quiet surface for text") {
+                            if (visible("input")) CatalogSpecimen("03", "Input", "A quiet surface for text", solid = false) {
                                 GlassTextField(text, { text = it }, "Type something",
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                                    modifier = Modifier.fillMaxWidth())
                             }
                             if (visible("feedback")) CatalogSpecimen("04", "Feedback", "Contextual motion and responses", solid = false) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -311,8 +315,8 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                             if (visible("dock")) Text("The create dock below uses the original cascading fan.", modifier = Modifier.padding(20.dp), style = ClearType.Body, color = clear.ink)
                         }
                         3 -> Column {
-                            ThemePicker(theme) { theme = it }
-                            AppearancePicker(clean) { clean = it }
+                            ThemePicker(theme, onThemeChange)
+                            AppearancePicker(clean, onCleanChange)
                             WallpaperPicker(context)
                             SettingsSection("Glass")
                             SettingsPanel {

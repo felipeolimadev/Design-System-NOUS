@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.GlassDiagnostics
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
@@ -55,7 +54,7 @@ internal fun MaterialPolicyLab(onExit: () -> Unit) {
             busy = false
         }
     }
-    NousTheme {
+    CatalogTheme {
         LabSystemBars(clear.dark)
         val dark = clear.dark
         val solid = if (dark) Color(0xFF24323C) else Color(0xFFF4F0E7)

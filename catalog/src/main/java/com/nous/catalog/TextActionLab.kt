@@ -12,20 +12,20 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
 
 /** Measure actual legacy disabled behavior before changing library semantics. */
 @Composable
 internal fun TextActionLab(onExit: () -> Unit) {
-    var clean by remember { mutableStateOf(false) }
+    val initialClean = LocalCatalogAppearance.current.clean
+    var clean by remember { mutableStateOf(initialClean) }
     var saved by remember { mutableIntStateOf(0) }
     var cancelled by remember { mutableIntStateOf(0) }
     var blocked by remember { mutableIntStateOf(0) }
     var unavailableFocused by remember { mutableStateOf(false) }
     val unavailable = remember { FocusRequester() }
-    NousTheme(cleanAppearance = clean) {
+    CatalogTheme(cleanAppearance = clean) {
         val dark = clear.dark
         LabSystemBars(dark)
         GlassStage(

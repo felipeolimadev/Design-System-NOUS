@@ -310,3 +310,5 @@
 - [nous-art-direction-89-20261216] [main] **Documentação:** Estabelece a direção artística aprovada após auditoria física do catálogo 89.1, com gramática visual, contratos por família e gates de qualidade; prioriza acabamento dos componentes existentes e preserva a fundação, compatibilidade e consumidores.
 
 - [nous-motion-feedback-r6-maven-051] [main] **Melhorias:** Prepara a publicação experimental pareada .51 do Motion Feedback R6, incluindo os estilos Reference e Elegant e o lifecycle externo. Código R6 validado no CI 49857468601 e catálogo 91.1 (49858092427); publicação Maven e validação física dos consumidores ainda pendentes. Nenhuma migração automática de aplicativo.
+
+- [catalog-shared-appearance-20261216] [main] **Correções:** Centraliza o tema e a aparência do catálogo, propaga a escolha aos laboratórios, alinha a identificação de tema nas métricas de Tabs e remove o painel externo redundante do campo Input. Adiciona testes da resolução de tema; revisão Android pendente. Sem mudança de biblioteca ou consumidores.

@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
@@ -20,7 +19,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun SelectionColorsLab(trace: Boolean = false, onExit: () -> Unit) {
-    NousTheme {
+    CatalogTheme {
         LabSystemBars(clear.dark)
         Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {

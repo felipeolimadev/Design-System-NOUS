@@ -19,7 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
 import kotlinx.coroutines.delay
@@ -37,7 +36,7 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
     var frames by remember { mutableStateOf("") }
     var identities by remember { mutableStateOf("") }
     var timings by remember { mutableStateOf("") }
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    val dark = catalogIsDark()
     val activity = requireNotNull(LocalView.current.context.findActivity())
     val lab = remember(activity) { PerformanceLab(activity) }
     DisposableEffect(lab) { onDispose { lab.close() } }
@@ -74,7 +73,7 @@ internal fun TabsOpticalLab(onExit: () -> Unit) {
             busy = false
         }
     }
-    NousTheme {
+    CatalogTheme {
         LabSystemBars(clear.dark)
         Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {

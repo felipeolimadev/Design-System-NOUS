@@ -21,7 +21,6 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawScaledFrostedBackdrop
 import com.kyant.backdrop.drawScaledRefractiveBackdrop
 import com.kyant.backdrop.drawScaledDispersiveBackdrop
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.theme.*
 import kotlinx.coroutines.delay
 
@@ -52,7 +51,7 @@ internal fun OpticalResolutionLab(refractive: Boolean = false, dispersive: Boole
             busy = false
         }
     }
-    NousTheme {
+    CatalogTheme {
         LabSystemBars(clear.dark)
         Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {

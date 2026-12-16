@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.LucideIcons
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
@@ -36,7 +35,7 @@ internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
         delay(120)
         open = false
     }
-    NousTheme {
+    CatalogTheme {
         val dark = clear.dark
         LabSystemBars(dark)
         GlassStage(

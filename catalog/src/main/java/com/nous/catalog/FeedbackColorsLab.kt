@@ -13,7 +13,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.LucideIcons
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
@@ -21,7 +20,7 @@ import com.nous.designsystem.ui.theme.*
 /** Two distinct foreground policies, using the real row, field and focus-ring implementation. */
 @Composable
 internal fun FeedbackColorsLab(onExit: () -> Unit) {
-    NousTheme {
+    CatalogTheme {
         val dark = clear.dark
         LabSystemBars(dark)
         val editorialFocus = remember { FocusRequester() }

@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.LucideIcons
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
@@ -43,7 +42,8 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
     var dismissed by remember { mutableIntStateOf(0) }
     var fallback by remember { mutableStateOf(false) }
     var reduced by remember { mutableStateOf(false) }
-    var clean by remember { mutableStateOf(false) }
+    val initialClean = LocalCatalogAppearance.current.clean
+    var clean by remember { mutableStateOf(initialClean) }
     var reverse by remember { mutableStateOf(false) }
     var fast by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
@@ -55,7 +55,7 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
         }
     }
     BackHandler(onBack = onExit)
-    NousTheme(cleanAppearance = clean) {
+    CatalogTheme(cleanAppearance = clean) {
         LabSystemBars(clear.dark)
         val p = catalogEditorialPalette()
         val card = RoundedCornerShape(22.dp)

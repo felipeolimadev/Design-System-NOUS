@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
 
@@ -22,7 +21,7 @@ import com.nous.designsystem.ui.theme.*
 internal fun DeadlineQualityLab(onExit: () -> Unit) {
     var profile by remember { mutableStateOf(GlassPerformanceProfile.Quality) }
     val window = LocalView.current.context.findActivity()?.window
-    NousTheme {
+    CatalogTheme {
         val dark = clear.dark
         LabSystemBars(dark)
         GlassDeadlinePerformanceHost(GlassThermalPolicy.ReduceAtSevere, profile, window) {

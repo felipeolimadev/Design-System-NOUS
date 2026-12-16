@@ -21,7 +21,6 @@ import com.kyant.backdrop.drawPlainBackdrop
 import com.kyant.backdrop.drawPlainBackdropSharedExport
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
-import com.nous.designsystem.ui.NousTheme
 import com.nous.designsystem.ui.theme.clear
 import kotlinx.coroutines.delay
 
@@ -51,7 +50,7 @@ internal fun ExportCaptureLab(onExit: () -> Unit) {
             busy = false
         }
     }
-    NousTheme {
+    CatalogTheme {
         LabSystemBars(clear.dark)
         Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
