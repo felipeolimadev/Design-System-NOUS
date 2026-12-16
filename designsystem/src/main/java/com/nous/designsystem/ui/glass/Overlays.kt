@@ -52,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -441,6 +442,8 @@ internal fun MenuSectionLabel(text: String) {
 internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = null) {
     val ink = LocalGlassInk.current
     val material = LocalOverlayMaterial.current
+    val interactive = LocalMorphMenuInteractive.current
+    val currentInteractive by rememberUpdatedState(interactive)
     val destructive = material?.destructive ?: Candy.Tomato
     val face: @Composable RowScope.() -> Unit = {
         if (item.icon != null) {
@@ -461,7 +464,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
         )
     }
     if (onPress != null) {
-        Row(Modifier.weight(1f).pressable(onPress), verticalAlignment = Alignment.CenterVertically, content = face)
+        Row(Modifier.weight(1f).pressable(onPress, enabled = interactive), verticalAlignment = Alignment.CenterVertically, content = face)
     } else {
         face()
     }
@@ -473,7 +476,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
         }
         is MenuTrail.Switch -> {
             Spacer(Modifier.width(10.dp))
-            GlassToggle(trail.on, { item.onClick() }, accent = material?.accent ?: Candy.Sky)
+            GlassToggle(trail.on, { if (currentInteractive) item.onClick() }, accent = material?.accent ?: Candy.Sky)
         }
     }
 }
@@ -482,6 +485,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
 @Composable
 internal fun MenuRows(items: List<GlassMenuItem>, onChoose: (GlassMenuItem) -> Unit) {
     val material = LocalOverlayMaterial.current
+    val interactive = LocalMorphMenuInteractive.current
     var section: String? = null
     items.forEach { item ->
         item.section?.let { if (it != section) MenuSectionLabel(it) }
@@ -494,7 +498,7 @@ internal fun MenuRows(items: List<GlassMenuItem>, onChoose: (GlassMenuItem) -> U
                     .padding(horizontal = 6.dp)
                     .clip(RoundedRectangle(12.dp))
                     .background(material.selected) else Modifier)
-                .then(if (switching) Modifier else Modifier.pressable({ onChoose(item) }))
+                .then(if (switching) Modifier else Modifier.pressable({ onChoose(item) }, enabled = interactive))
                 .semantics { if (item.selected) selected = true }
                 .heightIn(min = 48.dp)
                 .padding(horizontal = 16.dp, vertical = 6.dp),

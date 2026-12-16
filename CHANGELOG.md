@@ -130,3 +130,5 @@
 - [nous-foundation-004] [main] **Melhorias:** Acrescenta espaçamento semântico independente de linha e campo, mínimos de altura opcionais e demonstração de ritmos distintos no catálogo, mantendo defaults e APIs existentes. Registra evidência de dispersão .30 e execução do benchmark normalizado. Versão pareada .31 candidata, CI e previews pendentes.
 
 - [nous-motion-001] [main] **Melhorias:** Adiciona política semântica de movimento reduzido para morphing, respeitando a remoção de animações do Android, com endpoints diretos e preservação do ciclo de vida. Testes e laboratório preparados. Registra comparação normalizada Tabs e publicação .31. Versão pareada .32 candidata, CI pendente.
+
+- [nous-motion-002] [main] **Correções:** Impede interação antecipada das linhas durante a transição de morph, protege ação de switch e escolha do corpo, preserva medição e shaders. Adiciona testes e cenário de switch, corrige contraste de ícones apenas na fixture de tema escuro. Registra aprovação .32 e espaçamento .31. Versão pareada .33 candidata; CI e previews pendentes.

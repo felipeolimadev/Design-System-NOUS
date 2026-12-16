@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -323,6 +324,12 @@ private fun RectMorphSurface(
         val margin = with(density) { 12.dp.toPx() }
         val widthPx = with(density) { menuWidth.toPx() }
         var full by remember { mutableIntStateOf(0) }
+        val menuInteractive by remember(shut, resized, full) {
+            derivedStateOf {
+                morphMenuReady(shut || resized, full > 0, minOf(drop.value, wide.value, tall.value),
+                    drop.isRunning || wide.isRunning || tall.isRunning)
+            }
+        }
         var fromRight by remember { mutableStateOf(true) }
         var fromBelow by remember { mutableStateOf(true) }
         // the glass's outline now: the app's own rounded rectangle (the lens needs that very shape), its
@@ -381,10 +388,12 @@ private fun RectMorphSurface(
                                 .onSizeChanged { full = it.height }
                                 .graphicsLayer { alpha = ((tall.value - 0.25f) / 0.5f).coerceIn(0f, 1f) },
                         ) {
-                            Column(Modifier.heightIn(max = maxHeight).fadingVerticalScroll()) {
-                                Spacer(Modifier.height(6.dp))
-                                body(shut) { action -> if (chosenAction == null) { chosenAction = action; onDismiss() } }
-                                Spacer(Modifier.height(6.dp))
+                            Column(Modifier.heightIn(max = maxHeight).morphMenuInteraction(menuInteractive).fadingVerticalScroll()) {
+                                CompositionLocalProvider(LocalMorphMenuInteractive provides menuInteractive) {
+                                    Spacer(Modifier.height(6.dp))
+                                    body(shut) { action -> if (menuInteractive && chosenAction == null) { chosenAction = action; onDismiss() } }
+                                    Spacer(Modifier.height(6.dp))
+                                }
                             }
                         }
                     }
@@ -438,14 +447,15 @@ private fun RectMorphSurface(
 @Composable
 internal fun MorphMenuRow(item: GlassMenuItem, shut: Boolean, close: () -> Unit) {
     var chosen by remember { mutableStateOf(false) }
+    val interactive = LocalMorphMenuInteractive.current && !shut
     Row(
         Modifier.fillMaxWidth()
             .pressable({
-                if (!chosen && !shut) {
+                if (!chosen && interactive) {
                     chosen = true
                     close()
                 }
-            })
+            }, enabled = interactive)
             .heightIn(min = 48.dp)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

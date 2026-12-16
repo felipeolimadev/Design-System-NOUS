@@ -27,6 +27,7 @@ internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     var goneCalls by remember { mutableIntStateOf(0) }
     var actions by remember { mutableIntStateOf(0) }
+    var switches by remember { mutableIntStateOf(0) }
     var sequence by remember { mutableIntStateOf(0) }
     LaunchedEffect(sequence) {
         if (sequence == 0) return@LaunchedEffect
@@ -50,6 +51,7 @@ internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Morph lifecycle lab", color = clear.ink, style = ClearType.Headline)
                     Text(if (reduced) "Motion: Reduced" else "Motion: System", color = clear.inkSoft)
+                    Text("Switches: $switches", color = clear.inkSoft)
                     Text("Gone: $goneCalls | Actions: $actions", color = clear.ink, style = ClearType.BodyStrong)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
@@ -74,6 +76,7 @@ internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
                                 items = listOf(
                                     GlassMenuItem("Apply action") { actions++ },
                                     GlassMenuItem("Second action") { actions++ },
+                                    GlassMenuItem("Switch action", trail = MenuTrail.Switch(switches % 2 == 1)) { switches++ },
                                 ),
                             )
                         }

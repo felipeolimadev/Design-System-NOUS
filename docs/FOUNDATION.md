@@ -22,3 +22,5 @@ Catálogo Style > Theme foundation lab: duas fixtures neutras/editorial e espaci
 - Theme Foundation Lab estende as duas fixtures com ritmo compacto/generoso e mínimos 48/60dp. Exibe medidas reais onSizeChanged de linha/campo; spacing_review=true verifica mínimos e ordem em 440dpi, captura claro/escuro. Três testes JVM preparados; CI e evidência visual pendentes. Não é validação de fonte grande, RTL ou toque físico, nem aprovação artística.
 
 - .31 CI/Maven 49678727784/49678727765 aprovados. Spacing review 49679947598 disparado, evidência pendente.
+
+- .31 spacing_review 49679947598, artifact 16946415061, aprovado nos dois temas: linha/campo Editorial 132/132px (48/48dp), Spatial 166/165px (60,36/60dp) em 440dpi. Previews reais inspecionados: ritmo, família tipográfica, raios e wash distintos; ícones de linha escuros com contraste visual insuficiente. .33 clareia somente o accent dos ícones da fixture escura em direção ao branco (48%); recaptura pendente, não altera tokens/cores de consumidores. Não constitui aprovação de fonte ampliada, RTL ou contraste geral.

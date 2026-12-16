@@ -117,3 +117,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 ## PE-P1.4 / R4 — rodada 021
 - .31 publicada, review spacing 49679947598 disparado. Tabs .30 49678354194 com denominadores completos: 189→256 frames válidos, 1,709→1,613 capturas/frame, 3,989→0,898 criações/frame, área/frame -8%, custo inclusivo de registro/frame -18,8%; gate agregado reprovado (323→413 capturas). Flag permanece opt-in e ganho físico não comprovado.
 - .32 candidata aplica política de movimento reduzido ao morph líquido/retangular, preserva ciclo de vida, três testes e reduced_morph_review. Próxima: CI, spacing e review reduzido; não declarar movimento/foco/qualidade final aprovados. P2 e demais famílias continuam em aberto.
+
+## R1.4 / R4 / PE-P1.5 — rodada 022
+- .32 publicada; reduced_morph_review 49681539946 disparado. Spacing .31 49679947598 aprovado: Editorial 132/132px, Spatial 166/165px; revisão apontou contraste de ícones no escuro, corrigido apenas na fixture .33.
+- .33 candidata bloqueia interação/semântica de linhas de morph enquanto a geometria não está medida e em repouso, protege switches/choose e acrescenta testes e review de ciclo com switch. Próximo: conferir CI, reduced review, executar morph_interaction_review e spacing_review no APK .33. Verificar latência, foco e estados intermediários antes de aprovação; físico pendente.

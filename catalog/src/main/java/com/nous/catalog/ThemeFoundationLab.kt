@@ -79,7 +79,9 @@ private fun ThemeSpecimen(title: String, subtitle: String, config: NousThemeConf
                             modifier = Modifier.onSizeChanged { fieldHeight = it.height })
                         GlassRow("$title library", { selected = !selected },
                             modifier = Modifier.onSizeChanged { rowHeight = it.height },
-                            icon = LucideIcons.Bookmark, accent = config.colors.actionPrimary ?: clear.ink,
+                            icon = LucideIcons.Bookmark, accent = if (clear.dark) {
+                            androidx.compose.ui.graphics.lerp(config.colors.actionPrimary ?: clear.ink, Color.White, .48f)
+                        } else config.colors.actionPrimary ?: clear.ink,
                             value = if (selected) "Selected" else "12")
                         Text("$title row: $rowHeight px | field: $fieldHeight px",
                             color = clear.inkSoft, style = nousTextStyle(NousTextRole.Label))

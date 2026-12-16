@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -284,6 +285,10 @@ internal fun LiquidMorphSurface(
         val widthPx = px(menuWidth)
         var full by remember { mutableIntStateOf(0) }
         val menuH = if (full > 0) full.toFloat() else local.height * 4f
+        val menuInteractive by remember(shut, resized, full) {
+            derivedStateOf { morphMenuReady(shut || resized, full > 0, p.value, p.isRunning) }
+        }
+
 
         // the menu's place: over the button, from its corner (iOS 26), kept off the bars
         val origin = host.originInWindow
@@ -543,10 +548,12 @@ internal fun LiquidMorphSurface(
                         .onSizeChanged { full = it.height }
                         .graphicsLayer { alpha = ((p.value - 0.55f) / 0.35f).coerceIn(0f, 1f) },
                 ) {
-                    Column(Modifier.heightIn(max = maxHeight).fadingVerticalScroll()) {
-                        Spacer(Modifier.height(6.dp))
-                        body(shut) { action -> if (chosenAction == null) { chosenAction = action; onDismiss() } }
-                        Spacer(Modifier.height(6.dp))
+                    Column(Modifier.heightIn(max = maxHeight).morphMenuInteraction(menuInteractive).fadingVerticalScroll()) {
+                        CompositionLocalProvider(LocalMorphMenuInteractive provides menuInteractive) {
+                            Spacer(Modifier.height(6.dp))
+                            body(shut) { action -> if (menuInteractive && chosenAction == null) { chosenAction = action; onDismiss() } }
+                            Spacer(Modifier.height(6.dp))
+                        }
                     }
                 }
             }

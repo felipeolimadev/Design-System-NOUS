@@ -343,8 +343,8 @@ def capture_tabs(theme):
     (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
     return results["performance_passed"]
 
-def capture_morph(theme, reduced=False):
-    name="reduced-morph" if reduced else "morph"
+def capture_morph(theme, reduced=False, interaction=False):
+    name="morph-interaction" if interaction else "reduced-morph" if reduced else "morph"
     extra="reduced_morph_lab" if reduced else "morph_lab"
     expected=("Morph lifecycle lab","Open morph") + (("Motion: Reduced",) if reduced else ())
     launch_lab(theme,extra,expected)
@@ -364,8 +364,14 @@ def capture_morph(theme, reduced=False):
     time.sleep(2)
     assert ui.find_label("Apply action") is not None
     ui.capture(theme+"-"+name+"-open")
+    if interaction:
+        ui.tap_text("Switch action",timeout=45)
+        assert ui.find_label("Apply action") is not None,"Switch unexpectedly closed menu"
+        ui.capture(theme+"-"+name+"-switch")
     ui.shell("input","keyevent","4")
     closed("Gone: 1 | Actions: 0")
+    if interaction:
+        assert ui.find_label("Switches: 1") is not None,"Switch did not run exactly once"
     ui.capture(theme+"-"+name+"-dismissed")
     ui.tap_text("Open morph")
     time.sleep(2)
@@ -374,6 +380,8 @@ def capture_morph(theme, reduced=False):
     ui.capture(theme+"-"+name+"-action")
     ui.tap_text("Interrupt opening")
     closed("Gone: 3 | Actions: 1")
+    if interaction:
+        assert ui.find_label("Switches: 1") is not None,"Unexpected switch action after closing"
     ui.capture(theme+"-"+name+"-interrupted")
 
 def capture_deadline(theme):
@@ -448,6 +456,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--morph-interaction" in sys.argv:
+        run_labs(lambda theme: capture_morph(theme, interaction=True),"morph-interaction")
+        return
     if "--reduced-morph" in sys.argv:
         run_labs(lambda theme: capture_morph(theme, reduced=True),"reduced-morph")
         return

@@ -52,3 +52,5 @@
 - Dispersion .30 review 49676913654 aprovado: oito registros e 16 lotes dispersivos por escala/tema, bounds invariantes; 25% perda relevante. Catálogo normalizado 49677133532 aprovado, tabs_review 49678354194 pendente. .31 spacing_review=true verifica dimensões reais de linha/campo em dois escopos; três testes JVM preparados.
 
 - .31 CI/Maven aprovados. Tabs normalizado 49678354194 concluiu claro/escuro com denominadores completos; melhora das taxas por frame, gate agregado reprovado. Spacing 49679947598 pendente. .32 reduced_morph_review=true verifica ciclo de vida com política explícita de movimento reduzido; três testes de precedência preparados, não mede fluidez ou apresentação física.
+
+- .32 CI/Maven 49680310801/49680310893 aprovados, reduced review 49681539946 disparado. Spacing .31 49679947598 aprovado: 132/132px e 166/165px nos dois temas. .33 morph_interaction_review=true acrescenta cenário de switch que permanece aberto e executa uma única ação; três testes de gate de prontidão preparados. Não é prova de bloqueio de todos os gestos/foco durante a animação.
