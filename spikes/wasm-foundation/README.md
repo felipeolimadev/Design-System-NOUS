@@ -168,3 +168,16 @@ Pin only the WASM Material3 dependency to 1.11.0-alpha07; do not upgrade
 Android, change shared source or weaken selection/feedback gates. Compatibility
 and visual fidelity remain pending until CI passes. Alpha dependency is
 experimental; no production promotion or platform parity claim.
+
+## Expressive compatibility approved in standalone browser
+Run 49753365740 passed with Material3 1.11.0-alpha07 (contracts 16979075014,
+screenshots 16977647032). All previous selection gates passed. Animated ROI
+adjacent-frame changes light [100,166,182,220], dark [85,188,180,214];
+reduced-motion changes [0,0,0,0] in both themes. Stop restores idle exactly
+and stays stable at the sampled interval. Real screenshots inspected.
+Preference is read on entry only; no live preference change or physical GPU,
+screen-reader or Android optical parity claim. Pages 49753365912 failed
+before compilation: Maven Central returned HTTP 429 resolving the Material3
+POM. Deploy skipped. Update verified .45 coordinates and evidence; allow the
+normal Pages trigger to retry without changing repositories, dependencies or
+gates. No second simultaneous retry. Embedded and deploy pending.

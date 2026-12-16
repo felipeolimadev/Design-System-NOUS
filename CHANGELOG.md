@@ -240,3 +240,5 @@
 - [artefact.45] [main] **Reference:** Registra gesto do switch aprovado e extrai indicador morphing original do GlassLoader para uso compartilhado, mantendo wrapper óptico Android. Espécime web independente com início/parada, fallback estático e gates visuais. CI pendente; sem migração de consumidores.
 
 - [nous-reference-010] [main] **Compatibilidade:** Registra .45 Android/Maven aprovados e falha Expressive no WASM. Fixa Material3 1.11.0-alpha07 exclusivamente no spike web após inspeção das APIs publicadas, preservando indicador e testes; compatibilidade ainda pendente. Sem alterar artefatos Android ou consumidores.
+
+- [nous-reference-011] [main] **Documentação e validação:** Registra compatibilidade Expressive aprovada no laboratório WASM, regressão dos controles e evidências de movimento/parada/reduzido. Corrige coordenadas .45 e registra bloqueio temporário Maven Central no Pages; novo CI mantém todos gates. Sem alteração Android ou consumidores.
