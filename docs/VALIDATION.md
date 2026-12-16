@@ -182,3 +182,5 @@
 - Reference lifecycle: candidato desmonta espécime WASM quando excluído pela busca, preserva contexto quando ainda corresponde e não remonta ao limpar filtro. Gates reais de detach e estado do botão em três viewports, inclusive loader ativo. Sem medição de CPU/GPU; CI pendente.
 
 - 49767814278/49767814178 falharam no drag-grab por tonalidade pressionada não reconhecida; clip claro passou. Comparador discreto de tint corrigido e replay de cinco capturas claro aprovado; dark pressionado e gesto ainda pendentes, CI requerido.
+
+- 49770578418 WASM aprovado (16983734848), arraste e recorte ambos temas. Pages 49770578897 build aprovado incluindo ciclo de vida, deploy pendente na revisão. Candidato feedback único durante drag e pressão explícita, gates de pixels e foco após commit/reversão; CI pendente.

@@ -6,6 +6,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.draw.clip
@@ -80,7 +82,8 @@ internal fun NavigationPreview() {
             .background(surface,shape).padding(4.dp), contentAlignment=Alignment.CenterStart) {
             val cellWidth=maxWidth/3
             Box(Modifier.offset(x=cellWidth*position).width(cellWidth).fillMaxHeight()
-                .background(selection,shape))
+                .background(selection,shape)
+                .border(2.dp, if (dragPosition != null) accent else Color.Transparent, shape))
             Row(Modifier.fillMaxSize().selectableGroup().pointerInput(ltr, labels.size) {
                 awaitEachGesture {
                     // Observe before the selectable children. Leave a stationary
@@ -121,9 +124,18 @@ internal fun NavigationPreview() {
             }, verticalAlignment=Alignment.CenterVertically) {
                 labels.forEachIndexed { i,label ->
                     var focused by remember(i) { mutableStateOf(false) }
+                    val interactions = remember(i) { MutableInteractionSource() }
+                    val pressed by interactions.collectIsPressedAsState()
+                    // Pointer drag has its own moving outline. Keep the actual
+                    // focus target until release, without a second stationary
+                    // outline or the default rectangular indication tint.
+                    val showFocus = focused && dragPosition == null
+                    val pressWash = if (pressed && dragPosition == null)
+                        Color.Black.copy(alpha = .12f) else Color.Transparent
                     Column(Modifier.weight(1f).fillMaxHeight()
                         .clip(shape)
-                        .border(2.dp,if (focused) accent else Color.Transparent,shape)
+                        .background(pressWash, shape)
+                        .border(2.dp,if (showFocus) accent else Color.Transparent,shape)
                         .focusRequester(focusTargets[i])
                         .onFocusChanged { focused=it.isFocused }
                         .onPreviewKeyEvent { event ->
@@ -142,7 +154,8 @@ internal fun NavigationPreview() {
                                 true
                             }
                         }
-                        .selectable(selected==i,role=Role.Tab,onClick={ selected=i }),
+                        .selectable(selected=selected==i, interactionSource=interactions, indication=null,
+                            role=Role.Tab,onClick={ selected=i }),
                         horizontalAlignment=Alignment.CenterHorizontally,
                         verticalArrangement=Arrangement.Center) {
                         GlassTabContent(label,icons[i],1f,TextStyle(fontSize=13.sp),ink,

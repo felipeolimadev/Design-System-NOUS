@@ -263,3 +263,16 @@ threshold. Replayed against five real light captures: centroids 78.0/78.5/
 492/462/462/457/452. Dark pressed palette is a prediction, not evidence.
 Preserve all geometry, label, focus, drag and cancellation assertions.
 No component or lifecycle change in this correction. Repeat CI required.
+
+## Drag approved / unified drag feedback candidate
+WASM 49770578418 (16983734848) passed the full navigation gesture in both
+themes. Pages 49770578897 build passed, including integrated search-filter
+context preservation/detachment and no remount in all three viewports;
+deployment pending at review. Screenshots show a stationary focus outline
+overlapping the moving capsule. Web-only refinement: retain actual focus
+until release, explicit press interaction source and 12% black rounded
+wash, no default indication; stationary outline suppressed during drag,
+single moving accent outline, restored focus on committed tab. Tests retain
+geometry and state gates, use two exact fill variants, additionally require
+no stationary ring and a visible moving outline, focus after release/reverse.
+CI pending. No frame continuity, optical/physical parity or CPU savings claim.

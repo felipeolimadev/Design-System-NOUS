@@ -103,12 +103,10 @@ def verify_navigation(page, shot, theme, embedded=False):
         focus_is(focused_home,0)
         corner=(29,101,34,106)
         assert ImageChops.difference(img(initial).crop(corner),img(focused_home).crop(corner)).getbbox() is None, "Rectangular focus leaked"
-        # The Compose indication multiplies the fill by ~0.9 when focused
-        # and ~0.78 when pressed (observed combined ~0.702). Accept the
-        # discrete palette variants, not arbitrary darker pixels or the
-        # track. Dark pressed colors are a prediction to be checked by CI.
+        # Explicit web press wash, no default indication. Recognize the
+        # original fill and the exact 12% black overlay (same tolerance).
         capsule_colors=[tuple(round(v*factor) for v in selected_color)
-                        for factor in (1.0,.9,.78,.702)]
+                        for factor in (1.0,.88)]
         def capsule_center(raw):
             raster=img(raw)
             points=[x for y in range(105,111) for x in range(28,int(20+w))
@@ -127,12 +125,18 @@ def verify_navigation(page, shot, theme, embedded=False):
         raw=shot("drag-middle")
         label_is(raw,0)
         assert abs(capsule_center(raw)-(center(0)+cell*.65))<8, "Capsule did not follow pointer"
+        # The actual keyboard focus stays on the original tab until release,
+        # but the drag feedback is drawn only on the moving capsule.
+        assert accent_pixels(raw,accent,(28,118,33,138))<5, "Stationary focus ring remained during drag"
+        moving_left=int(28+cell*.65)
+        assert accent_pixels(raw,accent,(moving_left-2,118,moving_left+5,138))>12, "Moving capsule outline missing"
         page.mouse.up()
         page.mouse.move(2,2)
         page.wait_for_timeout(900)
         raw=shot("drag-committed")
         label_is(raw,1)
         assert abs(capsule_center(raw)-center(1))<7
+        focus_is(raw,1)
         # Reverse the gesture and release back on the first destination.
         x=center(1)
         page.mouse.move(x,128)
@@ -144,6 +148,7 @@ def verify_navigation(page, shot, theme, embedded=False):
         raw=shot("drag-reversed")
         label_is(raw,0)
         assert abs(capsule_center(raw)-center(0))<7
+        focus_is(raw,0)
         # A vertical-only gesture that ends outside the bar is not navigation.
         page.mouse.move(center(0),128)
         page.mouse.down()
