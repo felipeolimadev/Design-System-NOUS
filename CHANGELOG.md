@@ -318,3 +318,5 @@
 - [bars-adaptive-editorial-20261216] [main] **Melhorias:** Introduz layout de título adaptativo opt-in e papéis de seleção/contraste para barras e Dock. Catálogo usa a nova configuração, preservando o comportamento legado, as ações e a animação do fan; testes JVM preparados e revisão visual pendente. Sem nova versão Maven ou migração de consumidores.
 
 - [cards-editorial-20261216] [main] **Melhorias:** Unifica a linguagem editorial dos cards do catálogo por papéis tipográficos e geométricos existentes e aparência opcional de material. Refina checklist, nota, coleção, stack e áudio, mantendo as APIs, os caminhos legados e os consumidores. Testes JVM preparados; revisão visual pendente.
+
+- [editorial-review-coverage-20261216] [main] **Validação:** Amplia a revisão visual manual para os espécimes de Controls, Cards e Bars em claro/escuro, diálogo e Dock expandido, usando APK assinado de SHA explícito. Sem alteração de componentes ou distribuição.

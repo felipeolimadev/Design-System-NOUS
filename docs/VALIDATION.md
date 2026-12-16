@@ -207,3 +207,6 @@
 ## Gate artístico vigente — 16/12/2026
 
 Aplicar [ART-DIRECTION.md](ART-DIRECTION.md) e seus critérios de aceitação por família. A auditoria física #98 da build 89.1 é baseline de observações visuais, não aprovação integral. Repetir capturas comparáveis no SHA candidato, medir contraste nos estados aplicáveis, verificar tema/gestos/fallback e preservar os caminhos legados. Registrar evidências e limitações no TODO. Revisão bloqueada não autoriza substituir APK oficial nem declarar aprovação. Não expor capturas com notificações pessoais em registros públicos.
+
+### Revisão editorial acumulada
+Candidato fb2ad36: build 49867103174 aprovada, signed-catalog 17030649404, sem promoção do canal. Revisão de diretório 49867977503 iniciada. O modo editorial_families_review do workflow manual usa o mesmo APK exato e captura espécimes isolados de Controls, Cards e Bars em ambos temas, diálogo aberto e Dock expandido. Verifica presença dos marcadores e retorno ao índice; não prova contraste, animação, RTL ou aprovação artística. Inspecionar PNGs reais e corrigir falhas do harness sem relaxar os gates de publicação.

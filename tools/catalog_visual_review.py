@@ -807,6 +807,61 @@ def capture_catalog_directory(theme):
     assert ui.find_label("Component catalogue") is not None
     (ui.out/(theme+"-directory-results.json")).write_text(json.dumps(seen,indent=2))
 
+def capture_editorial_families(theme):
+    """Capture isolated specimens on the exact signed candidate.
+    Presence gates are not visual approval or quantitative contrast tests.
+    """
+    launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Controls"))
+    families = (
+        ("Controls", (
+            ("Buttons", "Neutral", "buttons"),
+            ("Selection", "Toggle", "selection"),
+            ("Input", "Type something", "input"),
+            ("Feedback", "Open dialog", "feedback"),
+            ("Instruments", "Editor controls", "instruments"),
+        )),
+        ("Cards", (
+            ("Checklist", "Explore glass", "checklist"),
+            ("Paper card", "This is a reusable note surface.", "note"),
+            ("Collection card", "Files", "collection"),
+            ("Layered card", "Photo glass", "stack"),
+            ("Recording", "0:24", "voice"),
+        )),
+        ("Bars", (
+            ("Top bar & search", "Sample", "topbar"),
+            ("Quick toolbar", "Edit", "quick-toolbar"),
+            ("Sub toolbar", "Dot", "sub-toolbar"),
+            ("Create dock", "Find", "dock"),
+        )),
+    )
+    seen=[]
+    def back():
+        ui.shell("input","keyevent","KEYCODE_BACK")
+        time.sleep(2)
+    for family, entries in families:
+        seek(family)
+        assert ui.find_label("Components") is not None, "Missing family index: "+family
+        for label,marker,slug in entries:
+            seek(label)
+            assert ui.find_label(marker) is not None, "Missing specimen: "+slug
+            ui.capture(theme+"-editorial-"+slug)
+            if slug=="feedback":
+                seek("Open dialog")
+                assert ui.find_label("Glass dialog") is not None
+                ui.capture(theme+"-editorial-dialog")
+                ui.tap_text("Done")
+            if slug=="dock":
+                ui.tap_text("Create")
+                assert ui.find_label("New note") is not None
+                ui.capture(theme+"-editorial-dock-expanded")
+                back()
+            seen.append(slug)
+            back()
+            assert ui.find_label("Components") is not None, "Family return failed: "+slug
+        back()
+        assert ui.find_label("Component catalogue") is not None
+    (ui.out/(theme+"-editorial-results.json")).write_text(json.dumps(seen,indent=2))
+
 def capture_motion_feedback(theme):
     launch_lab(theme,"motion_feedback_lab",("Motion feedback","New operation","Confirm success"))
     def frame(name):
@@ -953,6 +1008,9 @@ def main():
         return
     if "--text-action" in sys.argv:
         run_labs(capture_text_action,"text-action")
+        return
+    if "--editorial-families" in sys.argv:
+        run_labs(capture_editorial_families,"editorial-families")
         return
     if "--catalog-directory" in sys.argv:
         run_labs(capture_catalog_directory,"catalog-directory")
