@@ -128,3 +128,5 @@
 - Builder reuse 49727025026: original passou; teste novo expirou em 2000ms (XML 2/1 falha, artifact 16965997586), sem execução visual. Readiness de Skiko compartilhada por módulo candidata; todos os gates preservados, repetição pendente.
 
 - Builder reuse 49728097820 repetiu timeout de 2s (artifact 16966951746), original aprovado. Reduz readback ao extent integral da lente 128x80, acrescenta mudança não-vacuosa e logs de etapas; orçamento explícito 15s para testes raster. Assertions existentes e gates visuais preservados, CI pendente.
+
+- 49729323088: raster 2/2 aprovado (artifact 16966773678), imutabilidade e igualdade integral da lente. Browser pool_events vazio, screenshot Builders: recreate (artifact 16966524103). Seletor reposicionado para viewport já ativa, sem resize no momento do clique. Gate integral preservado; replay pendente.

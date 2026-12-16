@@ -205,3 +205,14 @@ configuration explicitly bounds these expensive native tests at 15 seconds
 instead of the generic 2-second budget. This is a test-harness change, not a
 runtime performance claim. Keep the original full-size shader test and all
 browser visual gates unchanged. Rerun required.
+
+## Raster safety approved; browser activation blocked
+Run 49729323088: XML artifact 16966773678 confirms both contracts passed,
+including every lens pixel at x=16/65/112/16 and preserved old shaders.
+The browser reached the builder-mode switch but failed its exact pool event
+gate (empty event list). Actual light-layer-builder-cache0.png in artifact
+16966524103 still shows Builders: recreate after click. The click followed
+a viewport resize; timing is a hypothesis, not a proven cause. Move the
+three controls into a single row within the existing 900x880 viewport and
+remove this resize. Keep pool event, pixel, gesture and idle gates intact.
+No claims of reuse in Compose or performance improvement until replay passes.

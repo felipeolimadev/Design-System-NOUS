@@ -283,11 +283,12 @@ def capture_layer(page,theme):
         "lensCompilations":sum(e[1] for e in builder_events[start:]),
         "builderCreations":sum(e[0] for e in builder_events[start:]),"extraCaptures":0}
     # A/B: warmed programs and the same snapshot, only builder ownership changes.
-    page.set_viewport_size({"width":900,"height":940})
-    click(144,896)
+    # All three controls are inside the already active 900x880 viewport.
+    # Avoid dispatching a click before Compose processes a viewport resize.
+    click(424,840)
     pool_initial=shot("builder-cache0")
     verify_positioned(pool_initial,16)
-    assert pool_events==[[3,0,0]],pool_events
+    assert pool_events==[[3,0,0]], ("Builder mode did not initialize", pool_events)
     assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(pool_initial)))
     pool_start=len(adapter_events)
     page.mouse.move(350,728)
@@ -334,7 +335,7 @@ def capture_layer(page,theme):
         "gestureBuilderCreations":sum(e[0] for e in builder_events[pool_start:]),
         "forwardPositions":[e[1] for e in pool_forward],"reversePositions":[e[1] for e in pool_backward],
         "extraCaptures":0,"adapterCompilations":0,"lensCompilations":0}
-    click(144,896)
+    click(424,840)
     click(712,574)
     click(712,324)
     page.remove_listener("console",on_console)

@@ -241,14 +241,14 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 .background(button).clickable { lensX = if (lensX > 64f) 16f else 112f }, contentAlignment=Alignment.Center) {
                 BasicText("Move lens • x=" + originX.toInt(),style=TextStyle(color=ink,fontSize=14.sp))
             }
-            Box(Modifier.offset(24.dp,876.dp).size(240.dp,40.dp).clip(RoundedCornerShape(10.dp))
+            Box(Modifier.offset(304.dp,820.dp).size(256.dp,40.dp).clip(RoundedCornerShape(10.dp))
                 .background(button).clickable(enabled=reusePositionAdapter && !busy) { reuseBuilders = !reuseBuilders },
                 contentAlignment=Alignment.Center) {
                 BasicText(if (reuseBuilders) "Builders: reuse" else "Builders: recreate",
                     style=TextStyle(color=ink,fontSize=14.sp))
             }
-            BasicText(if (reusePositionAdapter) "Drag either lens horizontally" else "Same snapshot · no recapture",Modifier.offset(304.dp,830.dp),
-                style=TextStyle(color=ink,fontSize=12.sp))
+            BasicText(if (reusePositionAdapter) "Drag either lens horizontally" else "Same snapshot · no recapture",Modifier.offset(24.dp,866.dp),
+                style=TextStyle(color=ink,fontSize=11.sp))
             Box(Modifier.offset(584.dp,820.dp).size(256.dp,40.dp).clip(RoundedCornerShape(10.dp))
                 .background(button).clickable { reusePositionAdapter = !reusePositionAdapter; reuseBuilders = false },
                 contentAlignment=Alignment.Center) {

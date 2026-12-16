@@ -206,3 +206,5 @@
 - [nous-wasm-optics-014] [main] **Correções:** Compartilha o sinal de inicialização Skiko entre testes WASM após timeout assíncrono no segundo teste. Preserva timeout, validação de imutabilidade e comparação visual; causa ainda sujeita à confirmação. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-015] [main] **Testes:** Registra segundo timeout do teste de builders; limita raster ao extent efetivo da lente, acrescenta logs e comparação não-vacuosa e define orçamento de 15s no harness. Sem alterar shaders ou implementação produtiva; repetição pendente.
+
+- [nous-wasm-optics-016] [main] **Correções:** Registra contratos raster dos builders aprovados e reorganiza os três controles do laboratório na mesma linha para evitar resize antes do clique de ativação. Preserva gates de interação e pixels. Sem novo Maven.
