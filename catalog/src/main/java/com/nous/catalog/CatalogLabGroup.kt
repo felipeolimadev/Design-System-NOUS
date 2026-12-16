@@ -1,5 +1,6 @@
 package com.nous.catalog
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -8,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -45,16 +48,36 @@ internal fun catalogEditorialPalette(): CatalogEditorialPalette =
 @Composable
 internal fun CatalogEditorialBackdrop() {
     val p = catalogEditorialPalette()
+    val optical = LocalCatalogAppearance.current.backdrop == CatalogBackdrop.Optical
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
         0f to p.light, .42f to p.ground, 1f to p.shade
-    )))
+    ))) {
+        if (optical) Canvas(Modifier.fillMaxSize()) {
+            // Static field: fixed geometry, no animation or per-frame shader policy.
+            // Keep the header quiet, and expose edges to controls over the lower field.
+            val w = size.width
+            val h = size.height
+            drawCircle(p.accent.copy(alpha = .16f), radius = w * .60f,
+                center = Offset(w * .95f, h * .42f))
+            drawCircle(p.secondary.copy(alpha = .15f), radius = w * .43f,
+                center = Offset(w * .10f, h * .67f))
+            drawRect(p.accent.copy(alpha = .12f),
+                topLeft = Offset(w * .12f, h * .78f),
+                size = Size(w * .76f, h * .11f))
+            for (i in 0..5) {
+                val x = w * (.19f + .12f * i)
+                drawLine(p.accent.copy(alpha = .22f), Offset(x,h*.78f),
+                    Offset(x,h*.89f), strokeWidth = 2.dp.toPx())
+            }
+        }
+    }
 }
 
 /** Catalogue navigation only. Lab rendering and intent entry points remain unchanged. */
 internal data class CatalogLabEntry(val label: String, val detail: String, val open: () -> Unit)
 
 @Composable
-internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<CatalogLabEntry>) {
+internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<CatalogLabEntry>, count: Int = entries.size) {
     val p = catalogEditorialPalette()
     val shape = RoundedCornerShape(22.dp)
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -63,7 +86,7 @@ internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<Cat
             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             GlassIcon(icon, null, Modifier.size(20.dp), tint = p.accent)
             Text(title, style = ClearType.Title, color = p.ink, modifier = Modifier.weight(1f))
-            Text(entries.size.toString().padStart(2, '0'), style = ClearType.Label,
+            Text(count.toString().padStart(2, '0'), style = ClearType.Label,
                 color = p.secondary)
         }
         // Editorial content is solid by intent. Reserve the optical layer

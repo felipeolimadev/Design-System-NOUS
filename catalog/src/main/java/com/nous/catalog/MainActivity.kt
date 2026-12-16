@@ -49,7 +49,8 @@ class MainActivity : ComponentActivity() {
             var theme by rememberSaveable { mutableStateOf(ThemeChoice.System) }
             val initialClean = savedCleanAppearance(this@MainActivity)
             var clean by rememberSaveable { mutableStateOf(initialClean) }
-            CompositionLocalProvider(LocalCatalogAppearance provides CatalogAppearance(theme, clean)) {
+            var backdrop by rememberSaveable { mutableStateOf(CatalogBackdrop.Editorial) }
+            CompositionLocalProvider(LocalCatalogAppearance provides CatalogAppearance(theme, clean, backdrop)) {
                 var exportLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("export_lab", false)) }
                 var themeLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("theme_lab", false)) }
                 var invalidationLab by rememberSaveable { mutableStateOf(intent.getBooleanExtra("invalidation_lab", false)) }
@@ -86,15 +87,16 @@ class MainActivity : ComponentActivity() {
                 else if (reducedMorphLab) MorphLifecycleLab(reduced = true) { reducedMorphLab = false }
                 else if (feedbackLab) FeedbackColorsLab { feedbackLab = false }
                 else if (selectionLab) SelectionColorsLab(trace = intent.getBooleanExtra("selection_trace", false)) { selectionLab = false }
-                else catalogState.SaveableStateProvider("catalog") { Catalog(onThemeChange = { theme = it }, onCleanChange = { clean = it }, onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
+                else catalogState.SaveableStateProvider("catalog") { Catalog(onThemeChange = { theme = it }, onCleanChange = { clean = it }, onBackdropChange = { backdrop = it }, onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
                     onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true }, onTextActionLab = { textActionLab = true }, onMotionFeedbackLab = { motionFeedbackLab = true }) }
             }
         }
     }
 }
 @Composable
-private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolean) -> Unit, onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit, onMotionFeedbackLab: () -> Unit) {
-    val (theme, clean) = LocalCatalogAppearance.current
+private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolean) -> Unit, onBackdropChange: (CatalogBackdrop) -> Unit, onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit, onMotionFeedbackLab: () -> Unit) {
+    val catalogAppearance = LocalCatalogAppearance.current
+    var showLabWallpaper by rememberSaveable { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf(true) }
     var value by remember { mutableFloatStateOf(.5f) }
@@ -260,7 +262,8 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                             CatalogLabGroup("Components", LucideIcons.Layers,
                                 catalogSpecimens.filter { it.page == page }.map {
                                     CatalogLabEntry(it.title, it.detail) { open(it) }
-                                } + CatalogLabEntry("All specimens", "Explore this family together") { specimen = "all" })
+                                } + CatalogLabEntry("All specimens", "Explore this family together") { specimen = "all" },
+                                count = catalogSpecimens.count { it.page == page })
                         }
                         if (page == 4) {
                             GlassTabs(listOf("Foundation", "Optics", "Motion").map {
@@ -352,19 +355,26 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                             }
                             if (visible("dock")) Text("The create dock below uses the original cascading fan.", modifier = Modifier.padding(20.dp), style = ClearType.Body, color = clear.ink)
                         }
-                        3 -> Column {
-                            ThemePicker(theme, onThemeChange)
-                            AppearancePicker(clean, onCleanChange)
-                            WallpaperPicker(context)
-                            SettingsSection("Glass")
+                        3 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            CatalogStyleChoices(catalogAppearance, onThemeChange, onCleanChange, onBackdropChange)
+                            SettingsSection("Optical settings")
                             SettingsPanel {
-                                ToggleRow(LucideIcons.Check, Candy.Sky, "Adaptive luminance", "React to backdrop", GlassSettings.adaptive, first = true) { GlassSettings.updateAdaptive(context, it) }
-                                ToggleRow(LucideIcons.Check, Candy.Mint, "Reduce transparency", "Opaque controls", GlassSettings.reduceTransparency) { GlassSettings.updateReduceTransparency(context, it) }
-                                SettingRow(LucideIcons.FolderOpen, Candy.Grape, "Settings row", { sheet = true }, chevron = true)
+                                ToggleRow(LucideIcons.Check, actionFill, "Adaptive luminance", "React to backdrop", GlassSettings.adaptive, first = true) { GlassSettings.updateAdaptive(context, it) }
+                                ToggleRow(LucideIcons.Check, actionFill, "Reduce transparency", "Opaque controls", GlassSettings.reduceTransparency) { GlassSettings.updateReduceTransparency(context, it) }
+                                SettingRow(LucideIcons.FolderOpen, actionFill, "Lab wallpaper", { showLabWallpaper = !showLabWallpaper }, value = if (showLabWallpaper) "Hide diagnostic options" else "Wallpaper-based labs", chevron = true)
                             }
-                            SettingsSection("Sobre")
+                            if (showLabWallpaper) {
+                                Text("These wallpapers are used by labs with the original Aurora source, not by the editorial backdrop.",
+                                    style = ClearType.Caption, color = palette.secondary, modifier = Modifier.padding(horizontal = 20.dp))
+                                WallpaperPicker(context)
+                            }
+                            SettingsSection("Settings specimen")
                             SettingsPanel {
-                                SettingRow(LucideIcons.FolderOpen, Candy.Sky, "Licenças e créditos", { showCredits = true }, chevron = true, first = true)
+                                SettingRow(LucideIcons.FolderOpen, actionFill, "Settings row", { sheet = true }, chevron = true, first = true)
+                            }
+                            SettingsSection("About")
+                            SettingsPanel {
+                                SettingRow(LucideIcons.FolderOpen, actionFill, "Licences and credits", { showCredits = true }, chevron = true, first = true)
                             }
                         }
                         4 -> CatalogLabGroup(

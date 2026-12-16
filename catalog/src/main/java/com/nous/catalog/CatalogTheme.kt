@@ -10,7 +10,13 @@ import com.nous.designsystem.ui.ThemeChoice
  * A lab can deliberately override material for an A/B specimen without
  * changing the preferences of the host or any consuming application.
  */
-internal data class CatalogAppearance(val theme: ThemeChoice, val clean: Boolean)
+internal enum class CatalogBackdrop { Editorial, Optical }
+
+internal data class CatalogAppearance(
+    val theme: ThemeChoice,
+    val clean: Boolean,
+    val backdrop: CatalogBackdrop = CatalogBackdrop.Editorial,
+)
 
 internal val LocalCatalogAppearance = staticCompositionLocalOf {
     CatalogAppearance(ThemeChoice.System, false)
