@@ -150,3 +150,7 @@
 - [nous-catalog-review-007] [main] **Testes:** Acrescenta regressão de arraste do GlassToggle nos dois sentidos, toque e estado semântico, com coordenadas derivadas dos bounds da fixture e dois testes Python. Registra publicação .38 e reviews de teclado/morph; sem novo Maven.
 
 - [nous-accessibility-004] [main] **Correções:** Resolve soltura do GlassToggle pelo deslocamento acumulado do gesto, não pelo alvo assíncrono da animação. Preserva limiar, toque, callbacks e spring; três testes preparados. Registra teclado/morph .38 aprovados e arraste reprovado, baseline .37 em validação. Versão pareada .39 candidata.
+
+- [nous-reference-001] [main] **Documentação:** Reestrutura a Reference web por famílias, busca e escopos semânticos, com links versionados de evidência, limites explícitos e layout responsivo claro/escuro. Adiciona gate de browser e screenshots da referência documental. Registra publicação .39 e baseline de arraste .37 reprovada. Sem novo Maven, WASM ou mudanças em consumidores.
+
+- Evidência posterior: review de arraste .39 49695734848 reprovado; correção candidata ainda não aprovada. Os demais reviews permanecem pendentes.

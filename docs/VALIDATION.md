@@ -72,3 +72,7 @@
 - .38 CI/Maven 49692146737/49692146916 aprovados. Toggle keyboard 49693076953 e morph 49693080218 pendentes. Novo toggle_drag_review=true verifica ambos sentidos, toque posterior, estado real e independência, dois testes Python. Não modifica a biblioteca.
 
 - .38 teclado 49693076953/morph 49693080218 aprovados claro/escuro. Drag 49693231633 reprovado no primeiro gesto, checked permanece true. Baseline .37 49694534472 pendente. .39 candidata resolve soltura pela fração do gesto, três testes JVM preparados; CI e reviews pendentes.
+
+- .39 CI/Maven 49694619988/49694620019 aprovados. .37 baseline drag 49694534472 reprovada no primeiro gesto claro; .39 drag/keyboard/morph 49695734848/49695738678/49695742778 em execução. Reference Pages: teste real Chromium de navegação, busca, responsividade e temas, screenshots desktop/mobile como artefato, sem confundir com Compose. CI pendente.
+
+- .39 drag 49695734848 reprovado, artifact 16953140299. Correção síncrona insuficiente neste cenário. Não atribuir causa sem instrumentação dos eventos.

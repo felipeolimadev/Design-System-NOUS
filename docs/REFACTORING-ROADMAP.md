@@ -150,3 +150,9 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R2/R6 — rodada 031
 - .38 teclado 49693076953 e morph 49693080218 aprovados nos dois temas; drag 49693231633 falhou antes de concluir tema claro. Baseline .37 49694534472 disparada. .39 candidata decide soltura do switch pela fração síncrona do gesto em vez de alvo assíncrono da spring; preserva tap/limiar e inclui três testes. Próxima: comparar baseline e candidato com mesmo roteiro; repetir teclado/morph após correção, não atribuir causa antes da evidência. R7 permanece independente após estabilizar controles; sem consumidores.
+
+## R2/R6 / R7 — rodada 032
+- .39 CI/Maven aprovados; .37 baseline drag 49694534472 reprovado como .38, indicando cenário anterior ao teclado, sem provar causa. Três reviews .39 disparados (drag 49695734848, keyboard 49695738678, morph 49695742778).
+- R7 independente: Reference Pages deixa de ser índice provisório de quatro famílias e passa a documentação navegável por família, busca normalizada, tema claro/escuro responsivo e links de evidência versionada. Não simula componentes ou divulga maturidade sem critérios; destaca limitações, experimentos e pins imutáveis. CI Pages preparado para checagens reais de browser e capturas desktop/mobile; publicação e inspeção ainda pendentes. Sem WASM ou modificação do catálogo Android/bibliotecas/consumidores. Próxima: verificar .39 e Pages, corrigir gates e revisar capturas; catálogo nativo e viabilidade Compose WASM continuam no backlog.
+
+- Atualização da rodada 032: .39 drag 49695734848 reprovado; não declarar correção aprovada. Próxima fatia do controle: verificar sequência e deltas de pointer input, coordenadas visuais versus bounds semânticos e callback; isolar causa sem mudar DampedDragAnimation global. Reference segue independente.

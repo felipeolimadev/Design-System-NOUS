@@ -2,7 +2,7 @@ name: NOUS Reference Pages
 on:
   push:
     branches: [main]
-    paths: ['reference/**', '.github/workflows/reference-pages.yml']
+    paths: ['reference/**', 'tools/test_reference_browser.py', '.github/workflows/reference-pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate reference and render browser evidence
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install chromium
+          python3 tools/test_reference_browser.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-browser-evidence
+          path: build/reference-browser
       - uses: actions/upload-pages-artifact@v4
         with:
           path: reference
