@@ -1,6 +1,8 @@
 // Derived from Artefact (MIT OR Apache-2.0); NOUS: extracted and namespaced. See NOTICE.
 package com.nous.designsystem.ui.glass
 
+import com.nous.designsystem.ui.foundation.LocalNousSelectionColors
+import com.nous.designsystem.ui.foundation.selectionAccent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,7 +60,7 @@ fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Mod
 
 /** A round choice: a ring that springs into a candy disc with a white dot when chosen. */
 @Composable
-fun GlassRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, accent: Color = Candy.Sky) {
+fun GlassRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, accent: Color = selectionAccent(LocalNousSelectionColors.current.choice, Candy.Sky)) {
     val c = clear
     val on by animateFloatAsState(if (selected) 1f else 0f, GlassMotion.morph(), label = "radio")
     Box(modifier.size(36.dp).pressable(onClick, pressedScale = 0.85f, role = Role.RadioButton), contentAlignment = Alignment.Center) {
@@ -72,7 +74,7 @@ fun GlassRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modi
 
 /** A round tick for picking things (pages, files): a faint ring, springing into a mint disc with a check. */
 @Composable
-fun GlassTick(selected: Boolean, modifier: Modifier = Modifier, accent: Color = Candy.Mint) {
+fun GlassTick(selected: Boolean, modifier: Modifier = Modifier, accent: Color = selectionAccent(LocalNousSelectionColors.current.choice, Candy.Mint)) {
     val c = clear
     val on by animateFloatAsState(if (selected) 1f else 0f, GlassMotion.morph(), label = "tick")
     Box(modifier.size(24.dp), contentAlignment = Alignment.Center) {

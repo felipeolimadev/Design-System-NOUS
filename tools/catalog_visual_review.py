@@ -428,6 +428,26 @@ def capture_spacing(theme):
                for key in ("row","field")), "Spacing scopes did not produce distinct layout"
     ui.capture(theme+"-spacing-measured")
 
+def capture_selection(theme):
+    launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle","Spatial toggle"))
+    def state(label):
+        deadline=time.monotonic()+30
+        while time.monotonic()<deadline:
+            if ui.find_label(label) is not None:
+                return
+            time.sleep(1)
+        raise AssertionError("Selection state missing: "+label)
+    state("Editorial toggle: On | Choice: On | Value: 65")
+    state("Spatial toggle: On | Choice: On | Value: 65")
+    ui.capture(theme+"-selection-on")
+    ui.tap_text("Editorial toggle")
+    state("Editorial toggle: Off | Choice: On | Value: 65")
+    state("Spatial toggle: On | Choice: On | Value: 65")
+    ui.tap_text("Spatial choice")
+    state("Spatial toggle: On | Choice: Off | Value: 65")
+    state("Editorial toggle: Off | Choice: On | Value: 65")
+    ui.capture(theme+"-selection-independent")
+
 def capture_feedback(theme):
     launch_lab(theme,"feedback_lab",("Feedback colors lab","Focus editorial","Focus spatial"))
     for target in ("Editorial","Spatial"):
@@ -500,6 +520,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--selection" in sys.argv:
+        run_labs(capture_selection,"selection")
         return
     if "--feedback" in sys.argv:
         run_labs(capture_feedback,"feedback")

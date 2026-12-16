@@ -1,6 +1,7 @@
 // Derived from Artefact (MIT OR Apache-2.0); NOUS: extracted and namespaced. See NOTICE.
 package com.nous.designsystem.ui.glass
 
+import com.nous.designsystem.ui.foundation.LocalNousSelectionColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -479,7 +480,7 @@ internal fun RowScope.MenuRowFace(item: GlassMenuItem, onPress: (() -> Unit)? = 
         }
         is MenuTrail.Switch -> {
             Spacer(Modifier.width(10.dp))
-            GlassToggle(trail.on, { if (currentInteractive) item.onClick() }, accent = material?.accent ?: Candy.Sky)
+            GlassToggle(trail.on, { if (currentInteractive) item.onClick() }, accent = material?.accent ?: LocalNousSelectionColors.current.toggle ?: Candy.Sky)
         }
     }
 }

@@ -1,6 +1,8 @@
 // Derived from Artefact (MIT OR Apache-2.0); NOUS: extracted and namespaced. See NOTICE.
 package com.nous.designsystem.ui.glass
 
+import com.nous.designsystem.ui.foundation.LocalNousSelectionColors
+import com.nous.designsystem.ui.foundation.selectionAccent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -101,7 +103,7 @@ private fun Modifier.thumb(drag: DampedDragAnimation, track: com.kyant.backdrop.
 
 /** A glass switch: drag or tap, the thumb turns to glass under the finger. */
 @Composable
-fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, accent: Color = Candy.Mint) {
+fun GlassToggle(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, accent: Color = selectionAccent(LocalNousSelectionColors.current.toggle, Candy.Mint)) {
     val c = clear
     val track = if (c.dark) Color(0xFF787880).copy(0.36f) else Color(0xFF787878).copy(0.2f)
     val density = LocalDensity.current
@@ -172,7 +174,7 @@ fun GlassSlider(
     onChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     range: ClosedFloatingPointRange<Float> = 0f..1f,
-    accent: Color = Candy.Sky,
+    accent: Color = selectionAccent(LocalNousSelectionColors.current.adjustment, Candy.Sky),
 ) {
     val c = clear
     val track = if (c.dark) Color(0xFF787880).copy(0.36f) else Color(0xFF787878).copy(0.2f)

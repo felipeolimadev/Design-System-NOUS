@@ -124,3 +124,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R1.5 / R4 — rodada 023
 - .33 publicada, reduced morph .32 aprovado 49681539946. Reviews interação e espaçamento corrigido .33 disparados 49683112219/49683115416. .34 candidata separa cores de ícone, foco, destrutivo e erro em escopo de feedback, com testes e laboratório de foco real. Próxima: verificar resultados .33 e CI .34, executar feedback_review=true, inspecionar contraste e foco. Sem mudanças em consumidores ou aceite físico.
+
+## R1.6 / R4 — rodada 024
+- .34 publicada, feedback_review 49684720654 pendente. Morph interaction e spacing .33 aprovados; revisão visual confirma switch e melhora de contraste. Estados intermediários e foco global continuam pendentes.
+- .35 candidata acrescenta seleção/ajuste semânticos independentes em switch, radio, tick e slider, mantendo defaults e parâmetros explícitos. Três testes e selection_review preparados. Próxima: CI, feedback e seleção; revisar capturas e estados, corrigir antes de ampliar. Sem alterações em consumidores.

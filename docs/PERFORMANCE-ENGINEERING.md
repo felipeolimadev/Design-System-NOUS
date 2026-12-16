@@ -141,3 +141,7 @@ Auditoria: RuntimeShaderCacheImpl mantinha HashMap global, sem limite, indexado 
 - .33 CI 49681916470/Maven 49681916119 aprovados. Morph interaction 49683112219 e spacing .33 49683115416 disparados para SHA 49899c3; pendentes durante esta rodada.
 - Reduced morph .32 49681539946 artifact 16947346174 aprovado em ambos temas: Back, ação única, fechamento solicitado após 120ms e exatamente três conclusões/uma ação. Dez PNGs revisados; material óptico mantido no menu aberto. Não prova ausência de todos os quadros intermediários, nem foco global ou fallback retangular.
 - .34 avança fundação de cores semânticas de feedback sem modificar renderização, defaults ou consumidores; ver FOUNDATION.md. Três testes e feedback_review preparados. Não ativar otimizações ópticas automaticamente.
+
+## R1.6 / R4 — rodada 024
+- .34 CI/Maven aprovados 49683453526/49683453552; feedback_review 49684720654 disparado. .33 morph_interaction_review 49683112219 artifact 16947597423 aprovado claro/escuro: switch incrementa uma vez e mantém menu aberto, Back/ação/fechamento também aprovados. Inspeção de capturas estáticas confirma estado visual do switch; não prova bloqueio de toque em todos os frames intermediários, foco global ou latência física. Spacing .33 aprovado 49683115416; ícones escuros melhorados, medidas preservadas.
+- .35 candidata expande cores semânticas de seleção em controles existentes, sem mudança óptica. Ver FOUNDATION.md. Gate GlassTabs permanece reprovado e experimento desligado. Validação física indisponível.

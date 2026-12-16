@@ -56,3 +56,5 @@
 - .32 CI/Maven 49680310801/49680310893 aprovados, reduced review 49681539946 disparado. Spacing .31 49679947598 aprovado: 132/132px e 166/165px nos dois temas. .33 morph_interaction_review=true acrescenta cenário de switch que permanece aberto e executa uma única ação; três testes de gate de prontidão preparados. Não é prova de bloqueio de todos os gestos/foco durante a animação.
 
 - .33 CI/Maven 49681916470/49681916119 aprovados. Reduced morph .32 49681539946 aprovado nos dois temas, sem evidência quadro a quadro. Reviews interação/spacing .33 49683112219/49683115416 pendentes. .34 feedback_review=true valida foco programático, alvo na árvore e ativação de linha, capturas claro/escuro; três testes JVM preparados.
+
+- .34 CI/Maven aprovados; feedback_review 49684720654 disparado. .33 morph interaction 49683112219 e spacing 49683115416 aprovados; switch único sem fechar, dimensões preservadas e contraste visual melhorado. .35 selection_review=true verifica estados independentes de switch e rádio, captura também slider/tick; três testes de tokens preparados. Não comprova arraste/foco físico.
