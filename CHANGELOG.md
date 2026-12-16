@@ -254,3 +254,5 @@
 - [nous-reference-014] [main] **Validação:** Registra .47 Android/Maven aprovados e prepara revisão funcional isolada de GlassTabs no APK exato, sem executar ou aprovar experimento de otimização óptica. Sem novo Maven ou consumidores.
 
 - [nous-reference-015] [main] **Navegação:** Registra .47 e regressão óptica Android aprovadas, corrige documentação e prepara navegação direcional com transferência de foco, atalhos e testes de retargeting e movimento reduzido na Reference. Sem alterar Android/Maven ou consumidores.
+
+- [nous-reference-016] [main] **Navegação:** Registra navegação direcional aprovada e prepara recorte arredondado do foco e arraste relativo da cápsula web, com gates visuais e de estado. Sem alteração Android/Maven ou consumidores.

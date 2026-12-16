@@ -6,6 +6,13 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -56,9 +63,12 @@ internal fun NavigationPreview() {
         val subscription = observeReducedMotion { reduced = it }
         onDispose { disposeReducedMotion(subscription) }
     }
-    val animated by animateFloatAsState(selected.toFloat(),
-        if (reduced) snap() else spring(.8f, 420f), label = "web tab capsule")
-    val position = if (reduced) selected.toFloat() else animated.coerceIn(0f, 2f)
+    var dragPosition by remember { mutableStateOf<Float?>(null) }
+    val target = dragPosition ?: selected.toFloat()
+    val animated by animateFloatAsState(target,
+        if (reduced || dragPosition != null) snap() else spring(.8f, 420f), label = "web tab capsule")
+    val position = dragPosition ?: if (reduced) selected.toFloat() else animated.coerceIn(0f, 2f)
+    val displayedPosition by rememberUpdatedState(position)
     val shape = RoundedCornerShape(50)
     Box(Modifier.fillMaxSize().background(canvas)) {
         Column(Modifier.offset(24.dp,20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -71,10 +81,48 @@ internal fun NavigationPreview() {
             val cellWidth=maxWidth/3
             Box(Modifier.offset(x=cellWidth*position).width(cellWidth).fillMaxHeight()
                 .background(selection,shape))
-            Row(Modifier.fillMaxSize().selectableGroup(), verticalAlignment=Alignment.CenterVertically) {
+            Row(Modifier.fillMaxSize().selectableGroup().pointerInput(ltr, labels.size) {
+                awaitEachGesture {
+                    // Observe before the selectable children. Leave a stationary
+                    // press to their normal click/focus handling.
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val width = size.width / labels.size.toFloat()
+                    if (width <= 0f) return@awaitEachGesture
+                    val start = displayedPosition
+                    val logicalX = if (ltr) down.position.x else size.width - down.position.x
+                    if (logicalX < start * width || logicalX > (start + 1f) * width) return@awaitEachGesture
+                    val threshold = 6.dp.toPx()
+                    var dragging = false
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val pointer = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (pointer.isConsumed || event.changes.any { it.id != down.id && it.pressed }) break
+                            val dx = pointer.position.x - down.position.x
+                            val dy = pointer.position.y - down.position.y
+                            if (!dragging && abs(dy) >= threshold && abs(dy) > abs(dx)) break
+                            if (dragging || (abs(dx) >= threshold && abs(dx) >= abs(dy))) {
+                                dragging = true
+                                val next = (start + (if (ltr) dx else -dx) / width).coerceIn(0f, labels.lastIndex.toFloat())
+                                dragPosition = next
+                                pointer.consume()
+                                if (!pointer.pressed) {
+                                    selected = next.roundToInt()
+                                    focusTargets[selected].requestFocus()
+                                    break
+                                }
+                            } else if (!pointer.pressed) break
+                        }
+                    } finally {
+                        // Cancelled gesture leaves the committed destination unchanged.
+                        dragPosition = null
+                    }
+                }
+            }, verticalAlignment=Alignment.CenterVertically) {
                 labels.forEachIndexed { i,label ->
                     var focused by remember(i) { mutableStateOf(false) }
                     Column(Modifier.weight(1f).fillMaxHeight()
+                        .clip(shape)
                         .border(2.dp,if (focused) accent else Color.Transparent,shape)
                         .focusRequester(focusTargets[i])
                         .onFocusChanged { focused=it.isFocused }

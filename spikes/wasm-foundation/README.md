@@ -235,3 +235,19 @@ to settled screenshots and check focus outlines after actual key events,
 rapid retargeting, and live reduced-motion snap and stable ROI. These are
 settled-state checks, not frame-by-frame continuity or GPU/FPS claims.
 No Android/Maven change. New CI pending.
+
+## Directional navigation approved / capsule drag candidate
+WASM 49765542694 (16984280580) and Pages 49765542920 (16984186230)
+passed; real keyboard selection and focus, wrap, Home/End, rapid retargeting
+and reduced-motion settled-state evidence inspected in both themes.
+Focus tint previously leaked into the rectangular cell corners. Clip cell
+to capsule shape, retaining indication and focus outline. Candidate web-only
+gesture observes down in Initial pass, lets ordinary clicks reach children,
+starts horizontal drag only from the displayed capsule, preserves the
+contact offset, tracks logical direction and clamps position. Commits nearest
+destination on release, clears transient state on cancellation; 6dp threshold
+chosen for specimen. Test corner pixels against unfocused state, actual
+capsule centroid before/during/after gesture, unchanged label until release,
+reverse and vertical-only movement. Existing keyboard and embedded gates
+preserved. CI pending; not frame continuity, physical RTL/touch, GPU or
+Android drag parity evidence.

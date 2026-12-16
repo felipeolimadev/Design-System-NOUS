@@ -97,6 +97,62 @@ def verify_navigation(page, shot, theme, embedded=False):
         page.keyboard.press("Home")
         page.wait_for_timeout(900)
         label_is(shot("motion-restored"),0)
+        # Focus indication must stay inside the rounded capsule, not tint
+        # the rectangular corners of the first cell.
+        focused_home=shot("rounded-focus")
+        focus_is(focused_home,0)
+        corner=(29,101,34,106)
+        assert ImageChops.difference(img(initial).crop(corner),img(focused_home).crop(corner)).getbbox() is None, "Rectangular focus leaked"
+        # Locate the moving capsule from the actual pixel strip. A focused
+        # cell can darken part of the selection, so accept its observed
+        # focus tint as well as the original fill.
+        tinted=(62,88,68) if theme=="dark" else (166,189,165)
+        def capsule_center(raw):
+            raster=img(raw)
+            points=[x for y in range(105,111) for x in range(28,int(20+w))
+                if any(all(abs(a-b)<=3 for a,b in zip(raster.getpixel((x,y)),color))
+                       for color in (selected_color,tinted))]
+            assert len(points)>150, "Missing moving capsule"
+            return sum(points)/len(points)
+        x=center(0)-18
+        page.mouse.move(x,128)
+        page.mouse.down()
+        page.wait_for_timeout(250)
+        raw=shot("drag-grab")
+        assert abs(capsule_center(raw)-center(0))<7, "Jump at contact"
+        page.mouse.move(x+cell*.65,128,steps=10)
+        page.wait_for_timeout(300)
+        raw=shot("drag-middle")
+        label_is(raw,0)
+        assert abs(capsule_center(raw)-(center(0)+cell*.65))<8, "Capsule did not follow pointer"
+        page.mouse.up()
+        page.mouse.move(2,2)
+        page.wait_for_timeout(900)
+        raw=shot("drag-committed")
+        label_is(raw,1)
+        assert abs(capsule_center(raw)-center(1))<7
+        # Reverse the gesture and release back on the first destination.
+        x=center(1)
+        page.mouse.move(x,128)
+        page.mouse.down()
+        page.mouse.move(x-cell*.8,128,steps=10)
+        page.mouse.up()
+        page.mouse.move(2,2)
+        page.wait_for_timeout(900)
+        raw=shot("drag-reversed")
+        label_is(raw,0)
+        assert abs(capsule_center(raw)-center(0))<7
+        # A vertical-only gesture that ends outside the bar is not navigation.
+        page.mouse.move(center(0),128)
+        page.mouse.down()
+        page.mouse.move(center(0),205,steps=10)
+        page.mouse.up()
+        page.mouse.move(2,2)
+        page.wait_for_timeout(600)
+        raw=shot("drag-vertical")
+        label_is(raw,0)
+        assert abs(capsule_center(raw)-center(0))<7
+
 
 
 def main():
