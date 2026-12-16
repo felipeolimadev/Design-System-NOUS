@@ -18,6 +18,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.theme.Candy
 import com.nous.designsystem.ui.theme.clear
@@ -63,7 +65,8 @@ fun GlassTextAction(label: String, onClick: () -> Unit, modifier: Modifier = Mod
 fun GlassRadio(selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, accent: Color = selectionAccent(LocalNousSelectionColors.current.choice, Candy.Sky)) {
     val c = clear
     val on by animateFloatAsState(if (selected) 1f else 0f, GlassMotion.morph(), label = "radio")
-    Box(modifier.size(36.dp).pressable(onClick, pressedScale = 0.85f, role = Role.RadioButton), contentAlignment = Alignment.Center) {
+    Box(modifier.size(36.dp).pressable(onClick, pressedScale = 0.85f, role = Role.RadioButton)
+        .semantics { this.selected = selected }, contentAlignment = Alignment.Center) {
         Box(Modifier.size(24.dp).border(2.dp, c.ink.copy(alpha = 0.4f * (1f - on.coerceIn(0f, 1f))), CircleShape))
         Box(
             Modifier.size(24.dp).graphicsLayer { scaleX = on.coerceAtLeast(0f); scaleY = on.coerceAtLeast(0f) }.clip(CircleShape).background(accent),

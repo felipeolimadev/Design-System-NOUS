@@ -138,3 +138,5 @@
 - [nous-foundation-006] [main] **Melhorias:** Separa cores semânticas de seleção e ajuste em switches, rádios, ticks e sliders, preservando defaults e overrides explícitos. Inclui testes e laboratório de estados independentes. Registra publicação .34 e reviews .33 aprovados. Versão pareada .35 candidata; CI e previews pendentes.
 
 - [nous-catalog-review-005] [main] **Correções:** Valida foco de feedback por navegação de teclado em vez de toque, exige alvo focado real e ativa a linha por ENTER. Adiciona três testes do harness e registra CI/Maven .35. Sem alteração das bibliotecas imutáveis.
+
+- [nous-accessibility-001] [main] **Correções:** Expõe seleção do radio e semântica de intervalo/ajuste do slider, limita solicitações de acessibilidade válidas e preserva interação visual. Acrescenta testes e review de seleção/arraste. Registra aprovação de feedback .34 e seleção .35. Versão pareada .36 candidata; CI pendente.

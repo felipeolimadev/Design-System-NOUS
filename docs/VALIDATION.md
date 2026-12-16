@@ -60,3 +60,5 @@
 - .34 CI/Maven aprovados; feedback_review 49684720654 disparado. .33 morph interaction 49683112219 e spacing 49683115416 aprovados; switch único sem fechar, dimensões preservadas e contraste visual melhorado. .35 selection_review=true verifica estados independentes de switch e rádio, captura também slider/tick; três testes de tokens preparados. Não comprova arraste/foco físico.
 
 - .35 CI/Maven 49684997803/49684997805 aprovados. Selection review 49686128865 pendente. Feedback .34 49684720654 falhou no foco solicitado por toque; artifact 16947881200 preservado. Harness verifica foco via TAB/ENTER e árvore real; três testes adicionais, repetição pendente.
+
+- Feedback .34 49686334525 e selection .35 49686128865 aprovados claro/escuro; alvo focado real, ação única e estados independentes. .36 selection_accessibility_review=true valida papel/estado do radio, SeekBar e arraste preservando outro escopo. Três testes JVM e dois Python preparados; SetProgress real via serviço de acessibilidade e físico pendentes.

@@ -131,3 +131,7 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R1.5 / R1.6 — rodada 025
 - .35 publicada, selection_review 49686128865 disparado. Feedback .34 falhou ao solicitar foco por toque; XML mostra alvos focáveis, nenhum focado. Corrigido roteiro para navegação por teclado e ativação do alvo realmente focado, com três testes. Repetir review no APK .34 exato; não promover nem atribuir causa conclusiva sem execução. Sem alteração de biblioteca, novo Maven ou consumidores.
+
+## R2/R6 — rodada 026
+- Feedback .34 49686334525 e selection .35 49686128865 aprovados nos dois temas; foco real via teclado, ação e estados independentes. Capturas revisadas; contraste e interação integral não aprovados.
+- .36 candidata fecha lacunas de semântica do radio e slider, com intervalo/ação de ajuste, três testes JVM e novo gate de seleção/arraste em Android. Próxima: verificar CI e executar selection_accessibility_review=true, avaliar árvore e gesto, não confundir com teste real de ACTION_SET_PROGRESS. P2/físico pendente; flag GlassTabs desligada; sem consumidores.

@@ -118,5 +118,26 @@ class FeedbackKeyboardTest(unittest.TestCase):
                 lab.keyboard_activate("Focus editorial",max_tabs=2)
             self.assertNotIn("KEYCODE_ENTER",[c.args[-1] for c in shell.call_args_list])
 
+class SelectionAccessibilityTest(unittest.TestCase):
+    def tree(self, checked):
+        root=ET.Element("hierarchy")
+        radio=ET.SubElement(root,"node",{"package":lab.ui.pkg,"class":"android.widget.RadioButton",
+            "checkable":"true","checked":str(checked).lower(),"selected":"false"})
+        ET.SubElement(radio,"node",{"package":lab.ui.pkg,"content-desc":"Editorial choice"})
+        ET.SubElement(root,"node",{"package":lab.ui.pkg,"class":"android.widget.SeekBar",
+            "content-desc":"Editorial adjustment"})
+        return root
+
+    def test_radio_state_and_adjustable_role(self):
+        lab.verify_radio_state(self.tree(True),"Editorial choice",True)
+        lab.verify_radio_state(self.tree(False),"Editorial choice",False)
+        lab.selection_accessible_node(self.tree(True),"Editorial adjustment","android.widget.SeekBar")
+
+    def test_wrong_state_and_missing_role_fail(self):
+        with self.assertRaises(AssertionError):
+            lab.verify_radio_state(self.tree(False),"Editorial choice",True)
+        with self.assertRaises(AssertionError):
+            lab.selection_accessible_node(self.tree(True),"Spatial adjustment","android.widget.SeekBar")
+
 if __name__=="__main__":
     unittest.main()

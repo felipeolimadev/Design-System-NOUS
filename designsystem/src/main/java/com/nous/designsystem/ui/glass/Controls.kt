@@ -35,6 +35,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -179,7 +182,17 @@ fun GlassSlider(
     val c = clear
     val track = if (c.dark) Color(0xFF787880).copy(0.36f) else Color(0xFF787878).copy(0.2f)
     val trackLayer = rememberLayerBackdrop()
-    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+    val semanticModifier = if (validAccessibleSliderRange(range) && value.isFinite()) Modifier.semantics {
+        progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(range.start, range.endInclusive), range)
+        setProgress { requested ->
+            val target = accessibleSliderTarget(value, requested, range)
+            if (target == null) false else {
+                onChange(target)
+                true
+            }
+        }
+    } else Modifier
+    BoxWithConstraints(modifier.fillMaxWidth().then(semanticModifier), contentAlignment = Alignment.CenterStart) {
         val width = constraints.maxWidth.coerceAtLeast(1)
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val scope = rememberCoroutineScope()

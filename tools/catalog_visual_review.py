@@ -428,7 +428,19 @@ def capture_spacing(theme):
                for key in ("row","field")), "Spacing scopes did not produce distinct layout"
     ui.capture(theme+"-spacing-measured")
 
-def capture_selection(theme):
+def selection_accessible_node(tree, label, class_name):
+    matches=[n for n in tree.iter("node") if n.get("package")==ui.pkg and n.get("class")==class_name
+             and any(child.get("package")==ui.pkg and ui.matches(child,label) for child in n.iter("node"))]
+    assert len(matches)==1, "Expected one accessible "+class_name+" for "+label
+    return matches[0]
+
+def verify_radio_state(tree,label,selected):
+    radio=selection_accessible_node(tree,label,"android.widget.RadioButton")
+    # Android maps Compose selected to checked for radio roles on some versions.
+    actual=radio.get("selected")=="true" or (radio.get("checkable")=="true" and radio.get("checked")=="true")
+    assert actual==selected, "Wrong radio selection: "+label
+
+def capture_selection(theme, accessibility=False):
     launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle","Spatial toggle"))
     def state(label):
         deadline=time.monotonic()+30
@@ -439,14 +451,39 @@ def capture_selection(theme):
         raise AssertionError("Selection state missing: "+label)
     state("Editorial toggle: On | Choice: On | Value: 65")
     state("Spatial toggle: On | Choice: On | Value: 65")
-    ui.capture(theme+"-selection-on")
+    prefix=theme+"-selection-accessible" if accessibility else theme+"-selection"
+    ui.capture(prefix+"-on")
+    if accessibility:
+        tree=ui.ET.parse(ui.out/(prefix+"-on.txt"))
+        verify_radio_state(tree,"Editorial choice",True)
+        verify_radio_state(tree,"Spatial choice",True)
+        selection_accessible_node(tree,"Editorial adjustment","android.widget.SeekBar")
+        selection_accessible_node(tree,"Spatial adjustment","android.widget.SeekBar")
     ui.tap_text("Editorial toggle")
     state("Editorial toggle: Off | Choice: On | Value: 65")
     state("Spatial toggle: On | Choice: On | Value: 65")
     ui.tap_text("Spatial choice")
     state("Spatial toggle: On | Choice: Off | Value: 65")
     state("Editorial toggle: Off | Choice: On | Value: 65")
-    ui.capture(theme+"-selection-independent")
+    ui.capture(prefix+"-independent")
+    if accessibility:
+        tree=ui.ET.parse(ui.out/(prefix+"-independent.txt"))
+        verify_radio_state(tree,"Editorial choice",True)
+        verify_radio_state(tree,"Spatial choice",False)
+        slider=selection_accessible_node(tree,"Editorial adjustment","android.widget.SeekBar")
+        x1,y1,x2,y2=map(int,re.findall(r"\d+",slider.get("bounds")))
+        y=(y1+y2)//2
+        assert x2>x1 and y2>y1,"Invalid slider bounds"
+        ui.shell("input","swipe",str(round(x1+(x2-x1)*.65)),str(y),
+                 str(round(x1+(x2-x1)*.35)),str(y),"700")
+        time.sleep(3)
+        tree=ui.tree()
+        states=[re.fullmatch(r"Editorial toggle: Off \| Choice: On \| Value: (\d+)",n.get("text",""))
+                for n in tree.iter("node") if n.get("package")==ui.pkg]
+        values=[int(m.group(1)) for m in states if m]
+        assert len(values)==1 and 15<=values[0]<=50, "Slider did not respond to drag: "+str(values)
+        state("Spatial toggle: On | Choice: Off | Value: 65")
+        ui.capture(prefix+"-drag")
 
 def has_keyboard_focus(tree, label):
     return any(node.get("package")==ui.pkg and node.get("focused")=="true"
@@ -538,6 +575,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--selection-accessibility" in sys.argv:
+        run_labs(lambda theme: capture_selection(theme,accessibility=True),"selection-accessibility")
         return
     if "--selection" in sys.argv:
         run_labs(capture_selection,"selection")
