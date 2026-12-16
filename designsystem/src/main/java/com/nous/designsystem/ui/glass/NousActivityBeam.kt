@@ -64,7 +64,7 @@ internal fun beamEnvelope(t: Float): Float {
 }
 
 @Composable
-private fun rememberSystemAnimationScale(): Float {
+internal fun rememberSystemAnimationScale(): Float {
     val resolver = LocalContext.current.contentResolver
     fun read() = runCatching {
         Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
@@ -100,7 +100,7 @@ fun Modifier.nousActivityBeam(
     val scale = rememberSystemAnimationScale()
     val reduced = LocalNousMorphMotion.current == NousMorphMotion.Reduced || scale == 0f
     val economy = currentGlassQualityLevel() != GlassQualityLevel.Full
-    val quiet = clear.clean || GlassSettings.reduceTransparency || economy
+    val quiet = clear.clean || GlassSettings.reduceTransparency || economy || SystemAccessibility.highContrast(LocalContext.current)
     val durationScale = MotionSettings.duration.coerceIn(.3f, 3f)
     val opacity = remember { Animatable(0f) }
     LaunchedEffect(active, reduced, style.enterMillis, style.exitMillis, durationScale) {

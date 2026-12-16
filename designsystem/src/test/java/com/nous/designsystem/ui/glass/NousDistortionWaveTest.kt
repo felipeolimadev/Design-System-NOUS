@@ -1,0 +1,30 @@
+package com.nous.designsystem.ui.glass
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.*
+import org.junit.Test
+
+class NousDistortionWaveTest {
+    @Test fun eventConsumedOnceUntilNewId() {
+        val gate = WaveEventGate()
+        assertFalse(gate.consume(null))
+        assertTrue(gate.consume(1L))
+        assertFalse(gate.consume(1L))
+        assertFalse(gate.consume(null))
+        assertFalse(gate.consume(1L))
+        assertTrue(gate.consume(2L))
+    }
+    @Test fun originAndExtent() {
+        assertTrue(waveOriginValid(Offset(0f,1f)))
+        assertFalse(waveOriginValid(Offset(Float.NaN,.5f)))
+        assertFalse(waveOriginValid(Offset(-.1f,.5f)))
+        assertEquals(50f,waveExtent(60f,80f,Offset(.5f,.5f)),.001f)
+        assertEquals(100f,waveExtent(60f,80f,Offset.Zero),.001f)
+    }
+    @Test fun rejectsUnsafeParameters() {
+        assertThrows(IllegalArgumentException::class.java) { NousWaveStyle(amplitude=Float.NaN.dp) }
+        assertThrows(IllegalArgumentException::class.java) { NousWaveStyle(durationMillis=0) }
+        assertThrows(IllegalArgumentException::class.java) { NousWaveStyle(illumination=1f) }
+    }
+}

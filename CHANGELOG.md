@@ -282,3 +282,5 @@
 - [nous-motion-feedback-r1] [main] **Novidades:** Prepara ActivityBeam com perímetro AGSL, fallback Canvas, parâmetros e política de movimento, créditos MIT e laboratório Android. Testes e evidências Android pendentes; sem nova coordenada Maven, sem consumidores.
 
 - [nous-coordination-v1] [main] **Infraestrutura:** Adota coordenação obrigatória por Issues privadas do Hub e Project #1; nenhuma alteração funcional ou de distribuição.
+
+- [nous-motion-feedback-r2] [main] **Novidades:** Candidato DistortionWave e TransientFeedback, refinamento de alto contraste do ActivityBeam, demonstração nativa de estados e captura de sequência; correção do caminho de revisão Controls para recuperação verificada de ANR do launcher. Testes e validação visual pendentes; sem publicação Maven ou consumidores.

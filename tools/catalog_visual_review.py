@@ -779,6 +779,52 @@ def capture_catalog_directory(theme):
     assert ui.find_label("Motion: Reduced") is not None, "Directory opened wrong lab"
     ui.capture(theme+"-directory-opened")
 
+def capture_motion_feedback(theme):
+    launch_lab(theme,"motion_feedback_lab",("Motion feedback","New operation","Confirm success"))
+    def frame(name):
+        png = ui.adb("exec-out","screencap","-p",binary=True)
+        assert png.startswith(b"\x89PNG")
+        (ui.out/(theme+"-motion-"+name+".png")).write_bytes(png)
+    def tap_now(label):
+        node = ui.find_label(label)
+        assert node is not None, "Missing action: "+label
+        x1,y1,x2,y2 = map(int,re.findall(r"\d+",node.attrib["bounds"]))
+        ui.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2))
+    def confirm_sequence(prefix, expected):
+        tap_now("Confirm success")
+        start = time.monotonic()
+        frames = []
+        for i in range(5):
+            frame(prefix+"-frame-"+str(i))
+            frames.append(round(time.monotonic()-start,3))
+            time.sleep(.12)
+        (ui.out/(theme+"-motion-"+prefix+"-timing.json")).write_text(json.dumps(frames))
+        time.sleep(3)
+        assert ui.find_label("Saved specimen") is None, "Success did not dismiss"
+        assert ui.find_label(expected) is not None, "Dismiss count mismatch"
+        ui.capture(theme+"-motion-"+prefix+"-dismissed")
+    for i in range(4):
+        frame("beam-"+str(i))
+        time.sleep(.25)
+    confirm_sequence("automatic","Demo operation 1 · Dismissed 1")
+    ui.tap_text("New operation")
+    ui.tap_text("Queue specimen")
+    time.sleep(3)
+    assert ui.find_label("Queued · not saved") is not None
+    ui.capture(theme+"-motion-queued")
+    ui.tap_text("Fail specimen")
+    time.sleep(3)
+    assert ui.find_label("Capture failed") is not None
+    ui.capture(theme+"-motion-error")
+    ui.tap_text("Retry specimen")
+    assert ui.find_label("Saving specimen") is not None
+    ui.tap_text("Automatic backend")
+    confirm_sequence("canvas","Demo operation 2 · Dismissed 2")
+    ui.tap_text("New operation")
+    ui.tap_text("Follow system motion")
+    ui.capture(theme+"-motion-reduced")
+    confirm_sequence("reduced","Demo operation 3 · Dismissed 3")
+
 def run_labs(capture, name):
     completed=[]
     failed_performance=[]
@@ -807,6 +853,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--motion-feedback" in sys.argv:
+        run_labs(capture_motion_feedback,"motion-feedback")
+        return
     if "--text-action" in sys.argv:
         run_labs(capture_text_action,"text-action")
         return
@@ -882,14 +931,14 @@ def main():
             ui.shell("am","force-stop",ui.pkg)
             ui.shell("pm","clear",ui.pkg)
             ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-            ui.launch(theme)
+            launch_lab(theme,None,("DESIGN SYSTEM","Buttons"))
             ui.capture(theme+"-controls")
             seek("Open dialog")
             if ui.find_label("Glass dialog") is None:
                 raise AssertionError("Dialog not visible")
             ui.capture(theme+"-dialog")
             ui.tap_text("Done")
-            ui.launch(theme+"-reset")
+            launch_lab(theme,None,("DESIGN SYSTEM","Buttons"))
             seek("Consumer appearance override")
             time.sleep(4)
             switches = [n for n in ui.tree().iter("node") if n.get("package")==ui.pkg and n.get("checkable")=="true"]

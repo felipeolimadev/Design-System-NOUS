@@ -21,6 +21,9 @@ import com.nous.designsystem.ui.theme.*
 @Composable
 internal fun MotionFeedbackLab(onExit: () -> Unit) {
     var active by remember { mutableStateOf(true) }
+    var operation by remember { mutableLongStateOf(1L) }
+    var feedback by remember { mutableStateOf(NousTransientFeedbackState.Processing) }
+    var dismissed by remember { mutableIntStateOf(0) }
     var fallback by remember { mutableStateOf(false) }
     var reduced by remember { mutableStateOf(false) }
     var clean by remember { mutableStateOf(false) }
@@ -43,7 +46,47 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     .verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Motion feedback", style = ClearType.Headline, color = p.ink)
-                    Text("01  /  ACTIVITY BEAM", style = ClearType.Label, color = p.accent)
+                    Text("01  /  TRANSIENT FEEDBACK", style = ClearType.Label, color = p.accent)
+                    Text("Demo operation $operation · Dismissed $dismissed", style = ClearType.Body, color = p.secondary)
+                    NousTransientFeedback(operation, feedback, { dismissed++ },
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        surfaceColor = p.panel, accentColor = p.accent, forceCanvas = fallback,
+                        processingContent = {
+                            Column(Modifier.width(264.dp).padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Saving specimen", color = p.ink, style = ClearType.Title)
+                                Text("Processing · simulated operation", color = p.secondary, style = ClearType.Body)
+                            }
+                        },
+                        successContent = {
+                            Row(Modifier.padding(horizontal = 22.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                GlassIcon(LucideIcons.Check, null, Modifier.size(20.dp), tint = p.accent)
+                                Text("Saved specimen", color = p.ink, style = ClearType.BodyStrong)
+                            }
+                        },
+                        errorContent = {
+                            Column(Modifier.width(264.dp).padding(18.dp)) {
+                                Text("Capture failed", color = p.ink, style = ClearType.Title)
+                                GlassTextAction("Retry specimen", { feedback = NousTransientFeedbackState.Processing })
+                            }
+                        },
+                        queuedContent = {
+                            Text("Queued · not saved", Modifier.padding(20.dp), color = p.ink, style = ClearType.BodyStrong)
+                        }
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassTextAction("New operation", { operation++; feedback = NousTransientFeedbackState.Processing }, Modifier.weight(1f))
+                        GlassTextAction("Confirm success", { feedback = NousTransientFeedbackState.Success }, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassTextAction("Queue specimen", { feedback = NousTransientFeedbackState.Queued }, Modifier.weight(1f))
+                        GlassTextAction("Fail specimen", { feedback = NousTransientFeedbackState.Error }, Modifier.weight(1f))
+                    }
+                    GlassTextAction(if (fallback) "Canvas fallback" else "Automatic backend", { fallback = !fallback }, Modifier.fillMaxWidth())
+                    GlassTextAction(if (reduced) "Reduced motion" else "Follow system motion", { reduced = !reduced }, Modifier.fillMaxWidth())
+                    Text("02  /  ACTIVITY BEAM", style = ClearType.Label, color = p.accent)
                     Text(if (active) "Processing • indeterminate" else "Idle", style = ClearType.Body, color = p.secondary)
                     Box(Modifier.fillMaxWidth().background(p.panel, card).border(1.dp, p.line, card)
                         .nousActivityBeam(active, card, p.accent, style = style, forceCanvas = fallback)
@@ -67,8 +110,6 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     GlassTextField(text, { text = it }, "Example input",
                         Modifier.nousActivityBeam(active, field, p.accent, style = style, forceCanvas = fallback))
                     Text("Rendering", color = p.ink, style = ClearType.Title)
-                    GlassTextAction(if (fallback) "Canvas fallback" else "Automatic backend", { fallback = !fallback }, Modifier.fillMaxWidth())
-                    GlassTextAction(if (reduced) "Reduced motion" else "Follow system motion", { reduced = !reduced }, Modifier.fillMaxWidth())
                     GlassTextAction(if (clean) "Reduced transparency" else "Optical material", { clean = !clean }, Modifier.fillMaxWidth())
                     GlassTextAction(if (reverse) "Counter-clockwise" else "Clockwise", { reverse = !reverse }, Modifier.fillMaxWidth())
                     GlassTextAction(if (fast) "Speed: 1.8x" else "Speed: 1x", { fast = !fast }, Modifier.fillMaxWidth())

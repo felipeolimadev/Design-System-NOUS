@@ -11,3 +11,10 @@ Exemplo no catálogo, Motion & interaction > Motion feedback lab; launch extra m
 - TransientFeedback: lifecycle externo; distinguir processamento, persistência, fila offline e erro; preservar callbacks, timeout acessível, sem navegação ou domínio.
 - Web: port/fallback Compose WASM com interação e testes próprios, sem simular efeito por imagem.
 - Só publicar Maven após as três primitivas e gates previstos; sem disparar consumidores. Handoff Folio deve registrar coordenadas e evidências reais.
+
+## R2 — candidato integrado (solicitação Folio #11)
+- Modifier.nousDistortionWave(eventId: Long?, origin: Offset, shape, style: NousWaveStyle, color, forceCanvas): IDs únicos por evento; null não dispara. Origem normalizada, preset Success, onda finita, shader AGSL sobre a própria camada; cache lazy por instância, filtro atualizado com uniforms. Fallback Canvas não refrata. Clean, alto contraste, economia e movimento reduzido suprimem a onda; cancelamento ao sair de STARTED. A implementação radial é independente; nenhuma captura externa.
+- NousTransientFeedback(operationId: Long, state: NousTransientFeedbackState, onDismiss, ... slots): Processing/Success/Error/Queued, slots localizados, morph de tamanho e raio, beam apenas em processamento, onda apenas em Success. Timeout recomendado pelo AccessibilityManager, padrão 2s; callback único por operação montada, cancelado por troca de estado/ID ou descarte. Consumidor fornece ID único e estado real, não confundir fila com sucesso. Não há persistência, navegação ou retry automático.
+- Demo usa operações simuladas explicitamente rotuladas, controles para backend e reduced motion; gate Android coleta amostras de frames e verifica confirmação, desaparecimento, fila/erro persistentes e retry. Amostras não equivalem a vídeo contínuo ou FPS físico; inspeção e validação ainda pendentes.
+- A2: review 49807590390 interrompido por ANR Quickstep no emulador; usar caminho de recuperação existente que verifica identidade da janela do launcher, sem dispensar ANR do catálogo.
+- Sem alteração de versões Maven ou consumidores até gates. Publicação separada após validação.
