@@ -146,3 +146,5 @@
 - [nous-catalog-review-006] [main] **Correções:** Reconhece papel e rótulo de radio em irmãos virtuais co-localizados com estado no pai focável, valida bounds e rejeita ambiguidade. Três testes adicionais; registra publicação .37 e repetição do review .36. Sem novo Maven.
 
 - [nous-accessibility-003] [main] **Melhorias:** Acrescenta foco de teclado e ativação do GlassToggle com gate de press/release, cancelamento por perda de foco, ring semântico e preservação do gesto óptico. Testes JVM e review preparados; registra seleção/arraste .36 e teclado .37 aprovados. Versão pareada .38 candidata, CI pendente.
+
+- [nous-catalog-review-007] [main] **Testes:** Acrescenta regressão de arraste do GlassToggle nos dois sentidos, toque e estado semântico, com coordenadas derivadas dos bounds da fixture e dois testes Python. Registra publicação .38 e reviews de teclado/morph; sem novo Maven.

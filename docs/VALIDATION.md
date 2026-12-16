@@ -68,3 +68,5 @@
 - .37 CI/Maven 49689312584/49689312626 aprovados; teclado 49690506571 pendente. .36 review 49689103216 bloqueado no gate que não reconhecia nós irmãos virtuais; XML confirma estado e papel. Novo verificador preserva unicidade, relação geométrica e estado explícito; três testes adicionais. Arraste ainda não executado.
 
 - .36 review 49690710457 e .37 review 49690506571 aprovados claro/escuro; evidência de seleção, arraste 65→37 e teclado 65→70→75→70→65. .38 toggle_keyboard_review=true verifica foco, Enter/Espaço/D-pad central, toque, checked e independência; três testes JVM preparados. Não equivale a validação física ou TalkBack.
+
+- .38 CI/Maven 49692146737/49692146916 aprovados. Toggle keyboard 49693076953 e morph 49693080218 pendentes. Novo toggle_drag_review=true verifica ambos sentidos, toque posterior, estado real e independência, dois testes Python. Não modifica a biblioteca.

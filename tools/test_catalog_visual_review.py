@@ -176,5 +176,25 @@ class SplitRadioSemanticsTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             lab.verify_radio_state(root,"Editorial choice",True)
 
+class ToggleDragTest(unittest.TestCase):
+    def tree(self, bounds="[805,515][981,647]"):
+        root=ET.Element("hierarchy")
+        ET.SubElement(root,"node",{"package":lab.ui.pkg,"content-desc":"Editorial toggle","bounds":bounds})
+        return root
+
+    def test_both_directions_start_at_thumb(self):
+        on=lab.toggle_drag_coordinates(self.tree(),"Editorial toggle",True)
+        off=lab.toggle_drag_coordinates(self.tree(),"Editorial toggle",False)
+        self.assertEqual(on,(921,581,840,581))
+        self.assertEqual(off,(865,581,946,581))
+
+    def test_rejects_ambiguous_or_invalid_bounds(self):
+        tree=self.tree()
+        tree.append(ET.Element("node",tree[0].attrib))
+        with self.assertRaises(AssertionError):
+            lab.toggle_drag_coordinates(tree,"Editorial toggle",True)
+        with self.assertRaises(AssertionError):
+            lab.toggle_drag_coordinates(self.tree("[0,0][0,10]"),"Editorial toggle",True)
+
 if __name__=="__main__":
     unittest.main()

@@ -144,3 +144,6 @@ Defaults legados preservados, temas independentes, acessibilidade (contraste, al
 
 ## R2/R6 — rodada 029
 - .36 seleção/arraste 49690710457 e .37 teclado 49690506571 aprovados nos dois temas; valores 65→37 no arraste e 65→70→75→70→65 nas setas, Spatial inalterado. CI do harness 49690693220 aprovado. .38 candidata cobre foco/ativação do switch sem mudar desenho ou gesto, gate de tecla completa e três testes JVM. Próxima: CI, toggle_keyboard_review, revisar estados e revalidar toque/arraste de switch e menu. TalkBack/RTL/físico pendentes, sem consumidores.
+
+## R2/R6 — rodada 030
+- .38 CI/Maven aprovados. Keyboard 49693076953 e morph 49693080218 em execução. Acrescentado review isolado de arraste do switch nos dois sentidos e toque após arraste, sem novo Maven. Próxima: verificar os três reviews, corrigir falhas antes de ampliar, e avançar R7 catálogo/Reference quando controles estiverem validados. Sem consumidor/físico.

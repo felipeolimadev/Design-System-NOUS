@@ -589,6 +589,52 @@ def capture_toggle_keyboard(theme):
     assert_state("On",focused=False)
     ui.capture(theme+"-toggle-keyboard-touch")
 
+def toggle_drag_coordinates(tree, label, checked):
+    """Derive swipe from the labeled switch's actual bounds, not screen coordinates.
+    This fixture uses LTR and the legacy 64dp track / 40dp thumb geometry.
+    """
+    matches=[n for n in tree.iter("node") if n.get("package")==ui.pkg and ui.matches(n,label)]
+    assert len(matches)==1, "Missing or ambiguous switch label: "+label
+    node=matches[0]
+    nums=re.findall(r"-?\d+",node.get("bounds",""))
+    assert len(nums)==4, "Invalid switch bounds"
+    x1,y1,x2,y2=map(int,nums)
+    assert x2-x1>=64 and y2>y1, "Invalid switch extent"
+    # 2dp padding + 20dp thumb radius = 22/64; checked adds 20dp.
+    off=x1+round((x2-x1)*22/64)
+    on=x1+round((x2-x1)*42/64)
+    y=(y1+y2)//2
+    # Travel slightly beyond the opposite centre to tolerate touch slop.
+    destination=x1+round((x2-x1)*(.20 if checked else .80))
+    return (on if checked else off,y,destination,y)
+
+def capture_toggle_drag(theme):
+    launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle","Spatial toggle"))
+    def verify(checked):
+        value="On" if checked else "Off"
+        tree=ui.tree()
+        assert any(n.get("package")==ui.pkg and n.get("text")==f"Editorial toggle: {value} | Choice: On | Value: 65"
+            for n in tree.iter("node")), "Unexpected editorial state after drag"
+        assert any(n.get("package")==ui.pkg and n.get("text")=="Spatial toggle: On | Choice: On | Value: 65"
+            for n in tree.iter("node")), "Drag changed other scope"
+        labels=[n for n in tree.iter("node") if n.get("package")==ui.pkg and ui.matches(n,"Editorial toggle")]
+        assert len(labels)==1, "Missing unique switch label"
+        owners=[n for n in tree.iter("node") if n.get("package")==ui.pkg and n.get("checkable")=="true"
+                and labels[0] in list(n.iter("node"))]
+        assert len(owners)==1 and (owners[0].get("checked")=="true")==checked, "Checked state differs"
+        return tree
+    tree=verify(True)
+    ui.capture(theme+"-toggle-drag-on")
+    for checked in (True,False):
+        coords=toggle_drag_coordinates(tree,"Editorial toggle",checked)
+        ui.shell("input","swipe",*(str(v) for v in coords),"850")
+        time.sleep(3)
+        tree=verify(not checked)
+        ui.capture(theme+"-toggle-drag-"+("off" if checked else "restored"))
+    ui.tap_text("Editorial toggle")
+    verify(False)
+    ui.capture(theme+"-toggle-drag-tap")
+
 def capture_feedback(theme):
     launch_lab(theme,"feedback_lab",("Feedback colors lab","Focus editorial","Focus spatial"))
     for target in ("Editorial","Spatial"):
@@ -663,6 +709,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--toggle-drag" in sys.argv:
+        run_labs(capture_toggle_drag,"toggle-drag")
         return
     if "--toggle-keyboard" in sys.argv:
         run_labs(capture_toggle_keyboard,"toggle-keyboard")
