@@ -266,3 +266,5 @@
 - [nous-reference-020] [main] **CI:** Separa os gates de navegador em etapas independentes para preservar evidências de todas as famílias mesmo em caso de falha, sem flexibilizar a publicação. Sem alterações em componentes ou Maven.
 
 - [artefact.48] [main] **Reference:** Registra feedback de navegação aprovado e prepara compartilhamento do rótulo GlassTextAction, espécime web de ações e testes de ativação/foco/desabilitado. Sem alteração de recipiente óptico ou consumidores; CI pendente.
+
+- [nous-catalog-actions-001] [main] **Validação:** Prepara laboratório Android de ações, com contadores, foco e estados desabilitados em material óptico e clean. Registra limitação legada sem alterar artefato Maven .48. Sem consumidores.

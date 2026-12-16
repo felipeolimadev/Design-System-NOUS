@@ -681,13 +681,46 @@ def capture_feedback(theme):
                for node in ui.tree().iter("node") if node.get("package")==ui.pkg), "Row did not activate once"
     ui.capture(theme+"-feedback-action")
 
+def capture_text_action(theme):
+    """Baseline observation: callback blocking is a gate; disabled UI semantics are reported."""
+    launch_lab(theme,"text_action_lab",("Text action lab","Mode: Optical","Unavailable action"))
+    results={}
+    for index,mode in enumerate(("Optical","Clean")):
+        if index:
+            ui.tap_text("Change material")
+            assert ui.find_label("Mode: "+mode) is not None
+        prefix=theme+"-text-action-"+mode.lower()
+        expected=f"Saved: {index} | Cancelled: {index} | Blocked: 0"
+        assert ui.find_label(expected) is not None
+        ui.capture(prefix+"-initial")
+        tree=ui.ET.parse(ui.out/(prefix+"-initial.txt"))
+        nodes=[n for n in tree.iter("node") if n.get("package")==ui.pkg and ui.matches(n,"Unavailable action")]
+        assert nodes, "Missing unavailable action label"
+        results[mode]={"nodes":[{k:n.get(k) for k in ("class","enabled","clickable","focusable","focused","bounds")} for n in nodes]}
+        ui.tap_text("Unavailable action")
+        assert ui.find_label(expected) is not None, "Disabled pointer invoked callback"
+        ui.tap_text("Save action")
+        ui.tap_text("Cancel action")
+        expected=f"Saved: {index+1} | Cancelled: {index+1} | Blocked: 0"
+        assert ui.find_label(expected) is not None, "Enabled action did not execute exactly once"
+        ui.tap_text("Focus unavailable")
+        time.sleep(1)
+        ui.capture(prefix+"-focus")
+        results[mode]["requestedFocusReached"]=ui.find_label("Unavailable focus: Yes") is not None
+        ui.shell("input","keyevent","KEYCODE_ENTER")
+        time.sleep(2)
+        assert ui.find_label(expected) is not None, "Disabled keyboard invoked callback"
+        ui.capture(prefix+"-after")
+        results[mode]["callbacksBlocked"]=True
+        (ui.out/(theme+"-text-action-results.json")).write_text(json.dumps(results,indent=2))
+
 def capture_catalog_directory(theme):
     launch_lab(theme,None,("DESIGN SYSTEM","Style"))
     ui.tap_text("Style",timeout=45)
     ui.tap_text("Laboratories",timeout=45)
-    assert ui.find_label("13 native specimens · three families") is not None, "Directory did not open"
+    assert ui.find_label("14 native specimens · three families") is not None, "Directory did not open"
     groups={
-        "Foundation": {"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab"},
+        "Foundation": {"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab","Text action lab"},
         "Optics": {"Optical export lab","Effect invalidation lab","Optical resolution lab","Lens resolution lab",
             "Dispersion resolution lab","Tabs optical lab","Deadline quality lab"},
         "Motion": {"Morph lifecycle lab","Reduced morph lab"},
@@ -740,6 +773,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--text-action" in sys.argv:
+        run_labs(capture_text_action,"text-action")
+        return
     if "--catalog-directory" in sys.argv:
         run_labs(capture_catalog_directory,"catalog-directory")
         return

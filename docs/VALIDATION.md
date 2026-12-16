@@ -188,3 +188,5 @@
 - CI Reference/WASM: gates de captura independentes após preparo único do navegador; falha em uma família não omite as demais evidências, mas continua bloqueando o job e o deploy. Scripts e critérios anteriores preservados. Validação da configuração em CI pendente.
 
 - Feedback GlassTabs 49772639750/49772639877 aprovado e publicado (16986552151). .48 candidata compartilha GlassTextActionLabel e resolução de tinta; gates WASM de ações e integração preparados. Android óptico preservado; CI pendente.
+
+- .48 Android/Maven 49776183626/49776183650 aprovados; review 49776907499 disparado. Lab Text action baseline preparado, ações e tentativa de foco em modos óptico/clean, verifica contadores e registra semântica real do disabled sem confundir bloqueio de callback com acessibilidade. Build e captura pendentes.

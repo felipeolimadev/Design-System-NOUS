@@ -51,7 +51,9 @@ class MainActivity : ComponentActivity() {
             var reducedMorphLab by remember { mutableStateOf(intent.getBooleanExtra("reduced_morph_lab", false)) }
             var feedbackLab by remember { mutableStateOf(intent.getBooleanExtra("feedback_lab", false)) }
             var selectionLab by remember { mutableStateOf(intent.getBooleanExtra("selection_lab", false)) }
-            if (exportLab) ExportCaptureLab { exportLab = false }
+            var textActionLab by remember { mutableStateOf(intent.getBooleanExtra("text_action_lab", false)) }
+            if (textActionLab) TextActionLab { textActionLab = false }
+            else if (exportLab) ExportCaptureLab { exportLab = false }
             else if (themeLab) ThemeFoundationLab { themeLab = false }
             else if (invalidationLab) EffectInvalidationLab { invalidationLab = false }
             else if (deadlineLab) DeadlineQualityLab { deadlineLab = false }
@@ -65,12 +67,12 @@ class MainActivity : ComponentActivity() {
             else if (feedbackLab) FeedbackColorsLab { feedbackLab = false }
             else if (selectionLab) SelectionColorsLab(trace = intent.getBooleanExtra("selection_trace", false)) { selectionLab = false }
             else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
-                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true })
+                onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true }, onTextActionLab = { textActionLab = true })
         }
     }
 }
 @Composable
-private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit) {
+private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit) {
     var theme by remember { mutableStateOf(ThemeChoice.System) }
     var clean by remember { mutableStateOf(false) }
     var customAppearance by remember { mutableStateOf(false) }
@@ -122,7 +124,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                                 Text("Laboratories", style = ClearType.Headline, color = clear.ink)
                             }
                         }
-                        Text("13 native specimens · three families", modifier = Modifier.padding(horizontal = 20.dp), color = clear.inkSoft, style = ClearType.Body)
+                        Text("14 native specimens · three families", modifier = Modifier.padding(horizontal = 20.dp), color = clear.inkSoft, style = ClearType.Body)
                         GlassTabs(listOf(GlassTab("Foundation", accent = Candy.Sky), GlassTab("Optics", accent = Candy.Mint), GlassTab("Motion", accent = Candy.Grape)), labGroup, { labGroup = it }, modifier = Modifier.padding(horizontal = 16.dp))
                     } else {
                         ScreenHeader("Design system", "NOUS", onWallpaper = true) {
@@ -193,7 +195,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                         3 -> Column {
                             SettingsPanel {
                                 SettingRow(LucideIcons.Layers, if (clear.dark) Color(0xFF364F63) else Color(0xFF45586A), "Laboratories", { labGroup = 0; page = 4 },
-                                    value = "13 native specimens", chevron = true, first = true)
+                                    value = "14 native specimens", chevron = true, first = true)
                             }
                             ThemePicker(theme) { theme = it }
                             AppearancePicker(clean) { clean = it }
@@ -215,6 +217,7 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                                 CatalogLabEntry("Feedback colors lab", "Focus, error and action roles", onFeedbackLab),
                                 CatalogLabEntry("Selection colors lab", "Independent control colors", onSelectionLab),
                                 CatalogLabEntry("Material policy lab", "Explicit surface roles", onMaterialLab),
+                                CatalogLabEntry("Text action lab", "Activation and disabled semantics", onTextActionLab),
                             ))
                             1 -> CatalogLabGroup("Optical engineering", LucideIcons.Layers, listOf(
                                 CatalogLabEntry("Optical export lab", "Shared source recording", onExportLab),
