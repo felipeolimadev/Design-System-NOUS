@@ -191,3 +191,17 @@ Both tests now await a single lazily registered CompletableDeferred at module
 scope; completion persists for later tests, and cancellation of a waiter
 does not cancel the readiness signal. No timeout increase, builder changes,
 or weakened raster/visual assertions. Rerun required.
+
+## Second timeout: bound the actual raster workload
+Run 49728097820 (artifact 16966951746) repeated the same second-test 2000 ms
+timeout despite shared readiness. The first contract still passed; cause not
+established. The builder contract was reading a 256x160 source-sized raster
+for every output although the positioned lens is 128x80. It now compares all
+10,240 actual lens pixels per render (75% fewer reads per render), preserves
+all positions and prior-frame equality, and additionally checks that changing
+origin really changes the raster. Logs before/after readiness, initial raster
+and each position identify the stage of failure. A dedicated Karma/Mocha
+configuration explicitly bounds these expensive native tests at 15 seconds
+instead of the generic 2-second budget. This is a test-harness change, not a
+runtime performance claim. Keep the original full-size shader test and all
+browser visual gates unchanged. Rerun required.

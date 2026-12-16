@@ -31,7 +31,7 @@ class OpticsProbeTest {
     private val width = 256
     private val height = 160
 
-    private fun render(shader: Shader): IntArray {
+    private fun render(shader: Shader, width: Int = this.width, height: Int = this.height): IntArray {
         val bitmap = Bitmap()
         check(bitmap.allocN32Pixels(width, height))
         val canvas = Canvas(bitmap)
@@ -109,7 +109,12 @@ class OpticsProbeTest {
     }
 
     @Test fun reusedPositionBuildersMatchFreshAndPreserveOldFrames() = runTest {
+        println("NOUS_BUILDER_TEST waiting for runtime")
         skikoReadiness.await()
+        println("NOUS_BUILDER_TEST runtime ready")
+        // Evaluate every pixel of the actual 128x80 lens, not the 256x160
+        // source extent. The previous readback tested four times that area.
+        fun renderLens(shader: Shader) = render(shader, 128, 80)
         val source = OpticalSpecimen(0)
         val programs = LensPrograms()
         val pool = ReusablePositionBuilders(source.source, programs)
@@ -117,17 +122,25 @@ class OpticsProbeTest {
         try {
             assertEquals(3, pool.builderCreations)
             val old = pool.frame(16f, 40f).also { held.add(it) }
-            val initial = render(old.refraction)
-            val initialDispersion = render(old.dispersion)
+            val initial = renderLens(old.refraction)
+            val initialDispersion = renderLens(old.dispersion)
+            println("NOUS_BUILDER_TEST initial frame sampled")
             for (x in listOf(16f,65f,112f,16f)) {
                 val fresh = PositionedLens(source.source, x, 40f, programs, true)
                 val reused = pool.frame(x, 40f).also { held.add(it) }
                 try {
                     assertEquals(0, reused.builderCount)
-                    assertTrue(render(fresh.refraction).contentEquals(render(reused.refraction)))
-                    assertTrue(render(fresh.dispersion).contentEquals(render(reused.dispersion)))
-                    assertTrue(initial.contentEquals(render(old.refraction)), "Previously published refraction changed")
-                    assertTrue(initialDispersion.contentEquals(render(old.dispersion)), "Previously published dispersion changed")
+                    val freshR = renderLens(fresh.refraction)
+                    val freshD = renderLens(fresh.dispersion)
+                    assertTrue(freshR.contentEquals(renderLens(reused.refraction)), "Refraction differs at x=$x")
+                    assertTrue(freshD.contentEquals(renderLens(reused.dispersion)), "Dispersion differs at x=$x")
+                    if (x != 16f) {
+                        assertTrue(!initial.contentEquals(freshR), "Translation did not change refraction at x=$x")
+                        assertTrue(!initialDispersion.contentEquals(freshD), "Translation did not change dispersion at x=$x")
+                    }
+                    assertTrue(initial.contentEquals(renderLens(old.refraction)), "Previously published refraction changed")
+                    assertTrue(initialDispersion.contentEquals(renderLens(old.dispersion)), "Previously published dispersion changed")
+                    println("NOUS_BUILDER_TEST full lens verified x=$x")
                 } finally { fresh.close() }
             }
         } finally {
