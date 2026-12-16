@@ -27,6 +27,8 @@ jobs:
           gradle-version: '8.14.3'
       - name: Compile original shader source and run raster contract
         run: gradle -p spikes/wasm-optics wasmJsBrowserTest --stacktrace
+      - name: Extract paired construction and disposal timings
+        run: python3 spikes/wasm-optics/report_batch_timing.py
       - name: Build real Compose optical fixture
         run: gradle -p spikes/wasm-optics wasmJsBrowserDistribution --stacktrace
       - name: Capture original shaders and changing source
@@ -46,5 +48,6 @@ jobs:
           name: wasm-optics-contracts
           path: |
             spikes/wasm-optics/build/reports/tests
+            spikes/wasm-optics/build/reports/optical-batch-timing.json
             spikes/wasm-optics/build/test-results
           if-no-files-found: warn

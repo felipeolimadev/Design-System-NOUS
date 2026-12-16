@@ -231,3 +231,18 @@ whether actual position sequences match. Excludes pool initialization,
 disposal, composition scheduling, input, raster/draw, GPU and frame presentation.
 One fixed-order A/B gesture per theme, not a statistically robust benchmark;
 no speed threshold or FPS claim. Existing visual/work gates remain. CI pending.
+
+## Construction telemetry approved / paired batch timing
+Run 49731918252 (artifact 16968706738) passed all visual gates. Same 42 positions
+per method and theme. Synchronous construction total light 2.5 vs 1.7 ms, dark
+2.7 vs 1.2 ms. Zero samples 18/26 and 15/30, respectively; nonzero samples
+quantized at 0.1 ms, fixed order, one repetition each. Not robust FPS evidence.
+
+New observational browser test uses the actual recorded 42-position sequence,
+8 sweeps per batch (336 updates), six paired batches alternating AB/BA, two
+warmup sweeps per method, shared compiled programs and an already initialized
+pool. Measures synchronous construction, accounting and disposal (no draw,
+GPU, raster, input or presentation). Checks exact builder counts, no program
+compilations, retains previous raster/visual gates. No speed threshold. Exports
+raw pair totals and paired median differences from test XML to JSON artifact.
+No real-device claim; CI pending.

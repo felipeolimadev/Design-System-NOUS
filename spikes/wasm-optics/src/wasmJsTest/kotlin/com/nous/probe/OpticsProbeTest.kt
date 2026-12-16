@@ -16,6 +16,7 @@ import org.jetbrains.skiko.wasm.onWasmReady
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.TimeSource
 
 // Test-module readiness, not per-test registration. The native runtime is
 // shared across tests; retain completion even after the first callback fires.
@@ -145,6 +146,71 @@ class OpticsProbeTest {
             }
         } finally {
             held.asReversed().forEach { it.close() }
+            pool.close()
+            programs.close()
+            source.close()
+        }
+    }
+
+    @Test fun warmedPositionConstructionAndDisposalBatches() = runTest {
+        skikoReadiness.await()
+        val source = OpticalSpecimen(0)
+        val programs = LensPrograms()
+        val pool = ReusablePositionBuilders(source.source, programs)
+        // Same measured gesture trajectory as the browser A/B, including return.
+        val positions = intArrayOf(20,24,28,32,36,40,44,49,53,57,61,65,70,74,79,84,89,94,98,103,108,112,
+            107,102,98,93,88,83,78,74,69,64,59,54,49,45,40,35,30,25,21,16)
+        val sweeps = 8
+        val pairs = 6
+        fun batch(reuse: Boolean, repetitions: Int): Long {
+            var created = 0
+            var compiled = 0
+            val start = TimeSource.Monotonic.markNow()
+            repeat(repetitions) {
+                for (x in positions) {
+                    val frame = if (reuse) pool.frame(x.toFloat(), 40f)
+                        else PositionedLens(source.source, x.toFloat(), 40f, programs, true)
+                    try {
+                        created += frame.builderCount
+                        compiled += frame.adapterCompilations + frame.lensCompilations
+                    } finally {
+                        frame.close()
+                    }
+                }
+            }
+            val elapsed = start.elapsedNow().inWholeNanoseconds
+            assertEquals(if (reuse) 0 else repetitions * positions.size * 3, created)
+            assertEquals(0, compiled)
+            assertTrue(elapsed >= 0)
+            return elapsed
+        }
+        try {
+            assertEquals(3, pool.builderCreations)
+            // Both paths share already-compiled programs. Warm each before timing.
+            repeat(2) { batch(false, 1); batch(true, 1) }
+            val baseline = mutableListOf<Long>()
+            val candidate = mutableListOf<Long>()
+            for (pair in 0 until pairs) {
+                val a: Long
+                val b: Long
+                if (pair % 2 == 0) {
+                    a = batch(false, sweeps)
+                    b = batch(true, sweeps)
+                } else {
+                    b = batch(true, sweeps)
+                    a = batch(false, sweeps)
+                }
+                baseline.add(a)
+                candidate.add(b)
+            }
+            // Emit one machine-readable record, outside the timed region.
+            // No speed threshold: CI scheduler and browser are not a physical benchmark.
+            println("NOUS_BATCH_TIMING " +
+                "{\"updatesPerBatch\":" + (positions.size * sweeps) +
+                ",\"pairs\":" + pairs +
+                ",\"baselineNs\":[" + baseline.joinToString(",") + "]" +
+                ",\"reuseNs\":[" + candidate.joinToString(",") + "]}")
+        } finally {
             pool.close()
             programs.close()
             source.close()
