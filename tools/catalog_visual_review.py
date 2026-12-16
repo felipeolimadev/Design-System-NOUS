@@ -667,7 +667,7 @@ def capture_feedback(theme):
 
 def capture_catalog_directory(theme):
     # Use the same strict launcher-ANR recovery as the other lab reviews.
-    launch_lab(theme,None,("Design system","Style"))
+    launch_lab(theme,None,("DESIGN SYSTEM","Style"))
     ui.tap_text("Style",timeout=45)
     seen=set()
     expected={"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab",

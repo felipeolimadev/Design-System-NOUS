@@ -15,6 +15,13 @@ class LabLaunchTest(unittest.TestCase):
             self.assertEqual(len(starts),2)
             self.assertTrue(all(c[-3:]==("--ez","export_lab","true") for c in starts))
 
+    def test_catalog_launch_without_extra_uses_native_header(self):
+        ready = ET.fromstring('<hierarchy><node package="com.nous.catalog.artefact" text="DESIGN SYSTEM"/><node package="com.nous.catalog.artefact" content-desc="Style"/></hierarchy>')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(lab.ui,"out",pathlib.Path(tmp)), patch.object(lab.ui,"tree",return_value=ready), patch.object(lab.ui,"shell",return_value="Status: ok") as shell, patch.object(lab.time,"sleep"):
+            lab.launch_lab("light",None,("DESIGN SYSTEM","Style"))
+            starts=[c.args for c in shell.call_args_list if c.args[:2]==("am","start")]
+            self.assertEqual(starts,[("am","start","-W","-n",lab.ui.activity)])
+
     def test_launcher_anr_window_without_focus(self):
         dump = """  Window #5 Window{abc u0 Application Not Responding: com.android.launcher3}:
     mOwnerUid=1000 showForAllUsers=true package=android appop=SYSTEM_ALERT_WINDOW
