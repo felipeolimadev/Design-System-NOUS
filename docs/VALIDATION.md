@@ -196,3 +196,5 @@
 - .48 baseline 49777582597/16987722812: role Android enabled=true nos quatro casos, callbacks bloqueados e foco solicitado não atingiu alvo. .49 candidata preserva assinatura pública e superfície, remove interação disabled e declara role/disabled explícitos. Gate exige role único sem foco/clique, mantém bloqueio de callbacks e testa nós divididos. CI, screenshots e TalkBack pendentes. WASM .48 49778003957 aprovado.
 
 - A1 acabamento: candidato diretório editorial do catálogo, sem mudar biblioteca .49. Gate existente catalog_directory_review testa 14 destinos, três grupos, Back e abertura real nos dois temas; nova build/capturas pendentes. .49 text_action_review 49785394470 disparado. Não confundir paleta candidata com aprovação artística ou desempenho físico.
+
+- .49 review 49785394470 (16992739093) falhou no gate de role-only virtual node. XML real mostra proprietário disabled e filhos virtuais enabled, todos sem clique/foco; corrigido verificador por estrutura estrita e registrado roleNodeEnabled. Repetição completa pendente; não constitui validação TalkBack.

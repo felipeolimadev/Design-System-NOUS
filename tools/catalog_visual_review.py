@@ -692,11 +692,26 @@ def verify_disabled_action(tree, label):
              and n.get("bounds") in bounds]
     assert len(buttons)==1, "Expected one role-bearing disabled action"
     button=buttons[0]
-    assert button.get("enabled")=="false", "Disabled action exported as enabled"
-    assert button.get("clickable")=="false", "Disabled action still clickable"
-    assert button.get("focused")=="false", "Disabled action owns keyboard focus"
-    assert button.get("focusable")=="false", "Disabled action accepts keyboard focus"
-    return {k:button.get(k) for k in ("class","enabled","clickable","focusable","focused","bounds")}
+    parents={child:parent for parent in tree.iter() for child in parent}
+    owner=button
+    # In an unmerged Android hierarchy, Compose can expose a role-only
+    # virtual leaf and a description-only sibling, while the real node
+    # owns disabled(). Only accept that exact colocated structure.
+    parent=parents.get(button)
+    if (parent is not None and parent.get("package")==ui.pkg
+        and parent.get("bounds")==button.get("bounds")
+        and not list(button) and not any(ui.labels(button))
+        and any(n in matching and n.get("bounds")==button.get("bounds")
+                for n in parent if n is not button)):
+        owner=parent
+    assert owner.get("enabled")=="false", "Disabled action owner exported as enabled"
+    for node in owner.iter("node"):
+        assert node.get("clickable")=="false", "Disabled action still clickable"
+        assert node.get("focused")=="false", "Disabled action owns keyboard focus"
+        assert node.get("focusable")=="false", "Disabled action accepts keyboard focus"
+    return {**{k:owner.get(k) for k in ("enabled","clickable","focusable","focused","bounds")},
+            "class":button.get("class"),"ownerClass":owner.get("class"),
+            "roleNodeEnabled":button.get("enabled")}
 
 def capture_text_action(theme):
     """Regression: disabled role, no activation or focus in both materials."""

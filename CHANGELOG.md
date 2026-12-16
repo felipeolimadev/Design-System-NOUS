@@ -274,3 +274,5 @@
 - [artefact.49] [main] **Acessibilidade:** Corrige semântica do GlassTextAction desabilitado em vidro e Clean; mantém assinatura pública e desenho em repouso, remove ativação, foco e gestos de pressão no estado desabilitado. Registra baseline real .48 e prepara gates nativos. CI pendente; sem consumidores.
 
 - [nous-art-direction-001] [main] **Catálogo:** Inicia acabamento editorial com luz mineral estática, tipografia hierárquica, acento contido e lista sólida numerada, reservando vidro às ações de navegação. Preserva 14 laboratórios e componentes da biblioteca .49; CI e capturas pendentes. Sem consumidores.
+
+- [nous-catalog-actions-002] [main] **Validação:** Distingue proprietário desabilitado de nó virtual de papel Button na árvore Android real. Mantém gate de ausência de foco/clique e rejeição do legado .48; repetição da revisão .49 pendente.

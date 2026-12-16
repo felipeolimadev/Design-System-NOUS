@@ -203,10 +203,6 @@ class ToggleDragTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             lab.toggle_drag_coordinates(self.tree("[0,0][0,10]"),"Editorial toggle",True)
 
-if __name__=="__main__":
-    unittest.main()
-
-
 class DisabledActionSemanticsTest(unittest.TestCase):
     def tree(self, **overrides):
         root=ET.Element("hierarchy")
@@ -222,6 +218,30 @@ class DisabledActionSemanticsTest(unittest.TestCase):
     def test_split_role_resolved(self):
         self.assertEqual(lab.verify_disabled_action(self.tree(),"Unavailable action")["enabled"],"false")
 
+    def split_virtual_tree(self, owner_enabled="false", role_enabled="true", **overrides):
+        root=ET.Element("hierarchy")
+        bounds="[0,0][200,48]"
+        attrs={"package":lab.ui.pkg,"bounds":bounds,"enabled":owner_enabled,
+               "clickable":"false","focusable":"false","focused":"false",
+               "class":"android.view.View"}
+        parent=ET.SubElement(root,"node",attrs)
+        ET.SubElement(parent,"node",{**attrs,"enabled":"true","content-desc":"Unavailable action"})
+        ET.SubElement(parent,"node",{**attrs,"enabled":role_enabled,
+                                     "class":"android.widget.Button",**overrides})
+        return root
+
+    def test_real_owner_disabled_with_virtual_role_enabled(self):
+        report=lab.verify_disabled_action(self.split_virtual_tree(),"Unavailable action")
+        self.assertEqual(report["enabled"],"false")
+        self.assertEqual(report["roleNodeEnabled"],"true")
+
+    def test_enabled_owner_or_interactive_virtual_child_rejected(self):
+        for tree in (self.split_virtual_tree(owner_enabled="true"),
+                     self.split_virtual_tree(clickable="true"),
+                     self.split_virtual_tree(focusable="true")):
+            with self.assertRaises(AssertionError):
+                lab.verify_disabled_action(tree,"Unavailable action")
+
     def test_legacy_enabled_rejected(self):
         with self.assertRaises(AssertionError):
             lab.verify_disabled_action(self.tree(enabled="true"),"Unavailable action")
@@ -230,3 +250,6 @@ class DisabledActionSemanticsTest(unittest.TestCase):
         for key in ("clickable","focusable","focused"):
             with self.subTest(key=key), self.assertRaises(AssertionError):
                 lab.verify_disabled_action(self.tree(**{key:"true"}),"Unavailable action")
+
+if __name__=="__main__":
+    unittest.main()
