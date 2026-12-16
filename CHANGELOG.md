@@ -316,3 +316,5 @@
 - [slider-overlay-editorial-20261216] [main] **Melhorias:** Adiciona aparência opcional de pista e indicador do slider, mantendo o caminho legado, e aplica material editorial aos overlays do catálogo. Testes de papéis independentes e entradas inválidas; revisão visual pendente. Sem alteração de pin, versão Maven ou consumidor.
 
 - [bars-adaptive-editorial-20261216] [main] **Melhorias:** Introduz layout de título adaptativo opt-in e papéis de seleção/contraste para barras e Dock. Catálogo usa a nova configuração, preservando o comportamento legado, as ações e a animação do fan; testes JVM preparados e revisão visual pendente. Sem nova versão Maven ou migração de consumidores.
+
+- [cards-editorial-20261216] [main] **Melhorias:** Unifica a linguagem editorial dos cards do catálogo por papéis tipográficos e geométricos existentes e aparência opcional de material. Refina checklist, nota, coleção, stack e áudio, mantendo as APIs, os caminhos legados e os consumidores. Testes JVM preparados; revisão visual pendente.

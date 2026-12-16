@@ -52,6 +52,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -69,6 +70,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nous.designsystem.ui.foundation.LocalNousCardAppearance
+import com.nous.designsystem.ui.foundation.LocalNousThemeConfig
+import com.nous.designsystem.ui.foundation.cardTone
+import com.nous.designsystem.ui.foundation.contextualAppearance
 import com.nous.designsystem.R
 import com.nous.designsystem.ui.LucideIcons
 import com.nous.designsystem.ui.glass.GlassChip
@@ -96,21 +101,23 @@ val CardShape = RoundedRectangle(30.dp)
  */
 @Composable
 fun Modifier.cardPaint(tone: CardTone, glow: Offset = Offset(0.85f, 0.05f), tint: Color = Color.Transparent): Modifier {
-    if (clear.clean) return clip(CardShape).background(clear.solidPanel)
+    val appearance = LocalNousCardAppearance.current
+    val shape = LocalNousThemeConfig.current.shapes.card ?: CardShape
+    if (clear.clean) return clip(shape).background(if (appearance.useToneInClean) tone.top else clear.solidPanel)
     val dark = clear.dark
-    return clip(CardShape)
+    return clip(shape)
         .drawBehind {
             drawRect(Brush.verticalGradient(listOf(tone.top, tone.bottom)))
             drawCircle(
                 Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = if (dark) 0.10f else 0.32f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = (if (dark) 0.10f else 0.32f) * (appearance.lightStrength ?: 1f)), Color.Transparent),
                     Offset(glow.x * size.width, glow.y * size.height), size.maxDimension * 0.75f,
                 ),
                 radius = size.maxDimension * 0.75f, center = Offset(glow.x * size.width, glow.y * size.height),
             )
             if (tint.alpha > 0f) drawRect(tint)
         }
-        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) 0.18f else 0.6f), Color.White.copy(alpha = 0.05f))), CardShape)
+        .border(1.dp, Brush.verticalGradient(appearance.edge?.let { listOf(it, it) } ?: listOf(Color.White.copy(alpha = if (dark) 0.18f else 0.6f), Color.White.copy(alpha = 0.05f))), shape)
 }
 
 /**
@@ -201,6 +208,7 @@ fun Waveform(levels: List<Float>, progress: () -> Float, modifier: Modifier, col
 /** A collection ("Files", "Pdf"): its word set big in serif, and two papers fanned in the corner. */
 @Composable
 fun CollectionCard(word: String, tone: CardTone, onOpen: () -> Unit, modifier: Modifier = Modifier, height: Dp = 150.dp, count: Int? = null) {
+    val textRoles = contextualAppearance()
     if (clear.clean) {
         Row(
             modifier.heightIn(min = 64.dp).cardPaint(tone).pressable(onOpen).padding(14.dp),
@@ -208,20 +216,20 @@ fun CollectionCard(word: String, tone: CardTone, onOpen: () -> Unit, modifier: M
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(LucideIcons.FolderOpen, null, Modifier.size(20.dp), tint = tone.accent)
-            Text(word, style = ClearType.Title, color = tone.ink, modifier = Modifier.weight(1f))
-            if (count != null && count > 0) Text(count.toString(), style = ClearType.Label, color = tone.ink)
+            Text(word, style = textRoles.title ?: ClearType.Title, color = tone.ink, modifier = Modifier.weight(1f))
+            if (count != null && count > 0) Text(count.toString(), style = textRoles.label ?: ClearType.Label, color = tone.ink)
         }
         return
     }
     Box(modifier.height(height).pressable(onOpen, pressedScale = 0.95f).cardPaint(tone, Offset(0.2f, 1.0f))) {
         Papers(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 14.dp))
         Text(
-            word, style = ClearType.SerifWord, color = tone.accent, maxLines = 1,
+            word, style = textRoles.title ?: ClearType.SerifWord, color = tone.accent, maxLines = 1,
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 10.dp),
         )
         if (count != null && count > 0) {
             Text(
-                count.toString(), style = ClearType.Label, color = tone.ink.copy(alpha = 0.6f),
+                count.toString(), style = textRoles.label ?: ClearType.Label, color = if (textRoles.label != null) tone.ink else tone.ink.copy(alpha = 0.6f),
                 modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
             )
         }
@@ -267,6 +275,8 @@ fun StackCard(
     chips: @Composable BoxScope.() -> Unit = {},
     picture: @Composable BoxScope.() -> Unit,
 ) {
+    val shape = LocalNousThemeConfig.current.shapes.card ?: CardShape
+    val textRoles = contextualAppearance()
     Box(modifier.height(height).pressable(onOpen, onLong, pressedScale = 0.95f)) {
         behind.forEachIndexed { i, t ->
             Box(
@@ -275,26 +285,26 @@ fun StackCard(
                         rotationZ = if (i == 0) 5f else -4f
                         translationX = (if (i == 0) 10 else -6).dp.toPx()
                     }
-                    .clip(CardShape).background(Brush.verticalGradient(listOf(t.top, t.bottom))),
+                    .clip(shape).background(Brush.verticalGradient(listOf(t.top, t.bottom))),
             )
         }
         // the picture and its shade are the layer the chips' glass refracts
         GlassHost(
-            Modifier.fillMaxSize().clip(CardShape),
+            Modifier.fillMaxSize().clip(shape),
             paint = {
                 Box(Modifier.fillMaxSize().background(Color.White))
                 picture()
                 // a shade over the top so the title reads on a white page or a bright photo
-                Box(Modifier.fillMaxWidth().height(86.dp).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.38f), Color.Transparent))))
+                Box(Modifier.fillMaxWidth().height(86.dp).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = if (textRoles.title != null) .72f else .38f), Color.Transparent))))
             },
             opaque = true,
         ) {
             Column(Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp)) {
-                Text(title, style = ClearType.Title.copy(fontSize = 17.sp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) Text(subtitle, style = ClearType.Caption, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+                Text(title, style = textRoles.title ?: ClearType.Title.copy(fontSize = 17.sp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) Text(subtitle, style = textRoles.label ?: ClearType.Caption, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
             }
             chips()
-            Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = 0.35f), CardShape))
+            Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = 0.35f), shape))
         }
     }
 }
@@ -369,7 +379,8 @@ fun ListCard(
     emptyLabel: String,
     moreLabel: (Int) -> String,
 ) {
-    val tone = clear.tone(Tone.Sage)
+    val tone = cardTone(LocalNousCardAppearance.current.checklist, clear.tone(Tone.Sage))
+    val textRoles = contextualAppearance()
     val shown = note.items.filter { it.text.isNotBlank() }.take(maxItems)
     val more = note.items.count { it.text.isNotBlank() } - shown.size
     // the card's paint is its own layer so the glass pills on it refract the card, not the wallpaper
@@ -381,7 +392,7 @@ fun ListCard(
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 14.dp)) {
             WordFitText(
                 note.title,
-                (if (clear.clean) ClearType.Title else ClearType.DotTitle).copy(color = tone.ink.copy(alpha = 0.92f), textAlign = TextAlign.Center),
+                (textRoles.title ?: if (clear.clean) ClearType.Title else ClearType.DotTitle).copy(color = tone.ink.copy(alpha = 0.92f), textAlign = if (textRoles.title != null) TextAlign.Start else TextAlign.Center),
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
             )
@@ -394,10 +405,10 @@ fun ListCard(
             }
             if (more > 0) {
                 Spacer(Modifier.height(8.dp))
-                Text(moreLabel(more), style = ClearType.Caption, color = tone.ink.copy(alpha = 0.6f), modifier = Modifier.padding(start = 10.dp))
+                Text(moreLabel(more), style = textRoles.label ?: ClearType.Caption, color = tone.ink.copy(alpha = 0.6f), modifier = Modifier.padding(start = 10.dp))
             }
             if (shown.isEmpty()) {
-                Text(emptyLabel, style = ClearType.Label, color = tone.ink.copy(alpha = 0.6f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Text(emptyLabel, style = textRoles.label ?: ClearType.Label, color = tone.ink.copy(alpha = 0.6f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -407,16 +418,19 @@ fun ListCard(
 fun CheckPill(item: ChecklistItem, tone: CardTone, modifier: Modifier = Modifier, onToggle: () -> Unit) {
     val haptics = com.nous.designsystem.ui.glass.LocalHaptics.current
     val dark = clear.dark
+    val editorial = LocalNousCardAppearance.current.checklist != null
+    val textRoles = contextualAppearance()
     val done = item.done
     // ticked: a deeper wash over the glass (the tone's ink on light cards, shade on dark ones)
-    val doneWash = if (dark) Color.Black.copy(alpha = 0.34f) else tone.ink.copy(alpha = 0.58f)
+    val doneWash = if (editorial) tone.accent else if (dark) Color.Black.copy(alpha = 0.34f) else tone.ink.copy(alpha = 0.58f)
     val wash by animateColorAsState(if (done) doneWash else Color.Transparent, com.nous.designsystem.ui.glass.Fluid.quick(), label = "pill")
-    val ink by animateColorAsState(if (done) Color.White else tone.ink, com.nous.designsystem.ui.glass.Fluid.quick(), label = "pillInk")
+    val selectedInk = if (editorial && tone.accent.luminance() > .179f) Color.Black else Color.White
+    val ink by animateColorAsState(if (done) selectedInk else tone.ink, com.nous.designsystem.ui.glass.Fluid.quick(), label = "pillInk")
     val tick by animateFloatAsState(if (done) 1f else 0f, com.nous.designsystem.ui.glass.Fluid.quick(), label = "tick")
     GlassChip(
         onClick = { haptics?.play(if (done) com.nous.designsystem.ui.glass.Feel.ToggleOff else com.nous.designsystem.ui.glass.Feel.ToggleOn); onToggle() },
         modifier = Modifier.fillMaxWidth().then(modifier),
-        height = 40.dp,
+        height = if (editorial) 48.dp else 40.dp,
         fill = { wash },
         contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
         horizontalArrangement = Arrangement.Start,
@@ -426,12 +440,12 @@ fun CheckPill(item: ChecklistItem, tone: CardTone, modifier: Modifier = Modifier
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(24.dp).border(1.6.dp, ink.copy(alpha = 0.75f * (1f - tick)), CircleShape))
             Box(
-                Modifier.size(24.dp).graphicsLayer { scaleX = tick; scaleY = tick }.clip(CircleShape).background(Color.White),
+                Modifier.size(24.dp).graphicsLayer { scaleX = tick; scaleY = tick }.clip(CircleShape).background(selectedInk),
                 contentAlignment = Alignment.Center,
-            ) { Icon(LucideIcons.Check, null, tint = if (dark) tone.bottom else tone.ink, modifier = Modifier.size(14.dp)) }
+            ) { Icon(LucideIcons.Check, null, tint = if (editorial) tone.accent else if (dark) tone.bottom else tone.ink, modifier = Modifier.size(14.dp)) }
         }
         Spacer(Modifier.width(10.dp))
-        Text(item.text, style = ClearType.Body.copy(fontSize = 14.5.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(item.text, style = textRoles.body ?: ClearType.Body.copy(fontSize = 14.5.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -447,31 +461,55 @@ fun NoteCard(
     /** Laid out at a fixed size (a home screen widget): the body takes only the lines that fit above the date. */
     fitHeight: Boolean = false,
 ) {
-    val tone = clear.tone(Tone.Paper)
+    val tone = cardTone(LocalNousCardAppearance.current.note, clear.tone(Tone.Paper))
+    val textRoles = contextualAppearance()
     // at night, over a picture of the user's own, the card is smoked glass: its pale title blue sits on
     // a dark face, not on pale glass; on the app's own wallpapers the card is as it was
     val smoked = clear.dark && com.nous.designsystem.ui.glass.GlassSettings.wallpaper == com.nous.designsystem.ui.glass.Wallpaper.Custom
-    val tint = if (smoked) Color(0xFF0B0F1A).copy(alpha = 0.34f) else Color.Transparent
+    val tint = if (smoked && LocalNousCardAppearance.current.note == null) Color(0xFF0B0F1A).copy(alpha = 0.34f) else Color.Transparent
     Column(
         modifier.heightIn(min = 156.dp).pressable(onOpen, onLong, pressedScale = 0.96f).cardPaint(tone, Offset(0.1f, 0.0f), tint).padding(18.dp),
     ) {
-        WordFitText(title, (if (clear.clean) ClearType.Title else ClearType.CardTitle).copy(color = tone.accent), maxLines = 4)
+        WordFitText(title, (textRoles.title ?: if (clear.clean) ClearType.Title else ClearType.CardTitle).copy(color = tone.accent), maxLines = 4)
         if (body.isNotBlank() && title.length < 40) {
             Spacer(Modifier.height(8.dp))
-            Text(body, style = ClearType.Label, color = tone.ink.copy(alpha = 0.82f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = if (fitHeight) Modifier.weight(1f, fill = false) else Modifier)
+            Text(body, style = textRoles.body ?: ClearType.Label, color = if (textRoles.body != null) tone.ink else tone.ink.copy(alpha = 0.82f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = if (fitHeight) Modifier.weight(1f, fill = false) else Modifier)
         }
         image?.let { drawImage ->
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().height(86.dp).clip(RoundedRectangle(16.dp))) { drawImage() }
         }
         Spacer(Modifier.height(12.dp).weight(1f, fill = false))
-        Text(date, style = ClearType.Caption.copy(fontSize = 12.sp), color = tone.ink.copy(alpha = 0.75f), modifier = Modifier.align(Alignment.End))
+        Text(date, style = textRoles.label ?: ClearType.Caption.copy(fontSize = 12.sp), color = tone.ink.copy(alpha = 0.75f), modifier = Modifier.align(Alignment.End))
     }
 }
 
 @Composable
 fun VoiceCard(title: String, durationLabel: String?, levels: List<Float>, playing: Boolean, progress: () -> Float, onPlay: () -> Unit, onLong: () -> Unit, modifier: Modifier = Modifier) {
-    val tone = if (clear.clean) clear.tone(Tone.Paper) else VoiceTone
+    val appearance = LocalNousCardAppearance.current
+    val tone = cardTone(appearance.voice, if (clear.clean) clear.tone(Tone.Paper) else VoiceTone)
+    val textRoles = contextualAppearance()
+    if (appearance.voice != null) {
+        val bars = remember(levels) { voiceBars(levels) }
+        Column(
+            modifier.heightIn(min = 116.dp).pressable(onPlay, onLong, pressedScale = 0.96f)
+                .cardPaint(tone).padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                PlayMark(playing, Modifier.size(16.dp), tone.ink)
+                Spacer(Modifier.width(10.dp))
+                Text(title, style = textRoles.title ?: ClearType.Title, color = tone.ink,
+                    modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (durationLabel != null) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(durationLabel, style = (textRoles.label ?: ClearType.Caption).copy(fontFeatureSettings = "tnum"), color = tone.ink)
+                }
+            }
+            Waveform(bars, { if (playing) progress() else -1f }, Modifier.fillMaxWidth().height(38.dp), color = tone.accent)
+        }
+        return
+    }
     Box(
         modifier.height(92.dp).pressable(onPlay, onLong, pressedScale = 0.96f).voicePaint(tone),
     ) {
@@ -482,11 +520,11 @@ fun VoiceCard(title: String, durationLabel: String?, levels: List<Float>, playin
             PlayMark(playing, Modifier.size(13.dp), tone.ink)
             Spacer(Modifier.width(8.dp))
             Text(
-                title, style = ClearType.Label.copy(fontSize = 12.sp, lineHeight = 14.sp), color = tone.ink.copy(alpha = 0.95f),
+                title, style = textRoles.title ?: ClearType.Label.copy(fontSize = 12.sp, lineHeight = 14.sp), color = tone.ink.copy(alpha = 0.95f),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             if (durationLabel != null) {
-                Text(durationLabel, style = ClearType.Caption.copy(fontFeatureSettings = "tnum"), color = tone.ink.copy(alpha = 0.78f))
+                Text(durationLabel, style = (textRoles.label ?: ClearType.Caption).copy(fontFeatureSettings = "tnum"), color = tone.ink.copy(alpha = 0.78f))
             }
         }
         val bars = remember(levels) { voiceBars(levels) }

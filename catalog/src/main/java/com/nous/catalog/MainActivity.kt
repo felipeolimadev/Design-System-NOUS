@@ -167,7 +167,15 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
             colors = NousColors(actionPrimary = actionFill),
             typography = NousTypography(actionLabel = ClearType.BodyStrong, body = ClearType.Body),
             shapes = NousShapes(action = RoundedCornerShape(16.dp), field = RoundedCornerShape(14.dp))
+        ) else if (page == 1) NousThemeConfig(
+            typography = NousTypography(body = ClearType.Body, actionLabel = ClearType.BodyStrong),
+            shapes = NousShapes(card = RoundedCornerShape(22.dp)),
         ) else NousThemeConfig()
+        val paperTone = CardTone(palette.panel, palette.ground, palette.ink, palette.ink)
+        val checklistTone = if (clear.dark) CardTone(Color(0xFF2D403D), Color(0xFF263532), palette.ink, Color(0xFFB0D0C0))
+            else CardTone(Color(0xFFF2F5EF), Color(0xFFE2EAE3), palette.ink, Color(0xFF365E50))
+        val voiceTone = if (clear.dark) CardTone(Color(0xFF303C46), Color(0xFF222E36), palette.ink, palette.accent)
+            else CardTone(Color(0xFFF0F5F6), Color(0xFFDDE7EA), palette.ink, palette.accent)
         val sliderAppearance = if (clear.dark) NousSliderAppearance(
             inactiveTrack = Color(0xFF82949B), thumbFill = Color(0xFFEAF0EE), thumbOutline = Color(0xFFB8D1D6),
         ) else NousSliderAppearance(
@@ -188,6 +196,14 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
             ) else NousBarAppearance(),
             LocalGlassComponentAppearance provides appearance,
             LocalNousThemeConfig provides specimenConfig,
+            LocalNousEditorialTypography provides if (page == 1) NousEditorialTypography(
+                title = ClearType.Title.copy(fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold),
+                label = ClearType.Caption,
+            ) else NousEditorialTypography(),
+            LocalNousCardAppearance provides if (page == 1) NousCardAppearance(
+                checklist = checklistTone, note = paperTone, voice = voiceTone,
+                edge = palette.line, lightStrength = .4f, useToneInClean = true,
+            ) else NousCardAppearance(),
             LocalNousSelectionColors provides if (page == 0)
                 NousSelectionColors(actionFill, actionFill, actionFill) else NousSelectionColors(),
             LocalNousFeedbackColors provides if (page == 0)
@@ -310,12 +326,12 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                         1 -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             if (visible("checklist")) ListCard(ChecklistCardData("Checklist", items), {}, {}, { item -> items = items.map { if (it.id == item.id) it.copy(done = !it.done) else it } }, modifier = Modifier.fillMaxWidth(), emptyLabel = "Empty", moreLabel = { "+$it more" })
                             if (visible("note")) NoteCard("Paper card", "This is a reusable note surface.", "14 Dec 2026", onOpen = {}, onLong = {}, modifier = Modifier.fillMaxWidth())
-                            if (visible("collection")) CollectionCard("Files", clear.tone(Tone.Lavender), {}, Modifier.fillMaxWidth(), count = 5)
-                            if (visible("stack")) StackCard("Layered card", "Photo glass", listOf(clear.tone(Tone.Sky), clear.tone(Tone.Butter)), {}, Modifier.fillMaxWidth(), chips = { PhotoChip("Open", {}, Modifier.align(Alignment.BottomEnd).padding(12.dp)) }) {
-                                Box(Modifier.fillMaxSize().background(Candy.Grape))
+                            if (visible("collection")) CollectionCard("Files", paperTone, {}, Modifier.fillMaxWidth(), count = 5)
+                            if (visible("stack")) StackCard("Layered card", "Photo glass", listOf(voiceTone, checklistTone), {}, Modifier.fillMaxWidth(), chips = { PhotoChip("Open", {}, Modifier.align(Alignment.BottomEnd).padding(12.dp)) }) {
+                                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF496670), Color(0xFF283E48)))))
                             }
                             if (visible("voice")) VoiceCard("Recording", "0:24", listOf(.2f,.6f,.8f,.5f), playing, { value }, { playing = !playing }, {}, Modifier.fillMaxWidth())
-                            if (visible("empty")) EmptyHero("Nothing here", "An illustrated empty state.", "Create", onAction = { sheet = true })
+                            if (visible("empty")) EmptyHero("Nothing here", "An illustrated empty state.", "Create", accent = actionFill, onAction = { sheet = true })
                             if (visible("mascot")) Mascot("bot", MascotMood.Happy, 100.dp, label = "Mascot")
                         }
                         2 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
