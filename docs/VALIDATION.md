@@ -136,3 +136,5 @@
 - Telemetria 49731918252 aprovada: 42 posições idênticas; claro 2,5/1,7ms, escuro 2,7/1,2ms construção acumulada, relógio quantizado e muitos zeros. Novo teste em lotes pareados 336 atualizações, 6 pares AB/BA, warmup, inclui descarte e exporta JSON; CI pendente, sem gate temporal.
 
 - Benchmark 49733172920 aprovado: 4032 atualizações, 6 pares, mediana 9,65/2,40ms, diferença pareada 7,25ms, reuso melhor em todos; sem alegação FPS. Diagnóstico separado de backend real canvas/CDP com controle --disable-gpu e gates ópticos preparado, CI pendente.
+
+- Backend 49734503098 aprovado: WebGL2/ANGLE SwiftShader nos dois modos, ambos gates visuais; não comprova GPU física. Skiko 0.144.6 sem Canvas.surface; novo caminho Picture shader opt-in de GraphicsLayer preparado com A/B, stale/restauração e contagem de capturas. CI pendente.

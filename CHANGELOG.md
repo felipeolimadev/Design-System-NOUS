@@ -214,3 +214,5 @@
 - [nous-wasm-optics-018] [main] **Engenharia:** Registra telemetria óptica aprovada e prepara benchmark observacional pareado em lotes com ordem alternada, aquecimento e descarte, contadores e exportação JSON. Não altera motor, shaders ou gates visuais. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-019] [main] **Engenharia:** Registra benchmark pareado aprovado e prepara diagnóstico do backend gráfico efetivamente utilizado pelo navegador, com observação de contextos existentes e capturas verificadas, controle sem GPU e metadados separados. Sem novo Maven ou consumidores.
+
+- [nous-wasm-optics-020] [main] **Engenharia:** Registra backend WebGL2/SwiftShader confirmado e limitações da API Skiko instalada; prepara fonte Picture shader a partir da camada Compose, sem snapshot de imagem explícito, preservando métodos e gates anteriores. Sem novo Maven ou consumidores.

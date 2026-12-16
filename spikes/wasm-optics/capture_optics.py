@@ -103,7 +103,7 @@ def capture_layer(page,theme):
     construction_ns=[]
     pool_events=[]
     def on_console(message):
-        match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface) cache=(true|false) compiled=(\d+)",message.text)
+        match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface|picture) cache=(true|false) compiled=(\d+)",message.text)
         if match:
             compilation_events.append([match[1],match[2]=="true",int(match[3])])
         pool=re.search(r"NOUS_POSITION_POOL builders=(\d+) adapterCompiled=(\d+) lensCompiled=(\d+)",message.text)
@@ -356,6 +356,29 @@ def capture_layer(page,theme):
     assert len(construction_ns)==len(adapter_events), "Timing sample count differs"
     click(424,840)
     click(712,574)
+    # Third explicit source path: recorded drawing commands as a picture shader.
+    # Keep all earlier bitmap/surface/gesture gates unchanged.
+    click(424,472)
+    assert len(compilation_events)==12, "Selecting picture unexpectedly captured"
+    click(424,324)
+    picture0=shot("picture0")
+    picture_metrics0=verify_capture(picture0)
+    picture_diff0=compare_methods(surface0,picture0)
+    click(144,324)
+    picture_stale=shot("picture-stale")
+    assert changes(capture_panels(picture0)[0],capture_panels(picture_stale)[0],core)>500
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(picture0)[1:],capture_panels(picture_stale)[1:])), "Recorded picture retained live mutable content"
+    click(424,324)
+    picture1=shot("picture1")
+    picture_metrics1=verify_capture(picture1)
+    picture_diff1=compare_methods(surface1,picture1)
+    assert all(changes(x,y,core)>500 for x,y in zip(capture_panels(picture0),capture_panels(picture1)))
+    click(144,324)
+    click(424,324)
+    picture_restored=shot("picture-restored")
+    verify_capture(picture_restored)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(picture0),capture_panels(picture_restored)))
+    assert compilation_events[12:]==[["picture",True,0]]*3, compilation_events
     click(712,324)
     page.remove_listener("console",on_console)
     page.set_viewport_size({"width":900,"height":440})
@@ -364,9 +387,12 @@ def capture_layer(page,theme):
     return {"capture0":metrics0,"capture1":metrics1,"explicitSnapshot":True,
             "rasterSurface":{"capture0":surface_metrics0,"capture1":surface_metrics1,
                 "methodComparison0":method0,"methodComparison1":method1},
-            "programReuse":{"events":compilation_events,"uncachedSurfaceCompilations":sum(e[2] for e in compilation_events[3:6]),
+            "programReuse":{"events":compilation_events[:12],"uncachedSurfaceCompilations":sum(e[2] for e in compilation_events[3:6]),
                 "cachedSurfaceCompilations":sum(e[2] for e in compilation_events[6:9])},
-             "automaticRevision":{"captureEvents":len(compilation_events[9:]),"idleExtraCaptures":0,"disabledExtraCaptures":0},
+             "automaticRevision":{"captureEvents":len(compilation_events[9:12]),"idleExtraCaptures":0,"disabledExtraCaptures":0},
+             "pictureShader":{"capture0":picture_metrics0,"capture1":picture_metrics1,
+                "methodComparison0":picture_diff0,"methodComparison1":picture_diff1,
+                "captureEvents":compilation_events[12:]},
              "positionedLens":{"initial":pos0,"moved":pos1,"extraCaptures":0,
                 "adapterReuse":{"events":adapter_events[:6],
                     "uncachedCompilations":sum(e[2] for e in adapter_events[:3]),

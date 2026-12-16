@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import org.jetbrains.skia.Surface
+import org.jetbrains.skia.PictureRecorder
+import org.jetbrains.skia.Rect
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -58,7 +60,8 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     val lensPrograms = remember { LensPrograms() }
     DisposableEffect(lensPrograms) { onDispose { lensPrograms.close() } }
     var cachePrograms by remember { mutableStateOf(false) }
-    var useSurface by remember { mutableStateOf(false) }
+    // Preserve the bitmap default and previous raster A/B. Picture is opt-in.
+    var captureMethod by remember { mutableIntStateOf(0) }
     var captureCount by remember { mutableIntStateOf(0) }
     var lastCompilations by remember { mutableIntStateOf(0) }
     var phase by remember { mutableIntStateOf(0) }
@@ -87,7 +90,17 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             }
             check(recorded.value == requested) { "Source revision not recorded" }
             val programs = lensPrograms.takeIf { cachePrograms }
-            val next = if (useSurface) {
+            val next = if (captureMethod == 2) {
+                val recorder = PictureRecorder()
+                val picture = try {
+                    val recordingCanvas = recorder.beginRecording(Rect.makeWH(256f, 160f))
+                    CanvasDrawScope().draw(density, direction, recordingCanvas.asComposeCanvas(),
+                        Size(256f, 160f)) { drawLayer(layer) }
+                    recorder.finishRecordingAsPicture()
+                } finally { recorder.close() }
+                // OpticalSpecimen takes ownership, including on construction failure.
+                OpticalSpecimen(0, programs = programs, sourcePicture = picture)
+            } else if (captureMethod == 1) {
                 rasterSurface.canvas.clear(0)
                 CanvasDrawScope().draw(
                     density, direction, rasterSurface.canvas.asComposeCanvas(),
@@ -102,7 +115,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             capturedPhase=phase
             captureCount++
             lastCompilations = next.compilationCount
-            println("NOUS_OPTICS_CAPTURE method=" + (if (useSurface) "surface" else "bitmap") +
+            println("NOUS_OPTICS_CAPTURE method=" + (when (captureMethod) { 1 -> "surface"; 2 -> "picture"; else -> "bitmap" }) +
                 " cache=" + cachePrograms + " compiled=" + lastCompilations)
         } finally {
             busy = false
@@ -170,8 +183,12 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
         }
         Box(Modifier.offset(304.dp,448.dp).size(256.dp,48.dp)
             .clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy && !automatic) { useSurface = !useSurface },contentAlignment=Alignment.Center) {
-            BasicText(if (useSurface) "Method: Skia raster surface" else "Method: Compose bitmap",
+            .clickable(enabled=!busy && !automatic && !positioned) { captureMethod = (captureMethod + 1) % 3 },contentAlignment=Alignment.Center) {
+            BasicText(when (captureMethod) {
+                1 -> "Method: Skia raster surface"
+                2 -> "Method: Skia picture"
+                else -> "Method: Compose bitmap"
+            },
                 style=TextStyle(color=ink,fontSize=14.sp))
         }
         BasicText("Captures: "+captureCount,Modifier.offset(304.dp,510.dp),

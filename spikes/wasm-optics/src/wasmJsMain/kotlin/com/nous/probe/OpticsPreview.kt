@@ -25,6 +25,10 @@ import androidx.compose.ui.window.ComposeViewport
 import com.kyant.backdrop.RoundedRectRefractionShaderString
 import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
 import org.jetbrains.skia.Image
+import org.jetbrains.skia.Picture
+import org.jetbrains.skia.FilterMode
+import org.jetbrains.skia.FilterTileMode
+import org.jetbrains.skia.Rect
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.Shader
@@ -44,10 +48,12 @@ fun main() {
 internal class OpticalSpecimen(
     phase: Int, captured: ImageBitmap? = null, surfaceImage: Image? = null,
     private val programs: LensPrograms? = null,
+    sourcePicture: Picture? = null,
 ) {
     var compilationCount = 0
         private set
     private var capturedImage: Image? = null
+    private var capturedPicture: Picture? = sourcePicture
     private val effects = mutableListOf<RuntimeEffect>()
     private val builders = mutableListOf<RuntimeShaderBuilder>()
     private val shaders = mutableListOf<Shader>()
@@ -58,7 +64,15 @@ internal class OpticalSpecimen(
 
     init {
         try {
-            source = if (surfaceImage != null) {
+            source = if (sourcePicture != null) {
+                require(captured == null && surfaceImage == null)
+                // Skia owns any internal tile rasterization. This path records
+                // commands, not an explicit bitmap or image-surface snapshot.
+                sourcePicture.makeShader(
+                    FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMode.NEAREST,
+                    tileRect = Rect.makeWH(256f, 160f)
+                ).also { shaders.add(it) }
+            } else if (surfaceImage != null) {
                 capturedImage = surfaceImage
                 require(captured == null)
                 require(surfaceImage.width == 256 && surfaceImage.height == 160)
@@ -117,6 +131,8 @@ internal class OpticalSpecimen(
         effects.asReversed().forEach { it.close() }
         capturedImage?.close()
         capturedImage = null
+        capturedPicture?.close()
+        capturedPicture = null
     }
 }
 

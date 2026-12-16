@@ -264,3 +264,24 @@ and captured fixtures with unchanged pixel gates; only default must render,
 control failure is recorded. Worker contexts may escape instrumentation;
 absence of observations does not prove a software path. No physical GPU,
 readback-free path or timing claim. Separate JSON/screenshots artifact pending.
+
+## Backend observed / picture-source experiment
+Run 49734503098 (backend artifact 16969957416): actual attached HTML canvas
+WebGL2, ANGLE Vulkan SwiftShader, both default and --disable-gpu, both visual
+gates passed. Not hardware GPU A/B. CDP agrees on software renderer.
+Published Compose 1.11.1 WASM POM requires Skiko 0.144.6; inspected exact
+Maven source jars for ui-graphics-wasm-js and skiko-wasm-js. Canvas.surface
+is absent in this version (added upstream by 7eef65916a, #1313); do not
+create a new DirectContext on a context already owned by Compose, or assume
+master APIs are available. Surface.makeSurface/recordingContext exist but
+cannot acquire the existing surface through this public Canvas API.
+Opt-in third source path uses available PictureRecorder.beginRecording,
+finishRecordingAsPicture and Picture.makeShader(CLAMP, CLAMP, NEAREST)
+with a fixed 256x160 tile. Replays the real recorded GraphicsLayer,
+transfers Picture ownership to OpticalSpecimen, closes recorder after finish
+and picture after dependent shaders. No explicit toImageBitmap or
+makeImageSnapshot in this path; Skia may rasterize/cache picture tiles
+internally. No GPU/zero-copy/readback-free claim. Preserves prior methods
+and all gates; new capture, stale, changed, restored, core and method
+fidelity checks in both themes, exactly three cached picture captures.
+CI pending.
