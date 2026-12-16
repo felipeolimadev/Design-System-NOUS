@@ -112,3 +112,5 @@
 - Capture 49716915652 falhou igualdade live→lens, artifact 16962911980. PNG comprova conteúdo capturado; 1147/14080 diferenças no núcleo, MAE 0,2887/canal, 594 pixels >3, máximo 32. Novo painel fonte capturada sem efeito preserva igualdade exata óptica e mede fidelidade live→snapshot separadamente (MAE <1, >3 <8%); gates de recaptura incluem referência. CI pendente.
 
 - Captura 49718076007 aprovada nos dois temas, núcleo exato e stale/recaptura/restauração, MAE .2887/.2142. A/B candidato usa replay em Surface raster com snapshot direto; não chama toImageBitmap nesse caminho, mas não comprova zero-copy ou GPU. Gates e capturas dos dois métodos preparados; CI pendente.
+
+- 49719307654 raster A/B aprovado; entre métodos MAE núcleo .07552/.08608, máximo 3/2, sem pixel >3; mesmos gates e contagens ópticas. Novo A/B opt-in de RuntimeEffect reutilizado, exige igualdade ROI e contagem real de chamadas de compilação, não FPS; CI pendente.

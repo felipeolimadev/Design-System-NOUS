@@ -190,3 +190,5 @@
 - [nous-wasm-optics-006] [main] **Correções:** Separa fidelidade da captura e invariância do shader com painel de imagem capturada sem efeito; mantém igualdade exata do núcleo óptico, mede diferenças live/snapshot e inclui referência nos gates de recaptura. Registra reprovação inicial. Sem novo Maven.
 
 - [nous-wasm-optics-007] [main] **Engenharia:** Registra captura óptica aprovada e acrescenta comparação experimental de replay em Skia Surface raster com snapshot direto versus bitmap Compose. Preserva shaders, gates e consumidores. Sem novo Maven; CI pendente.
+
+- [nous-wasm-optics-008] [main] **Engenharia:** Registra A/B raster aprovado e prepara reuso opt-in de dois programas ópticos imutáveis por tela, com builders independentes e comparação isolada de pixels e chamadas de compilação. Sem novo Maven ou consumidores.

@@ -41,7 +41,12 @@ fun main() {
 /** Procedural child source only, not a captured Compose backdrop.
  * Real original lens shaders run inside the Compose draw pipeline.
  */
-internal class OpticalSpecimen(phase: Int, captured: ImageBitmap? = null, surfaceImage: Image? = null) {
+internal class OpticalSpecimen(
+    phase: Int, captured: ImageBitmap? = null, surfaceImage: Image? = null,
+    private val programs: LensPrograms? = null,
+) {
+    var compilationCount = 0
+        private set
     private var capturedImage: Image? = null
     private val effects = mutableListOf<RuntimeEffect>()
     private val builders = mutableListOf<RuntimeShaderBuilder>()
@@ -80,7 +85,16 @@ internal class OpticalSpecimen(phase: Int, captured: ImageBitmap? = null, surfac
     }
 
     private fun build(code: String, configure: RuntimeShaderBuilder.() -> Unit): Shader {
-        val effect = RuntimeEffect.makeForShader(code).also { effects.add(it) }
+        val effect = if (programs != null &&
+            (code == RoundedRectRefractionShaderString || code == RoundedRectRefractionWithDispersionShaderString)) {
+            val before = programs.compilationCount
+            programs.obtain(code).also { compilationCount += programs.compilationCount - before }
+        } else {
+            RuntimeEffect.makeForShader(code).also {
+                effects.add(it)
+                compilationCount++
+            }
+        }
         val builder = RuntimeShaderBuilder(effect).also { builders.add(it) }
         builder.configure()
         return builder.makeShader().also { shaders.add(it) }

@@ -47,8 +47,12 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     // Explicit raster A/B only. Snapshot may allocate or copy internally.
     val rasterSurface = remember { Surface.makeRasterN32Premul(256, 160) }
     DisposableEffect(rasterSurface) { onDispose { rasterSurface.close() } }
+    val lensPrograms = remember { LensPrograms() }
+    DisposableEffect(lensPrograms) { onDispose { lensPrograms.close() } }
+    var cachePrograms by remember { mutableStateOf(false) }
     var useSurface by remember { mutableStateOf(false) }
     var captureCount by remember { mutableIntStateOf(0) }
+    var lastCompilations by remember { mutableIntStateOf(0) }
     var phase by remember { mutableIntStateOf(0) }
     var capturedPhase by remember { mutableIntStateOf(-1) }
     var busy by remember { mutableStateOf(false) }
@@ -106,19 +110,24 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 busy=true
                 scope.launch {
                     try {
+                        val programs = lensPrograms.takeIf { cachePrograms }
                         val next = if (useSurface) {
                             rasterSurface.canvas.clear(0)
                             CanvasDrawScope().draw(
                                 density, direction, rasterSurface.canvas.asComposeCanvas(),
                                 Size(256f, 160f)
                             ) { drawLayer(layer) }
-                            OpticalSpecimen(0, surfaceImage = checkNotNull(rasterSurface.makeImageSnapshot()))
+                            OpticalSpecimen(0, surfaceImage = checkNotNull(rasterSurface.makeImageSnapshot()),
+                                programs = programs)
                         } else {
-                            OpticalSpecimen(0, layer.toImageBitmap())
+                            OpticalSpecimen(0, layer.toImageBitmap(), programs = programs)
                         }
                         specimen=next
                         capturedPhase=phase
                         captureCount++
+                        lastCompilations = next.compilationCount
+                        println("NOUS_OPTICS_CAPTURE method=" + (if (useSurface) "surface" else "bitmap") +
+                            " cache=" + cachePrograms + " compiled=" + lastCompilations)
                     } finally { busy=false }
                 }
             },contentAlignment=Alignment.Center) {
@@ -136,6 +145,15 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
         }
         BasicText("Captures: "+captureCount,Modifier.offset(304.dp,510.dp),
             style=TextStyle(color=ink,fontSize=14.sp))
+        Box(Modifier.offset(584.dp,448.dp).size(256.dp,48.dp)
+            .clip(RoundedCornerShape(12.dp)).background(button)
+            .clickable(enabled=!busy) { cachePrograms = !cachePrograms },contentAlignment=Alignment.Center) {
+            BasicText(if (cachePrograms) "Programs: reuse" else "Programs: compile",
+                style=TextStyle(color=ink,fontSize=14.sp))
+        }
+        BasicText("Program compilations: "+lastCompilations,Modifier.offset(584.dp,510.dp),
+            style=TextStyle(color=ink,fontSize=14.sp))
+
         BasicText("Explicit snapshot • image-backed shader • not continuous capture",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))
         BasicText("Change source, then capture again. Existing snapshot must stay unchanged.",Modifier.offset(24.dp,395.dp),style=TextStyle(color=ink,fontSize=12.sp))
     }

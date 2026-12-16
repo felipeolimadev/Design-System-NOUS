@@ -5,6 +5,7 @@ from io import BytesIO
 from pathlib import Path
 from threading import Thread
 import json
+import re
 
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
@@ -67,6 +68,12 @@ def verify_capture(raw):
     return {"rimChanges":rim,"chromaticChanges":chromatic,"liveCaptureFidelity":fidelity}
 
 def capture_layer(page,theme):
+    compilation_events=[]
+    def on_console(message):
+        match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface) cache=(true|false) compiled=(\d+)",message.text)
+        if match:
+            compilation_events.append([match[1],match[2]=="true",int(match[3])])
+    page.on("console",on_console)
     def click(x,y):
         page.mouse.click(x,y)
         page.mouse.move(880,430)
@@ -117,13 +124,36 @@ def capture_layer(page,theme):
     surface_restored=shot("surface-restored")
     verify_capture(surface_restored)
     assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0),capture_panels(surface_restored)))
+    # Isolate immutable program reuse: keep the surface method, phase and
+    # all uniforms identical to the prior uncached surface run.
+    assert compilation_events==[["bitmap",False,2]]*3+[["surface",False,2]]*3, compilation_events
+    click(712,472)
+    click(424,324)
+    cached0=shot("program-cache0")
+    verify_capture(cached0)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0),capture_panels(cached0))),"Cache altered first surface frame"
+    click(144,324)
+    click(424,324)
+    cached1=shot("program-cache1")
+    verify_capture(cached1)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface1),capture_panels(cached1))),"Cache altered changed surface frame"
+    click(144,324)
+    click(424,324)
+    cached_restored=shot("program-cache-restored")
+    verify_capture(cached_restored)
+    assert all(changes(x,y,roi)==0 for x,y in zip(capture_panels(surface0),capture_panels(cached_restored))),"Cache altered restored frame"
+    expected=[["bitmap",False,2]]*3+[["surface",False,2]]*3+[["surface",True,2],["surface",True,0],["surface",True,0]]
+    assert compilation_events==expected, compilation_events
     click(712,324)
+    page.remove_listener("console",on_console)
     page.set_viewport_size({"width":900,"height":440})
     page.wait_for_timeout(500)
     verify(shot("returned"))
     return {"capture0":metrics0,"capture1":metrics1,"explicitSnapshot":True,
             "rasterSurface":{"capture0":surface_metrics0,"capture1":surface_metrics1,
-                "methodComparison0":method0,"methodComparison1":method1}}
+                "methodComparison0":method0,"methodComparison1":method1},
+            "programReuse":{"events":compilation_events,"uncachedSurfaceCompilations":sum(e[2] for e in compilation_events[3:6]),
+                "cachedSurfaceCompilations":sum(e[2] for e in compilation_events[6:9])}}
 
 def main():
     assert (DIST/"index.html").is_file()

@@ -91,3 +91,19 @@ fixture fidelity limits independently. APIs:
 https://jetbrains.github.io/skiko/skiko/org.jetbrains.skia/-surface/-companion/index.html
 https://developer.android.com/reference/kotlin/androidx/compose/ui/graphics/drawscope/CanvasDrawScope
 CI pending. Fixed DPR1 only; no performance conclusions.
+
+## Direct raster A/B approved; program reuse candidate
+49719307654 (artifact 16964035536): both themes/phase 0 and 1 pass optical
+core equality, stale/recapture/restoration, method gates. Surface-to-live MAE
+.3599/.2976 (bitmap .2887/.2142). Between methods core MAE .07552/.08608,
+maximum channel difference 3/2, no pixels above 3 in that ROI. Rim/dispersion
+counts match. This is not a performance comparison and does not establish GPU.
+
+Separate opt-in experiment: retain at most two immutable RuntimeEffect programs
+in a screen-local owner, keyed by original complete source. Create fresh
+RuntimeShaderBuilder and child shader per specimen, close each specimen as before;
+release cache on screen exit. Baseline defaults unchanged. Browser compares three
+uncached surface captures to three cached captures in phase 0/1/0, exact ROI
+equality and actual successful compile-call logs (expected 6 vs 2), both themes.
+Counts are calls to RuntimeEffect.makeForShader, not driver compile time or FPS.
+No GPU-backed or continuous renderer claim. CI pending.
