@@ -302,3 +302,5 @@
 - [nous-motion-feedback-r5-invariant] [main] **Desempenho:** Move geometria e pesos invariantes das 24 gaussianas do Border Beam para uniforms por frame, preservando o modelo óptico e presets. Candidato após duas perdas do emulador na revisão R5; gate nativo mantido, sem publicação antecipada.
 
 - [coordination-v2-20261216] [main] **Melhorias:** Adota leases temporárias e checkpoints não bloqueantes do NOUS v2, sem alterar aplicativo ou pin.
+
+- [catalog-directory-v2-20261216] [main] **Melhorias:** Reorganiza o catálogo Android com índice inicial, busca de componentes e APIs, acesso por família, espécimes isolados, Style separado dos laboratórios e restauração de navegação; preserva as demonstrações existentes e adiciona testes do índice.

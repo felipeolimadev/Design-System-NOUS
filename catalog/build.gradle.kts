@@ -29,6 +29,7 @@ android {
 dependencies {
     implementation(project(":designsystem"))
     implementation(libs.androidx.activity.compose)
+    testImplementation(libs.junit)
 }
 
 val nousSigningPath = providers.environmentVariable("NOUS_SIGNING_KEYSTORE_PATH").orNull

@@ -749,35 +749,63 @@ def capture_text_action(theme):
         (ui.out/(theme+"-text-action-results.json")).write_text(json.dumps(results,indent=2))
 
 def capture_catalog_directory(theme):
-    launch_lab(theme,None,("DESIGN SYSTEM","Style"))
-    ui.tap_text("Style",timeout=45)
-    ui.tap_text("Laboratories",timeout=45)
-    assert ui.find_label("14 native specimens · three families") is not None, "Directory did not open"
+    launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Controls"))
+    ui.capture(theme+"-catalog-index")
+    ui.tap_text("Controls",timeout=45)
+    assert ui.find_label("Buttons") is not None
+    ui.capture(theme+"-catalog-controls-index")
+    ui.tap_text("Buttons",timeout=45)
+    assert ui.find_label("Neutral") is not None
+    assert ui.find_label("Loading indicator") is None, "Unrelated specimen rendered"
+    ui.capture(theme+"-catalog-buttons")
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    assert ui.find_label("All specimens") is not None or ui.find_label("Components") is not None
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    ui.tap_text("Find components or labs",timeout=45)
+    ui.shell("input","text","GlassSlider")
+    time.sleep(2)
+    assert ui.find_label("Selection") is not None
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    ui.capture(theme+"-catalog-search")
+    ui.tap_text("Selection",timeout=45)
+    assert ui.find_label("Toggle") is not None
+    ui.capture(theme+"-catalog-selection")
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    assert ui.find_label("Clear search") is not None
+    ui.tap_text("Clear search",timeout=45)
+    seek("Laboratories")
     groups={
         "Foundation": {"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab","Text action lab"},
         "Optics": {"Optical export lab","Effect invalidation lab","Optical resolution lab","Lens resolution lab",
             "Dispersion resolution lab","Tabs optical lab","Deadline quality lab"},
-        "Motion": {"Morph lifecycle lab","Reduced morph lab"},
+        "Motion": {"Morph lifecycle lab","Reduced morph lab","Motion feedback lab"},
     }
     seen={}
     for group,expected in groups.items():
         if group!="Foundation":
             ui.tap_text(group,timeout=45)
         time.sleep(2)
-        tree=ui.tree()
-        found={label for label in expected if any(n.get("package")==ui.pkg and ui.matches(n,label) for n in tree.iter("node"))}
+        found=set()
+        for _ in range(6):
+            tree=ui.tree()
+            found.update(label for label in expected if any(n.get("package")==ui.pkg and ui.matches(n,label) for n in tree.iter("node")))
+            if found==expected:
+                break
+            ui.shell("input","swipe","520","1800","520","700","400")
+            time.sleep(2)
         seen[group]=sorted(found)
         ui.capture(theme+"-directory-"+group.lower())
-        (ui.out/(theme+"-directory-results.json")).write_text(json.dumps(seen,indent=2))
-        assert found==expected, "Family entries not reachable without scrolling: "+str(sorted(expected-found))
-    ui.shell("input","keyevent","KEYCODE_BACK")
-    time.sleep(2)
-    assert ui.find_label("Laboratories") is not None, "Back did not restore Style"
-    ui.tap_text("Laboratories",timeout=45)
-    ui.tap_text("Motion",timeout=45)
+        assert found==expected, "Missing lab entries: "+str(sorted(expected-found))
+        ui.shell("input","swipe","520","600","520","1850","400")
+        time.sleep(2)
     ui.tap_text("Reduced morph lab",timeout=45)
-    assert ui.find_label("Motion: Reduced") is not None, "Directory opened wrong lab"
+    assert ui.find_label("Motion: Reduced") is not None
     ui.capture(theme+"-directory-opened")
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    assert ui.find_label("Reduced morph lab") is not None, "Back did not restore Motion directory"
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    assert ui.find_label("Component catalogue") is not None
+    (ui.out/(theme+"-directory-results.json")).write_text(json.dumps(seen,indent=2))
 
 def capture_motion_feedback(theme):
     launch_lab(theme,"motion_feedback_lab",("Motion feedback","New operation","Confirm success"))
@@ -998,14 +1026,18 @@ def main():
             ui.shell("am","force-stop",ui.pkg)
             ui.shell("pm","clear",ui.pkg)
             ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-            launch_lab(theme,None,("DESIGN SYSTEM","Buttons"))
+            launch_lab(theme,None,("DESIGN SYSTEM","Controls"))
+            ui.tap_text("Controls",timeout=45)
+            seek("All specimens")
             ui.capture(theme+"-controls")
             seek("Open dialog")
             if ui.find_label("Glass dialog") is None:
                 raise AssertionError("Dialog not visible")
             ui.capture(theme+"-dialog")
             ui.tap_text("Done")
-            launch_lab(theme,None,("DESIGN SYSTEM","Buttons"))
+            launch_lab(theme,None,("DESIGN SYSTEM","Controls"))
+            ui.tap_text("Controls",timeout=45)
+            seek("All specimens")
             seek("Consumer appearance override")
             time.sleep(4)
             switches = [n for n in ui.tree().iter("node") if n.get("package")==ui.pkg and n.get("checkable")=="true"]

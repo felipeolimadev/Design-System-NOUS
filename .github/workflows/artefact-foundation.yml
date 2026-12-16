@@ -81,7 +81,7 @@ jobs:
           python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
           echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
           echo "NOUS_SIGNING_KEYSTORE_BASE64=" >> "$GITHUB_ENV"
-      - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :backdrop:assembleRelease :designsystem:assembleRelease :backdrop:testDebugUnitTest :designsystem:testDebugUnitTest :catalog:assembleDebug
+      - run: chmod +x gradlew && ./gradlew --build-cache --parallel --no-configuration-cache :backdrop:assembleRelease :designsystem:assembleRelease :backdrop:testDebugUnitTest :designsystem:testDebugUnitTest :catalog:testDebugUnitTest :catalog:assembleDebug
       - name: Compare JVM signatures with .14 baseline (advisory)
         run: |
           python3 -m unittest discover -s tools -p test_inspect_jvm_api.py
@@ -126,6 +126,7 @@ jobs:
             catalog/build/outputs/apk/debug/*.apk
             catalog/build/reports/licenses/
             catalog/build/reports/api/
+            catalog/build/test-results/
 
   compare:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.optical_review
