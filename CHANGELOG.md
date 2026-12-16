@@ -218,3 +218,5 @@
 - [nous-wasm-optics-020] [main] **Engenharia:** Registra backend WebGL2/SwiftShader confirmado e limitações da API Skiko instalada; prepara fonte Picture shader a partir da camada Compose, sem snapshot de imagem explícito, preservando métodos e gates anteriores. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-021] [main] **Diagnóstico:** Registra reprovação do Picture Shader e adiciona replay direto e controle nativo para localizar a perda de conteúdo, com métricas antes do gate de fidelidade preservado. Sem novo Maven ou consumidores.
+
+- [nous-wasm-optics-022] [main] **Correções:** Isola incompatibilidade Picture-as-shader confirmada, retira candidato do seletor normal e mantém diagnóstico explícito com gate estrito. Suite regular reporta experimento não executado, preserva regressões anteriores e não promove caminho reprovado. Sem novo Maven.

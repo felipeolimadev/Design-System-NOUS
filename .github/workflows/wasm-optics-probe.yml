@@ -1,6 +1,11 @@
 name: NOUS WASM Optics Probe
 on:
   workflow_dispatch:
+    inputs:
+      picture_probe:
+        description: "Explicitly reproduce the rejected Picture shader experiment (strict gates)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -36,6 +41,9 @@ jobs:
           python3 -m pip install playwright pillow
           python3 -m playwright install chromium
           python3 spikes/wasm-optics/capture_optics.py
+      - name: Reproduce rejected picture shader (explicit diagnostic)
+        if: github.event_name == 'workflow_dispatch' && inputs.picture_probe
+        run: python3 spikes/wasm-optics/capture_optics.py --picture-probe
       - name: Observe actual browser graphics backend
         run: python3 spikes/wasm-optics/inspect_graphics_backend.py
       - uses: actions/upload-artifact@v4

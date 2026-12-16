@@ -299,3 +299,23 @@ from that same simple Picture. Log approximateOpCount and compare pixels,
 save diagnostic JSON before the original gate. Distinguishes recording /
 replay from picture-shader sampling; no relaxed fidelity gate, fallback
 or GPU claim. A blank Picture is not yet proof of a Skia defect.
+
+## Picture-source rejection and quarantine
+Run 49737331644 (artifact 16970569424): approximate recording ops=1,
+live vs direct replay core exactly equal (0 changed / MAE 0), direct replay
+vs picture shader 14080/14080 changed / MAE 70.304498, independent native
+two-color control replay vs shader 14080/14080 changed / MAE 146.30303.
+Both shader panels sampled the page background, while direct replays
+rendered. This isolates failure to Picture-as-shader in the tested
+Skiko/Chromium environment, not the original NOUS lens formulas.
+Exact underlying native cause unverified. Reject this path.
+
+Normal method selector toggles only validated bitmap/raster paths.
+A separate explicitly marked diagnostic button can select Picture;
+automatic scheduling and positioned gestures are disabled for Picture.
+Regular regression runs no longer execute rejected candidate; report
+pictureShader.status=not-run with reason (never passed). Manual
+workflow_dispatch picture_probe=true repeats the original strict gates and
+captures, failing if incompatible. Normal two-theme tests and backend
+diagnostic remain required; no tolerance change. Future work can revisit
+this candidate only with evidence of compatible runtime/API. CI pending.

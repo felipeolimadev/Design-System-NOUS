@@ -140,3 +140,5 @@
 - Backend 49734503098 aprovado: WebGL2/ANGLE SwiftShader nos dois modos, ambos gates visuais; não comprova GPU física. Skiko 0.144.6 sem Canvas.surface; novo caminho Picture shader opt-in de GraphicsLayer preparado com A/B, stale/restauração e contagem de capturas. CI pendente.
 
 - Picture 49736098792 reprovado, artifact 16970940982: MAE 70,304498 e 14080 pixels >3 no núcleo; três painéis vazios, fonte viva. Diagnóstico de replay/controle simples e amostras persistidas antes do gate original preparado. Sem aprovação de Picture.
+
+- 49737331644: Picture rejeitado, replay exato 0 diferenças, shader vazio 14080 diferenças, MAE 70,304498; controle nativo MAE 146,30303. Separa reprodução opt-in picture_probe=true com gate estrito e relatório not-run no CI normal; regressões aprovadas preservadas, CI pendente.

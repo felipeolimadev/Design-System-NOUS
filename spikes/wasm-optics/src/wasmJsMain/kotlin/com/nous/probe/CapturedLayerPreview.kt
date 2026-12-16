@@ -190,10 +190,10 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
         }
         Box(Modifier.offset(304.dp,448.dp).size(256.dp,48.dp)
             .clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy && !automatic && !positioned) { captureMethod = (captureMethod + 1) % 3 },contentAlignment=Alignment.Center) {
+            .clickable(enabled=!busy && !automatic && !positioned) { captureMethod = if (captureMethod == 0) 1 else 0 },contentAlignment=Alignment.Center) {
             BasicText(when (captureMethod) {
                 1 -> "Method: Skia raster surface"
-                2 -> "Method: Skia picture"
+                2 -> "Picture diagnostic only"
                 else -> "Method: Compose bitmap"
             },
                 style=TextStyle(color=ink,fontSize=14.sp))
@@ -211,13 +211,13 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
 
         Box(Modifier.offset(304.dp,550.dp).size(256.dp,48.dp)
             .clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy) { automatic = !automatic },contentAlignment=Alignment.Center) {
+            .clickable(enabled=!busy && captureMethod != 2) { automatic = !automatic },contentAlignment=Alignment.Center) {
             BasicText(if (automatic) "Capture: on change" else "Capture: manual",
                 style=TextStyle(color=ink,fontSize=14.sp))
         }
         Box(Modifier.offset(584.dp,550.dp).size(256.dp,48.dp)
             .clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy && !automatic && active != null) { positioned = !positioned; lensX = 16f },
+            .clickable(enabled=!busy && !automatic && active != null && capturedMethod != 2 && captureMethod != 2) { positioned = !positioned; lensX = 16f },
             contentAlignment=Alignment.Center) {
             BasicText(if (positioned) "Positioned lens: on" else "Positioned lens: off",
                 style=TextStyle(color=ink,fontSize=14.sp))
@@ -287,6 +287,16 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                     style=TextStyle(color=ink,fontSize=14.sp))
             }
         }
+        // Known-failing backend is not a normal selectable capture method.
+        // Explicitly opt in to reproduce the incompatibility.
+        if (!positioned) {
+            Box(Modifier.offset(584.dp,610.dp).size(256.dp,32.dp)
+                .clip(RoundedCornerShape(8.dp)).background(button)
+                .clickable(enabled=!busy && !automatic) { captureMethod = 2 },
+                contentAlignment=Alignment.Center) {
+                BasicText("Picture diagnostic • not approved",style=TextStyle(color=ink,fontSize=12.sp))
+            }
+        }
         if (capturedMethod == 2 && active != null && !positioned) {
             // Diagnostic control: distinguish empty recording from failure to
             // sample a recorded picture as a shader. No production fallback.
@@ -314,9 +324,9 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             }
             val controlBrush = remember(controlShader) { ShaderBrush(controlShader.asComposeShader()) }
             listOf("Captured picture replay","Control picture replay","Control picture shader").forEachIndexed { i,label ->
-                BasicText(label,Modifier.offset((24+i*280).dp,626.dp),
+                BasicText(label,Modifier.offset((24+i*280).dp,650.dp),
                     style=TextStyle(color=ink,fontSize=14.sp))
-                Canvas(Modifier.offset((24+i*280).dp,648.dp).size(256.dp,160.dp)) {
+                Canvas(Modifier.offset((24+i*280).dp,672.dp).size(256.dp,160.dp)) {
                     when(i) {
                         0 -> active.replayPicture(drawContext.canvas.skiaCanvas)
                         1 -> drawContext.canvas.skiaCanvas.drawPicture(controlPicture)
