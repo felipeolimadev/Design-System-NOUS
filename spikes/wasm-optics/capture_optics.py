@@ -89,6 +89,7 @@ def verify_positioned(raw,x):
 def capture_layer(page,theme):
     compilation_events=[]
     adapter_events=[]
+    builder_events=[]
     def on_console(message):
         match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface) cache=(true|false) compiled=(\d+)",message.text)
         if match:
@@ -96,6 +97,9 @@ def capture_layer(page,theme):
         adapter=re.search(r"NOUS_POSITION_ADAPTER cache=(true|false) x=(\d+) compiled=(\d+)",message.text)
         if adapter:
             adapter_events.append([adapter[1]=="true",int(adapter[2]),int(adapter[3])])
+            work=re.search(r"builders=(\d+) lensCompiled=(\d+)",message.text)
+            assert work, "Positioned lens missing work counters"
+            builder_events.append([int(work[1]),int(work[2])])
     page.on("console",on_console)
     def click(x,y):
         page.mouse.click(x,y)
@@ -226,6 +230,54 @@ def capture_layer(page,theme):
     assert adapter_events==[[False,16,1],[False,112,1],[False,16,1],
                             [True,16,1],[True,112,0],[True,16,0]],adapter_events
     assert len(compilation_events)==12,"Adapter cache triggered capture"
+    # Real pointer gesture, rather than toggling between two prescribed states.
+    # Test multiple interior positions and endpoints, not just the final result.
+    start=len(adapter_events)
+    page.mouse.move(350,728)
+    page.mouse.down()
+    page.mouse.move(399,728,steps=12)
+    page.wait_for_timeout(600)
+    mid=shot("drag-middle")
+    assert len(adapter_events)>start, "Drag emitted no positions"
+    mid_x=adapter_events[-1][1]
+    assert 16<mid_x<112, ("Missing intermediate position",mid_x)
+    mid_metrics=verify_positioned(mid,mid_x)
+    page.mouse.move(485,728,steps=18)
+    page.wait_for_timeout(600)
+    page.mouse.up()
+    page.mouse.move(880,430)
+    page.wait_for_timeout(600)
+    drag_end=shot("drag-end")
+    verify_positioned(drag_end,112)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(new,positioned_panels(drag_end))),"Drag endpoint differs"
+    forward=adapter_events[start:]
+    assert len({e[1] for e in forward if 16<e[1]<112})>=3,forward
+    assert all(a[1]<=b[1] for a,b in zip(forward,forward[1:])),forward
+    reverse_start=len(adapter_events)
+    page.mouse.move(485,728)
+    page.mouse.down()
+    page.mouse.move(350,728,steps=28)
+    page.wait_for_timeout(600)
+    page.mouse.up()
+    page.mouse.move(880,430)
+    page.wait_for_timeout(600)
+    drag_restored=shot("drag-restored")
+    verify_positioned(drag_restored,16)
+    assert all(changes(a,b,(0,0,256,160))==0 for a,b in zip(old,positioned_panels(drag_restored))),"Drag restoration differs"
+    backward=adapter_events[reverse_start:]
+    assert len({e[1] for e in backward if 16<e[1]<112})>=3,backward
+    assert all(a[1]>=b[1] for a,b in zip(backward,backward[1:])),backward
+    assert all(e[0] and e[2]==0 for e in adapter_events[start:]),"Drag compiled adapter"
+    assert len(builder_events)==len(adapter_events),builder_events
+    assert all(e[1]==0 for e in builder_events[start:]),"Drag compiled lens program"
+    assert len(compilation_events)==12,"Drag recaptured source"
+    count=len(adapter_events)
+    page.wait_for_timeout(2500)
+    assert len(adapter_events)==count and len(compilation_events)==12,"Idle rebuilt optics"
+    drag_metrics={"middle":mid_metrics,"forwardPositions":[e[1] for e in forward],
+        "reversePositions":[e[1] for e in backward],"adapterCompilations":sum(e[2] for e in adapter_events[start:]),
+        "lensCompilations":sum(e[1] for e in builder_events[start:]),
+        "builderCreations":sum(e[0] for e in builder_events[start:]),"extraCaptures":0}
     click(712,574)
     click(712,324)
     page.remove_listener("console",on_console)
@@ -239,9 +291,10 @@ def capture_layer(page,theme):
                 "cachedSurfaceCompilations":sum(e[2] for e in compilation_events[6:9])},
              "automaticRevision":{"captureEvents":len(compilation_events[9:]),"idleExtraCaptures":0,"disabledExtraCaptures":0},
              "positionedLens":{"initial":pos0,"moved":pos1,"extraCaptures":0,
-                "adapterReuse":{"events":adapter_events,
+                "adapterReuse":{"events":adapter_events[:6],
                     "uncachedCompilations":sum(e[2] for e in adapter_events[:3]),
-                    "cachedCompilations":sum(e[2] for e in adapter_events[3:])}}}
+                     "cachedCompilations":sum(e[2] for e in adapter_events[3:6])},
+                "drag":drag_metrics}}
 
 def main():
     assert (DIST/"index.html").is_file()

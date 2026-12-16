@@ -26,6 +26,9 @@ internal class PositionedLens(
     val adapterCompilations = if (reuseAdapter) programs.adapterCompilationCount - before else 1
     private val builders = mutableListOf<RuntimeShaderBuilder>()
     private val shaders = mutableListOf<Shader>()
+    private val lensBefore = programs.compilationCount
+    val builderCount: Int get() = builders.size
+    val lensCompilations: Int
     val refraction: Shader
     val dispersion: Shader
 
@@ -50,6 +53,7 @@ internal class PositionedLens(
                 }
             refraction = lens(RoundedRectRefractionShaderString, false)
             dispersion = lens(RoundedRectRefractionWithDispersionShaderString, true)
+            lensCompilations = programs.compilationCount - lensBefore
         } catch (failure: Throwable) {
             close()
             throw failure

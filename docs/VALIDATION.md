@@ -120,3 +120,5 @@
 - Atualização automática 49721703543 aprovada: 3 capturas, 0 em repouso e após desativar, ROI exata nos dois temas. Candidato lente posicionada exige núcleo/área externa exatos, translação x16→112→16, restauração, zero novas capturas. CI pendente.
 
 - Lente posicionada 49723055962 aprovada nos dois temas, referência/núcleo/área externa/restauração exatos, zero recapturas. A/B reuso do adaptador por tela exige 3→1 compilações e pixels exatos nos painéis completos; CI pendente.
+
+- Adapter A/B 49724259122 aprovado: 3→1 chamadas, painéis completos idênticos, zero captura extra nos dois temas. Arraste horizontal real candidato com gates de posições intermediárias, monotonicidade, geometria, endpoints/restauração e contadores de compilação/builders/captura. CI pendente.

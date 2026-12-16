@@ -148,3 +148,19 @@ child shader, origin uniforms, and disposal of local resources. Default
 remains compile per specimen. Browser gate repeats identical positions and
 requires exact full panel pixels, zero source captures, and successful
 makeForShader calls 3→1. No GPU/frame-time/animation claim; CI pending.
+
+## Adapter cache approved / real horizontal drag candidate
+Run 49724259122 (artifact 16965432372): in each theme, adapter makeForShader
+calls 3→1, exact full panels for three positions, zero additional source captures.
+
+The optional cache-enabled positioned lens now accepts horizontal Compose drag
+gestures on either optical output. A bounded fractional accumulator preserves
+small deltas; only the rendered origin rounds to an integer pixel (DPR 1).
+The original button and uncached A/B are preserved. Browser test sends actual
+pointer down/move/up in both directions, requires at least three distinct
+interior positions each way, monotonic movement, exact endpoints and restoration,
+verified intermediate geometry, no new capture or compilation and no rebuild
+in a 2.5s idle interval. Counts successful builder creations as remaining work,
+not elapsed time or GPU cost. Still creates builders/shaders for each sampled
+position; no frame-rate, arbitrary transform or production performance claim.
+CI and visual evidence pending.

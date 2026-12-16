@@ -4,6 +4,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -30,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private class RecordedRevision { var value = -1 }
 
@@ -65,7 +69,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     val recorded = remember { RecordedRevision() }
     val renderedRevision = revision
     var positioned by remember { mutableStateOf(false) }
-    var moved by remember { mutableStateOf(false) }
+    var lensX by remember { mutableFloatStateOf(16f) }
     var reusePositionAdapter by remember { mutableStateOf(false) }
     val active = specimen
     DisposableEffect(active) { onDispose { active?.close() } }
@@ -187,18 +191,24 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
         }
         Box(Modifier.offset(584.dp,550.dp).size(256.dp,48.dp)
             .clip(RoundedCornerShape(12.dp)).background(button)
-            .clickable(enabled=!busy && !automatic && active != null) { positioned = !positioned; moved = false },
+            .clickable(enabled=!busy && !automatic && active != null) { positioned = !positioned; lensX = 16f },
             contentAlignment=Alignment.Center) {
             BasicText(if (positioned) "Positioned lens: on" else "Positioned lens: off",
                 style=TextStyle(color=ink,fontSize=14.sp))
         }
         if (positioned && active != null) {
-            val originX = if (moved) 112f else 16f
+            // Quantize only the rendered origin; retain fractional pointer deltas.
+            // This lab intentionally uses DPR 1 and integer optical coordinates.
+            val originX = lensX.roundToInt().toFloat()
+            val dragState = rememberDraggableState { delta ->
+                lensX = (lensX + delta).coerceIn(16f, 112f)
+            }
             val originY = 40f
             val lens = remember(active, originX, reusePositionAdapter) {
                 PositionedLens(active.source, originX, originY, lensPrograms, reusePositionAdapter).also {
                     println("NOUS_POSITION_ADAPTER cache=" + reusePositionAdapter +
-                        " x=" + originX.toInt() + " compiled=" + it.adapterCompilations)
+                        " x=" + originX.toInt() + " compiled=" + it.adapterCompilations +
+                        " builders=" + it.builderCount + " lensCompiled=" + it.lensCompilations)
                 }
             }
             DisposableEffect(lens) { onDispose { lens.close() } }
@@ -207,7 +217,9 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             val dispersion = remember(lens) { ShaderBrush(lens.dispersion.asComposeShader()) }
             listOf("Captured reference", "Positioned refraction", "Positioned dispersion").forEachIndexed { i, label ->
                 BasicText(label, Modifier.offset((24+i*280).dp,626.dp), style=TextStyle(color=ink,fontSize=14.sp))
-                Canvas(Modifier.offset((24+i*280).dp,648.dp).size(256.dp,160.dp)) {
+                Canvas(Modifier.offset((24+i*280).dp,648.dp).size(256.dp,160.dp)
+                    .then(if (i == 0) Modifier else Modifier.draggable(
+                        state=dragState, orientation=Orientation.Horizontal, enabled=reusePositionAdapter && !busy))) {
                     drawRoundRect(brush=base,cornerRadius=CornerRadius(24f,24f))
                     if (i != 0) translate(originX, originY) {
                         drawRoundRect(brush=if (i == 1) refraction else dispersion,
@@ -216,10 +228,10 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 }
             }
             Box(Modifier.offset(24.dp,820.dp).size(240.dp,40.dp).clip(RoundedCornerShape(10.dp))
-                .background(button).clickable { moved = !moved }, contentAlignment=Alignment.Center) {
+                .background(button).clickable { lensX = if (lensX > 64f) 16f else 112f }, contentAlignment=Alignment.Center) {
                 BasicText("Move lens • x=" + originX.toInt(),style=TextStyle(color=ink,fontSize=14.sp))
             }
-            BasicText("Same snapshot · no recapture",Modifier.offset(304.dp,830.dp),
+            BasicText(if (reusePositionAdapter) "Drag either lens horizontally" else "Same snapshot · no recapture",Modifier.offset(304.dp,830.dp),
                 style=TextStyle(color=ink,fontSize=12.sp))
             Box(Modifier.offset(584.dp,820.dp).size(256.dp,40.dp).clip(RoundedCornerShape(10.dp))
                 .background(button).clickable { reusePositionAdapter = !reusePositionAdapter },
