@@ -77,6 +77,26 @@ data class NousBeamStyle(
     }
 }
 
+/** Renderer and halo budget are monotonic within an activity and its exit fade.
+ * Only a new inactive-to-active edge can restore full optics. Accessibility
+ * and lifecycle are independent and still take effect immediately.
+ */
+internal data class BeamRenderPolicy(
+    val active: Boolean = false,
+    val lowBudget: Boolean = false,
+    val canvasOnly: Boolean = false,
+) {
+    fun resolve(active: Boolean, constrained: Boolean, forcedCanvas: Boolean): BeamRenderPolicy {
+        val newOperation = active && !this.active
+        val budget = constrained || (!newOperation && lowBudget)
+        return BeamRenderPolicy(
+            active = active,
+            lowBudget = budget,
+            canvasOnly = budget || forcedCanvas || (!newOperation && canvasOnly),
+        )
+    }
+}
+
 internal fun advanceBeamPhase(phase: Float, elapsedSeconds: Float, lapsPerSecond: Float): Float =
     (phase + elapsedSeconds.coerceAtLeast(0f) * lapsPerSecond) % 1f
 
@@ -162,8 +182,14 @@ fun Modifier.nousActivityBeam(
     }
     val scale = rememberSystemAnimationScale()
     val reduced = LocalNousMorphMotion.current == NousMorphMotion.Reduced || scale == 0f
-    val economy = currentGlassQualityLevel() != GlassQualityLevel.Full
-    val quiet = clear.clean || GlassSettings.reduceTransparency || economy || SystemAccessibility.highContrast(LocalContext.current)
+    val constrained = currentGlassQualityLevel() != GlassQualityLevel.Full
+    var committedPolicy by remember { mutableStateOf(BeamRenderPolicy()) }
+    val renderPolicy = committedPolicy.resolve(active, constrained, forceCanvas)
+    SideEffect {
+        if (committedPolicy != renderPolicy) committedPolicy = renderPolicy
+    }
+    val quiet = clear.clean || GlassSettings.reduceTransparency || renderPolicy.lowBudget ||
+        SystemAccessibility.highContrast(LocalContext.current)
     val durationScale = MotionSettings.duration.coerceIn(.3f, 3f)
     val opacity = remember { Animatable(0f) }
     LaunchedEffect(active, reduced, style.enterMillis, style.exitMillis, durationScale) {
@@ -231,7 +257,7 @@ fun Modifier.nousActivityBeam(
                     if (reduced) {
                         drawPath(path, tail.copy(alpha = tail.alpha * alpha), style = Stroke(stroke * 2))
                     } else {
-                        val renderer = if (!forceCanvas && !shaderFailed && !economy && radius != null && Build.VERSION.SDK_INT >= 33) shader.value else null
+                        val renderer = if (!renderPolicy.canvasOnly && !shaderFailed && radius != null && Build.VERSION.SDK_INT >= 33) shader.value else null
                         if (renderer != null && radius != null && Build.VERSION.SDK_INT >= 33) {
                             try {
                                 renderer.draw(this, radius, phase.floatValue, direction, style, stroke, glow, stops, alpha)

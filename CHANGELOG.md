@@ -344,3 +344,5 @@
 - [catalog-editorial-final-evidence-20261216] [main] **Validação:** Registra revisão de 32 capturas do APK b815716 e amostras de contraste de diálogo, ações e barras acima de 4.5:1; mantém validação Motion Feedback e demais gates pendentes. Sem alteração de APK ou publicação.
 
 - [wave-adaptive-event-20261216] [main] **Correções:** Separa pressão adaptativa de supressão explícita no Motion Feedback. A wave pode iniciar em Canvas ou degradar uma vez sem reiniciar seu relógio, mantendo cancelamento acessível, lifecycle e consumo one-shot. Testes de decisão preparados; validação Android e física pendentes.
+
+- [beam-adaptive-operation-20261216] [main] **Correções:** Estabiliza política de renderer e halo do Activity Beam por operação e fade de saída; pressão adaptativa rebaixa uma vez e recuperação não alterna novamente até nova operação. Preserva fase e acessibilidade. Três testes de decisão preparados; validação visual pendente.

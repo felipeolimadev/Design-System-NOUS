@@ -5,6 +5,44 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NousActivityBeamTest {
+    @Test fun pressureDowngradesOnceThroughRecoveryAndExit() {
+        var policy = BeamRenderPolicy().resolve(true, false, false)
+        assertFalse(policy.canvasOnly)
+        assertFalse(policy.lowBudget)
+        policy = policy.resolve(true, true, false)
+        assertTrue(policy.canvasOnly)
+        assertTrue(policy.lowBudget)
+        repeat(3) {
+            policy = policy.resolve(true, false, false)
+            assertTrue(policy.canvasOnly)
+            assertTrue(policy.lowBudget)
+            policy = policy.resolve(true, true, false)
+        }
+        policy = policy.resolve(false, false, false)
+        assertTrue(policy.canvasOnly)
+        assertTrue(policy.lowBudget)
+        policy = policy.resolve(true, false, false)
+        assertFalse(policy.canvasOnly)
+        assertFalse(policy.lowBudget)
+    }
+
+    @Test fun activityStartingUnderPressureKeepsFallbackUntilNextOperation() {
+        val pressured = BeamRenderPolicy().resolve(true, true, false)
+        assertTrue(pressured.resolve(true, false, false).canvasOnly)
+        assertTrue(pressured.resolve(false, false, false).lowBudget)
+    }
+
+    @Test fun forcedCanvasDoesNotRemoveHaloAndDoesNotOscillate() {
+        val forced = BeamRenderPolicy().resolve(true, false, true)
+        assertTrue(forced.canvasOnly)
+        assertFalse(forced.lowBudget)
+        val released = forced.resolve(true, false, false)
+        assertTrue(released.canvasOnly)
+        assertFalse(released.lowBudget)
+        assertFalse(released.resolve(false, false, false)
+            .resolve(true, false, false).canvasOnly)
+    }
+
     @Test fun wrapsAtLapWithoutJump() {
         assertEquals(.02f, advanceBeamPhase(.98f, .04f, 1f), .00001f)
     }
