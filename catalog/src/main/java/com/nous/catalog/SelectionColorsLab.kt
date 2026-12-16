@@ -37,6 +37,14 @@ private fun SelectionSpecimen(name: String, colors: NousSelectionColors, trace: 
     var enabled by remember { mutableStateOf(true) }
     var selected by remember { mutableStateOf(true) }
     var value by remember { mutableFloatStateOf(.65f) }
+    val appearance = if (name == "Editorial") {
+        if (clear.dark) NousSliderAppearance(
+            inactiveTrack = Color(0xFF82949B), thumbFill = Color(0xFFEAF0EE), thumbOutline = Color(0xFFB8D1D6),
+        ) else NousSliderAppearance(
+            inactiveTrack = Color(0xFF758185), thumbFill = Color(0xFFFDFCF8), thumbOutline = Color(0xFF426572),
+        )
+    } else NousSliderAppearance()
+    ProvideNousSliderAppearance(appearance) {
     ProvideNousSelectionColors(colors) {
         Column(Modifier.fillMaxWidth().background(clear.solidPanel, RoundedCornerShape(20.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -64,4 +72,5 @@ private fun SelectionSpecimen(name: String, colors: NousSelectionColors, trace: 
                 color = clear.inkSoft, style = ClearType.Label)
         }
     }
+}
 }

@@ -168,7 +168,20 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
             typography = NousTypography(actionLabel = ClearType.BodyStrong, body = ClearType.Body),
             shapes = NousShapes(action = RoundedCornerShape(16.dp), field = RoundedCornerShape(14.dp))
         ) else NousThemeConfig()
+        val sliderAppearance = if (clear.dark) NousSliderAppearance(
+            inactiveTrack = Color(0xFF82949B), thumbFill = Color(0xFFEAF0EE), thumbOutline = Color(0xFFB8D1D6),
+        ) else NousSliderAppearance(
+            inactiveTrack = Color(0xFF758185), thumbFill = Color(0xFFFDFCF8), thumbOutline = Color(0xFF426572),
+        )
+        val overlayMaterial = OverlayMaterial(
+            wash = palette.panel.copy(alpha = .96f), ink = palette.ink, accent = actionFill,
+            selected = actionFill, edge = palette.line, radius = 22.dp, blur = 18.dp,
+            highlight = .32f, destructive = if (clear.dark) Color(0xFFFFAFA7) else Color(0xFF9A3832),
+            dialogRadius = 26.dp, sheetRadius = 26.dp,
+        )
         CompositionLocalProvider(
+            LocalNousSliderAppearance provides if (page == 0) sliderAppearance else NousSliderAppearance(),
+            LocalOverlayMaterial provides overlayMaterial,
             LocalGlassComponentAppearance provides appearance,
             LocalNousThemeConfig provides specimenConfig,
             LocalNousSelectionColors provides if (page == 0)
@@ -254,7 +267,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                             if (visible("selection")) CatalogSpecimen("02", "Selection", "Independent control materials") {
                                 GlassRow("Toggle", {}, trailing = { GlassToggle(checked, { checked = it }) })
                                 Text("Slider", style = ClearType.Label, color = palette.secondary, modifier = Modifier.padding(horizontal = 16.dp))
-                                GlassSlider(value, { value = it }, modifier = Modifier.padding(horizontal = 16.dp))
+                                GlassSlider(value, { value = it }, modifier = Modifier.padding(horizontal = 16.dp), accent = palette.accent)
                                 GlassRow("Consumer appearance override", { customAppearance = !customAppearance },
                                     trailing = { GlassToggle(customAppearance, { customAppearance = it }) })
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -340,7 +353,9 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                     }
                     if (showCredits) CatalogCreditsSheet { showCredits = false }
                     if (sheet) GlassSheet(onDismiss = { sheet = false }, title = "Sheet") { GlassRow("Sheet action", { sheet = false }, icon = LucideIcons.Check) }
-                    if (dialog) GlassDialog(onDismiss = { dialog = false }, title = "Glass dialog", confirm = "Done", onConfirm = { dialog = false })
+                    if (dialog) GlassDialog(onDismiss = { dialog = false }, title = "Glass dialog", confirm = "Done", onConfirm = { dialog = false }, accent = actionFill) {
+                        Text("A contextual surface with a clear primary action.", style = ClearType.Body, color = palette.ink)
+                    }
                     menu?.let { GlassMenu(it, { menu = null }, listOf(GlassMenuItem("Open") { sheet = true }, GlassMenuItem("Close", destructive = true) { menu = null })) }
                 }
             },

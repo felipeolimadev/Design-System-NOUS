@@ -312,3 +312,5 @@
 - [nous-motion-feedback-r6-maven-051] [main] **Melhorias:** Prepara a publicação experimental pareada .51 do Motion Feedback R6, incluindo os estilos Reference e Elegant e o lifecycle externo. Código R6 validado no CI 49857468601 e catálogo 91.1 (49858092427); publicação Maven e validação física dos consumidores ainda pendentes. Nenhuma migração automática de aplicativo.
 
 - [catalog-shared-appearance-20261216] [main] **Correções:** Centraliza o tema e a aparência do catálogo, propaga a escolha aos laboratórios, alinha a identificação de tema nas métricas de Tabs e remove o painel externo redundante do campo Input. Adiciona testes da resolução de tema; revisão Android pendente. Sem mudança de biblioteca ou consumidores.
+
+- [slider-overlay-editorial-20261216] [main] **Melhorias:** Adiciona aparência opcional de pista e indicador do slider, mantendo o caminho legado, e aplica material editorial aos overlays do catálogo. Testes de papéis independentes e entradas inválidas; revisão visual pendente. Sem alteração de pin, versão Maven ou consumidor.

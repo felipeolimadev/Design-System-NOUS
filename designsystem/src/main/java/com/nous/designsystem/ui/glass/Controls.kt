@@ -1,6 +1,10 @@
 // Derived from Artefact (MIT OR Apache-2.0); NOUS: extracted and namespaced. See NOTICE.
 package com.nous.designsystem.ui.glass
 
+import com.nous.designsystem.ui.foundation.LocalNousSliderAppearance
+import com.nous.designsystem.ui.foundation.resolveTrack
+import com.nous.designsystem.ui.foundation.resolveThumb
+import androidx.compose.foundation.border
 import com.nous.designsystem.ui.foundation.LocalNousSelectionColors
 import com.nous.designsystem.ui.foundation.selectionAccent
 import androidx.compose.foundation.background
@@ -73,7 +77,7 @@ import kotlinx.coroutines.flow.collectLatest
 
 /** The thumb both controls share: an opaque white capsule at rest, a refracting lens while held. */
 @Composable
-private fun Modifier.thumb(drag: DampedDragAnimation, track: com.kyant.backdrop.backdrops.LayerBackdrop, lensHeight: Float, lensAmount: Float, trackScale: Float): Modifier {
+private fun Modifier.thumb(drag: DampedDragAnimation, track: com.kyant.backdrop.backdrops.LayerBackdrop, lensHeight: Float, lensAmount: Float, trackScale: Float, restingFill: Color = Color.White): Modifier {
     val backdrop = LocalBackdrop.current
     val style = performanceStyle(GlassSettings.style.copy(chromaticAberration = true))
     return drawBackdrop(
@@ -109,7 +113,7 @@ private fun Modifier.thumb(drag: DampedDragAnimation, track: com.kyant.backdrop.
             scaleX = drag.scaleX
             scaleY = drag.scaleY
         },
-        onDrawSurface = { drawRect(Color.White.copy(alpha = 1f - drag.pressProgress)) },
+        onDrawSurface = { drawRect(restingFill.copy(alpha = 1f - drag.pressProgress)) },
     )
 }
 
@@ -235,7 +239,8 @@ fun GlassSlider(
     accent: Color = selectionAccent(LocalNousSelectionColors.current.adjustment, Candy.Sky),
 ) {
     val c = clear
-    val track = if (c.dark) Color(0xFF787880).copy(0.36f) else Color(0xFF787878).copy(0.2f)
+    val appearance = LocalNousSliderAppearance.current
+    val track = appearance.resolveTrack(if (c.dark) Color(0xFF787880).copy(0.36f) else Color(0xFF787878).copy(0.2f))
     val trackLayer = rememberLayerBackdrop()
     val keyboardSource = remember { MutableInteractionSource() }
     val keyboardLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -320,7 +325,8 @@ fun GlassSlider(
                 }
                 .then(drag.modifier)
                 .liquidStretch(stretch)
-                .thumb(drag, trackLayer, 10f, 14f, 1f)
+                .then(appearance.thumbOutline?.let { Modifier.border(1.dp, it, Capsule) } ?: Modifier)
+                .thumb(drag, trackLayer, 10f, 14f, 1f, appearance.resolveThumb())
                 .size(40.dp, 24.dp),
         )
     }
