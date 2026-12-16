@@ -19,22 +19,22 @@ import com.nous.designsystem.ui.theme.*
 import kotlin.math.roundToInt
 
 @Composable
-internal fun SelectionColorsLab(onExit: () -> Unit) {
+internal fun SelectionColorsLab(trace: Boolean = false, onExit: () -> Unit) {
     NousTheme {
         LabSystemBars(clear.dark)
         Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("Selection colors lab", style = ClearType.Headline, color = clear.ink)
             Text("Independent control fills, not action colors.", color = clear.inkSoft, style = ClearType.Body)
-            SelectionSpecimen("Editorial", NousSelectionColors(Color(0xFF416548), Color(0xFF85603B), Color(0xFF486A62)))
-            SelectionSpecimen("Spatial", NousSelectionColors(Color(0xFF315C9B), Color(0xFF77518F), Color(0xFF286B86)))
+            SelectionSpecimen("Editorial", NousSelectionColors(Color(0xFF416548), Color(0xFF85603B), Color(0xFF486A62)), trace = trace)
+            SelectionSpecimen("Spatial", NousSelectionColors(Color(0xFF315C9B), Color(0xFF77518F), Color(0xFF286B86)), trace = trace)
             OutlinedButton(onClick = onExit) { Text("Back to catalog") }
         }
     }
 }
 
 @Composable
-private fun SelectionSpecimen(name: String, colors: NousSelectionColors) {
+private fun SelectionSpecimen(name: String, colors: NousSelectionColors, trace: Boolean) {
     var enabled by remember { mutableStateOf(true) }
     var selected by remember { mutableStateOf(true) }
     var value by remember { mutableFloatStateOf(.65f) }
@@ -45,7 +45,12 @@ private fun SelectionSpecimen(name: String, colors: NousSelectionColors) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Enabled", color = clear.ink)
-                GlassToggle(enabled, { enabled = it }, modifier = Modifier.semantics { contentDescription = "$name toggle" })
+                GlassToggle(enabled, {
+                    if (trace) android.util.Log.i(ToggleTraceTag, "$name callback from=$enabled to=$it")
+                    enabled = it
+                }, modifier = Modifier
+                    .then(if (trace) Modifier.traceToggleGesture(name) else Modifier)
+                    .semantics { contentDescription = "$name toggle" })
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {

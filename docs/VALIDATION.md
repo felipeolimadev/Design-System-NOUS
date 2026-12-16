@@ -76,3 +76,5 @@
 - .39 CI/Maven 49694619988/49694620019 aprovados. .37 baseline drag 49694534472 reprovada no primeiro gesto claro; .39 drag/keyboard/morph 49695734848/49695738678/49695742778 em execução. Reference Pages: teste real Chromium de navegação, busca, responsividade e temas, screenshots desktop/mobile como artefato, sem confundir com Compose. CI pendente.
 
 - .39 drag 49695734848 reprovado, artifact 16953140299. Correção síncrona insuficiente neste cenário. Não atribuir causa sem instrumentação dos eventos.
+
+- Reference Pages 49696148738 aprovada e publicada; artifact 16951743848 (capturas reais Chromium, não Compose). .39 teclado 49695738678 e morph 49695742778 aprovados. Novo toggle_trace_review=true registra evidência do gesto antes do gate de estado, CI pendente.

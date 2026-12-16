@@ -50,14 +50,14 @@ def confirmed_launcher_anr(window_dump):
         and "Surface: shown=true" in block and "isOnScreen=true" in block
         and "isVisible=true" in block)
 
-def launch_lab(theme, extra, expected):
+def launch_lab(theme, extra, expected, extra_args=()):
     prefix = theme+"-"+extra
     ui.shell("am","force-stop",ui.pkg)
     ui.shell("pm","clear",ui.pkg)
     ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
     ui.shell("input","keyevent","82")
     def start():
-        result = ui.shell("am","start","-W","-n",ui.activity,"--ez",extra,"true")
+        result = ui.shell("am","start","-W","-n",ui.activity,"--ez",extra,"true",*extra_args)
         with (ui.out/(prefix+"-launch.txt")).open("a") as log:
             log.write(result+"\n")
         assert "Error:" not in result, result
@@ -608,8 +608,15 @@ def toggle_drag_coordinates(tree, label, checked):
     destination=x1+round((x2-x1)*(.20 if checked else .80))
     return (on if checked else off,y,destination,y)
 
-def capture_toggle_drag(theme):
-    launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle","Spatial toggle"))
+def capture_toggle_drag(theme, trace=False):
+    if trace:
+        ui.adb("logcat","-c")
+    launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle","Spatial toggle"),
+        extra_args=("--ez","selection_trace","true") if trace else ())
+    def save_trace():
+        if trace:
+            (ui.out/(theme+"-toggle-events.txt")).write_text(
+                ui.adb("logcat","-d","-s","NousToggleTrace:I","*:S"))
     def verify(checked):
         value="On" if checked else "Off"
         tree=ui.tree()
@@ -627,11 +634,16 @@ def capture_toggle_drag(theme):
     ui.capture(theme+"-toggle-drag-on")
     for checked in (True,False):
         coords=toggle_drag_coordinates(tree,"Editorial toggle",checked)
+        if trace:
+            with (ui.out/(theme+"-toggle-command.txt")).open("a") as log:
+                log.write(f"checked={checked} coords={coords} duration_ms=850\n")
         ui.shell("input","swipe",*(str(v) for v in coords),"850")
         time.sleep(3)
+        save_trace()
         tree=verify(not checked)
         ui.capture(theme+"-toggle-drag-"+("off" if checked else "restored"))
     ui.tap_text("Editorial toggle")
+    save_trace()
     verify(False)
     ui.capture(theme+"-toggle-drag-tap")
 
@@ -709,6 +721,9 @@ def main():
         return
     if "--invalidation" in sys.argv:
         run_labs(capture_invalidation,"invalidation")
+        return
+    if "--toggle-trace" in sys.argv:
+        run_labs(lambda theme: capture_toggle_drag(theme,trace=True),"toggle-trace")
         return
     if "--toggle-drag" in sys.argv:
         run_labs(capture_toggle_drag,"toggle-drag")

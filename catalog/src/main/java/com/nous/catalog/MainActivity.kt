@@ -27,6 +27,13 @@ import com.nous.designsystem.ui.editor.*
 import com.nous.designsystem.ui.mascot.*
 
 class MainActivity : ComponentActivity() {
+    private val windowGestureTrace = WindowGestureTrace()
+
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (intent.getBooleanExtra("selection_trace", false)) windowGestureTrace.observe(event)
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -55,7 +62,7 @@ class MainActivity : ComponentActivity() {
             else if (dispersionLab) OpticalResolutionLab(dispersive = true) { dispersionLab = false }
             else if (reducedMorphLab) MorphLifecycleLab(reduced = true) { reducedMorphLab = false }
             else if (feedbackLab) FeedbackColorsLab { feedbackLab = false }
-            else if (selectionLab) SelectionColorsLab { selectionLab = false }
+            else if (selectionLab) SelectionColorsLab(trace = intent.getBooleanExtra("selection_trace", false)) { selectionLab = false }
             else Catalog(onExportLab = { exportLab = true }, onThemeLab = { themeLab = true },
                 onInvalidationLab = { invalidationLab = true }, onDeadlineLab = { deadlineLab = true }, onResolutionLab = { resolutionLab = true }, onLensResolutionLab = { lensResolutionLab = true }, onMaterialLab = { materialLab = true }, onTabsLab = { tabsLab = true }, onMorphLab = { morphLab = true }, onDispersionLab = { dispersionLab = true }, onReducedMorphLab = { reducedMorphLab = true }, onFeedbackLab = { feedbackLab = true }, onSelectionLab = { selectionLab = true })
         }

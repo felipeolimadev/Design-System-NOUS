@@ -154,3 +154,5 @@
 - [nous-reference-001] [main] **Documentação:** Reestrutura a Reference web por famílias, busca e escopos semânticos, com links versionados de evidência, limites explícitos e layout responsivo claro/escuro. Adiciona gate de browser e screenshots da referência documental. Registra publicação .39 e baseline de arraste .37 reprovada. Sem novo Maven, WASM ou mudanças em consumidores.
 
 - Evidência posterior: review de arraste .39 49695734848 reprovado; correção candidata ainda não aprovada. Os demais reviews permanecem pendentes.
+
+- [nous-catalog-review-008] [main] **Diagnóstico:** Instrumentação opt-in somente no catálogo para investigar entrega de eventos, deslocamentos Compose, consumo e callback do switch. Mantém gate de arraste e bibliotecas .39 imutáveis. Registra teclado/morph .39 aprovados e Reference Pages publicada.
