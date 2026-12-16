@@ -285,3 +285,17 @@ internally. No GPU/zero-copy/readback-free claim. Preserves prior methods
 and all gates; new capture, stale, changed, restored, core and method
 fidelity checks in both themes, exactly three cached picture captures.
 CI pending.
+
+## Picture-source regression / diagnostic isolation
+Run 49736098792 compiled but failed the strict picture fidelity gate
+(artifact 16970940982, light-layer-picture0.png): all 14,080 core pixels
+differ by more than three RGB levels, MAE 70.304498. Live source visible;
+captured source and both optical outputs blank. Earlier baseline and
+builder gesture gates reached successfully in light, not a complete
+two-theme run. Do not promote Picture. The failure precedes lens math.
+Add an independent diagnostic row: direct replay of the same captured
+Picture, direct replay of a simple two-color native Picture, and a shader
+from that same simple Picture. Log approximateOpCount and compare pixels,
+save diagnostic JSON before the original gate. Distinguishes recording /
+replay from picture-shader sampling; no relaxed fidelity gate, fallback
+or GPU claim. A blank Picture is not yet proof of a Skia defect.

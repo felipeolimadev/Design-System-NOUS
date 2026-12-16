@@ -216,3 +216,5 @@
 - [nous-wasm-optics-019] [main] **Engenharia:** Registra benchmark pareado aprovado e prepara diagnóstico do backend gráfico efetivamente utilizado pelo navegador, com observação de contextos existentes e capturas verificadas, controle sem GPU e metadados separados. Sem novo Maven ou consumidores.
 
 - [nous-wasm-optics-020] [main] **Engenharia:** Registra backend WebGL2/SwiftShader confirmado e limitações da API Skiko instalada; prepara fonte Picture shader a partir da camada Compose, sem snapshot de imagem explícito, preservando métodos e gates anteriores. Sem novo Maven ou consumidores.
+
+- [nous-wasm-optics-021] [main] **Diagnóstico:** Registra reprovação do Picture Shader e adiciona replay direto e controle nativo para localizar a perda de conteúdo, com métricas antes do gate de fidelidade preservado. Sem novo Maven ou consumidores.

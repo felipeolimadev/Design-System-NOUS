@@ -102,7 +102,11 @@ def capture_layer(page,theme):
     builder_events=[]
     construction_ns=[]
     pool_events=[]
+    picture_ops=[]
     def on_console(message):
+        picture=re.search(r"NOUS_PICTURE_CAPTURE ops=(\d+)",message.text)
+        if picture:
+            picture_ops.append(int(picture[1]))
         match=re.search(r"NOUS_OPTICS_CAPTURE method=(bitmap|surface|picture) cache=(true|false) compiled=(\d+)",message.text)
         if match:
             compilation_events.append([match[1],match[2]=="true",int(match[3])])
@@ -362,6 +366,26 @@ def capture_layer(page,theme):
     assert len(compilation_events)==12, "Selecting picture unexpectedly captured"
     click(424,324)
     picture0=shot("picture0")
+    # Save independent diagnostics before the unchanged strict fidelity gate.
+    # Each sample comes from the real Compose canvas at DPR1.
+    live,_,_,sampled=capture_panels(picture0)
+    replay,control,control_sampled=positioned_panels(picture0)
+    core=(40,40,216,120)
+    def difference(a,b):
+        pixels=list(ImageChops.difference(a.crop(core),b.crop(core)).getdata())
+        return {"changed":sum(max(px)>0 for px in pixels),
+                "mae":sum(sum(px) for px in pixels)/(3*len(pixels))}
+    def samples(image):
+        return [list(image.getpixel(pt)) for pt in ((32,32),(128,80),(224,128))]
+    diag={"recordedApproximateOps":picture_ops,
+          "liveVsDirectReplay":difference(live,replay),
+          "directReplayVsPictureShader":difference(replay,sampled),
+          "controlReplayVsShader":difference(control,control_sampled),
+          "samples":{"live":samples(live),"replay":samples(replay),
+                     "capturedShader":samples(sampled),"controlReplay":samples(control),
+                     "controlShader":samples(control_sampled)}}
+    (OUT/f"{theme}-picture-diagnostic.json").write_text(json.dumps(diag,indent=2))
+    print("NOUS_PICTURE_DIAGNOSTIC",theme,json.dumps(diag))
     picture_metrics0=verify_capture(picture0)
     picture_diff0=compare_methods(surface0,picture0)
     click(144,324)

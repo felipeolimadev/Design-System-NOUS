@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asComposeShader
 import androidx.compose.ui.graphics.asComposeCanvas
+import androidx.compose.ui.graphics.skiaCanvas
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
@@ -29,6 +30,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import org.jetbrains.skia.Surface
 import org.jetbrains.skia.PictureRecorder
 import org.jetbrains.skia.Rect
+import org.jetbrains.skia.Paint
+import org.jetbrains.skia.FilterTileMode
+import org.jetbrains.skia.FilterMode
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -66,6 +70,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
     var lastCompilations by remember { mutableIntStateOf(0) }
     var phase by remember { mutableIntStateOf(0) }
     var capturedPhase by remember { mutableIntStateOf(-1) }
+    var capturedMethod by remember { mutableIntStateOf(-1) }
     var busy by remember { mutableStateOf(false) }
     var specimen by remember { mutableStateOf<OpticalSpecimen?>(null) }
     var automatic by remember { mutableStateOf(false) }
@@ -99,6 +104,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                     recorder.finishRecordingAsPicture()
                 } finally { recorder.close() }
                 // OpticalSpecimen takes ownership, including on construction failure.
+                println("NOUS_PICTURE_CAPTURE ops=" + picture.approximateOpCount)
                 OpticalSpecimen(0, programs = programs, sourcePicture = picture)
             } else if (captureMethod == 1) {
                 rasterSurface.canvas.clear(0)
@@ -113,6 +119,7 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
             }
             specimen=next
             capturedPhase=phase
+            capturedMethod=captureMethod
             captureCount++
             lastCompilations = next.compilationCount
             println("NOUS_OPTICS_CAPTURE method=" + (when (captureMethod) { 1 -> "surface"; 2 -> "picture"; else -> "bitmap" }) +
@@ -278,6 +285,44 @@ internal fun CapturedLayerPreview(back: () -> Unit) {
                 contentAlignment=Alignment.Center) {
                 BasicText(if (reusePositionAdapter) "Adapter: reuse" else "Adapter: compile",
                     style=TextStyle(color=ink,fontSize=14.sp))
+            }
+        }
+        if (capturedMethod == 2 && active != null && !positioned) {
+            // Diagnostic control: distinguish empty recording from failure to
+            // sample a recorded picture as a shader. No production fallback.
+            val controlPicture = remember {
+                val recorder = PictureRecorder()
+                val paint = Paint()
+                try {
+                    val c = recorder.beginRecording(Rect.makeWH(256f,160f))
+                    paint.color = 0xFFBB7755.toInt()
+                    c.drawRect(Rect.makeWH(256f,160f),paint)
+                    paint.color = 0xFF366856.toInt()
+                    c.drawRect(Rect.makeLTRB(64f,40f,192f,120f),paint)
+                    recorder.finishRecordingAsPicture()
+                } finally {
+                    paint.close()
+                    recorder.close()
+                }
+            }
+            val controlShader = remember(controlPicture) {
+                controlPicture.makeShader(FilterTileMode.CLAMP,FilterTileMode.CLAMP,
+                    FilterMode.NEAREST,tileRect=Rect.makeWH(256f,160f))
+            }
+            DisposableEffect(controlPicture,controlShader) {
+                onDispose { controlShader.close(); controlPicture.close() }
+            }
+            val controlBrush = remember(controlShader) { ShaderBrush(controlShader.asComposeShader()) }
+            listOf("Captured picture replay","Control picture replay","Control picture shader").forEachIndexed { i,label ->
+                BasicText(label,Modifier.offset((24+i*280).dp,626.dp),
+                    style=TextStyle(color=ink,fontSize=14.sp))
+                Canvas(Modifier.offset((24+i*280).dp,648.dp).size(256.dp,160.dp)) {
+                    when(i) {
+                        0 -> active.replayPicture(drawContext.canvas.skiaCanvas)
+                        1 -> drawContext.canvas.skiaCanvas.drawPicture(controlPicture)
+                        else -> drawRect(brush=controlBrush)
+                    }
+                }
             }
         }
         BasicText("Snapshot experiment • manual or on explicit content revision",Modifier.offset(24.dp,372.dp),style=TextStyle(color=ink,fontSize=12.sp))

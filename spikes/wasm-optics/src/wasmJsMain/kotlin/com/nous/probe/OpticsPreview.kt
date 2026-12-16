@@ -125,6 +125,11 @@ internal class OpticalSpecimen(
         if (chromatic) uniform("chromaticAberration", 1f)
     }
 
+    // Borrowed only during drawing. The specimen owns and closes the picture.
+    internal fun replayPicture(canvas: org.jetbrains.skia.Canvas) {
+        capturedPicture?.let { canvas.drawPicture(it) }
+    }
+
     fun close() {
         shaders.asReversed().forEach { it.close() }
         builders.asReversed().forEach { it.close() }

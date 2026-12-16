@@ -138,3 +138,5 @@
 - Benchmark 49733172920 aprovado: 4032 atualizações, 6 pares, mediana 9,65/2,40ms, diferença pareada 7,25ms, reuso melhor em todos; sem alegação FPS. Diagnóstico separado de backend real canvas/CDP com controle --disable-gpu e gates ópticos preparado, CI pendente.
 
 - Backend 49734503098 aprovado: WebGL2/ANGLE SwiftShader nos dois modos, ambos gates visuais; não comprova GPU física. Skiko 0.144.6 sem Canvas.surface; novo caminho Picture shader opt-in de GraphicsLayer preparado com A/B, stale/restauração e contagem de capturas. CI pendente.
+
+- Picture 49736098792 reprovado, artifact 16970940982: MAE 70,304498 e 14080 pixels >3 no núcleo; três painéis vazios, fonte viva. Diagnóstico de replay/controle simples e amostras persistidas antes do gate original preparado. Sem aprovação de Picture.
