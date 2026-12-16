@@ -3,8 +3,7 @@ package com.nous.probe
 import com.kyant.backdrop.RoundedRectRefractionShaderString
 import com.kyant.backdrop.RoundedRectRefractionWithDispersionShaderString
 import com.kyant.backdrop.ScaledDispersionShaderString
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Canvas
@@ -17,6 +16,15 @@ import org.jetbrains.skiko.wasm.onWasmReady
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+
+// Test-module readiness, not per-test registration. The native runtime is
+// shared across tests; retain completion even after the first callback fires.
+// Cancellation of an individual waiter must not cancel this readiness signal.
+private val skikoReadiness by lazy {
+    CompletableDeferred<Unit>().also { ready ->
+        onWasmReady { ready.complete(Unit) }
+    }
+}
 
 /** Offline software raster fixture only: no Compose backdrop capture or GPU claim. */
 class OpticsProbeTest {
@@ -62,9 +70,7 @@ class OpticsProbeTest {
 
     @Test fun originalShaderSourceRendersWithUnchangedCoreAndRefractedRim() = runTest {
         // Public runtime initialization callback; do not rely on internal Promise.
-        suspendCancellableCoroutine<Unit> { continuation ->
-            onWasmReady { if (continuation.isActive) continuation.resume(Unit) }
-        }
+        skikoReadiness.await()
         val effect = RuntimeEffect.makeForShader("""
             half4 main(float2 p) {
                 float stripe = step(8.0, mod(p.x + p.y, 16.0));
@@ -103,9 +109,7 @@ class OpticsProbeTest {
     }
 
     @Test fun reusedPositionBuildersMatchFreshAndPreserveOldFrames() = runTest {
-        suspendCancellableCoroutine<Unit> { continuation ->
-            onWasmReady { if (continuation.isActive) continuation.resume(Unit) }
-        }
+        skikoReadiness.await()
         val source = OpticalSpecimen(0)
         val programs = LensPrograms()
         val pool = ReusablePositionBuilders(source.source, programs)

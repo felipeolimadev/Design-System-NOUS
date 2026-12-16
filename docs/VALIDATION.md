@@ -124,3 +124,5 @@
 - Adapter A/B 49724259122 aprovado: 3→1 chamadas, painéis completos idênticos, zero captura extra nos dois temas. Arraste horizontal real candidato com gates de posições intermediárias, monotonicidade, geometria, endpoints/restauração e contadores de compilação/builders/captura. CI pendente.
 
 - Drag 49725577508 aprovado: 42 posições por tema, 126 builders, zero recapturas/recompilações, restauração exata. Candidato de pool por fonte com teste de imutabilidade dos shaders anteriores e A/B por gesto: 3 builders iniciais, 0 novos em movimento; CI pendente.
+
+- Builder reuse 49727025026: original passou; teste novo expirou em 2000ms (XML 2/1 falha, artifact 16965997586), sem execução visual. Readiness de Skiko compartilhada por módulo candidata; todos os gates preservados, repetição pendente.

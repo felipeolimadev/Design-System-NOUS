@@ -181,3 +181,13 @@ and warmed programs; requires three initial builders, zero during gesture,
 exact endpoints and matching middle if same coordinate, no recaptures,
 no program compilation, and idle stability. This is a candidate, not
 production or GPU optimization. CI pending.
+
+## Shared test runtime readiness
+Run 49727025026 (artifact 16965997586) compiled and passed the original shader
+contract, but the second async test timed out at 2000 ms. No pixel assertion
+failure was reported and the visual stage did not run. The per-test
+onWasmReady registration is a plausible cause, not proven by that timeout.
+Both tests now await a single lazily registered CompletableDeferred at module
+scope; completion persists for later tests, and cancellation of a waiter
+does not cancel the readiness signal. No timeout increase, builder changes,
+or weakened raster/visual assertions. Rerun required.
