@@ -26,8 +26,8 @@
     <h1>Extensions<br>of the mind<span>.</span></h1>
     <p class="lead">Uma linguagem compartilhada. Identidades distintas. Componentes editoriais, espaciais e táteis, com o conteúdo em primeiro plano.</p>
     <div class="hero-links"><a href="https://github.com/felipeolimadev/Design-System-NOUS/releases/tag/artefact-catalog-main">Catálogo Android assinado <span aria-hidden="true">↗</span></a><a href="#foundation">Explorar a fundação <span aria-hidden="true">↓</span></a></div>
-    <p class="notice"><strong>Referência documental.</strong> Esta página descreve a implementação Kotlin existente. Não renderiza componentes Compose, não simula vidro com CSS e não substitui os testes Android. WebAssembly e aprovação física/artística permanecem pendentes.</p>
-    <div class="meta"><span>Base verificada: 0.1.0-artefact.40</span><span>main · pacote experimental</span></div>
+    <p class="notice"><strong>Referência documental.</strong> Esta página descreve a implementação Kotlin existente. O primeiro exemplo experimental, GlassTick, executa o desenho compartilhado em Compose/WebAssembly. Os demais exemplos permanecem documentais; não simulamos vidro com CSS. Paridade óptica e aprovação física/artística permanecem pendentes.</p>
+    <div class="meta"><span>Base verificada: 0.1.0-artefact.41</span><span>main · pacote experimental</span></div>
   </header>
   <p id="no-results" hidden>Nenhum resultado. Tente outro nome de componente ou papel semântico.</p>
   <section id="foundation" data-section>
@@ -51,6 +51,16 @@
       <article data-entry><h3>Switch</h3><p>Toque, teclado e gesto óptico. Arraste bidirecional, toque posterior, Enter, Espaço e D-pad aprovados na .40 em laboratório claro/escuro; validação física pendente.</p><code>GlassToggle</code><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49700987250">Arraste e trace .40</a><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49700990504">Teclado .40</a></article>
       <article data-entry><h3>Radio &amp; tick</h3><p>Escolha controlada e indicador visual. O radio expõe estado selecionado; tick é representação visual, não uma ação autônoma.</p><code>GlassRadio · GlassTick</code><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49690710457">Semântica .36</a></article>
       <article data-entry><h3>Slider</h3><p>Arraste, intervalo acessível e ajuste por setas de 5%. RTL lógico testado; TalkBack e RTL físico pendentes.</p><code>GlassSlider</code><a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49690506571">Teclado .37</a></article>
+      <article data-entry class="native-preview" id="tick-preview">
+        <span class="index">COMPOSE / WASM · EXPERIMENTAL</span>
+        <h3>GlassTick — exemplo interativo</h3>
+        <p>O indicador usa a mesma primitiva de desenho do Android .41. Clique para selecionar e desmarcar. A interface ao redor, a paleta e a política de movimento pertencem ao espécime web, não ao tema Android completo. Não há refração neste componente.</p>
+        <button id="load-tick" type="button" aria-controls="tick-host" aria-expanded="false">Carregar exemplo nativo</button>
+        <div id="tick-host" hidden></div>
+        <a href="previews/tick/index.html">Abrir exemplo em página própria</a>
+        <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49707839641">Evidências WASM claro/escuro</a>
+        <a href="https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49707760322">Regressão Android .41</a>
+      </article>
     </div>
   </section>
   <section id="surfaces" data-section>
@@ -89,8 +99,8 @@
   </section>
   <section id="integration" data-section>
     <div class="section-head"><span class="index">10 / INTEGRATION</span><h2>Integração deliberada.</h2><p>GitHub Packages privado, versões pareadas e imutáveis. Cada aplicativo preserva sua identidade e pin até migração autorizada.</p></div>
-    <article data-entry class="integration"><h3>Coordenadas verificadas</h3><pre><code>com.nous:designsystem:0.1.0-artefact.40
-com.nous:backdrop:0.1.0-artefact.40</code></pre><p>Consulte o contrato de integração e o lock do consumidor antes de alterar dependências. Esta não é uma recomendação de migração automática.</p><a href="https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/CONSUMER-INTEGRATION.md">Contrato de integração</a><a href="https://github.com/felipeolimadev/Design-System-NOUS/blob/main/NOTICE">Licenças e créditos</a></article>
+    <article data-entry class="integration"><h3>Coordenadas verificadas</h3><pre><code>com.nous:designsystem:0.1.0-artefact.41
+com.nous:backdrop:0.1.0-artefact.41</code></pre><p>Consulte o contrato de integração e o lock do consumidor antes de alterar dependências. Esta não é uma recomendação de migração automática.</p><a href="https://github.com/felipeolimadev/Design-System-NOUS/blob/main/docs/CONSUMER-INTEGRATION.md">Contrato de integração</a><a href="https://github.com/felipeolimadev/Design-System-NOUS/blob/main/NOTICE">Licenças e créditos</a></article>
   </section>
   <footer><span>NOUS / Extensions of the mind</span><a href="https://github.com/felipeolimadev/Design-System-NOUS">Repositório ↗</a></footer>
 </main>

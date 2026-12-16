@@ -172,3 +172,5 @@
 - [nous-wasm-probe-002] [main] **Engenharia:** Extrai o desenho existente de GlassTick para primitiva compartilhada, preservando wrapper Android, e prepara prova visual Compose/Wasm com cliques e screenshots nos dois temas. Registra contratos WASM e diretório aprovados. Versão pareada .41 candidata; CI e preview pendentes.
 
 - [nous-wasm-probe-003] [main] **Correções:** Compara pixels do GlassTick WASM fora do estado hover sem relaxar gate; registra publicação .41 e evidência parcial de clique real. Refina contraste de ícones e barras do diretório nativo. Sem novo Maven ou alterações de consumidores.
+
+- [nous-wasm-probe-004] [main] **Melhorias:** Integra exemplo GlassTick Compose/Wasm sob demanda na Reference .41, com build e testes de distribuição e subpath desktop/mobile antes de publicar. Registra validação WASM e Android .41 e recaptura do contraste. Sem alteração de biblioteca ou consumidores.

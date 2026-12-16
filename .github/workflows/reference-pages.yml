@@ -2,7 +2,20 @@ name: NOUS Reference Pages
 on:
   push:
     branches: [main]
-    paths: ['reference/**', 'tools/test_reference_browser.py', '.github/workflows/reference-pages.yml']
+    paths:
+      - reference/**
+      - tools/test_reference_browser.py
+      - tools/test_reference_wasm.py
+      - .github/workflows/reference-pages.yml
+      - spikes/wasm-foundation/**
+      - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousSpacing.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousFeedbackColors.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/foundation/NousSelectionColors.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassTickVisual.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt
+      - backdrop/src/main/java/com/kyant/backdrop/OpticalResolution.kt
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,18 +28,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Build and test shared Kotlin/Wasm
+        run: gradle -p spikes/wasm-foundation wasmJsBrowserTest wasmJsBrowserDistribution --stacktrace
+      - name: Stage exact distribution inside project Pages
+        run: |
+          mkdir -p build/reference-site/previews/tick
+          cp -a reference/. build/reference-site/
+          cp -a spikes/wasm-foundation/build/dist/wasmJs/productionExecutable/. build/reference-site/previews/tick/
       - name: Validate reference and render browser evidence
         run: |
-          python3 -m pip install playwright
+          python3 -m pip install playwright pillow
           python3 -m playwright install chromium
           python3 tools/test_reference_browser.py
+          python3 spikes/wasm-foundation/capture_tick.py
+          python3 tools/test_reference_wasm.py
       - uses: actions/upload-artifact@v4
         with:
           name: reference-browser-evidence
           path: build/reference-browser
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: reference
+          path: build/reference-site
   deploy:
     needs: build
     runs-on: ubuntu-latest

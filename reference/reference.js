@@ -30,3 +30,24 @@ document.querySelectorAll("nav a").forEach(link => link.addEventListener("click"
   document.querySelectorAll("nav a").forEach(other => other.removeAttribute("aria-current"));
   link.setAttribute("aria-current", "location");
 }));
+
+// Load the compiled specimen only on request, never on every documentation visit.
+const loadTick = document.getElementById("load-tick");
+const tickHost = document.getElementById("tick-host");
+loadTick.addEventListener("click", () => {
+  if (tickHost.hidden) {
+    const frame = document.createElement("iframe");
+    frame.id = "tick-preview-frame";
+    frame.title = "GlassTick interativo, Compose WebAssembly";
+    frame.src = "previews/tick/index.html";
+    tickHost.replaceChildren(frame);
+    tickHost.hidden = false;
+    loadTick.setAttribute("aria-expanded", "true");
+    loadTick.textContent = "Fechar exemplo";
+  } else {
+    tickHost.replaceChildren();
+    tickHost.hidden = true;
+    loadTick.setAttribute("aria-expanded", "false");
+    loadTick.textContent = "Carregar exemplo nativo";
+  }
+});

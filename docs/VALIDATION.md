@@ -94,3 +94,5 @@
 - Directory 49704894141 aprovado, 13/13 em ambos temas e abertura real. WASM 49705096401 aprovado, quatro testes browser sem falhas; .41 candidata GlassTickVisual compartilhado com captura real Chromium e teste de pixels após clique; CI pendente. Não equivale a paridade óptica ou acessibilidade integral.
 
 - .41 CI/Maven 49706461830/49706461862 aprovados. Selection review 49707760322 pendente. WASM 49706461976 compilou distribuição e mostrou clique real em light, mas gate de accent falhou com hover ativo (artifact 16957742666). Captura em repouso preparada, limiares mantidos. Diretório: tiles opacos de alto contraste com glyph branco e flags de barras scoped; recaptura pendente.
+
+- WASM 49707839641 aprovado, pixels accent 0/298/0 claro e 0/320/0 escuro, seis PNGs. Android seleção .41 49707760322 aprovado. Catálogo contraste CI 49707839571 aprovado, recaptura 49709063661 pendente. Pages candidata testa distribuição standalone e embutida sob subpath antes do deploy, publicação/preview pendentes.

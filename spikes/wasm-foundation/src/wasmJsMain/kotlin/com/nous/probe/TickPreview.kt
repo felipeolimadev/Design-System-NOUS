@@ -39,7 +39,7 @@ private fun TickPreview() {
                 BasicText("NOUS / WASM PROBE", style = TextStyle(color = ink, fontSize = 12.sp))
                 BasicText("GlassTick", style = TextStyle(color = ink, fontSize = 28.sp))
             }
-            Row(Modifier.offset(32.dp, 112.dp).size(320.dp, 64.dp)
+            Row(Modifier.offset(y = 112.dp).padding(horizontal = 32.dp).widthIn(max = 320.dp).fillMaxWidth().height(64.dp)
                 .clickable { selected = !selected }.padding(start = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -49,7 +49,7 @@ private fun TickPreview() {
                 BasicText(if (selected) "Selected" else "Select item", style = TextStyle(color = ink, fontSize = 16.sp))
             }
             BasicText("Shared drawing primitive • experimental web fixture",
-                Modifier.offset(32.dp, 200.dp), style = TextStyle(color = ink, fontSize = 13.sp))
+                Modifier.offset(y = 200.dp).padding(horizontal = 32.dp), style = TextStyle(color = ink, fontSize = 13.sp))
         }
     }
 }

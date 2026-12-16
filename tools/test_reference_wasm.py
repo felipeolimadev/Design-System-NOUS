@@ -1,0 +1,60 @@
+"""Verify the exact staged Pages payload under a project subpath, not file://."""
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+def main():
+    sys.path.insert(0, str(ROOT / "spikes/wasm-foundation"))
+    from capture_tick import accent_pixels
+    from playwright.sync_api import sync_playwright
+    stage = ROOT / "build/reference-site"
+    assert list((stage / "previews/tick").rglob("*.wasm"))
+    out = ROOT / "build/reference-browser"
+    out.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(stage.parent)))
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            for name, width, height, theme, accent in (
+                ("desktop-light",1440,1080,"light",(65,101,72)),
+                ("desktop-dark",1440,1080,"dark",(155,200,165)),
+                ("mobile-dark",390,844,"dark",(155,200,165)),
+            ):
+                page = browser.new_page(viewport={"width":width,"height":height},device_scale_factor=1,color_scheme=theme)
+                wasm, errors = [], []
+                page.on("response", lambda response: wasm.append(response.url) if response.ok and ".wasm" in response.url else None)
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.goto(f"http://127.0.0.1:{server.server_port}/reference-site/")
+                page.locator("#load-tick").scroll_into_view_if_needed()
+                assert not wasm and page.locator("#tick-preview-frame").count() == 0
+                page.locator("#load-tick").click()
+                frame = page.locator("#tick-preview-frame")
+                canvas = page.frame_locator("#tick-preview-frame").locator("canvas").first
+                canvas.wait_for(timeout=60000)
+                page.wait_for_timeout(3500)
+                assert wasm and all("/reference-site/previews/tick/" in url for url in wasm)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert accent_pixels(frame.screenshot(), accent) < 15
+                for selected in (True, False):
+                    canvas.click(position={"x":60,"y":144})
+                    page.mouse.move(2,2)
+                    page.wait_for_timeout(2000)
+                    raw = frame.screenshot(path=str(out / f"{name}-wasm-{'on' if selected else 'restored'}.png"))
+                    pixels = accent_pixels(raw, accent)
+                    assert (pixels > 140 if selected else pixels < 15), (name, selected, pixels)
+                    if selected:
+                        page.screenshot(path=str(out / f"{name}-wasm-embedded.png"))
+                page.locator("#load-tick").click()
+                assert page.locator("#tick-preview-frame").count() == 0
+                assert not errors, errors
+                page.close()
+            browser.close()
+    finally:
+        server.shutdown()
+
+if __name__ == "__main__":
+    main()

@@ -23,6 +23,7 @@ on:
       - docs/**
       - reference/**
       - .github/workflows/reference-pages.yml
+      - tools/test_reference_wasm.py
       - spikes/wasm-foundation/**
       - .github/workflows/wasm-foundation-probe.yml
 concurrency:

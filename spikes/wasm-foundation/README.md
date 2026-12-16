@@ -1,9 +1,9 @@
 # NOUS — WASM foundation probe
 
 Prova isolada de compilação e execução de contratos Kotlin/Wasm. Não é uma distribuição
-da biblioteca, backend de vidro, componente renderizado ou página publicada.
+da biblioteca nem backend de vidro. Inclui um espécime visual compartilhado.
 
-O source set commonMain inclui por allowlist sete arquivos originais dos módulos Android,
+O source set commonMain inclui por allowlist oito arquivos originais dos módulos Android,
 sem cópia, reescrita ou alteração das coordenadas Maven. O build Android permanece intacto.
 Testes em Chromium headless: spacing, precedência de cores, interação e aritmética de
 resolução óptica. A execução não comprova CompositionLocal em tela, equivalência visual,
@@ -28,3 +28,6 @@ da biblioteca multiplataforma 1.7.3, spring base explícita (não simula prefer�
 Captura Chromium por clique off/on/off nos dois temas com teste de pixels no glyph,
 resposta .wasm e ausência de page errors. Não prova equivalência pixel a pixel,
 acessibilidade integral ou refração. Não publicar no Pages antes de passar.
+
+## Integração Reference
+49707839641 aprovou contratos, distribuição e pixels off/on/off nos dois temas (0/298/0 claro; 0/320/0 escuro). O CI Pages passa a compilar e testar a distribuição do próprio SHA e incorporar os arquivos gerados em previews/tick/ apenas se todos os gates passarem. Carregamento sob demanda; teste adicional sob subpath realista desktop/mobile. O exemplo não é o tema Android completo, nem prova óptica, acessibilidade web ou paridade integral. Publicação pendente até CI.
