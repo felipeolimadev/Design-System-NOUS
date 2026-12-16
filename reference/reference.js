@@ -51,3 +51,24 @@ loadTick.addEventListener("click", () => {
     loadTick.textContent = "Carregar exemplo nativo";
   }
 });
+
+// Independent lazy feedback specimen; never mount the animated loader by default.
+const loadFeedback = document.getElementById("load-feedback");
+const feedbackHost = document.getElementById("feedback-host");
+loadFeedback.addEventListener("click", () => {
+  if (feedbackHost.hidden) {
+    const frame = document.createElement("iframe");
+    frame.id = "feedback-preview-frame";
+    frame.title = "GlassLoader interativo, Compose WebAssembly";
+    frame.src = "previews/tick/index.html?demo=feedback";
+    feedbackHost.replaceChildren(frame);
+    feedbackHost.hidden = false;
+    loadFeedback.setAttribute("aria-expanded", "true");
+    loadFeedback.textContent = "Fechar exemplo";
+  } else {
+    feedbackHost.replaceChildren();
+    feedbackHost.hidden = true;
+    loadFeedback.setAttribute("aria-expanded", "false");
+    loadFeedback.textContent = "Carregar exemplo nativo";
+  }
+});

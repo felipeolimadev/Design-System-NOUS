@@ -29,7 +29,7 @@ dependencies {
     testImplementation(libs.junit)
 }
 group = "com.nous"
-version = "0.1.0-artefact.44"
+version = "0.1.0-artefact.45"
 afterEvaluate {
     publishing {
         publications {

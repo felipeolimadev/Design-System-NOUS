@@ -141,3 +141,15 @@ failed-CI midpoint and rejects actual off, short-drag and on screenshots.
 No change to switch implementation, endpoint gates, gesture sequence or
 threshold. Remaining reverse/vertical and dark cases require CI; no claim
 of completed gesture validation or new Pages deployment.
+
+## Shared loader candidate
+Switch drag 49750107979 (16976212292) and Pages 49750107987 (16975713974)
+passed, including midpoint, reversal and vertical cancellation.
+.45 extracts only the original Material3 Expressive LoadingIndicator call;
+Android wrapper, 78% size, color, optical surface and entry animation unchanged.
+Separate lazy feedback route shares the compiled Wasm binary; opaque web
+container, explicit start/stop, startup prefers-reduced-motion fallback.
+Gates compare actual animated pixels across five samples, exact idle restoration
+and static reduced-motion alternative in both themes; embedded desktop/mobile
+checks preserve selection gates and iframe disposal. Not frame-rate, screen-reader
+or optical parity evidence. CI, paired Maven .45 and Pages pending.

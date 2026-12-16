@@ -236,3 +236,5 @@
 - [nous-reference-008] [main] **Interação:** Registra .44 publicada e switch WASM validado; acrescenta candidato de arraste web com resolução compartilhada, progresso direto e testes de movimento/reversão/vertical. Sem alteração Android ou Maven.
 
 - [nous-reference-009] [main] **Testes:** Registra regressão Android .44 aprovada e corrige falso negativo de cor no gate intermediário de arraste web do switch, preservando geometria, contraste, limites e testes finais. Validado offline com capturas reais; CI completo pendente. Sem mudança Android/Maven.
+
+- [artefact.45] [main] **Reference:** Registra gesto do switch aprovado e extrai indicador morphing original do GlassLoader para uso compartilhado, mantendo wrapper óptico Android. Espécime web independente com início/parada, fallback estático e gates visuais. CI pendente; sem migração de consumidores.

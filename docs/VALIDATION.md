@@ -158,3 +158,5 @@
 - .44 Android/Maven/WASM/Pages aprovados (49747128858/49747128758/49747128806/49747128834), switch off/on/teclado inspecionado, review Android 49748250921 pendente. Candidato arraste web no track com helpers compartilhados, gates meio/curto/reversão/vertical/label e independência. CI pendente.
 
 - .44 review Android 49748250921 aprovado (16976405102); WASM 49748597762/Pages 49748597775 reprovados em midpoint claro, PNG 16976330798 confirma polegar centralizado com tint de pressão RGB 229. Comparador geométrico corrigido e testado offline em quatro PNGs reais (1 midpoint aceito, 3 estados finais rejeitados); restante da sequência e ambos temas pendentes.
+
+- Switch arraste 49750107979/49750107987 aprovados (16976212292/16975713974). .45 candidata compartilha indicador morphing original, prova start/stop, frames alterados e reduced motion estático; CI e evidência Android pendentes.

@@ -15,6 +15,7 @@ on:
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassRadioVisual.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassSliderTrack.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassToggleTrack.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassLoaderIndicator.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt
@@ -51,6 +52,7 @@ jobs:
           python3 -m playwright install chromium
           python3 tools/test_reference_browser.py
           python3 spikes/wasm-foundation/capture_tick.py
+          python3 spikes/wasm-foundation/capture_feedback.py
           python3 tools/test_reference_wasm.py
       - name: Collect selection and adjustment evidence even on failure
         if: always()
@@ -59,6 +61,7 @@ jobs:
           find spikes/wasm-foundation/build/tick-evidence -name '*-keyboard-*.png' -exec cp {} build/reference-browser/ \; || true
           find spikes/wasm-foundation/build/tick-evidence -name '*-track-*.png' -exec cp {} build/reference-browser/ \; || true
           find spikes/wasm-foundation/build/tick-evidence -name '*-switch-*.png' -exec cp {} build/reference-browser/ \; || true
+          find spikes/wasm-foundation/build/tick-evidence -name '*-feedback-*.png' -exec cp {} build/reference-browser/ \; || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

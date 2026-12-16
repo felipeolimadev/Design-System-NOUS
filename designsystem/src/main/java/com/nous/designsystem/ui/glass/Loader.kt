@@ -5,9 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.LoadingIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -26,7 +23,6 @@ import com.nous.designsystem.ui.theme.clear
  * The one loader: Material 3 Expressive's morphing indicator (its shapes turn into one another)
  * inside a glass circle that grows in. Every wait in the app shows this.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GlassLoader(modifier: Modifier = Modifier, size: Dp = 64.dp, color: Color = Candy.Sky, label: String? = null) {
     val appear = remember { Animatable(0f) }
@@ -44,6 +40,6 @@ fun GlassLoader(modifier: Modifier = Modifier, size: Dp = 64.dp, color: Color = 
             .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        LoadingIndicator(Modifier.size(size * 0.78f), color = color, polygons = LoadingIndicatorDefaults.IndeterminateIndicatorPolygons)
+        GlassLoaderIndicator(Modifier.size(size * 0.78f), color)
     }
 }

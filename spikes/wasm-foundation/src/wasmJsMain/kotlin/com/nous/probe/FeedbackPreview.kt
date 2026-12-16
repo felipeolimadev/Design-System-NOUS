@@ -1,0 +1,72 @@
+package com.nous.probe
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nous.designsystem.ui.glass.GlassLoaderIndicator
+
+internal fun feedbackRoute(): Boolean = js("window.location.search === '?demo=feedback'")
+private fun reducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
+
+/** Web specimen, not an optical port of the Android container. */
+@Composable
+internal fun FeedbackPreview() {
+    val dark = isSystemInDarkTheme()
+    val canvas = if (dark) Color(0xFF19251E) else Color(0xFFF2F4ED)
+    val ink = if (dark) Color(0xFFE8EEE5) else Color(0xFF23382B)
+    val accent = if (dark) Color(0xFF9BC8A5) else Color(0xFF416548)
+    val surface = if (dark) Color(0xFF293C30) else Color(0xFFE0E7DA)
+    val reduced = remember { reducedMotion() }
+    var running by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().background(canvas)) {
+        Column(Modifier.offset(24.dp, 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            BasicText("NOUS / FEEDBACK", style = TextStyle(color = accent, fontSize = 11.sp))
+            BasicText("Loading", style = TextStyle(color = ink, fontSize = 26.sp))
+        }
+        Box(Modifier.offset(24.dp, 96.dp).size(64.dp).background(surface, CircleShape)
+            .border(1.dp, ink.copy(alpha = .18f), CircleShape)
+            .semantics { contentDescription = if (running) "Loading" else "Idle" },
+            contentAlignment = Alignment.Center) {
+            if (running && !reduced) {
+                GlassLoaderIndicator(Modifier.size(64.dp * .78f), accent)
+            } else if (running) {
+                // Explicit static alternative, not a fake morphing indicator.
+                Box(Modifier.size(18.dp).background(accent, CircleShape))
+            }
+        }
+        Column(Modifier.offset(104.dp, 106.dp).padding(end = 24.dp)) {
+            BasicText(if (running) "Loading…" else "Ready", style = TextStyle(color = ink, fontSize = 17.sp))
+            BasicText(if (reduced) "Reduced motion" else "Shared morphing indicator",
+                style = TextStyle(color = ink.copy(alpha = .75f), fontSize = 12.sp))
+        }
+        Box(Modifier.offset(24.dp, 184.dp).size(208.dp,48.dp)
+            .clip(RoundedCornerShape(12.dp)).background(surface)
+            .border(2.dp, if (focused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(role = Role.Button) { running = !running },
+            contentAlignment = Alignment.Center) {
+            BasicText(if (running) "Stop loading" else "Start loading",
+                style = TextStyle(color = ink, fontSize = 14.sp))
+        }
+        BasicText("Opaque web container · no optical parity", Modifier.offset(24.dp, 254.dp),
+            style = TextStyle(color = ink.copy(alpha = .75f), fontSize = 12.sp))
+    }
+}

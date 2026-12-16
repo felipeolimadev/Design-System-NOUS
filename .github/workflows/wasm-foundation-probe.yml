@@ -13,6 +13,7 @@ on:
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassRadioVisual.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassSliderTrack.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassToggleTrack.kt
+      - designsystem/src/main/java/com/nous/designsystem/ui/glass/GlassLoaderIndicator.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/SliderAccessibility.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleDragResolution.kt
       - designsystem/src/main/java/com/nous/designsystem/ui/glass/ToggleKeyboardActivation.kt
@@ -44,6 +45,7 @@ jobs:
           python3 -m pip install playwright pillow
           python3 -m playwright install chromium
           python3 spikes/wasm-foundation/capture_tick.py
+          python3 spikes/wasm-foundation/capture_feedback.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
