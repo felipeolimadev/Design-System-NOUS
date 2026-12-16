@@ -94,3 +94,32 @@ internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<Cat
         }
     }
 }
+
+
+/** Content-first section: solid editorial panel or an open optical specimen.
+ * The hierarchy is catalogue-specific; the real components stay in the slots.
+ */
+@Composable
+internal fun CatalogSpecimen(
+    index: String,
+    title: String,
+    detail: String,
+    solid: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val p = catalogEditorialPalette()
+    val shape = RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(index, color = p.accent, style = ClearType.Label.copy(fontFeatureSettings = "tnum"))
+            Text(title, color = p.ink, style = ClearType.Title, modifier = Modifier.weight(1f))
+        }
+        Text(detail, color = p.secondary, style = ClearType.Label)
+        Column(Modifier.fillMaxWidth().then(
+            if (solid) Modifier.nousMaterial(NousMaterial.Editorial, shape, solidSurface = p.panel)
+                .border(1.dp, p.line, shape).padding(vertical = 6.dp)
+            else Modifier),
+            verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    }
+}

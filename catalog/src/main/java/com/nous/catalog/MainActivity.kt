@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import com.nous.designsystem.ui.*
 import com.nous.designsystem.ui.glass.*
+import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.theme.*
 import com.nous.designsystem.ui.home.*
 import com.nous.designsystem.ui.desk.*
@@ -105,7 +106,10 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
         ToolbarAction("check", "Check", LucideIcons.Check)
     ) }
     NousTheme(theme, cleanAppearance = clean) {
-        if (page == 4) LabSystemBars(clear.dark)
+        val editorial = page == 0 || page == 4
+        val palette = catalogEditorialPalette()
+        val actionFill = if (clear.dark) Color(0xFF4C707E) else Color(0xFF3D6577)
+        if (editorial) LabSystemBars(clear.dark)
         val appearance = if (customAppearance) GlassComponentAppearance(
             body = ClearType.Body.copy(fontFamily = FontFamily.SansSerif),
             bodyStrong = ClearType.BodyStrong.copy(fontFamily = FontFamily.SansSerif),
@@ -113,11 +117,24 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
             fieldShape = RoundedCornerShape(8.dp), actionShape = RoundedCornerShape(12.dp),
             rowLabelMaxLines = 2, scrim = Color.Black.copy(alpha = .30f),
         ) else GlassComponentAppearance()
-        CompositionLocalProvider(LocalGlassComponentAppearance provides appearance) {
+        // Scope the new identity to the catalogue specimen, never to consumers.
+        val specimenConfig = if (page == 0) NousThemeConfig(
+            colors = NousColors(actionPrimary = actionFill),
+            typography = NousTypography(actionLabel = ClearType.BodyStrong, body = ClearType.Body),
+            shapes = NousShapes(action = RoundedCornerShape(16.dp), field = RoundedCornerShape(14.dp))
+        ) else NousThemeConfig()
+        CompositionLocalProvider(
+            LocalGlassComponentAppearance provides appearance,
+            LocalNousThemeConfig provides specimenConfig,
+            LocalNousSelectionColors provides if (page == 0)
+                NousSelectionColors(actionFill, actionFill, actionFill) else NousSelectionColors(),
+            LocalNousFeedbackColors provides if (page == 0)
+                NousFeedbackColors(rowIcon = palette.accent, focusRing = palette.accent) else NousFeedbackColors(),
+        ) {
         GlassStage(
-            wallpaper = { if (page == 4) CatalogEditorialBackdrop() else Aurora(AuroraMoods.Desk, Modifier.fillMaxSize()) },
+            wallpaper = { if (editorial) CatalogEditorialBackdrop() else Aurora(AuroraMoods.Desk, Modifier.fillMaxSize()) },
             screens = {
-                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(catalogScroll).padding(bottom = if (page == 4) 24.dp else 116.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(catalogScroll).padding(bottom = if (editorial) 32.dp else 116.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (page == 4) {
                         val palette = catalogEditorialPalette()
                         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -134,6 +151,26 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                         GlassTabs(listOf("Foundation", "Optics", "Motion").map {
                             GlassTab(it, accent = palette.tabAccent)
                         }, labGroup, { labGroup = it }, modifier = Modifier.padding(horizontal = 20.dp))
+                    } else if (page == 0) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("DESIGN SYSTEM", style = ClearType.Eyebrow, color = palette.accent)
+                                MorphButton(items = listOf(GlassMenuItem("Dialog") { dialog = true },
+                                    GlassMenuItem("Sheet") { sheet = true }), label = "More") {
+                                    GlassIcon(LucideIcons.Ellipsis, null)
+                                }
+                            }
+                            Text("NOUS", style = ClearType.Display.copy(fontSize = 46.sp, lineHeight = 49.sp,
+                                fontWeight = FontWeight.Medium), color = palette.ink)
+                            Text("Extensions of the mind", style = ClearType.Body, color = palette.secondary)
+                        }
+                        GlassTabs(listOf("Controls", "Cards", "Bars", "Style").map {
+                            GlassTab(it, accent = palette.tabAccent)
+                        }, page, { page = it }, modifier = Modifier.padding(horizontal = 20.dp),
+                            height = 54.dp, selectedSurface = Color(0xFFE1E9EC).copy(alpha = .92f),
+                            selectedInk = Color(0xFF233039), opaqueSelection = actionFill.copy(alpha = .22f))
                     } else {
                         ScreenHeader("Design system", "NOUS", onWallpaper = true) {
                             MorphButton(items = listOf(GlassMenuItem("Dialog") { dialog = true }, GlassMenuItem("Sheet") { sheet = true }), label = "More") { GlassIcon(LucideIcons.Ellipsis, null) }
@@ -141,37 +178,59 @@ private fun Catalog(onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidat
                         GlassTabs(listOf(GlassTab("Controls", accent = Candy.Sky), GlassTab("Cards", accent = Candy.Mint), GlassTab("Bars", accent = Candy.Grape), GlassTab("Style", accent = Candy.Tomato)), page, { page = it }, modifier = Modifier.padding(horizontal = 16.dp))
                     }
                     when (page) {
-                        0 -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            GlassCard {
-                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    Text("Buttons", color = clear.ink, style = ClearType.Title)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        GlassPill(onClick = { toast = "Pill" }) { Text("Neutral", color = LocalGlassInk.current) }
-                                        GlassPill(onClick = { toast = "Candy" }, tint = Candy.Sky) { Text("Candy", color = Color.White) }
-                                        GlassCircle(onClick = { toast = "Circle" }, label = "Circle") { GlassIcon(LucideIcons.Check, null) }
+                        0 -> Column(Modifier.padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                            CatalogSpecimen("01", "Buttons", "Actions with optical depth", solid = false) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    GlassPill(onClick = { toast = "Pill" }) {
+                                        Text("Neutral", color = LocalGlassInk.current, style = ClearType.BodyStrong)
                                     }
-                                    GlassChip(onClick = { checked = !checked }) { Text("Filter", color = LocalGlassInk.current) }
-                                    GlassRow("Toggle", {}, trailing = { GlassToggle(checked, { checked = it }) })
-                                    GlassSlider(value, { value = it })
-                                    GlassRow("Consumer appearance override", { customAppearance = !customAppearance },
-                                        trailing = { GlassToggle(customAppearance, { customAppearance = it }) })
-                                    GlassTextField(text, { text = it }, "Type something")
-                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        GlassRadio(checked, { checked = !checked })
-                                        GlassTick(checked)
-                                        GlassLoader(size = 40.dp)
+                                    GlassPill(onClick = { toast = "Primary" }, tint = actionFill) {
+                                        Text("Primary", color = Color.White, style = ClearType.BodyStrong)
                                     }
-                                    GlassTextAction("Open sheet", { sheet = true }, primary = true)
-                                    GlassTextAction("Open dialog", { dialog = true })
-                                    GlassTextAction("Toast", { toast = "Glass notification" })
+                                    GlassCircle(onClick = { toast = "Circle" }, label = "Circle") {
+                                        GlassIcon(LucideIcons.Check, null)
+                                    }
+                                }
+                                GlassChip(onClick = { checked = !checked }) {
+                                    Text("Filter", color = LocalGlassInk.current, style = ClearType.Label)
                                 }
                             }
-                            GlassListPanel { GlassRow("List row", { toast = "Row" }, icon = LucideIcons.Check, value = "Value") }
-                            GlassPanel {
-                                Column(Modifier.padding(16.dp)) {
-                                    Text("Editor controls", color = clear.ink)
-                                    FeltSlider(value, 0f..1f, clear.ink, Modifier.fillMaxWidth(), "felt") { value = it }
-                                    StraightenDial(angle, clear.ink, Modifier.fillMaxWidth().height(64.dp)) { angle = it }
+                            CatalogSpecimen("02", "Selection", "Independent control materials") {
+                                GlassRow("Toggle", {}, trailing = { GlassToggle(checked, { checked = it }) })
+                                GlassSlider(value, { value = it }, modifier = Modifier.padding(horizontal = 16.dp))
+                                GlassRow("Consumer appearance override", { customAppearance = !customAppearance },
+                                    trailing = { GlassToggle(customAppearance, { customAppearance = it }) })
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    GlassRadio(checked, { checked = !checked })
+                                    GlassTick(checked)
+                                }
+                            }
+                            CatalogSpecimen("03", "Input", "A quiet surface for text") {
+                                GlassTextField(text, { text = it }, "Type something",
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                            }
+                            CatalogSpecimen("04", "Feedback", "Contextual motion and responses", solid = false) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    GlassLoader(size = 40.dp, color = actionFill)
+                                    Text("Loading indicator", color = palette.secondary, style = ClearType.Label)
+                                }
+                                GlassTextAction("Open sheet", { sheet = true }, Modifier.fillMaxWidth(), primary = true)
+                                GlassTextAction("Open dialog", { dialog = true }, Modifier.fillMaxWidth())
+                                GlassTextAction("Toast", { toast = "Glass notification" }, Modifier.fillMaxWidth())
+                            }
+                            CatalogSpecimen("05", "Rows", "Structured content") {
+                                GlassRow("List row", { toast = "Row" }, icon = LucideIcons.Check, value = "Value")
+                            }
+                            CatalogSpecimen("06", "Instruments", "Precision and tactile adjustment") {
+                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text("Editor controls", color = palette.ink, style = ClearType.BodyStrong)
+                                    FeltSlider(value, 0f..1f, palette.ink, Modifier.fillMaxWidth(), "felt") { value = it }
+                                    StraightenDial(angle, palette.ink, Modifier.fillMaxWidth().height(64.dp)) { angle = it }
                                     Row { ToolTab(LucideIcons.SquarePen, "Edit", checked) { checked = !checked }; Chip("Chip", checked) { checked = !checked } }
                                 }
                             }

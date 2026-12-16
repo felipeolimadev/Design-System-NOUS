@@ -198,3 +198,5 @@
 - A1 acabamento: candidato diretório editorial do catálogo, sem mudar biblioteca .49. Gate existente catalog_directory_review testa 14 destinos, três grupos, Back e abertura real nos dois temas; nova build/capturas pendentes. .49 text_action_review 49785394470 disparado. Não confundir paleta candidata com aprovação artística ou desempenho físico.
 
 - .49 review 49785394470 (16992739093) falhou no gate de role-only virtual node. XML real mostra proprietário disabled e filhos virtuais enabled, todos sem clique/foco; corrigido verificador por estrutura estrita e registrado roleNodeEnabled. Repetição completa pendente; não constitui validação TalkBack.
+
+- .49 49786009484 aprovado em optical/clean claro/escuro (16994630462), com proprietário desabilitado e ausência de foco/clique. A1 catálogo 49786011781 aprovado, review 49786970876 disparado. A2 Controls editorial preparado, mantém os gates anteriores de diálogo/override; build/capturas reais pendentes.
