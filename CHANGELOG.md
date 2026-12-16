@@ -350,3 +350,5 @@
 - [transient-optical-roles-20261216] [main] **Melhorias:** Novo overload de Transient Feedback com configuração óptica explícita e gates independentes do feixe e da onda. Encaminha os parâmetros aos renderers existentes, preserva overloads anteriores e lifecycle External. Lab e testes de contrato preparados; validação Android pendente.
 
 - [motion-manual-review-selector-20261216] [main] **Validação:** Disponibiliza o gate Motion Feedback no seletor manual existente do workflow de revisão, preservando a chamada reutilizável e o limite de 25 inputs. Sem alteração de APK.
+
+- [adaptive-motion-specimen-20261216] [main] **Validação:** Acrescenta espécime compacto opt-in de Motion Feedback com host Adaptive e sinal de movimento controlado, histórico de backend e controles independentes. Mantém o laboratório completo. Evidência Android pendente.

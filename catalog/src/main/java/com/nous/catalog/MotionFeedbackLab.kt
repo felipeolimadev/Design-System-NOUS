@@ -10,10 +10,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
@@ -24,6 +27,14 @@ import com.nous.designsystem.ui.theme.*
 
 @Composable
 internal fun MotionFeedbackLab(onExit: () -> Unit) {
+    val activity = LocalView.current.context.findActivity()
+    var compact by remember {
+        mutableStateOf(activity?.intent?.getBooleanExtra("motion_adaptive_lab", false) == true)
+    }
+    if (compact) {
+        AdaptiveMotionSpecimen(onExit = onExit, onFullLab = { compact = false })
+        return
+    }
     var elegant by remember { mutableStateOf(false) }
     var active by remember { mutableStateOf(true) }
     var opticalSpecimen by remember { mutableStateOf(false) }
@@ -74,6 +85,7 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     .verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Motion feedback", style = ClearType.Headline, color = p.ink)
+                    GlassTextAction("Adaptive specimen", { compact = true }, Modifier.fillMaxWidth())
                     GlassTextAction(if (opticalSpecimen) "Show lifecycle" else "Show optical specimen",
                         { opticalSpecimen = !opticalSpecimen; waveEvent = 0L; external = false }, Modifier.fillMaxWidth())
                     GlassTextAction(if (elegant) "Style: Elegant" else "Style: Reference", {
@@ -226,6 +238,61 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
                     GlassTextAction("Back to catalog", onExit, Modifier.fillMaxWidth())
                 }
             }, chrome = {})
+        }
+    }
+}
+
+
+/** Isolated real Adaptive host; reported motion exercises Moving, not thermal or frame pressure. */
+@Composable
+private fun AdaptiveMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
+    var moving by remember { mutableStateOf(false) }
+    var active by remember { mutableStateOf(false) }
+    var event by remember { mutableLongStateOf(0L) }
+    var backendHistory by remember { mutableStateOf(emptyList<NousWaveBackend>()) }
+    var reduced by remember { mutableStateOf(false) }
+    BackHandler(onBack = onExit)
+    CatalogTheme {
+        LabSystemBars(clear.dark)
+        val p = catalogEditorialPalette()
+        val shape = RoundedCornerShape(22.dp)
+        GlassPerformanceHost(profile = GlassPerformanceProfile.Adaptive, window = null) {
+            GlassPerformanceMotion { moving }
+            val level = currentGlassQualityLevel()
+            ProvideNousMorphMotion(if (reduced) NousMorphMotion.Reduced else NousMorphMotion.FollowSystem) {
+                Column(Modifier.fillMaxSize().background(p.panel).statusBarsPadding()
+                    .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Adaptive motion specimen", style = ClearType.Headline, color = p.ink)
+                    Text("Level: ${level.name}", style = ClearType.Title, color = p.ink)
+                    Text("Controlled motion signal; no window metrics or thermal injection.", color = p.secondary)
+                    Box(Modifier.fillMaxWidth().height(120.dp).clip(shape)
+                        .nousDistortionWave(event.takeIf { it != 0L }, preset = NousWavePreset.ReferenceCenter,
+                            shape = shape, lightSurface = !clear.dark,
+                            onBackendUsed = { backendHistory = (backendHistory + it).takeLast(8) })
+                        .background(p.panel, shape).border(1.dp, p.line, shape)
+                        .nousActivityBeam(active, shape, preset = NousBeamPreset.Reference),
+                        contentAlignment = Alignment.Center) {
+                        Text(if (active) "Processing specimen" else "Confirmation specimen", color = p.ink)
+                    }
+                    Text("Wave backends: " + backendHistory.joinToString(" → ") { it.name }.ifEmpty { "None" },
+                        color = p.ink)
+                    OutlinedButton(onClick = { moving = !moving }) {
+                        Text(if (moving) "End reported motion" else "Report motion")
+                    }
+                    OutlinedButton(onClick = { active = !active }) {
+                        Text(if (active) "Stop beam" else "Start beam")
+                    }
+                    OutlinedButton(onClick = { active = false; backendHistory = emptyList(); event++ }) {
+                        Text("Confirm wave")
+                    }
+                    OutlinedButton(onClick = { reduced = !reduced }) {
+                        Text(if (reduced) "Reduced motion" else "Follow system motion")
+                    }
+                    OutlinedButton(onClick = onFullLab) { Text("Full motion lab") }
+                    OutlinedButton(onClick = onExit) { Text("Back to catalog") }
+                }
+            }
         }
     }
 }
