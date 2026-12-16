@@ -273,6 +273,22 @@ def tab_frame_rates(run):
         key:run[key]/run["valid_frames"] for key in keys
     } if complete else None}
 
+def capture_tabs_selection(theme):
+    """Functional regression of the unchanged default optical path, not an A/B."""
+    launch_lab(theme,"tabs_lab",("Run baseline","Run candidate"))
+    states=[]
+    for index,label in enumerate(("Read","Notes","Index","Read")):
+        if index:
+            ui.tap_text(label,timeout=30)
+            time.sleep(2)
+        prefix=theme+"-tabs-selection-"+str(index)
+        ui.capture(prefix)
+        verify_tab_semantics(ui.ET.parse(ui.out/(prefix+".txt")),label)
+        states.append(label)
+        (ui.out/(theme+"-tabs-selection-results.json")).write_text(json.dumps({
+            "states":states,"mode":"default optical","performanceMeasured":False
+        },indent=2))
+
 def capture_tabs(theme):
     launch_lab(theme,"tabs_lab",("Run baseline","Run candidate"))
     results={"runs":[]}
@@ -735,6 +751,9 @@ def main():
         return
     if "--morph" in sys.argv:
         run_labs(capture_morph,"morph")
+        return
+    if "--tabs-selection" in sys.argv:
+        run_labs(capture_tabs_selection,"tabs-selection")
         return
     if "--tabs" in sys.argv:
         run_labs(capture_tabs,"tabs")

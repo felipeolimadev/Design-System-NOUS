@@ -172,3 +172,5 @@
 - .46 Android 49758322422/Maven 49758322469/WASM 49758322494 (16979994591)/Pages 49758322476 (16979919390) aprovados. Toast candidato web-only pausa expiração no foco da ação, restaura foco ao gatilho, novo prazo 6s no blur. Gates Tab/Espaço e timeout preparados, CI pendente; sem alegação WCAG/físico.
 
 - Toast foco 49759994137/49759994243 aprovados (16981700179/16980993236), publicação concluída. .47 candidata extrai conteúdo visual de tabs; gates seleção por ponteiro/teclado e integração responsive pendentes.
+
+- .47 Android/Maven 49762072865/49762072795 aprovados. Review funcional tabs_selection_review preparado para APK exato .47, quatro estados por tema, verificador semântico existente; distinto do gate A/B de performance. CI e inspeção pendentes.

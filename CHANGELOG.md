@@ -250,3 +250,5 @@
 - [nous-reference-013] [main] **Acessibilidade:** Registra .46 publicada e Toast WASM validado; prepara suspensão de expiração durante foco da ação e restauração do foco, com novo prazo após blur e testes de teclado. Atualiza coordenadas .46. Sem alteração Android/Maven ou consumidores.
 
 - [artefact.47] [main] **Reference:** Registra Toast acessível aprovado e prepara compartilhamento dos filhos visuais do GlassTabs com espécime web independente, cápsula opaca e testes de navegação. Preserva Android óptico e não migra consumidores; CI pendente.
+
+- [nous-reference-014] [main] **Validação:** Registra .47 Android/Maven aprovados e prepara revisão funcional isolada de GlassTabs no APK exato, sem executar ou aprovar experimento de otimização óptica. Sem novo Maven ou consumidores.
