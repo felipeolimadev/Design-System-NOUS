@@ -1028,6 +1028,71 @@ def capture_editorial_families(theme):
         assert ui.find_label("Component catalogue") is not None
     (ui.out/(theme+"-editorial-results.json")).write_text(json.dumps(seen,indent=2))
 
+def capture_motion_adaptive(theme):
+    launch_lab(theme, "motion_feedback_lab",
+        ("Adaptive motion specimen", "Level: Full", "Confirm wave"),
+        extra_args=("--ez", "motion_adaptive_lab", "true"))
+    prefix = theme + "-adaptive-"
+    def expect(*labels):
+        nodes = list(ui.tree().iter("node"))
+        for label in labels:
+            assert any(n.get("package") == ui.pkg and ui.matches(n, label)
+                for n in nodes), "Missing adaptive evidence: " + label
+    def snapshot(name):
+        ui.capture(prefix + name)
+    snapshot("full-idle")
+    ui.tap_text("Report motion")
+    expect("Level: Moving")
+    ui.tap_text("Start beam")
+    snapshot("moving-beam")
+    ui.tap_text("End reported motion")
+    expect("Level: Full")
+    snapshot("recovered-beam")
+    ui.tap_text("Stop beam")
+    ui.tap_text("Report motion")
+    expect("Level: Moving")
+    ui.tap_text("Confirm wave")
+    time.sleep(5)
+    expect("Level: Moving", "Wave backends: Canvas")
+    snapshot("moving-wave")
+    ui.tap_text("End reported motion")
+    expect("Level: Full", "Wave backends: Canvas")
+    snapshot("moving-wave-recovered")
+    ui.tap_text("Confirm wave")
+    time.sleep(5)
+    expect("Wave backends: Agsl")
+    snapshot("new-full-wave")
+    # Resolve clickable owners before triggering the finite wave. Do not
+    # consume its animation timeline waiting for accessibility dumps.
+    tree = ui.tree()
+    def center(label):
+        bounds = catalog_row_target(tree, label)
+        assert bounds is not None, "Missing adaptive action: " + label
+        x1,y1,x2,y2 = bounds
+        return str((x1+x2)//2),str((y1+y2)//2)
+    confirm = center("Confirm wave")
+    motion = center("Report motion")
+    started = time.monotonic()
+    ui.shell("input","tap",*confirm)
+    time.sleep(.75)
+    ui.shell("input","tap",*motion)
+    time.sleep(.75)
+    ui.shell("input","tap",*motion)
+    elapsed = time.monotonic() - started
+    (ui.out/(prefix+"transition-timing.json")).write_text(json.dumps({"inputElapsedSeconds":elapsed}))
+    assert elapsed < 4.18, "Transition input exceeded nominal wave duration"
+    time.sleep(5)
+    expect("Level: Full", "Wave backends: Agsl → Canvas")
+    snapshot("downgrade-no-upgrade")
+    ui.tap_text("Follow system motion")
+    ui.tap_text("Confirm wave")
+    time.sleep(5)
+    expect("Wave backends: None", "Reduced motion")
+    snapshot("reduced")
+    (ui.out/(prefix+"result.json")).write_text(json.dumps({
+        "movingStart":"Canvas","newFull":"Agsl","transition":["Agsl","Canvas"],
+        "reduced":"None","pixelReview":"pending","controlledMotionOnly":True},indent=2))
+
 def capture_motion_feedback(theme):
     launch_lab(theme,"motion_feedback_lab",("Motion feedback","New operation","Confirm success"))
     def frame(name):
@@ -1169,6 +1234,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--motion-adaptive" in sys.argv:
+        run_labs(capture_motion_adaptive,"motion-adaptive")
+        return
     if "--motion-feedback" in sys.argv:
         run_labs(capture_motion_feedback,"motion-feedback")
         return
