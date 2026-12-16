@@ -24,8 +24,12 @@ O [TODO oficial do Design System](https://github.com/users/felipeolimadev/projec
 - Documentos do repositório guardam arquitetura, contratos, critérios, decisões e histórico factual. Estados e próximos passos antigos são snapshots, não fila ativa. Changelog permanece append-only. Não publicar conteúdo de Issues públicas no repositório público.
 - Se o painel ou Issues estiverem indisponíveis, registrar o impedimento, não criar uma fila paralela e respeitar as restrições de coordenação. Não alterar pins, branches, builds cruzados ou autorização por causa de uma tarefa.
 
+## Direção artística vigente — acabamento dos componentes
+
+Leia obrigatoriamente [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) antes de qualquer alteração visual. Felipe aprovou esta direção após a auditoria física da build 89.1 (#98). Priorizar coesão visual, legibilidade, geometria, tema, materiais, tipografia e interação dos componentes existentes; não expandir inventário por iniciativa própria enquanto essas lacunas permanecerem. Usar os papéis semânticos existentes e extensões genéricas opt-in, validar no catálogo antes de migrar consumidores. O TODO oficial determina a fila; os P0 técnicos e de acessibilidade permanecem obrigatórios. Não reproduzir a identidade upstream. Não declarar aprovação sem evidências.
+
 ## Refatoração autônoma
 Consulte docs/REFACTORING-ROADMAP.md e docs/VALIDATION.md. “Continue aqui” retoma a próxima fatia autorizada após revisar CI e previews reais; sem dispositivo físico, mantenha validação física pendente. Preserve a aparência do Folio e pins de consumidores. Não declare 10/10 sem evidências ou aprovação final.
 
 ## Performance Engineering
-Leia docs/PERFORMANCE-ENGINEERING.md junto ao roadmap. A missão PE-P0.1–PE-P2 é prioritária e contínua em R3/R4. “Continue” e “Continue aqui” acionam o mesmo protocolo autônomo. Reduzir trabalho redundante antes de qualidade; preservar defaults, perfis e identidade dos apps. Não ativar experimentos sem evidência A/B, nem declarar ganhos físicos com SwiftShader. Dispositivo físico indisponível: registre bloqueio e avance tarefas independentes.
+Leia docs/PERFORMANCE-ENGINEERING.md junto ao roadmap. A missão PE-P0.1–PE-P2 permanece contínua em R3/R4, coordenada com a prioridade de acabamento artístico definida em docs/ART-DIRECTION.md. “Continue” e “Continue aqui” acionam o mesmo protocolo autônomo. Reduzir trabalho redundante antes de qualidade; preservar defaults, perfis e identidade dos apps. Não ativar experimentos sem evidência A/B, nem declarar ganhos físicos com SwiftShader. Dispositivo físico indisponível: registre bloqueio e avance tarefas independentes.

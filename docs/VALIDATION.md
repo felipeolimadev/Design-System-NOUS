@@ -203,3 +203,7 @@
 - .49 review 49785394470 (16992739093) falhou no gate de role-only virtual node. XML real mostra proprietário disabled e filhos virtuais enabled, todos sem clique/foco; corrigido verificador por estrutura estrita e registrado roleNodeEnabled. Repetição completa pendente; não constitui validação TalkBack.
 
 - .49 49786009484 aprovado em optical/clean claro/escuro (16994630462), com proprietário desabilitado e ausência de foco/clique. A1 catálogo 49786011781 aprovado, review 49786970876 disparado. A2 Controls editorial preparado, mantém os gates anteriores de diálogo/override; build/capturas reais pendentes.
+
+## Gate artístico vigente — 16/12/2026
+
+Aplicar [ART-DIRECTION.md](ART-DIRECTION.md) e seus critérios de aceitação por família. A auditoria física #98 da build 89.1 é baseline de observações visuais, não aprovação integral. Repetir capturas comparáveis no SHA candidato, medir contraste nos estados aplicáveis, verificar tema/gestos/fallback e preservar os caminhos legados. Registrar evidências e limitações no TODO. Revisão bloqueada não autoriza substituir APK oficial nem declarar aprovação. Não expor capturas com notificações pessoais em registros públicos.

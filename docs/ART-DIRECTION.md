@@ -1,0 +1,43 @@
+# NOUS — direção artística normativa
+
+**Vigência:** 16/12/2026. Direção aprovada por Felipe após auditoria física do catálogo 89.1. Aplicável à main Artefact Foundation. Este contrato orienta as tarefas do TODO oficial; não constitui backlog paralelo.
+
+## Objetivo e evidência
+
+Transformar a fundação tecnológica Artefact em uma família visual reconhecível como NOUS: editorial, espacial, tátil, premium, contextual e orientada ao conteúdo. A prioridade desta etapa é o acabamento dos componentes existentes, não aumentar o inventário. Preservar engenharia, licenças, APIs, comportamento, acessibilidade, desempenho e os temas dos consumidores.
+
+Baseline física: catálogo 89.1 (89001), build 49851883327, SHA 62b803814133947c6d9b08df829049fdeef2b2d1, auditoria #98 da central. Índice e Controls inspecionados em claro/escuro; Cards, Bars, Style e Motion Feedback em estados selecionados. Achados abaixo são observações visuais, não medições quantitativas. Confirmação do feedback removeu o cartão; fluidez/duração da onda, FPS, todos os estados e contraste medido não foram comprovados. HEAD posterior 3518de7 inclui candidato R6 de Motion Feedback; não atribuir automaticamente a ele os resultados da 89.1.
+
+## Gramática visual compartilhada
+
+- Editorial: tipografia legível e hierárquica; superfícies de conteúdo predominantemente sólidas. Uma família tipográfica de interface coerente, pesos e escalas por papel; fontes expressivas apenas em contexto editorial intencional, não arbitrariamente por componente.
+- Spatial: vidro em controles flutuantes, navegação contextual e overlays quando a profundidade é útil. Evitar plástico preto uniforme, branco estourado, reflexos gratuitos, contornos duplicados e blur indiscriminado.
+- Tátil: instrumentos com precisão, pista/indicador distinguíveis, estados claros, iluminação direcional sutil, resposta de pressão e háptica existente. Não confundir profundidade com sombras pesadas.
+- Motion: transições com continuidade geométrica, interrupção e reversão previsíveis; feedback luminoso localizado. Beam e Wave comunicam atividade e resultado, não decoração permanente. Reduced motion e reduced transparency são caminhos de primeira classe.
+- Semântica: cor, shape, espaçamento, material, tipografia e seleção devem resolver papéis configuráveis; parâmetros explícitos prevalecem. Reutilizar os contratos Foundation já existentes e estendê-los genericamente onde faltarem. Não criar um motor novo, segunda arquitetura, cópias locais ou componentes específicos de domínio.
+- Referência editorial inicial do catálogo: canvas claro #F0EEE9, superfície #FAF9F6, tinta #233039, acento #3D6577, canvas escuro #1B2228. Usar os papéis existentes de CatalogEditorialPalette e complementar estados necessários. Não converter todos os produtos para essa paleta; cor expressiva, por exemplo em conteúdo, pode permanecer quando houver propósito e contraste. Não alterar defaults legados silenciosamente.
+- Layout: ritmo consistente, agrupamentos funcionais, zonas de toque adequadas, raios proporcionais à geometria e escala adaptável ao conteúdo. Evitar caixas aninhadas e excesso de cápsulas. Ícones coerentes e semanticamente identificáveis.
+
+## Contratos de acabamento por família
+
+**Controls e overlays (#31):** thumb não pode desaparecer no tema claro; distinguir pista ativa/inativa, foco, pressionado, desabilitado e erro. Refinar botões neutros/primários, chips, toggle, radio, tick, abas e instrumentos com a mesma gramática. Campo de texto com uma superfície coerente, sem moldura redundante. Diálogos, sheets e toasts herdam tema/material/ação do escopo; eliminar roxo/azul upstream involuntário. Preservar gesto, callbacks e contratos; testar fonte ampliada e interação.
+
+**Cards (#32):** substituir a mistura arbitrária de fontes pixel/serif/sans e cores saturadas do checklist, notas, coleção, stack e voz por papéis consistentes. Conteúdo é protagonista; geometria, profundidade, tipografia, contraste e estados devem compartilhar linguagem, não necessariamente cor idêntica. Usar a diversidade funcional dos cards como identidade, não decoração. Preservar ilustração quando intencional, dados, seleção e ações. Não importar domínio PDF.
+
+**Bars (#33):** corrigir truncamento de títulos curtos (Sample observado), distribuição e priorização de ações; avaliar largura reduzida, texto ampliado e RTL. Preservar Floating UI, dock e morph; corrigir contraste de busca/ícones/seleção e evitar azul upstream involuntário. Refinar geometria, iluminação, densidade, overflow e continuidade; não reduzir área de toque para acomodar ações.
+
+**Catálogo/Style (#34):** único sample ativo; índice pesquisável, famílias, espécimes isolados, All specimens e laboratórios separados. Propagar tema e preferências relevantes para todos os labs/portais, inclusive retorno e restauração. Corrigir inconsistência de idiomas e configurações de fundo que não têm efeito na demonstração; oferecer fundo controlado para observar refração. Ícones semânticos, contagens que excluem ações de navegação, pequenos previews nativos com propósito e busca identificável. Não substituir o índice por um mosaico confuso ou renderizações falsas; manter intents de diagnóstico.
+
+**Foundation (#35):** fechar lacunas semânticas de tema/estado/material para sustentar todas as famílias; duas fixtures visuais distintas comprovam personalização real. Preservar ABI, parâmetros explícitos, comportamento sem opt-in e identidade dos apps. Não importar cores ou estilos de domínio para a biblioteca.
+
+**Óptica e motion (#30/#42/#43/#45):** preservar os experimentos e gates existentes. Refinar feixe, onda, sombras/iluminação e morph de acordo com papel e fundo; confirmar continuidade, fallback e consumo. Não considerar R6 aprovado pela observação da build 89.1. Não promover qualidade/perfis experimentais sem evidência física.
+
+## Ordem de execução e gate de qualidade
+
+A fila oficial é exclusivamente GitHub Projects. Prioridade imediata: defeitos visuais de legibilidade, truncamento e propagação de tema (#31/#33/#34), junto aos P0 de acessibilidade, desempenho e confiabilidade existentes. Sem rebaixar segurança ou gates técnicos. Resolver lacunas Foundation conforme necessidade de cada fatia; depois consolidar Cards e acabamento das demais famílias. Expansão de inventário e Reference Web não devem desviar o foco da coesão; avançar trabalho independente quando bloqueado.
+
+Para cada fatia: identificar baseline e APIs reais; registrar proposta e escopo; implementar opt-in no catálogo/fixture primeiro; testar estados e compatibilidade legada; compilar; capturar e inspecionar Android real claro/escuro antes de publicar candidato como catálogo oficial; corrigir defeitos observados antes de ampliar. Validar fundos sólido/complexo, foco, erro, desabilitado, seleção, teclado, toque, RTL, fonte ampliada e reduced motion/transparency conforme aplicabilidade. Contraste de texto normal >=4.5:1, grande >=3:1 e elementos não textuais necessários >=3:1 nos estados aplicáveis; medir superfícies compostas, não apenas tokens. Alvo de toque recomendado >=48dp. Não confundir screenshots com testes de interação ou desempenho.
+
+Evidência por família: SHA, versão, ambiente, capturas comparáveis antes/depois, resultados de testes, estado visual e limitações. Hardware necessário para desempenho e movimento real; emulador não comprova FPS físico. Não regravar goldens para ocultar regressão. Não atribuir nota global ou maturidade sem matriz de critérios. Aceite artístico final e release estável cabem a Felipe.
+
+Sem mudança automática de pin, builds cruzados, assinaturas, dados ou aparência dos consumidores. As decisões artísticas aprovadas devem ser introduzidas por APIs genéricas e migrações deliberadas por aplicativo, preservando suas identidades.

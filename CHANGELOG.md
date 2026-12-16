@@ -306,3 +306,5 @@
 - [catalog-directory-v2-20261216] [main] **Melhorias:** Reorganiza o catálogo Android com índice inicial, busca de componentes e APIs, acesso por família, espécimes isolados, Style separado dos laboratórios e restauração de navegação; preserva as demonstrações existentes e adiciona testes do índice.
 
 - [nous-motion-feedback-r6-elegant] [main] **Melhorias:** Adiciona presets Elegant selecionáveis de ActivityBeam e DistortionWave, preserva os estilos de referência e APIs existentes, sincroniza geometria e troca de conteúdo do feedback transitório em uma transição compartilhada e inclui seleção de estilo no catálogo. Validação pendente.
+
+- [nous-art-direction-89-20261216] [main] **Documentação:** Estabelece a direção artística aprovada após auditoria física do catálogo 89.1, com gramática visual, contratos por família e gates de qualidade; prioriza acabamento dos componentes existentes e preserva a fundação, compatibilidade e consumidores.
