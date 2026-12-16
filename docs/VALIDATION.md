@@ -1,9 +1,12 @@
 # Validação incremental
+
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+
 1. JVM: contratos, resolução de tokens, estados e políticas. Lint e inventário de API/ABI como gates a implementar.
 2. Screenshot JVM: avaliar layout e semântica usando Roborazzi se a stack for compatível; não representa refração AGSL. Goldens existentes só mudam com revisão.
 3. Android emulador: workflow manual Catalog visual review baixa APK assinado de run bem-sucedido (SHA explícito), não compila nem publica. Captura o catálogo real em claro/escuro, diálogo e variação de aparência. SwiftShader não é GPU física. Guardar hierarquia e log de falha. Nunca usar o script em dispositivo real.
 4. Hardware: aguardar acesso para validação óptica, performance, háptica e comportamento real. Não ativar experimentos por padrão.
-5. Aprovação: proprietário decide arte final. Folio .13 permanece pinado; comparação futura antes/depois necessária antes de migrá-lo.
+5. Aprovação: proprietário decide arte final. Verificar o pin efetivo de cada consumidor e exigir comparação antes/depois nas integrações autorizadas. Não atualizar consumidores automaticamente.
 
 ## Baseline binária preliminar (.14)
 - Artefato original do run [49615477864](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49615477864), artifact 16914549538, SHA de origem 0c1c64aaa3ea272dc7844fbed27d1c4a936147cc. AAR SHA-256 5cfaba480649a9a738b178c095bf38f317de91d0f8e6815a556293d4dffe99d7. 116 classes nomeadas visíveis e 1459 declarações de membros JVM. Não equivale à contagem da API pública Kotlin.

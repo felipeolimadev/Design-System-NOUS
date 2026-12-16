@@ -1,18 +1,10 @@
 # NOUS — Performance Engineering (R3 / R4)
 Diretriz aprovada em 15/12/2026 após auditoria Folio 125.1: reduzir trabalho computacional desnecessário antes de reduzir qualidade visual. Não modificar consumidores, seus pins ou seus temas, nem disparar seus builds. Exclusivamente main, Artefact Foundation. Preservar APIs públicas, compatibilidade, assinatura, licenças e publicação imutável. Experimentos opt-in; nunca habilitar recordedStage/effectCache/selectiveInvalidation sem evidência. Prioridade em paralelo a R1/R2, sem abandonar a refatoração de temas e validação.
-## Backlog verificável
-| ID | Escopo | Estado |
-|---|---|---|
-| PE-P0.1 | Baseline, métricas isoladas, deduplicação, cenários e Perfetto | Iniciado: novos contadores CPU/área e P90; CI pendente |
-| PE-P0.2 | Captura e composição: compartilhamento de display lists, invalidar regiões/camadas, evitar registros/exportação redundantes | Auditado parcialmente; candidato pendente |
-| PE-P0.3 | Cache RenderEffect, uniforms, entradas ópticas, invalidação, recursos limitados | Pendente |
-| PE-P0.4 | Controle adaptativo por gesto, scroll/fling, morph, overlay, repouso, deadline real, gargalo e térmica, com histerese | Pendente |
-| PE-P1.1 | Resolução dinâmica de processamento óptico 100/75/50/25% | Pesquisa e prova de redução de resolução real pendentes |
-| PE-P1.2 | AGSL, amostras 1/3/7, SDF, precisão e passes | Pendente |
-| PE-P1.3 | Materiais semânticos, caminho opaco econômico, qualidade por superfície | Pendente; depende de R1 |
-| PE-P1.4 | GlassTabs e barras: fonte tonalizada/seleção, compartilhar registros | Pendente |
-| PE-P1.5 | Morphing interrompível, layout/desenho separados, superfície contínua | Pendente |
-| PE-P2 | Comparação integrada, handoff e publicação validada | Físico indisponível |
+## Escopo técnico e rastreabilidade
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+
+Os identificadores PE-P0.1–PE-P2 continuam válidos como referências técnicas das rodadas e medições, sem representar estados de execução. Cobrem instrumentação e baseline, captura/composição, cache e invalidação, adaptação e térmica, resolução óptica, AGSL, materiais, barras, morphing e validação integrada. A prioridade e os critérios pendentes ficam exclusivamente no TODO.
+
 ## Diagnóstico inicial, código .14
 - LayerBackdropModifier: caminho legado desenha conteúdo visível e registra sua fonte; recordedLayerBackdrop opt-in reaproveita display list. GlassStage usa wallpaper, screens e chrome separados. Não confundir redução de registro com redução de GPU.
 - DrawBackdropModifier: drawBackdropLayer registra o backdrop para desenhá-lo; exportedBackdrop registra a composição novamente e chama drawBackdropLayer no interior. Medir quantas chamadas ocorrem por cenário antes de tentar reuso, preservando coordenadas, padding, transforms, recursão, clipping, ordem e semântica.

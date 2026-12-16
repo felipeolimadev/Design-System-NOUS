@@ -294,3 +294,5 @@
 - [nous-motion-feedback-r3-contract] [main] **Documentação:** Atualiza roadmap e contrato candidato de integração, registra build R3 e revisão iniciada, medição periférica do feixe R2 e limitações. Sem publicação ou mudança de biblioteca.
 
 - [artefact.50] [main] **Novidades:** Prepara versão Maven experimental pareada de ActivityBeam, DistortionWave e TransientFeedback após gates JVM e revisão Android R2/R3. Publicação a verificar; sem consumidores.
+
+- [nous-backlog-central] [main] **Documentação:** Centraliza as tarefas e prioridades do Design System no GitHub Projects, torna a consulta e atualização do TODO obrigatórias em AGENTS.md e converte backlogs históricos em referências técnicas. Preserva registros, critérios, coordenação e código dos módulos.

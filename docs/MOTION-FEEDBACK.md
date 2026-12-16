@@ -1,4 +1,7 @@
 # NOUS Motion Feedback System — R1
+
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+
 Base: main / 561067ec0bd39bb1b68c55d9b26d3318eedd2c2d. Artefact Foundation, sem nova arquitetura óptica.
 
 ## Activity beam (candidato)
@@ -6,11 +9,10 @@ Base: main / 561067ec0bd39bb1b68c55d9b26d3318eedd2c2d. Artefact Foundation, sem 
 O backend AGSL adapta SDF/perímetro do Border Beam (MIT, SHA 0855cf96819203fa803c4f3b5be1657e8b4620d7); evita o loop de 24 gaussianas original como candidato a custo menor, ainda sem benchmark. O fallback tem segmentos e não promete fidelidade óptica.
 Exemplo no catálogo, Motion & interaction > Motion feedback lab; launch extra motion_feedback_lab=true. Controles de estado, backend, motion, material, sentido e velocidade. Ainda faltam validação de emendas/resize, vídeo claro/escuro, acessibilidade e hardware. Não migrar consumidores.
 
-## Próximas primitivas
-- DistortionWave: referência Libraries.dev React Native Skia, SHA 9194b0e215390773abbc753da506b35a081ad501, licença MIT verificada. Front SDF com normal, deformação por amostragem dos pixels da camada, iluminação e dissipação. Adaptar ao AGSL/SkSL evitando 12 inputs e múltiplos blur passes do original; não prometer distorção real no fallback.
-- TransientFeedback: lifecycle externo; distinguir processamento, persistência, fila offline e erro; preservar callbacks, timeout acessível, sem navegação ou domínio.
-- Web: port/fallback Compose WASM com interação e testes próprios, sem simular efeito por imagem.
-- Só publicar Maven após as três primitivas e gates previstos; sem disparar consumidores. Handoff Folio deve registrar coordenadas e evidências reais.
+## Especificação histórica das primitivas (R1)
+DistortionWave: referência Libraries.dev React Native Skia, SHA 9194b0e215390773abbc753da506b35a081ad501, licença MIT verificada. Front SDF com normal, deformação por amostragem dos pixels da camada, iluminação e dissipação. Adaptar ao AGSL/SkSL evitando 12 inputs e múltiplos blur passes do original; não prometer distorção real no fallback.
+
+TransientFeedback: distinguir processamento, persistência, fila offline e erro; preservar callbacks, timeout acessível, sem navegação ou domínio. Web: port/fallback Compose WASM com interação e testes próprios, sem simular efeito por imagem. Publicação Maven exige gates das primitivas, sem disparar consumidores; handoff registra coordenadas e evidências reais.
 
 ## R2 — candidato integrado (solicitação Folio #11)
 - Modifier.nousDistortionWave(eventId: Long?, origin: Offset, shape, style: NousWaveStyle, color, forceCanvas): IDs únicos por evento; null não dispara. Origem normalizada, preset Success, onda finita, shader AGSL sobre a própria camada; cache lazy por instância, filtro atualizado com uniforms. Fallback Canvas não refrata. Clean, alto contraste, economia e movimento reduzido suprimem a onda; cancelamento ao sair de STARTED. A implementação radial é independente; nenhuma captura externa.
@@ -32,7 +34,7 @@ Exemplo no catálogo, Motion & interaction > Motion feedback lab; launch extra m
 - Medição retrospectiva R2: quatro capturas de feixe em 1080×2400 por tema; ROI manual da cápsula [177,903)×[501,732), MAE RGB dos três frames contra o primeiro: claro 1,0721/1,1077/0,7788; escuro 1,1134/1,0115/0,6195. ROI central [225,855)×[558,675) idêntica (MAE 0) em todas as comparações. Demonstra alteração periférica sem alterar pixels centrais nestas amostras; não verifica continuidade de volta completa, acessibilidade ou FPS.
 
 ## Integração após publicação experimental verificada
-Os exemplos abaixo descrevem as APIs candidatas, não uma coordenada Maven disponível.
+Os exemplos abaixo descrevem as APIs publicadas experimentalmente na .50; verificar a proveniência e os metadados conforme o contrato de integração.
 O dono da operação mantém um identificador Long único, não derivado da recomposição. O estado deve ser observado de uma fonte de verdade externa; processamento só enquanto existe operação real, fila não é sucesso e erro conserva ação de retry. A confirmação deve vir depois de persistência bem-sucedida, não da aceitação de uma tarefa em background.
 
 ```kotlin
@@ -63,3 +65,5 @@ Publicação: verificar ausência de coordenada em ambos os pacotes antes de sub
 ## R4 — publicação experimental .50
 - Review R3 49822275244, artifact 17013485327: AGSL deformou a grade em claro/escuro, Canvas exibiu anel sem refração, reduced e settled retornaram exatamente ao baseline. Interrupção e repetição aprovadas. Duração diagnóstica 2800ms; hardware, TalkBack e volta completa do feixe pendentes.
 - Coordenadas pareadas 0.1.0-artefact.50 preparadas após verificação de ausência nos dois pacotes. Publicação e POMs a verificar; sem migração de consumidores.
+
+- Publicação .50 concluída com sucesso no run 49826267953 (attempt 1), SHA d8b47abffdbec24e3d69d14ff011184c90a61b86; ambos os módulos registrados e tarefas de geração de POM/publicação aprovadas nos logs. Build 49826267837 aprovada, sem substituir catálogo rolling. A leitura direta dos POMs remotos não foi concluída nesta sessão. A aprovação física permanece distinta; consulte o TODO para pendências atuais.

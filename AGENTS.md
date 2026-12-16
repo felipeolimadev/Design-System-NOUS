@@ -15,6 +15,15 @@ Publique versões Maven imutáveis de designsystem e backdrop no GitHub Packages
 
 All NOUS applications must follow [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-INTEGRATION.md). The official source is main; use exact immutable `com.nous` Maven coordinates. Existing consumer pins are not migrated automatically. No cross-repository consumer builds or pin updates on Design System publication.
 
+## TODO oficial — obrigatório
+
+O [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11) é a única fila oficial de tarefas de produto, prioridades, pendências e progresso do Design System. Antes de cada rodada, inclusive Continue, consulte os itens abertos do TODO, suas dependências e os registros de coordenação. O Project é painel de acompanhamento; as Issues privadas do Hub são os registros oficiais de backlog e de coordenação, separados pelas labels correspondentes. Não confundir item planejado com reserva ou autorização.
+
+- Registrar novas tarefas de produto nas Issues privadas de backlog e adicioná-las à vista do Design System; evitar TODOs paralelos em Markdown. Manter critérios verificáveis, prioridade conforme direção de Felipe, evidências e dependências; não duplicar tarefas existentes.
+- Ao assumir uma tarefa, criar/verificar claim pelo protocolo e vincular a tarefa de backlog ao checkpoint correspondente. Atualizar progresso, estado e bloqueios na tarefa de backlog e sincronizar o registro de coordenação ao fim de cada rodada. Fechar tarefa somente quando seus critérios estiverem comprovados; não fechar reserva por arrastar cartão.
+- Documentos do repositório guardam arquitetura, contratos, critérios, decisões e histórico factual. Estados e próximos passos antigos são snapshots, não fila ativa. Changelog permanece append-only. Não publicar conteúdo de Issues privadas no repositório público.
+- Se o painel ou Issues estiverem indisponíveis, registrar o impedimento, não criar uma fila paralela e respeitar as restrições de coordenação. Não alterar pins, branches, builds cruzados ou autorização por causa de uma tarefa.
+
 ## Refatoração autônoma
 Consulte docs/REFACTORING-ROADMAP.md e docs/VALIDATION.md. “Continue aqui” retoma a próxima fatia autorizada após revisar CI e previews reais; sem dispositivo físico, mantenha validação física pendente. Preserve a aparência do Folio e pins de consumidores. Não declare 10/10 sem evidências ou aprovação final.
 

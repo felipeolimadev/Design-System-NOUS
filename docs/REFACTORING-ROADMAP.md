@@ -2,19 +2,11 @@
 Autorização do proprietário em 15/12/2026. Trabalho exclusivamente na main do Design System. A versão de referência .14 e seus artefatos são imutáveis. Sem dispositivo físico nesta jornada; não bloquear tarefas independentes, não declarar óptica, performance ou aprovação física concluída. Não modificar apps nem pins, sobretudo Folio. Não reintroduzir Organic Spatial. Preservar licenças, IDs, assinatura e defaults.
 ## Protocolo Continue aqui
 Em cada rodada: ler AGENTS e este arquivo, atualizar HEAD, verificar CI, screenshots e alterações concorrentes; corrigir primeiro falhas da rodada anterior; avançar próxima fatia independente; avaliar visualmente legibilidade, hierarquia, proporção, materiais, movimento e consistência. Registrar SHA, evidência, limitações e próximo passo. Não atribuir 10/10 sem critérios/evidências; aprovação artística final é de Felipe. Não sobrescrever goldens para ocultar regressão. Não criar branches nem builds cruzados.
-## Backlog
-| ID | Entrega | Estado inicial |
-|---|---|---|
-| R0 | Baseline .14, inventário textual, captura Android e contratos | Em andamento |
-| R1 | Tema semântico opt-in; adaptadores compatíveis, estado isolado por composição/janela | Pendente |
-| R2 | Resolver tokens em superfícies, ações, campos, seleção, navegação, overlays, barras, conteúdo e instrumentos | Pendente |
-| R3 | Materiais semânticos e perfil óptico; manter baseline; benchmarks físicos aguardam acesso | Pendente |
-| R4 | Motion, interrupção, gestos, háptica e reduced motion | Pendente |
-| R5 | Consolidar famílias essenciais, evitar duplicação e domínio upstream | Pendente |
-| R6 | JVM, screenshots, semântica, instrumentação, acessibilidade; trabalho contínuo | Em andamento |
-| R7 | Catálogo por componente, Theme/Material/Motion Labs, Reference web honesta | Pendente |
-| R8 | Gates de lint/API/versão/proveniência; publicação imutável; trabalho contínuo | Pendente |
-| R9 | Validação em consumidores apenas em escopo autorizado; release estável e aprovação física/artística | Bloqueado para físico e migração não autorizada |
+## Organização das frentes técnicas
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+
+As frentes R0–R9 identificam áreas técnicas históricas: baseline (R0), tema semântico (R1), tokens (R2), materiais/perfil óptico (R3), motion/interação (R4), consolidação de famílias (R5), validação (R6), catálogo/Reference (R7), gates/publicação (R8) e validação de consumidores (R9). A sequência abaixo explica dependências técnicas, não uma ordenação de tarefas vigente.
+
 ## Sequência de fatias
 R0 captura e revisa catálogo .14. R1 introduz configuração opt-in de papéis semânticos sem mudar chamadas antigas, depois prova em uma família e duas fixtures neutras visualmente distintas. R2 aplica precedência explícito > configuração de produto > tema base > defaults legados, testando igualdade do caminho antigo. Manter assinaturas e pacotes Kotlin públicos; adicionar overloads/adaptadores em vez de substituir ABI. R3/R4 não alterar efeitos globais sem evidência; experimentos desligados. R5/R7 expandir depois da fundação. R6/R8 desde o início.
 ## Baseline 15/12

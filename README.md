@@ -39,13 +39,13 @@ Full attributions, scope and offline license texts: [THIRD_PARTY.md](THIRD_PARTY
 
 ## Distribuição e transição
 
-- Biblioteca: `com.nous:designsystem:0.1.0-artefact.14` (Backdrop transitivo), versão experimental já publicada.
+- Biblioteca: `com.nous:designsystem:0.1.0-artefact.50` (Backdrop transitivo), versão experimental publicada no [run 49826267953](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49826267953). Consultar GitHub Packages e o contrato de integração para verificar a versão escolhida; nenhuma atualização automática de consumidor.
 - Catálogo Android: [Design-System.apk](https://github.com/felipeolimadev/Design-System-NOUS/releases/tag/artefact-catalog-main), novo canal com ID existente `com.nous.catalog.artefact`; o canal histórico `main` mantém seu identificador original. O canal novo só existe após CI de publicação aprovado.
 - [Reference](https://felipeolimadev.github.io/Design-System-NOUS/) — índice provisório; demos nativas no catálogo Android.
-- [Roadmap](docs/ROADMAP.md) · [Histórico Organic Spatial](https://github.com/felipeolimadev/Design-System-NOUS/tree/archive/organic-spatial-2026-12-15).
+- [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11) (painel privado de tarefas) · [Direção estratégica](docs/ROADMAP.md) · [Histórico Organic Spatial](https://github.com/felipeolimadev/Design-System-NOUS/tree/archive/organic-spatial-2026-12-15).
 
 ## Aplicativos consumidores
 
 A política normativa de integração, coordenadas Maven, proveniência, pins e CI está em [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-INTEGRATION.md). A única fonte oficial é a branch [main](https://github.com/felipeolimadev/Design-System-NOUS/tree/main).
 
-Refatoração: [roadmap de execução](docs/REFACTORING-ROADMAP.md) · [validação](docs/VALIDATION.md).
+Refatoração: [contratos e histórico de execução](docs/REFACTORING-ROADMAP.md) · [validação](docs/VALIDATION.md). Prioridades e pendências atuais exclusivamente no TODO oficial.
