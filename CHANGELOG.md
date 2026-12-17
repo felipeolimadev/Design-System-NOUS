@@ -4,7 +4,7 @@
 - Updated `AGENTS.md` to gate delegation on the validated R2.0 foundation and ten validation gates; family agents provide checkpoint evidence and changelog proposals rather than editing shared records concurrently.
 - Corrected the stale Master Reference status in `ART-DIRECTION.md`; the original 1536×1024 PNG is present and its SHA-256 matches `MASTER-REFERENCE.md`.
 - Moved `ProvideNousProductProfile` above `GlassStage` so the backdrop and overlay portal inherit the active profile; the lab now selects one product at a time on the same stage.
-- Extended catalog visual review to capture all five product profiles in light/dark and verify shared row/field geometry plus the 48dp token. Combined theme+spacing dispatch and stale-launcher recovery are covered by 49 Python tests; Android captures remain pending.
+- Extended catalog visual review to capture all five product profiles in light/dark and verify shared row/field geometry plus the 48dp token. Combined theme+spacing dispatch, package-install diagnostics and one Monkey fallback are covered by 50 Python tests; Android captures remain pending.
 
 ## [R2.0 profile foundation candidate] — 2026-12-17
 
