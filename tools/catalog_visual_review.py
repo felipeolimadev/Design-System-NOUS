@@ -1148,6 +1148,58 @@ def capture_adaptive_motion_frames(theme):
         "sampling":"ADB screenshots, not display-frame telemetry",
         "controlledMotionOnly":True},indent=2))
 
+def capture_external_motion_canvas(theme):
+    """Lifecycle and eligibility proof, deliberately not an AGSL quality gate."""
+    launch_lab(theme, "motion_feedback_lab",
+        ("External motion specimen", "Diagnostic Canvas", "Saving specimen"),
+        extra_args=("--ez","motion_external_lab","true","--ez","motion_external_canvas","true"))
+    prefix = theme + "-external-canvas-"
+    def expect(*labels, absent=()):
+        nodes = list(ui.tree().iter("node"))
+        def has(label):
+            return any(n.get("package")==ui.pkg and ui.matches(n,label) for n in nodes)
+        for label in labels:
+            assert has(label), "Missing external evidence: " + label
+        for label in absent:
+            assert not has(label), "Unexpected external evidence: " + label
+    def settled(name, *labels, absent=(), seconds=5):
+        time.sleep(seconds)
+        expect(*labels, absent=absent)
+        ui.capture(prefix+name)
+    initial = "Operation 1 · Morphs 0 · Dismissed 0"
+    expect(initial, "Wave backends: None")
+    ui.capture(prefix+"processing")
+    ui.tap_text("Wait")
+    settled("waiting", initial, "Waiting specimen", "Wave backends: None")
+    ui.tap_text("Queue")
+    settled("queued", "Operation 1 · Morphs 1 · Dismissed 0",
+            "Queued · not saved", "Wave backends: None", absent=("Saved specimen",))
+    ui.tap_text("Confirm")
+    confirmed = "Operation 1 · Morphs 2 · Dismissed 0"
+    settled("confirmed", confirmed, "Saved specimen", "Wave backends: Canvas")
+    ui.tap_text("Hide feedback")
+    settled("hidden", confirmed, absent=("Saved specimen",))
+    ui.tap_text("Show feedback")
+    settled("shown", confirmed, "Saved specimen", "Wave backends: Canvas")
+    ui.tap_text("Restore success")
+    restored = "Operation 2 · Morphs 1 · Dismissed 0"
+    settled("restored", restored, "Saved specimen", "Wave gate: Off", "Wave backends: None")
+    ui.tap_text("Wave gate: Off")
+    settled("restored-no-replay", restored, "Saved specimen", "Wave gate: On", "Wave backends: None")
+    ui.tap_text("Style: Reference")
+    ui.tap_text("New operation")
+    ui.tap_text("Confirm")
+    settled("elegant", "Operation 3 · Morphs 1 · Dismissed 0",
+            "Saved specimen", "Wave backends: Canvas", "Style: Elegant")
+    ui.tap_text("Follow system motion")
+    ui.tap_text("New operation")
+    ui.tap_text("Confirm")
+    settled("reduced", "Operation 4 · Morphs 1 · Dismissed 0",
+            "Saved specimen", "Wave backends: None", "Reduced motion")
+    (ui.out/(prefix+"result.json")).write_text(json.dumps({
+        "mode":"forced Canvas","externalDismisses":0,"queuedWave":False,
+        "restoredReplay":False,"reducedWave":False,"pixelReview":"pending"},indent=2))
+
 def capture_motion_feedback(theme):
     launch_lab(theme,"motion_feedback_lab",("Motion feedback","New operation","Confirm success"))
     def frame(name):
@@ -1289,6 +1341,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--motion-external-canvas" in sys.argv:
+        run_labs(capture_external_motion_canvas,"motion-external-canvas")
+        return
     if "--motion-adaptive-frames" in sys.argv:
         run_labs(capture_adaptive_motion_frames,"motion-adaptive-frames")
         return

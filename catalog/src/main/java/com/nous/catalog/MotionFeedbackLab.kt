@@ -35,7 +35,10 @@ internal fun MotionFeedbackLab(onExit: () -> Unit) {
         mutableStateOf(activity?.intent?.getBooleanExtra("motion_external_lab", false) == true)
     }
     if (compactExternal) {
-        ExternalMotionSpecimen(onExit = onExit, onFullLab = { compactExternal = false })
+        ExternalMotionSpecimen(
+            onExit = onExit, onFullLab = { compactExternal = false },
+            forceCanvas = activity?.intent?.getBooleanExtra("motion_external_canvas", false) == true,
+        )
         return
     }
     if (compact) {
@@ -310,7 +313,7 @@ private fun AdaptiveMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
 
 /** Isolated consumer-style card using the actual External wrapper and its optical gates. */
 @Composable
-private fun ExternalMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
+private fun ExternalMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit, forceCanvas: Boolean) {
     var operation by remember { mutableLongStateOf(1L) }
     var state by remember { mutableStateOf(NousTransientFeedbackState.Processing) }
     var visible by remember { mutableStateOf(true) }
@@ -340,6 +343,7 @@ private fun ExternalMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
                 .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("External motion specimen", style = ClearType.Headline, color = p.ink)
+                Text(if (forceCanvas) "Diagnostic Canvas" else "Automatic renderer", color = p.secondary)
                 Text("Operation $operation · Morphs $morphs · Dismissed $dismisses", color = p.ink)
                 Text("Wave backends: " + backends.joinToString(" → ") { it.name }.ifEmpty { "None" }, color = p.secondary)
                 val optics = NousFeedbackOptics(
@@ -352,7 +356,7 @@ private fun ExternalMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 104.dp), contentAlignment = Alignment.Center) {
                     NousTransientFeedback(operation, state, { dismisses++ },
                         dismissalMode = NousFeedbackDismissalMode.External, optics = optics,
-                        visible = visible, surfaceColor = p.panel, accentColor = p.accent,
+                        forceCanvas = forceCanvas, visible = visible, surfaceColor = p.panel, accentColor = p.accent,
                         waveStyle = if (elegant) NousWaveStyle.Elegant else NousWaveStyle.ReferenceCenter,
                         onMorphComplete = { id, _ -> if (id == operation) morphs++ },
                         onWaveBackendUsed = { backends = (backends + it).takeLast(8) },
