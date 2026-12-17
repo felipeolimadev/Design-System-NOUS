@@ -892,7 +892,7 @@ def capture_catalog_directory(theme):
         assert ui.find_label("Components") is not None, "Back did not restore Components"
 
     ui.capture(theme+"-catalog-index")
-    assert refined_count() == 0, "Top-level family index must not inherit specimen marks"
+    assert refined_count() == 1, "Top-level index must retain only its single global Refined status"
 
     open_family("Controls","Components",6,"controls")
     open_refined("Buttons","Neutral","buttons")
