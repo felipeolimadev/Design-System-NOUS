@@ -309,5 +309,40 @@ class CatalogOptionSelectedTest(unittest.TestCase):
         t=ET.fromstring(f'<hierarchy><node package="{lab.ui.pkg}" clickable="true" selected="true" text="Editorial"/><node package="{lab.ui.pkg}" clickable="true" selected="false" text="Optical test"/></hierarchy>')
         self.assertFalse(lab.catalog_option_selected(t,"Optical test"))
 
+class MorphVideoCadenceTest(unittest.TestCase):
+    def frames(self, *pts):
+        return [{"best_effort_timestamp_time": p} for p in pts]
+
+    def test_observed_irregular_intervals(self):
+        r=lab.morph_video_cadence(self.frames("0", "0.016", "0.080", "0.300"))
+        self.assertEqual(r["timingStatus"], "measured")
+        self.assertEqual(r["frameCount"], 4)
+        self.assertEqual(r["spanSeconds"], .3)
+        self.assertEqual(r["medianIntervalMs"], 64)
+        self.assertEqual(r["maxIntervalMs"], 220)
+        self.assertEqual(r["intervalsOver50ms"], 2)
+        self.assertEqual(r["intervalsOver100ms"], 1)
+        self.assertEqual(r["transitionCoverage"], "unverified")
+
+    def test_missing_or_nonfinite_pts_never_estimated(self):
+        for frames in ([], self.frames("1"), self.frames("0", "N/A"), self.frames("0", "nan"), [{}, {}]):
+            r=lab.morph_video_cadence(frames)
+            self.assertEqual(r["timingStatus"], "insufficient")
+            self.assertIsNone(r["maxIntervalMs"])
+
+    def test_duplicates_and_regressions_not_silently_sorted(self):
+        for pts in (("0","0"), ("1","0")):
+            r=lab.morph_video_cadence(self.frames(*pts))
+            self.assertEqual(r["timingStatus"], "non-monotonic")
+            self.assertEqual(r["nonIncreasingIntervals"], 1)
+            self.assertIsNone(r["spanSeconds"])
+
+    def test_failed_probe_keeps_explicit_unverified_status(self):
+        with patch.object(lab.subprocess,"check_output",side_effect=FileNotFoundError()):
+            r=lab.probe_morph_video(pathlib.Path("missing.mp4"))
+        self.assertEqual(r["timingStatus"], "probe-unavailable-or-failed")
+        self.assertEqual(r["transitionCoverage"], "unverified")
+
+
 if __name__=="__main__":
     unittest.main()

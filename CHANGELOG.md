@@ -410,3 +410,5 @@
 - [bars-search-back-20261217] [main] **Bars:** Corrige o botão Back do SearchBar no espécime, fechando a busca sem abandonar a página; compartilhado entre TopBar e CreateDock.
 
 - [catalog-visual-timeout-20261217] [main] **CI:** Gate nativo de catálogo recebe timeout de 35 minutos para a matriz editorial/Bars ampliada em dois temas.
+
+- [morph-video-cadence-20261217] [main] **Validação:** A/B Morph registra PTS reais dos vídeos e lacunas de amostragem por arquivo, sem confundir taxa nominal, offsets do host e fluidez da transição.

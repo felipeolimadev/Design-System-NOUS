@@ -1,6 +1,8 @@
 """Capture a real signed catalog on a disposable emulator. No physical device."""
 import contextlib
 import json
+import math
+import statistics
 import pathlib
 import re
 import sys
@@ -368,6 +370,61 @@ def capture_tabs(theme):
     (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
     return results["performance_passed"]
 
+def morph_video_cadence(frames):
+    """Observed presentation timestamps, never inferred from nominal FPS."""
+    timestamps = []
+    for frame in frames:
+        try:
+            pts = float(frame["best_effort_timestamp_time"])
+            timestamps.append(pts if math.isfinite(pts) else None)
+        except (KeyError, TypeError, ValueError):
+            timestamps.append(None)
+    result = {
+        "frameCount": len(frames),
+        "presentationTimestampsSeconds": timestamps,
+        "missingTimestamps": timestamps.count(None),
+        "timingStatus": "insufficient",
+        "spanSeconds": None,
+        "medianIntervalMs": None,
+        "maxIntervalMs": None,
+        "nonIncreasingIntervals": None,
+        "intervalsOver50ms": None,
+        "intervalsOver100ms": None,
+        "transitionCoverage": "unverified",
+    }
+    if len(timestamps) < 2 or result["missingTimestamps"]:
+        return result
+    intervals = [(b-a)*1000 for a,b in zip(timestamps,timestamps[1:])]
+    result["nonIncreasingIntervals"] = sum(d <= 0 for d in intervals)
+    if result["nonIncreasingIntervals"]:
+        result["timingStatus"] = "non-monotonic"
+        return result
+    result.update(
+        timingStatus="measured",
+        spanSeconds=round(timestamps[-1]-timestamps[0],6),
+        medianIntervalMs=round(statistics.median(intervals),3),
+        maxIntervalMs=round(max(intervals),3),
+        intervalsOver50ms=sum(d > 50.000001 for d in intervals),
+        intervalsOver100ms=sum(d > 100.000001 for d in intervals),
+    )
+    return result
+
+
+def probe_morph_video(path):
+    """Preserve evidence even if the decoder is missing or the file is invalid."""
+    try:
+        raw = subprocess.check_output([
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_frames", "-show_entries", "frame=best_effort_timestamp_time",
+            "-of", "json", str(path)
+        ], stderr=subprocess.STDOUT, timeout=30)
+        frames = json.loads(raw).get("frames", [])
+        return morph_video_cadence(frames)
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError):
+        return {"timingStatus": "probe-unavailable-or-failed",
+                "transitionCoverage": "unverified"}
+
+
 def record_morph_action(prefix, action):
     """Record an emulator-only motion specimen; video is not frame telemetry."""
     remote = "/sdcard/nous-morph-review.mp4"
@@ -385,6 +442,8 @@ def record_morph_action(prefix, action):
             assert process.wait(timeout=15) == 0, "Screen recorder failed"
             ui.adb("pull", remote, str(ui.out/(prefix+".mp4")))
             assert (ui.out/(prefix+".mp4")).stat().st_size > 0
+            (ui.out/(prefix+"-cadence.json")).write_text(json.dumps(
+                probe_morph_video(ui.out/(prefix+".mp4")), indent=2, allow_nan=False))
             (ui.out/(prefix+"-timing.json")).write_text(json.dumps({
                 "commandStartSeconds":begin-started,"commandEndSeconds":end-started,
                 "recordingResolution":"540x1200","recordingLimitSeconds":5,
@@ -464,6 +523,7 @@ def capture_morph_characters(theme):
     (ui.out/(theme+"-morph-character-result.json")).write_text(json.dumps({
         "characters":["Legacy","Precise"],"reducedPrecise":True,
         "lifecycleChecks":True,"videoReview":"pending",
+        "cadenceReports":"per-video *-cadence.json; transition coverage unverified",
         "environment":"Android emulator, recording is not physical performance evidence"},indent=2))
 
 def capture_deadline(theme):
