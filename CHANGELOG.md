@@ -402,3 +402,5 @@
 - [promotion-http403-diagnostics-20261217] [main] **CI:** Publicador rolling registra etapa GitHub exata e linha em caso de erro, para diagnosticar 403 sem expor credenciais nem alterar permissões.
 
 - [bars-search-back-20261217] [main] **Bars:** Corrige o botão Back do SearchBar no espécime, fechando a busca sem abandonar a página; compartilhado entre TopBar e CreateDock.
+
+- [catalog-visual-timeout-20261217] [main] **CI:** Gate nativo de catálogo recebe timeout de 35 minutos para a matriz editorial/Bars ampliada em dois temas.
