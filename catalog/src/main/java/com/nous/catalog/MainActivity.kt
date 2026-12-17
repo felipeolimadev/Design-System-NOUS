@@ -357,7 +357,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                         2 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             if (specimen == "all") CatalogAllSpecimenHeading("topbar")
                             if (visible("topbar")) GlassTopBar(title = "Sample", subtitle = "1 of 2", toolTitle = null, toolActive = false, doneIsCheck = false, canUndo = true, canRedo = true, onBack = { back() }, onUndo = { toast = "Undo" }, onRedo = { toast = "Redo" }, onTitle = { menu = it }, onSearch = { search = !search }, onShare = { toast = "Share" }, onMore = { menu = it }, tabCount = 2, onTabs = { sheet = true })
-                            if ((visible("topbar") || visible("dock")) && search) SearchBar({ 1f }, text, { text = it }, true, {}, { text = "" }, {}, {})
+                            if ((visible("topbar") || visible("dock")) && search) SearchBar({ 1f }, text, { text = it }, true, { search = false }, { text = "" }, {}, {})
                             if (specimen == "all") CatalogAllSpecimenHeading("quick")
                             if (visible("quick")) QuickToolbar(actions, { toast = it.label })
                             if (specimen == "all") CatalogAllSpecimenHeading("sub")

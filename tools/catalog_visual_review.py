@@ -1292,6 +1292,8 @@ def capture_editorial_families(theme):
         ui.shell("input","keyevent","KEYCODE_BACK")
         time.sleep(1)
         tap_content_desc("Back")
+        assert ui.find_label("Previous") is None and ui.find_label("Next") is None, \
+            "SearchBar Back did not restore TopBar"
     for family, entries in families:
         open_catalog_row(family,"Components","Component catalogue")
         assert ui.find_label("Components") is not None, "Missing family index: "+family
@@ -1473,6 +1475,7 @@ def capture_bars_adaptive(theme):
             ui.shell("input","keyevent","KEYCODE_BACK")
             time.sleep(1)
             tap_desc("Back")
+            assert ui.find_label("Previous") is None and ui.find_label("Next") is None
             back()
             open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
             for target in ("Edit","Text","Dot","Colour"):
@@ -1501,7 +1504,8 @@ def capture_bars_adaptive(theme):
         assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
         ui.capture(theme+"-bars-adaptive-rtl-search")
         back()
-        back()
+        tap_desc("Back")
+        assert ui.find_label("Previous") is None and ui.find_label("Next") is None
         back()
         open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
         for target in ("Edit","Text","Dot","Colour"):
@@ -1529,6 +1533,8 @@ def capture_bars_adaptive(theme):
         assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
         ui.capture(theme+"-bars-adaptive-reduced-search")
         back()
+        tap_desc("Back")
+        assert ui.find_label("Previous") is None and ui.find_label("Next") is None
         (ui.out/(theme+"-bars-adaptive-results.json")).write_text(json.dumps({
             "fontScales":["1.0","1.5","2.0"],"rtl":True,
             "systemAnimatorScalesZero":True,"motionSuppressionVerified":False,

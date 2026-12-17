@@ -400,3 +400,5 @@
 - [bars-search-gate-20261217] [main] **Validação:** Gate de busca agora verifica Clear após inserir texto, respeitando a visibilidade condicional do SearchBar.
 
 - [promotion-http403-diagnostics-20261217] [main] **CI:** Publicador rolling registra etapa GitHub exata e linha em caso de erro, para diagnosticar 403 sem expor credenciais nem alterar permissões.
+
+- [bars-search-back-20261217] [main] **Bars:** Corrige o botão Back do SearchBar no espécime, fechando a busca sem abandonar a página; compartilhado entre TopBar e CreateDock.
