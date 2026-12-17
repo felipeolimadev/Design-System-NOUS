@@ -370,3 +370,14 @@ A revisão final foi feita novamente depois de consolidar o inventário e o back
 4. Breakpoints/composição final por janela e componente. A Issue [#471](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471) exige evidência antes de fixar o comportamento.
 
 **Conclusão da revisão:** não foi encontrada razão para substituir a direção artística aprovada por uma receita genérica. A mudança estrutural necessária é padronizar os componentes e deixar os perfis adaptarem tokens/composição, mantendo a identidade de cada produto. A próxima rodada é de implementação incremental, uma família por vez, com os dez gates 10/10.
+
+
+## 12. Referência visual mestra e conformidade — 17/12/2026
+
+`docs/MASTER-REFERENCE.md` e o asset `docs/assets/nous-master-reference-v2.png` definem a referência visual canônica aprovada por Felipe. Todo agente deve abrir a imagem antes de alterar qualquer elemento visual e comparar previews Android reais depois da alteração. A prancha não é uma tela de produto literal nem uma fonte de dimensões exatas; tokens, APIs, critérios de acessibilidade e regras responsivas continuam sendo a especificação executável.
+
+A Navigation Dock/tabbar é sempre flutuante sobre o conteúdo, nunca anexada à borda inferior. A Action Dock é uma família distinta para ações contextuais. Todos os produtos consomem os mesmos contratos de componente e tokens semânticos; perfis adaptam aparência e composição, não duplicam implementação.
+
+A referência estabelece a linguagem de materiais: Paper (conteúdo), Mineral (estrutura), Glass (dock/overlays/contexto), Clay (controles) e Spatial (profundidade/iluminação). A aplicação deve ser intencional, com conteúdo legível e sem glassmorphism universal.
+
+Se o asset estiver ausente, a validação visual fica bloqueada: não usar imagens temporárias, capturas antigas ou geração nova como substituto. O gate só pode ser liberado após incluir o original e registrar SHA-256.

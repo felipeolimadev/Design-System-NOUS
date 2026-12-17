@@ -67,3 +67,14 @@ Felipe determinou explicitamente que os componentes sejam padronizados e que var
 - A direção de motion aprovada é precisa e não cartunesca: comparar Legacy/Bouncy com Precise, preservar continuidade e física do gesto, e promover defaults somente após evidência temporal/visual e aprovação.
 
 A especificação técnica e o inventário de cada componente estão em [ADAPTIVE-DESIGN-SYSTEM.md](ADAPTIVE-DESIGN-SYSTEM.md) e [COMPONENT-INVENTORY.md](COMPONENT-INVENTORY.md).
+
+
+## Master Visual Reference v2.0 — decisão de 17/12/2026
+
+A prancha `docs/assets/nous-master-reference-v2.png`, especificada em [`MASTER-REFERENCE.md`](MASTER-REFERENCE.md), passa a ser a referência visual mestra do NOUS. Todos os elementos implementados devem seguir sua gramática visual: família de componentes padronizada, hierarquia editorial, materiais diferenciados, geometria disciplinada, estados completos, temas claro/escuro e adaptação responsiva. A imagem orienta acabamento e composição, mas não substitui tokens, dimensões, requisitos de acessibilidade ou provas de execução.
+
+**Regra não negociável de navegação:** a Navigation Dock/tabbar principal permanece flutuante sobre o conteúdo em todos os layouts; nunca fica presa à borda inferior como barra full-width. A Navigation Dock contém destinos; a Action Dock contém ações contextuais e é separada.
+
+**Materiais:** Paper para leitura/conteúdo; Mineral para estrutura e cards; Glass para dock e overlays/contextos; Clay para controles e apoio tátil; Spatial para profundidade/iluminação. Usar cada material com propósito, sem vidro universal.
+
+O asset binário original (1536 × 1024 px) ainda precisa ser incluído no caminho canônico; até sua presença e hash serem verificados, a referência documental está definida, mas a incorporação da imagem permanece pendente.

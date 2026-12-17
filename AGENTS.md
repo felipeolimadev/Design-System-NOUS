@@ -24,6 +24,12 @@ O [TODO oficial do Design System](https://github.com/users/felipeolimadev/projec
 - Documentos do repositório guardam arquitetura, contratos, critérios, decisões e histórico factual. Estados e próximos passos antigos são snapshots, não fila ativa. Changelog permanece append-only. Não publicar conteúdo de Issues públicas no repositório público.
 - Se o painel ou Issues estiverem indisponíveis, registrar o impedimento, não criar uma fila paralela e respeitar as restrições de coordenação. Não alterar pins, branches, builds cruzados ou autorização por causa de uma tarefa.
 
+## Referência visual mestra — obrigatória
+
+Leia `docs/MASTER-REFERENCE.md` e abra `docs/assets/nous-master-reference-v2.png` antes de qualquer alteração visual. Compare previews reais após cada alteração. A imagem é a referência visual canônica aprovada por Felipe, subordinada aos contratos mensuráveis de acessibilidade, adaptação, semântica, plataforma e desempenho. Se o asset estiver ausente, registre bloqueio e não declare a alteração visual concluída.
+
+A Navigation Dock principal/tabbar deve ser sempre flutuante sobre o conteúdo, nunca presa à borda inferior ou convertida em barra full-width. Navigation Dock (destinos persistentes) e Action Dock (ações contextuais) são componentes distintos. Use a mesma família padronizada de componentes em todos os produtos; variantes só por diferença funcional/semântica real. Consulte as regras de materiais Paper, Mineral, Glass, Clay e Spatial em `docs/MASTER-REFERENCE.md`.
+
 ## Direção artística e padronização vigentes
 
 Antes de qualquer alteração visual, ler [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md), [docs/ADAPTIVE-DESIGN-SYSTEM.md](docs/ADAPTIVE-DESIGN-SYSTEM.md) e [docs/COMPONENT-INVENTORY.md](docs/COMPONENT-INVENTORY.md). Felipe aprovou a direção artística após a auditoria física da build 89.1 (#98) e determinou em 17/12/2026 que os componentes sejam padronizados entre os produtos. A mesma família mantém anatomia, geometria, estados, semântica, acessibilidade e interação; variantes só existem por diferença funcional/semântica real. Produtos adaptam por `NousProductProfile` e tokens, nunca por cópias de Button/Card/Field/Navigation. Priorizar coesão visual, legibilidade, tema, materiais, tipografia, interação e qualidade dos componentes existentes. Não expandir o inventário por iniciativa própria; seguir o catálogo e o TODO oficial. Preservar identidade dos produtos, não reproduzir a identidade upstream e não declarar aprovação sem evidências.
@@ -36,7 +42,7 @@ Leia docs/PERFORMANCE-ENGINEERING.md junto ao roadmap. A missão PE-P0.1–PE-P2
 
 ## Skill gate obrigatório para alterações visuais
 
-Antes de qualquer alteração de componente, layout, material, tipografia, iconografia ou motion, aplicar `docs/ADAPTIVE-DESIGN-SYSTEM.md` e as skills atuais de `nextlevelbuilder/ui-ux-pro-max-skill` e `emilkowalski/skills`. Registrar SHAs e consultas no issue/PR/checkpoint.
+Antes de qualquer alteração de componente, layout, material, tipografia, iconografia ou motion, abrir a imagem de `docs/MASTER-REFERENCE.md` e aplicar `docs/ADAPTIVE-DESIGN-SYSTEM.md` e as skills atuais de `nextlevelbuilder/ui-ux-pro-max-skill` e `emilkowalski/skills`. Registrar SHAs e consultas no issue/PR/checkpoint.
 
 - UUPM: pesquisar com 2–5 palavras no stack `jetpack-compose` e domínio pertinente; usar tokens em camadas, estados, variantes, brand consistency e anti-patterns. Rejeitar resultados genéricos/off-topic.
 - Emil: `emil-design-eng` para craft; `review-animations` e skills de motion/gestos quando houver movimento; `break-ui` para stress; `learn-taste` apenas para preferências explícitas; `prototype` quando existirem direções genuinamente concorrentes.

@@ -438,3 +438,11 @@
 - [#470 — DS-P1-10](https://github.com/felipeolimadev/Hub-by-NOUS/issues/470): iconografia e tipografia compartilhadas.
 - [#471 — DS-P1-11](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471): layout adaptativo e navegação.
 - Issues existentes #30–35, #37, #40–43 e #45 receberam critérios R2.0; todas as tarefas novas foram adicionadas ao Project #1/View12.
+
+
+## 2026-12-17 — Master Visual Reference v2.0
+
+- **Direção visual:** definida a prancha Master Reference v2.0 como referência canônica; especificadas regras obrigatórias de padronização, materiais, geometria, estados, temas e comparação de previews em `docs/MASTER-REFERENCE.md`.
+- **Navegação:** formalizada a Navigation Dock/tabbar sempre flutuante sobre o conteúdo e separada da Action Dock contextual.
+- **Instruções:** `AGENTS.md`, `ART-DIRECTION.md` e `ADAPTIVE-DESIGN-SYSTEM.md` agora exigem consulta e comparação com a referência antes/depois de alterações visuais.
+- **Escopo/validação:** somente documentação. O asset binário original 1536 × 1024 ainda não pôde ser copiado para `docs/assets/nous-master-reference-v2.png` porque o host SentinelX não possui caminho `file_ops` com acesso `rw`; a incorporação do arquivo e o hash permanecem pendentes. Nenhum código, consumidor, pin, build ou release foi alterado.
