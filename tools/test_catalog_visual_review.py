@@ -2,7 +2,7 @@ import tempfile
 import unittest
 import pathlib
 import xml.etree.ElementTree as ET
-from unittest.mock import patch
+from unittest.mock import call, patch
 import catalog_visual_review as lab
 
 class SearchBackButtonTest(unittest.TestCase):
@@ -61,6 +61,20 @@ class LabLaunchTest(unittest.TestCase):
             lab.save_diagnostics("failure")
             for name in ("logcat","activity","window"):
                 self.assertTrue((pathlib.Path(tmp)/("failure-"+name+".txt")).is_file())
+
+    def test_launcher_home_retries_activity_without_sending_menu_key(self):
+        home = ET.fromstring('<hierarchy><node package="com.android.launcher3" text="Wallpaper &amp; style"/></hierarchy>')
+        ready = ET.fromstring('<hierarchy><node package="com.nous.catalog.artefact" text="Theme foundation"/></hierarchy>')
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(lab.ui,"out",pathlib.Path(tmp)), \
+                patch.object(lab.ui,"tree",side_effect=[home,ready]), \
+                patch.object(lab.ui,"shell",return_value="Status: ok") as shell, \
+                patch.object(lab.time,"sleep"):
+            lab.launch_lab("light","theme_lab",("Theme foundation",))
+        starts=[c.args for c in shell.call_args_list if c.args[:2]==("am","start")]
+        self.assertEqual(len(starts),2)
+        self.assertNotIn(("input","keyevent","82"), [c.args for c in shell.call_args_list])
+
 
 class TabSemanticsTest(unittest.TestCase):
     def tree(self, selected="Read"):
@@ -344,9 +358,6 @@ class MorphVideoCadenceTest(unittest.TestCase):
         self.assertEqual(r["transitionCoverage"], "unverified")
 
 
-if __name__=="__main__":
-    unittest.main()
-
 
 class ProductProfileFoundationReviewTest(unittest.TestCase):
     def test_parses_profile_measurement_and_shared_hit_target(self):
@@ -399,10 +410,26 @@ class ProductProfileFoundationReviewTest(unittest.TestCase):
             lab.validate_profile_heights(heights)
 
     def test_theme_capture_requests_all_five_profiles(self):
-        with patch.object(lab,"launch_lab"), patch.object(lab,"seek_profile_specimen") as seek, \
+        with patch.object(lab,"launch_lab"), patch.object(lab,"select_profile") as select, \
                 patch.object(lab.ui,"capture") as capture:
             lab.capture_theme("dark")
-        self.assertEqual([call.args[0] for call in seek.call_args_list], list(lab.PROFILE_NAMES))
+        self.assertEqual([call.args[0] for call in select.call_args_list], list(lab.PROFILE_NAMES))
         self.assertEqual([call.args[0] for call in capture.call_args_list],
             ["dark-profile-hub","dark-profile-orbit","dark-profile-lens","dark-profile-folio",
              "dark-profile-updates","dark-theme-foundation"])
+
+    def test_combined_theme_and_spacing_flags_run_both_labs(self):
+        def shell(*args):
+            return "1" if args == ("getprop", "ro.kernel.qemu") else ""
+        with patch.object(lab.sys, "argv", ["catalog_visual_review.py", "/tmp/nous-profile-review-unit", "--theme", "--spacing"]), \
+                patch.object(lab.ui, "shell", side_effect=shell), \
+                patch.object(lab.ui, "adb"), patch.object(lab, "run_labs") as run:
+            lab.main()
+        self.assertEqual(run.call_args_list, [
+            call(lab.capture_theme, "theme"),
+            call(lab.capture_spacing, "spacing"),
+        ])
+
+
+if __name__=="__main__":
+    unittest.main()

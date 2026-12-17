@@ -58,7 +58,6 @@ def launch_lab(theme, extra, expected, extra_args=()):
     ui.shell("am","force-stop",ui.pkg)
     ui.shell("pm","clear",ui.pkg)
     ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
-    ui.shell("input","keyevent","82")
     def start():
         args = ("--ez",extra,"true") if extra else ()
         result = ui.shell("am","start","-W","-n",ui.activity,*args,*extra_args)
@@ -67,6 +66,7 @@ def launch_lab(theme, extra, expected, extra_args=()):
         assert "Error:" not in result, result
     start()
     time.sleep(12)
+    retried_home = False
     deadline = time.monotonic()+120
     while time.monotonic()<deadline:
         try:
@@ -76,6 +76,14 @@ def launch_lab(theme, extra, expected, extra_args=()):
         nodes = list(tree.iter("node"))
         if all(any(n.get("package")==ui.pkg and ui.matches(n,label) for n in nodes) for label in expected):
             return
+        root = tree.find("node")
+        if root is not None and root.get("package")=="com.android.launcher3" and not retried_home:
+            # Dismiss stale launcher overlays and retry the explicit activity launch once.
+            ui.shell("input","keyevent","4")
+            time.sleep(1)
+            start()
+            retried_home = True
+            continue
         # Recover only from a positively identified unrelated launcher ANR.
         launcher_anr = any(n.get("package")=="android" and n.get("resource-id")=="android:id/alertTitle"
             and n.get("text") in ("Pixel Launcher isn't responding","Launcher3 isn't responding","Quickstep isn't responding") for n in nodes)
@@ -584,46 +592,36 @@ def validate_profile_heights(profile_heights):
     return True
 
 
-def seek_profile_specimen(name, attempts=12):
+def select_profile(name):
+    ui.tap_text(name)
+    time.sleep(1.5)
     size = re.search(r"(?:Physical|Override) size:\s*(\d+)x(\d+)", ui.shell("wm", "size"))
     assert size, "Unable to read emulator display size"
     width, height = int(size.group(1)), int(size.group(2))
-    for _ in range(attempts):
+    for _ in range(3):
         tree = ui.tree()
-        heading = next((n for n in tree.iter("node") if n.get("package") == ui.pkg and ui.matches(n, name)), None)
-        measurement = next((n for n in tree.iter("node") if n.get("package") == ui.pkg
-                            and (parsed := parse_profile_measurement(n.get("text", "")))
-                            and parsed["profile"] == name), None)
-        if heading is not None and measurement is not None \
-                and visible_on_screen(heading, width, height) and visible_on_screen(measurement, width, height):
-            return tree
-        heading_bounds = node_bounds(heading) if heading is not None else None
-        if heading_bounds is not None and heading_bounds[1] < int(height * .18):
-            # Move an early heading down into a stable capture band.
-            ui.shell("input", "swipe", "520", "650", "520", "1850", "400")
-        else:
-            # Advance the vertical specimen list until the requested profile is visible.
-            ui.shell("input", "swipe", "520", "1850", "520", "650", "400")
-        time.sleep(1.5)
-    raise AssertionError("Profile specimen did not become fully visible: " + name)
-
+        node = next((n for n in tree.iter("node") if n.get("package") == ui.pkg
+                     and (metrics := parse_profile_measurement(n.get("text", "")))
+                     and metrics["profile"] == name), None)
+        if node is not None and visible_on_screen(node, width, height):
+            return tree, parse_profile_measurement(node.get("text", ""))
+        ui.shell("input", "swipe", "520", "1850", "520", "650", "350")
+        time.sleep(1)
+    raise AssertionError("Profile specimen measurement is not visible: " + name)
 
 def capture_theme(theme):
-    launch_lab(theme,"theme_lab",("Editorial","Spatial"))
+    launch_lab(theme,"theme_lab",("Theme foundation",)+PROFILE_NAMES)
     for name in PROFILE_NAMES:
-        seek_profile_specimen(name)
+        select_profile(name)
         ui.capture(theme+"-profile-"+name.lower())
     ui.capture(theme+"-theme-foundation")
 
 
 def capture_spacing(theme):
-    launch_lab(theme,"theme_lab",("Editorial","Spatial"))
+    launch_lab(theme,"theme_lab",("Theme foundation",)+PROFILE_NAMES)
     profile_heights = {}
     for name in PROFILE_NAMES:
-        tree = seek_profile_specimen(name)
-        metrics = next((parse_profile_measurement(n.get("text", "")) for n in tree.iter("node")
-                        if n.get("package") == ui.pkg and parse_profile_measurement(n.get("text", ""))
-                        and parse_profile_measurement(n.get("text", ""))["profile"] == name), None)
+        tree, metrics = select_profile(name)
         assert metrics is not None, "Missing profile measurement: " + name
         profile_heights[name] = metrics
         ui.capture(theme+"-profile-spacing-"+name.lower())
@@ -2103,6 +2101,10 @@ def main():
         return
     if "--feedback" in sys.argv:
         run_labs(capture_feedback,"feedback")
+        return
+    if "--theme" in sys.argv and "--spacing" in sys.argv:
+        run_labs(capture_theme,"theme")
+        run_labs(capture_spacing,"spacing")
         return
     if "--spacing" in sys.argv:
         run_labs(capture_spacing,"spacing")
