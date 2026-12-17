@@ -368,3 +368,5 @@
 - [theme-foundation-review-20261216] [main] **Validação:** Acrescenta revisão independente de propagação de tema explícito e restauração Auto no laboratório Selection Colors. Mantém revisão Motion e limite de 25 inputs. 35 testes Python aprovados; evidência Android pendente.
 
 - [catalog-refinement-mark-20261216] [main] **Melhorias:** Marca Refined com check e texto nos espécimes de acabamento visual revisado, baseada em evidência por ID. Legenda, índice, busca e demonstrações; regra normativa para futuras rodadas. 14 espécimes iniciais, teste JVM preparado; CI e revisão visual da marca pendentes.
+
+- [selection-lab-editorial-20261216] [main] **Acabamento:** Integra Selection Colors à paleta editorial do catálogo, preserva cores funcionais e acrescenta scroll. Consolida revisões External e Foundation aprovadas. CI e comparação do novo visual pendentes.

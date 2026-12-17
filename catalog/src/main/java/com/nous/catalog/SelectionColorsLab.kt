@@ -1,6 +1,9 @@
 package com.nous.catalog
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedButton
@@ -21,10 +24,12 @@ import kotlin.math.roundToInt
 internal fun SelectionColorsLab(trace: Boolean = false, onExit: () -> Unit) {
     CatalogTheme {
         LabSystemBars(clear.dark)
-        Column(Modifier.fillMaxSize().background(clear.canvas).statusBarsPadding().navigationBarsPadding().padding(20.dp),
+        val p = catalogEditorialPalette()
+        Column(Modifier.fillMaxSize().background(p.ground).statusBarsPadding().navigationBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Selection colors lab", style = ClearType.Headline, color = clear.ink)
-            Text("Independent control fills, not action colors.", color = clear.inkSoft, style = ClearType.Body)
+            Text("Selection colors lab", style = ClearType.Headline, color = p.ink)
+            Text("Independent control fills, not action colors.", color = p.secondary, style = ClearType.Body)
             SelectionSpecimen("Editorial", NousSelectionColors(Color(0xFF416548), Color(0xFF85603B), Color(0xFF486A62)), trace = trace)
             SelectionSpecimen("Spatial", NousSelectionColors(Color(0xFF315C9B), Color(0xFF77518F), Color(0xFF286B86)), trace = trace)
             OutlinedButton(onClick = onExit) { Text("Back to catalog") }
@@ -34,6 +39,7 @@ internal fun SelectionColorsLab(trace: Boolean = false, onExit: () -> Unit) {
 
 @Composable
 private fun SelectionSpecimen(name: String, colors: NousSelectionColors, trace: Boolean) {
+    val p = catalogEditorialPalette()
     var enabled by remember { mutableStateOf(true) }
     var selected by remember { mutableStateOf(true) }
     var value by remember { mutableFloatStateOf(.65f) }
@@ -46,12 +52,13 @@ private fun SelectionSpecimen(name: String, colors: NousSelectionColors, trace: 
     } else NousSliderAppearance()
     ProvideNousSliderAppearance(appearance) {
     ProvideNousSelectionColors(colors) {
-        Column(Modifier.fillMaxWidth().background(clear.solidPanel, RoundedCornerShape(20.dp)).padding(16.dp),
+        Column(Modifier.fillMaxWidth().background(p.panel, RoundedCornerShape(20.dp))
+            .border(1.dp, p.line, RoundedCornerShape(20.dp)).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(name, style = ClearType.Title, color = clear.ink)
+            Text(name, style = ClearType.Title, color = p.ink)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Enabled", color = clear.ink)
+                Text("Enabled", color = p.ink)
                 GlassToggle(enabled, {
                     if (trace) android.util.Log.i(ToggleTraceTag, "$name callback from=$enabled to=$it")
                     enabled = it
@@ -61,7 +68,7 @@ private fun SelectionSpecimen(name: String, colors: NousSelectionColors, trace: 
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Selected", color = clear.ink)
+                Text("Selected", color = p.ink)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     GlassRadio(selected, { selected = !selected }, modifier = Modifier.semantics { contentDescription = "$name choice" })
                     GlassTick(selected)
@@ -69,7 +76,7 @@ private fun SelectionSpecimen(name: String, colors: NousSelectionColors, trace: 
             }
             GlassSlider(value, { value = it }, modifier = Modifier.semantics { contentDescription = "$name adjustment" })
             Text("$name toggle: ${if (enabled) "On" else "Off"} | Choice: ${if (selected) "On" else "Off"} | Value: ${(value*100).roundToInt()}",
-                color = clear.inkSoft, style = ClearType.Label)
+                color = p.secondary, style = ClearType.Label)
         }
     }
 }
