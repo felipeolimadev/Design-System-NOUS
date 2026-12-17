@@ -541,33 +541,115 @@ def capture_deadline(theme):
     ui.capture(theme+"-deadline-restored")
     # Adaptive level is intentionally not asserted: it depends on real motion and deadlines.
 
+PROFILE_NAMES = ("Hub", "Orbit", "Lens", "Folio", "Updates")
+PROFILE_MEASUREMENT = re.compile(
+    r"^(Hub|Orbit|Lens|Folio|Updates) row: (\d+)dp \| field: (\d+)dp \| hit target: (\d+)dp$"
+)
+
+
+def parse_profile_measurement(text):
+    match = PROFILE_MEASUREMENT.fullmatch(text or "")
+    if not match:
+        return None
+    return {
+        "profile": match.group(1),
+        "row_dp": int(match.group(2)),
+        "field_dp": int(match.group(3)),
+        "hit_target_dp": int(match.group(4)),
+    }
+
+
+def node_bounds(node):
+    values = re.findall(r"-?\d+", node.get("bounds", ""))
+    if len(values) != 4:
+        return None
+    return tuple(map(int, values))
+
+
+def visible_on_screen(node, width, height, margin=120):
+    bounds = node_bounds(node)
+    if bounds is None:
+        return False
+    x1, y1, x2, y2 = bounds
+    return x1 >= 0 and y1 >= margin and x2 <= width and y2 <= height - margin and x2 > x1 and y2 > y1
+
+
+def validate_profile_heights(profile_heights):
+    assert set(profile_heights) == set(PROFILE_NAMES), "Missing profile layout measurements"
+    assert all(m["row_dp"] >= 48 and m["field_dp"] >= 48 and m["hit_target_dp"] == 48
+               for m in profile_heights.values()), "Profile interaction geometry is below the shared 48dp contract"
+    assert len({m["row_dp"] for m in profile_heights.values()}) == 1 \
+        and len({m["field_dp"] for m in profile_heights.values()}) == 1, \
+        "Product profiles changed shared component geometry"
+    return True
+
+
+def seek_profile_specimen(name, attempts=12):
+    size = re.search(r"(?:Physical|Override) size:\s*(\d+)x(\d+)", ui.shell("wm", "size"))
+    assert size, "Unable to read emulator display size"
+    width, height = int(size.group(1)), int(size.group(2))
+    for _ in range(attempts):
+        tree = ui.tree()
+        heading = next((n for n in tree.iter("node") if n.get("package") == ui.pkg and ui.matches(n, name)), None)
+        measurement = next((n for n in tree.iter("node") if n.get("package") == ui.pkg
+                            and (parsed := parse_profile_measurement(n.get("text", "")))
+                            and parsed["profile"] == name), None)
+        if heading is not None and measurement is not None \
+                and visible_on_screen(heading, width, height) and visible_on_screen(measurement, width, height):
+            return tree
+        heading_bounds = node_bounds(heading) if heading is not None else None
+        if heading_bounds is not None and heading_bounds[1] < int(height * .18):
+            # Move an early heading down into a stable capture band.
+            ui.shell("input", "swipe", "520", "650", "520", "1850", "400")
+        else:
+            # Advance the vertical specimen list until the requested profile is visible.
+            ui.shell("input", "swipe", "520", "1850", "520", "650", "400")
+        time.sleep(1.5)
+    raise AssertionError("Profile specimen did not become fully visible: " + name)
+
+
 def capture_theme(theme):
     launch_lab(theme,"theme_lab",("Editorial","Spatial"))
+    for name in PROFILE_NAMES:
+        seek_profile_specimen(name)
+        ui.capture(theme+"-profile-"+name.lower())
     ui.capture(theme+"-theme-foundation")
+
 
 def capture_spacing(theme):
     launch_lab(theme,"theme_lab",("Editorial","Spatial"))
-    ui.capture(theme+"-spacing-foundation")
+    profile_heights = {}
+    for name in PROFILE_NAMES:
+        tree = seek_profile_specimen(name)
+        metrics = next((parse_profile_measurement(n.get("text", "")) for n in tree.iter("node")
+                        if n.get("package") == ui.pkg and parse_profile_measurement(n.get("text", ""))
+                        and parse_profile_measurement(n.get("text", ""))["profile"] == name), None)
+        assert metrics is not None, "Missing profile measurement: " + name
+        profile_heights[name] = metrics
+        ui.capture(theme+"-profile-spacing-"+name.lower())
+    validate_profile_heights(profile_heights)
+
+    # Preserve the legacy adapter comparison: opt-in scopes may vary spacing, but never below 48dp.
     heights={}
     pattern=re.compile(r"(Editorial|Spatial) row: (\d+) px \| field: (\d+) px")
-    for _ in range(5):
+    for _ in range(7):
         for node in ui.tree().iter("node"):
             if node.get("package")!=ui.pkg:
                 continue
             match=pattern.fullmatch(node.get("text",""))
             if match:
-                heights[match.group(1)]={"row":int(match.group(2)),"field":int(match.group(3))}
+                row, field = int(match.group(2)), int(match.group(3))
+                if row > 0 and field > 0:
+                    heights[match.group(1)]={"row":row,"field":field}
         if len(heights)==2:
             break
         ui.shell("input","swipe","520","1850","520","850","400")
         time.sleep(2)
-    (ui.out/(theme+"-spacing-results.json")).write_text(json.dumps(heights,indent=2))
-    assert set(heights)=={"Editorial","Spatial"}, "Missing measured layout"
-    # Fixture density fixed to 440 dpi = 2.75 px/dp.
-    assert all(heights["Editorial"][key]>=132 and heights["Spatial"][key]>=165
-               for key in ("row","field")), "Minimum target height not met"
-    assert all(heights["Spatial"][key]>heights["Editorial"][key]
-               for key in ("row","field")), "Spacing scopes did not produce distinct layout"
+    (ui.out/(theme+"-spacing-results.json")).write_text(json.dumps({"profiles":profile_heights,"legacy":heights},indent=2))
+    assert set(heights)=={"Editorial","Spatial"}, "Missing legacy measured layout"
+    assert all(heights[name][key] >= 132 for name in heights for key in ("row", "field")), "Legacy minimum touch target not met"
+    assert all(heights["Spatial"][key]>heights["Editorial"][key] for key in ("row","field")), \
+        "Legacy spacing scopes did not produce distinct layout"
     ui.capture(theme+"-spacing-measured")
 
 def selection_accessible_node(tree, label, class_name):

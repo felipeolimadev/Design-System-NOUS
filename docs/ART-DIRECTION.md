@@ -77,4 +77,4 @@ A prancha `docs/assets/nous-master-reference-v2.png`, especificada em [`MASTER-R
 
 **Materiais:** Paper para leitura/conteúdo; Mineral para estrutura e cards; Glass para dock e overlays/contextos; Clay para controles e apoio tátil; Spatial para profundidade/iluminação. Usar cada material com propósito, sem vidro universal.
 
-O asset binário original (1536 × 1024 px) ainda precisa ser incluído no caminho canônico; até sua presença e hash serem verificados, a referência documental está definida, mas a incorporação da imagem permanece pendente.
+O asset binário original está incluído e verificado em `docs/assets/nous-master-reference-v2.png` (1536 × 1024 px; 1.675.970 bytes; SHA-256 `879a14212fc5b58cdae23202123f7639def652a78f879752ddf4331f929c976d`). `docs/MASTER-REFERENCE.md` mantém o caminho e hash canônicos. Não reimportar, renomear ou substituir a prancha por thumbnail/captura derivada.

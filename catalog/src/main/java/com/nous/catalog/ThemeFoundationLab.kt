@@ -108,7 +108,7 @@ private fun ProductProfileSpecimen(profile: NousProductProfile) {
                     icon = LucideIcons.Bookmark,
                     accent = tokens.components.selection.active,
                     value = if (selected) "Selected" else "12")
-                Text("${profile.name} row: ${rowHeightDp.value.roundToInt()}dp | field: ${fieldHeightDp.value.roundToInt()}dp | hit target: ${tokens.primitives.minimumTouchTarget}",
+                Text("${profile.name} row: ${rowHeightDp.value.roundToInt()}dp | field: ${fieldHeightDp.value.roundToInt()}dp | hit target: ${tokens.primitives.minimumTouchTarget.value.roundToInt()}dp",
                     color = clear.inkSoft, style = MaterialTheme.typography.bodySmall)
                 Text("Button ${profile.variants.button} · Chip ${profile.variants.chip} · Field ${profile.variants.textField} · Card ${profile.variants.card} · Dock ${profile.variants.navigation} · Sheet ${profile.variants.overlay}",
                     color = clear.inkFaint, style = MaterialTheme.typography.bodySmall)

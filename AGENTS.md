@@ -21,7 +21,7 @@ O [TODO oficial do Design System](https://github.com/users/felipeolimadev/projec
 
 - Registrar novas tarefas de produto nas Issues públicas de backlog e adicioná-las à vista do Design System; evitar TODOs paralelos em Markdown. Manter critérios verificáveis, prioridade conforme direção de Felipe, evidências e dependências; não duplicar tarefas existentes.
 - Ao assumir uma tarefa, criar/verificar claim pelo protocolo e vincular a tarefa de backlog ao checkpoint correspondente. Atualizar progresso, estado e bloqueios na tarefa de backlog e sincronizar o registro de coordenação ao fim de cada rodada. Fechar tarefa somente quando seus critérios estiverem comprovados; não fechar reserva por arrastar cartão.
-- Documentos do repositório guardam arquitetura, contratos, critérios, decisões e histórico factual. Estados e próximos passos antigos são snapshots, não fila ativa. Changelog permanece append-only. Não publicar conteúdo de Issues públicas no repositório público.
+- Documentos do repositório guardam arquitetura, contratos, critérios, decisões e histórico factual. Estados e próximos passos antigos são snapshots, não fila ativa. Changelog permanece append-only: agentes de família fornecem o texto factual e evidências no checkpoint; somente o integrador central altera `CHANGELOG.md` e documentação compartilhada durante rodadas paralelas. Não publicar conteúdo de Issues públicas no repositório público.
 - Se o painel ou Issues estiverem indisponíveis, registrar o impedimento, não criar uma fila paralela e respeitar as restrições de coordenação. Não alterar pins, branches, builds cruzados ou autorização por causa de uma tarefa.
 
 ## Referência visual mestra — obrigatória
@@ -33,6 +33,18 @@ A Navigation Dock principal/tabbar deve ser sempre flutuante sobre o conteúdo, 
 ## Direção artística e padronização vigentes
 
 Antes de qualquer alteração visual, ler [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md), [docs/ADAPTIVE-DESIGN-SYSTEM.md](docs/ADAPTIVE-DESIGN-SYSTEM.md) e [docs/COMPONENT-INVENTORY.md](docs/COMPONENT-INVENTORY.md). Felipe aprovou a direção artística após a auditoria física da build 89.1 (#98) e determinou em 17/12/2026 que os componentes sejam padronizados entre os produtos. A mesma família mantém anatomia, geometria, estados, semântica, acessibilidade e interação; variantes só existem por diferença funcional/semântica real. Produtos adaptam por `NousProductProfile` e tokens, nunca por cópias de Button/Card/Field/Navigation. Priorizar coesão visual, legibilidade, tema, materiais, tipografia, interação e qualidade dos componentes existentes. Não expandir o inventário por iniciativa própria; seguir o catálogo e o TODO oficial. Preservar identidade dos produtos, não reproduzir a identidade upstream e não declarar aprovação sem evidências.
+
+## Fundação R2.0 e delegação paralela — obrigatório
+
+Antes de assumir uma família, leia integralmente [`docs/COMPONENT-CONTRACTS.md`](docs/COMPONENT-CONTRACTS.md), `docs/ADAPTIVE-DESIGN-SYSTEM.md`, `docs/COMPONENT-INVENTORY.md`, `docs/VALIDATION.md`, `docs/ART-DIRECTION.md` e `docs/MASTER-REFERENCE.md`. O contrato de componentes define APIs, precedência, ownership de arquivos, dependências e Definition of Done; não invente uma organização paralela.
+
+- Nenhuma delegação de famílias começa até a fundação `NousProductProfile` cumprir seu Definition of Done, CI/ABI e os dez gates 10/10 aplicáveis de `docs/VALIDATION.md`, com evidência no SHA exato. Commit enviado ou lease liberada não significa fundação pronta.
+- Cada agente reivindica somente os caminhos exatos da sua linha na matriz de `COMPONENT-CONTRACTS.md`, em claim NOUS v2 própria. Não compartilhar arquivos entre agentes; se uma alteração exigir outro ownership, abrir solicitação formal e aguardar integração autorizada.
+- `NousProductProfile` injeta tokens semânticos. Componentes não podem comparar `NousProductId`, ramificar por aplicativo, duplicar implementação ou criar `CompositionLocal` por produto. Consumir `LocalNousResolvedTokens`, `LocalNousPrimitiveTokens`, `LocalNousComponentTokens`, `LocalNousContentDensity` e `LocalNousSurfaceMaterialPolicy`.
+- Primitive geometry, escala de ícones, elevação compartilhada, estados, semântica, hit target >=48dp, motion e parâmetros ópticos não são alterados por perfil. Perfis não gravam `GlassSettings`, `MotionSettings` ou preferências; o host persiste e injeta escolhas do usuário.
+- Arquivos centrais (`NousProductProfile.kt`, `NousDesignTokens.kt`, `NousThemeConfig.kt`, `ui/NousTheme.kt`, `ui/Theme.kt`, build/version catalogs, `:backdrop`, workflows de publicação, `AGENTS.md`, `CHANGELOG.md` e documentação normativa) pertencem ao integrador central. O catálogo e `tools/catalog_visual_review.py` têm coordenador único; famílias fornecem specimens/requisitos e não editam o catálogo em paralelo.
+- #31 Controls, #32 Cards, #33 Bars, #45 Motion Feedback e #470 Tipografia/Iconografia podem trabalhar em caminhos exclusivos após a fundação validada. #33 integra os controles publicados por #31; #471 Adaptabilidade aguarda #31/#33; #34 Catálogo tem um único owner; #30 é auditoria/testes sem correções em produção alheia; #35 APIs genéricas é serializado com a integração.
+- Agentes de família não editam `CHANGELOG.md`/docs compartilhados. No checkpoint, entregam SHA, testes, capturas, limitações e texto sugerido; o integrador central reconcilia e registra. Nenhum agente altera consumidores, pins, releases ou builds cruzados sem autorização específica.
 
 ## Refatoração autônoma
 Consulte docs/REFACTORING-ROADMAP.md e docs/VALIDATION.md. “Continue aqui” retoma a próxima fatia autorizada após revisar CI e previews reais; sem dispositivo físico, mantenha validação física pendente. Preserve a aparência do Folio e pins de consumidores. Não declare 10/10 sem evidências ou aprovação final.
@@ -48,5 +60,5 @@ Antes de qualquer alteração de componente, layout, material, tipografia, icono
 - Emil: `emil-design-eng` para craft; `review-animations` e skills de motion/gestos quando houver movimento; `break-ui` para stress; `learn-taste` apenas para preferências explícitas; `prototype` quando existirem direções genuinamente concorrentes.
 - Traduzir princípios para Jetpack Compose/Android. Não copiar CSS, Tailwind, shadcn, React, GSAP, SwiftUI ou Expo.
 - Toda API visual pública precisa de specimen real no catálogo, estados e screenshots atuais claro/escuro. Imagem gerada não substitui renderização real.
-- Nenhum componente avança sem os dez gates 10/10 de `ADAPTIVE-DESIGN-SYSTEM.md`.
+- Nenhum componente avança sem os dez gates 10/10 de `docs/VALIDATION.md`, com evidências vinculadas ao SHA; requisitos de design e perfis são especificados em `ADAPTIVE-DESIGN-SYSTEM.md` e `COMPONENT-CONTRACTS.md`.
 - Se as skills estiverem indisponíveis, não executar alteração visual até recuperar as fontes.

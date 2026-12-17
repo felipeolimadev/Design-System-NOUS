@@ -346,3 +346,63 @@ class MorphVideoCadenceTest(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class ProductProfileFoundationReviewTest(unittest.TestCase):
+    def test_parses_profile_measurement_and_shared_hit_target(self):
+        self.assertEqual(lab.parse_profile_measurement(
+            "Hub row: 52dp | field: 56dp | hit target: 48dp"),
+            {"profile":"Hub","row_dp":52,"field_dp":56,"hit_target_dp":48})
+        self.assertEqual(lab.parse_profile_measurement(
+            "Updates row: 48dp | field: 60dp | hit target: 48dp"),
+            {"profile":"Updates","row_dp":48,"field_dp":60,"hit_target_dp":48})
+
+    def test_rejects_unknown_profile_units_and_fractional_layout(self):
+        for text in (
+            "Unknown row: 52dp | field: 56dp | hit target: 48dp",
+            "Hub row: 52 px | field: 56 px | hit target: 48 px",
+            "Hub row: 52.5dp | field: 56dp | hit target: 48dp",
+            "Hub row: 52dp | field: 56dp | hit target: 44dp extra",
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(lab.parse_profile_measurement(text))
+
+    def test_profile_list_is_complete_and_ordered(self):
+        self.assertEqual(lab.PROFILE_NAMES, ("Hub", "Orbit", "Lens", "Folio", "Updates"))
+
+    def test_node_bounds_and_viewport_visibility(self):
+        visible = ET.Element("node", {"bounds":"[100,200][300,400]"})
+        above = ET.Element("node", {"bounds":"[100,-20][300,80]"})
+        self.assertEqual(lab.node_bounds(visible), (100,200,300,400))
+        self.assertTrue(lab.visible_on_screen(visible, 1080, 2400))
+        self.assertFalse(lab.visible_on_screen(above, 1080, 2400))
+        self.assertFalse(lab.visible_on_screen(ET.Element("node"), 1080, 2400))
+
+    def test_profile_measurements_enforce_shared_geometry(self):
+        heights = {
+            name: {"profile":name,"row_dp":56,"field_dp":56,"hit_target_dp":48}
+            for name in lab.PROFILE_NAMES
+        }
+        self.assertTrue(lab.validate_profile_heights(heights))
+
+    def test_profile_measurements_reject_short_or_divergent_components(self):
+        heights = {
+            name: {"profile":name,"row_dp":56,"field_dp":56,"hit_target_dp":48}
+            for name in lab.PROFILE_NAMES
+        }
+        heights["Lens"]["field_dp"] = 44
+        with self.assertRaisesRegex(AssertionError,"48dp"):
+            lab.validate_profile_heights(heights)
+        heights["Lens"]["field_dp"] = 56
+        heights["Folio"]["row_dp"] = 60
+        with self.assertRaisesRegex(AssertionError,"shared component geometry"):
+            lab.validate_profile_heights(heights)
+
+    def test_theme_capture_requests_all_five_profiles(self):
+        with patch.object(lab,"launch_lab"), patch.object(lab,"seek_profile_specimen") as seek, \
+                patch.object(lab.ui,"capture") as capture:
+            lab.capture_theme("dark")
+        self.assertEqual([call.args[0] for call in seek.call_args_list], list(lab.PROFILE_NAMES))
+        self.assertEqual([call.args[0] for call in capture.call_args_list],
+            ["dark-profile-hub","dark-profile-orbit","dark-profile-lens","dark-profile-folio",
+             "dark-profile-updates","dark-theme-foundation"])

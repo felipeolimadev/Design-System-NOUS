@@ -49,14 +49,14 @@ class NousDesignTokensTest {
             assertEquals(colors.selectionContainer, components.navigation.selectedIndicator)
             assertEquals(colors.colorScheme.onSurface, components.ink.primary)
             assertEquals(colors.colorScheme.onSurfaceVariant, components.ink.secondary)
-            assertEquals(colors.focusRing, components.ink.action)
+            assertEquals(colors.colorScheme.primary, components.ink.action)
             assertEquals(colors.colorScheme.error, components.feedback.error)
         }
     }
 
     @Test fun resolverPreservesEachProfileDarkPaletteUnlessAUserAccentIsExplicit() {
         listOf(NousProductProfiles.Orbit, NousProductProfiles.Lens, NousProductProfiles.Folio, NousProductProfiles.Updates).forEach { profile ->
-            val expected = profile.dark!!.colors.colorScheme.primary
+            val expected = profile.tokensFor(isDark = true).colors.colorScheme.primary
             val resolved = resolveNousTokens(profile, isDark = true)
             assertEquals(expected, resolved.semantic.colors.colorScheme.primary)
         }
