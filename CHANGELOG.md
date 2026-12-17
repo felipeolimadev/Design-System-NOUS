@@ -362,3 +362,5 @@
 - [external-motion-compact-20261216] [main] **Validação:** Acrescenta espécime isolado do Transient Feedback External para observar espera, fila, confirmação, restauração de sucesso, presets e gates ópticos. Preserva laboratório Adaptive e APIs. CI e evidências Android pendentes.
 
 - [external-motion-canvas-gate-20261216] [main] **Validação:** Adiciona modo diagnóstico Canvas e gate isolado de lifecycle External, incluindo espera, fila, sucesso restaurado sem replay, Reference/Elegant e reduced motion. 35 testes Python aprovados; build e captura Android pendentes.
+
+- [external-motion-evidence-20261216] [main] **Validação e acabamento:** Gate External Canvas aprovado em ambos temas, 20 capturas inspecionadas. Separa fundo editorial e superfície do espécime para leitura do morph. Nova comparação visual pendente; AGSL e hardware permanecem pendentes.

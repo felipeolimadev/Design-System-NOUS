@@ -339,7 +339,7 @@ private fun ExternalMotionSpecimen(onExit: () -> Unit, onFullLab: () -> Unit, fo
         LabSystemBars(clear.dark)
         val p = catalogEditorialPalette()
         ProvideNousMorphMotion(if (reduced) NousMorphMotion.Reduced else NousMorphMotion.FollowSystem) {
-            Column(Modifier.fillMaxSize().background(p.panel).statusBarsPadding()
+            Column(Modifier.fillMaxSize().background(p.ground).statusBarsPadding()
                 .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("External motion specimen", style = ClearType.Headline, color = p.ink)
