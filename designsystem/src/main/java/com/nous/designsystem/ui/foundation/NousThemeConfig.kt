@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import com.nous.designsystem.ui.ThemeChoice
@@ -102,6 +103,10 @@ internal fun contextualAppearance(): GlassComponentAppearance {
     return remember(legacy, config, editorial) { resolveContextualAppearance(legacy, config, editorial) }
 }
 
+/** Bar selection fills are opaque by contract; translucent accent containers belong over a surface. */
+internal fun resolveOpaqueBarSelectionFill(selectionContainer: Color, navigationSurface: Color): Color =
+    selectionContainer.compositeOver(navigationSurface)
+
 
 /**
  * Installs one immutable product profile and adapts it to the existing Foundation scopes.
@@ -193,7 +198,7 @@ fun ProvideNousProductProfile(
     }
     val bars = remember(resolved) {
         NousBarAppearance(
-            selectionFill = colors.selectionContainer,
+            selectionFill = resolveOpaqueBarSelectionFill(colors.selectionContainer, colors.navigationSurface),
             shortcutFill = colors.colorScheme.primary,
             shortcutInk = colors.colorScheme.onPrimary,
         )

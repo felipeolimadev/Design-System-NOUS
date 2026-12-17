@@ -2,6 +2,7 @@ package com.nous.designsystem.ui.foundation
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,4 +54,32 @@ class NousThemeConfigTest {
         val legacy = GlassComponentAppearance(scrim = Color.Black)
         assertSame(legacy, resolveContextualAppearance(legacy, NousThemeConfig(), NousEditorialTypography()))
     }
+    @Test fun translucentProfileSelectionContainerIsCompositedBeforeEnteringOpaqueBarContract() {
+        val profile = NousProductProfiles.Hub
+        val resolved = resolveNousTokens(profile, isDark = true, overrides = NousThemeOverrides(accentId = "mint"))
+        val selection = resolved.semantic.colors.selectionContainer
+        val navigation = resolved.semantic.colors.navigationSurface
+        assertTrue(selection.alpha < 1f)
+        val barFill = resolveOpaqueBarSelectionFill(selection, navigation)
+        assertEquals(1f, barFill.alpha, 0f)
+        assertEquals(selection.compositeOver(navigation), barFill)
+    }
+
+    @Test fun everyReferenceProfileProducesOpaqueNavigationSelectionFillInSupportedModes() {
+        NousProductProfiles.all.forEach { profile ->
+            listOf(false, true).forEach { dark ->
+                val supported = if (dark) profile.appearance.supportsDark else profile.appearance.supportsLight
+                if (supported) {
+                    val accentId = profile.accents.default.id.takeIf { profile.accents.userSelectable }
+                    val resolved = resolveNousTokens(profile, dark, NousThemeOverrides(accentId = accentId))
+                    val barFill = resolveOpaqueBarSelectionFill(
+                        resolved.semantic.colors.selectionContainer,
+                        resolved.semantic.colors.navigationSurface,
+                    )
+                    assertEquals("${profile.id} dark=$dark", 1f, barFill.alpha, 0f)
+                }
+            }
+        }
+    }
+
 }

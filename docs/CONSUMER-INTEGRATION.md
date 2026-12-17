@@ -7,7 +7,7 @@
 - A única fonte oficial de código e decisões do NOUS Design System é `felipeolimadev/Design-System-NOUS`, branch `main`.
 - A main contém a fundação Artefact Foundation. Organic Spatial foi descontinuado; sua branch foi removida e seu histórico permanece apenas na tag `archive/organic-spatial-2026-12-15`.
 - `experiment/artefact-foundation` é uma branch transitória de origem/histórico, não uma fonte normativa nem um destino para novos commits de integração. Não criar branches sem autorização expressa do proprietário.
-- Antes de trabalho de UI, ler o `AGENTS.md`, `README.md`, `docs/ARTEFACT-PORT.md`, `docs/ROADMAP.md` e as APIs reais de `:designsystem` e `:backdrop`. O catálogo Android é a demonstração de referência. Não referenciar documentos antigos inexistentes como `docs/DESIGN.md`, `COMPONENTS.md`, `INTEGRATION.md`, `COMPONENT-CONTRIBUTION.md`, `CONSUMER-AGENTS.md` ou `VALIDATION.md`.
+- Antes de trabalho de UI, ler o `AGENTS.md`, `README.md`, `docs/ARTEFACT-PORT.md`, `docs/ROADMAP.md` e as APIs reais de `:designsystem` e `:backdrop`. O `:catalog` é a demonstração interna de componentes e laboratórios; o `:sample` é o consumidor independente de integração Maven. Não referenciar documentos antigos inexistentes como `docs/DESIGN.md`, `COMPONENTS.md`, `INTEGRATION.md`, `COMPONENT-CONTRIBUTION.md`, `CONSUMER-AGENTS.md` ou `VALIDATION.md`.
 
 ## Distribuição e coordenadas
 
@@ -58,3 +58,10 @@ A biblioteca é distribuída exclusivamente como artefatos Maven imutáveis no G
 
 ## Performance Engineering
 A frente R3/R4 está especificada em [PERFORMANCE-ENGINEERING.md](PERFORMANCE-ENGINEERING.md). Telemetria adicional é opt-in, mantém schema 2; não trocar pins, perfis, defaults ou identidade por iniciativa do DS. Após validação, handoff deve especificar compatibilidade, uso, métricas, limitações e requisitos de migração. Nenhum build cruzado.
+
+
+## Consumidor de referência independente — :sample
+
+A partir de 17/12/2026, `:sample` é o consumidor de integração de referência do repositório. Ele é um módulo Android separado de `:catalog` e resolve exclusivamente a coordenada Maven imutável `com.nous:designsystem:0.1.0-artefact.52` do GitHub Packages; `com.nous:backdrop:0.1.0-artefact.52` é transitivo e pareado. O módulo não pode usar `project(":designsystem")`, `project(":backdrop")`, `includeBuild`, fontes internas, `mavenLocal` ou dependências dinâmicas. A versão deve permanecer exata até uma rodada deliberada de atualização do consumidor, após novo par Maven publicado e verificado.
+
+O workflow `NOUS Sample Consumer` é acionado somente após `NOUS Library Package` concluir com sucesso na main (ou por dispatch que referencie esse run). Ele faz checkout do SHA exato que publicou o par, resolve o Maven com credencial de leitura, compila/testa o consumidor, assina com a chave unificada e publica um prerelease separado. A proveniência deve registrar a versão Maven, run de publicação, SHA de origem, run de build, assinatura e digest do APK. A publicação não altera pins dos aplicativos reais, não dispara builds cruzados e não representa aprovação estável.

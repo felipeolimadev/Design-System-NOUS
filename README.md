@@ -56,3 +56,9 @@ Full attributions, scope and offline license texts: [THIRD_PARTY.md](THIRD_PARTY
 ## Aplicativos consumidores
 
 A política normativa de integração, coordenadas Maven, proveniência, pins e CI está em [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-INTEGRATION.md). A única fonte oficial é a branch [main](https://github.com/felipeolimadev/Design-System-NOUS/tree/main). Refatoração: [contratos e histórico de execução](docs/REFACTORING-ROADMAP.md). Prioridades e pendências atuais exclusivamente no [TODO oficial — Project #1, View 12](https://github.com/users/felipeolimadev/projects/1/views/12).
+
+
+## Aplicativos de referência
+
+- `:catalog`: catálogo interno de espécimes, laboratórios e gates visuais.
+- `:sample`: consumidor Android independente do Maven NOUS, com cinco experiências representativas, galeria compartilhada de componentes e inspetor de tokens. Regras e proveniência em [`docs/CATALOG.md`](docs/CATALOG.md) e [`docs/CONSUMER-INTEGRATION.md`](docs/CONSUMER-INTEGRATION.md).

@@ -8,13 +8,18 @@ apk="${2:?APK required}"
 # Public CI prereleases are permitted only in this official repository.
 [[ "${GITHUB_ACTIONS:-}" == true && "${GITHUB_SERVER_URL:-}" == https://github.com ]] || { echo "::error::CI releases require GitHub Actions on github.com"; exit 1; }
 [[ "${GITHUB_REPOSITORY:-}" == felipeolimadev/Design-System-NOUS ]] || { echo "::error::Refusing CI release outside the official NOUS repository"; exit 1; }
-[[ "$app" == Design-System ]] || { echo "::error::Unexpected application for this repository"; exit 1; }
+case "$app" in
+  Design-System) expected_package="com.nous.catalog.artefact"; tag="artefact-catalog-main" ;;
+  NOUS-Sample) expected_package="com.nous.sample.artefact"; tag="nous-sample-main" ;;
+  *) echo "::error::Unexpected application for this repository"; exit 1 ;;
+esac
 case "${GITHUB_EVENT_NAME:-}" in
-  push|workflow_dispatch) ;;
+  push|workflow_dispatch|workflow_run) ;;
   *) echo "::error::Refusing CI release for untrusted event"; exit 1 ;;
 esac
 test -s "$apk" || { echo "::error::APK missing or empty"; exit 1; }
 validation="Library unit tests and catalog compilation passed; device tests not run"
+if [[ "$app" == NOUS-Sample ]]; then validation="Standalone Maven consumer compiled and tested; physical device validation is recorded separately"; fi
 if [[ "${NOUS_CATALOG_PROFILE:-validated}" == catalog-only ]]; then validation="Catalog compiled and signature verified; library validation is independent"; fi
 sha="$(git rev-parse HEAD)"
 source_run="$GITHUB_RUN_ID"
@@ -34,7 +39,6 @@ if [[ -n "${NOUS_PROMOTION_PROOF:-}" ]]; then
   validation="Exact signed catalog from successful library build and selected native visual reviews; not physical or stable approval"
 fi
 export RELEASE_SOURCE_RUN="$source_run" RELEASE_SOURCE_NUMBER="$source_number" RELEASE_SOURCE_ATTEMPT="$source_attempt" RELEASE_REVIEW_IDS="$review_ids"
-tag="artefact-catalog-main"
 out="$(mktemp -d "$RUNNER_TEMP/nous-release.XXXXXX")"
 trap 'rm -rf -- "$out"' EXIT
 cp -- "$apk" "$out/$app.apk"
@@ -42,13 +46,22 @@ apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V 
 test -n "$apksigner"
 "$apksigner" verify --verbose --print-certs "$out/$app.apk" > "$out/signing.txt"
 (cd "$out" && sha256sum "$app.apk" > SHA256SUMS.txt)
-export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out" RELEASE_VALIDATION="$validation"
+export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out" RELEASE_VALIDATION="$validation" NOUS_EXPECTED_PACKAGE="$expected_package"
 python3 - <<'PY'
 import json, os, pathlib, subprocess
 out = pathlib.Path(os.environ["RELEASE_OUT"])
 sha = os.environ["RELEASE_SHA"]
 lock = subprocess.run(["git","show",sha+":gradle/nous-design-system.lock.json"], capture_output=True, text=True)
 info = {"app": os.environ["RELEASE_APP"], "commit": sha, "run_id": os.environ["RELEASE_SOURCE_RUN"], "run_number": os.environ["RELEASE_SOURCE_NUMBER"], "run_attempt": os.environ["RELEASE_SOURCE_ATTEMPT"], "design_system": json.loads(lock.stdout) if lock.returncode == 0 else None, "variant": "debug", "validation": os.environ["RELEASE_VALIDATION"]}
+if os.environ["RELEASE_APP"] == "NOUS-Sample":
+    info["design_system_consumer"] = {
+        "group": "com.nous", "artifact": "designsystem",
+        "version": os.environ["NOUS_PACKAGE_VERSION"],
+        "repository": "https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS",
+        "package_workflow_run_id": os.environ["NOUS_PACKAGE_RUN_ID"],
+        "package_source_commit": os.environ["NOUS_PACKAGE_SOURCE_SHA"],
+        "immutable": True,
+    }
 if os.environ["RELEASE_REVIEW_IDS"] != "[]":
     info.update(promotion_run_id=os.environ["GITHUB_RUN_ID"], visual_review_run_ids=json.loads(os.environ["RELEASE_REVIEW_IDS"]))
 (out / "build-info.json").write_text(json.dumps(info, indent=2) + "\n")
@@ -63,7 +76,7 @@ m = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+
 sdk = re.search(r"^sdkVersion:'(\d+)'", badging, re.M)
 assert m and sdk, "Missing APK manifest metadata"
 pkg, code, name = m.groups()
-assert pkg == "com.nous.catalog.artefact"
+assert pkg == os.environ.get("NOUS_EXPECTED_PACKAGE", "com.nous.catalog.artefact")
 assert int(code) == int(os.environ["RELEASE_SOURCE_NUMBER"])*1000 + int(os.environ["RELEASE_SOURCE_ATTEMPT"])
 report = (out / "signing.txt").read_text()
 counts = re.findall(r"(?im)^\s*Number of signers:\s*(\d+)\s*$", report)
@@ -75,7 +88,11 @@ with apk.open("rb") as f: digest = hashlib.file_digest(f, "sha256").hexdigest()
 data = dict(schemaVersion=1, appName=app, packageName=pkg, versionCode=int(code), versionName=name, minSdk=int(sdk[1]), apkName=apk.name, sha256=digest, signingSha256=cert[0], channel="main")
 (out / "update.json").write_text(json.dumps(data, indent=2)+"\n")
 PY
-printf "Automated debug prerelease; %s.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$validation" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$source_run" > "$out/notes.md"
+printf "Automated debug prerelease; %s.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\n" "$validation" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$source_run" > "$out/notes.md"
+if [[ "$app" == NOUS-Sample ]]; then
+  printf "Consumer Maven pair: com.nous:designsystem:%s (GitHub Packages). Package workflow: %s; package source: %s.\n\n" "$NOUS_PACKAGE_VERSION" "$NOUS_PACKAGE_RUN_ID" "$NOUS_PACKAGE_SOURCE_SHA" >> "$out/notes.md"
+fi
+printf "See build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" >> "$out/notes.md"
 # Rolling channel: only verified APKs with monotonic version codes may replace it.
 title="$app — main · Build $source_number.$source_attempt"
 step "Inspect rolling release $tag"

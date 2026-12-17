@@ -46,6 +46,15 @@ Antes de assumir uma família, leia integralmente [`docs/COMPONENT-CONTRACTS.md`
 - #31 Controls, #32 Cards, #33 Bars, #45 Motion Feedback e #470 Tipografia/Iconografia podem trabalhar em caminhos exclusivos após a fundação validada. #33 integra os controles publicados por #31; #471 Adaptabilidade aguarda #31/#33; #34 Catálogo tem um único owner; #30 é auditoria/testes sem correções em produção alheia; #35 APIs genéricas é serializado com a integração.
 - Agentes de família não editam `CHANGELOG.md`/docs compartilhados. No checkpoint, entregam SHA, testes, capturas, limitações e texto sugerido; o integrador central reconcilia e registra. Nenhum agente altera consumidores, pins, releases ou builds cruzados sem autorização específica.
 
+## Catálogo interno e consumidor Sample — contratos distintos
+
+- `:catalog` é o laboratório interno e continua responsável por specimens completos, labs, diagnóstico e gates visuais da implementação. Não substituir nem apagar esse trabalho.
+- `:sample` é um app Android novo e independente que consome apenas o artefato Maven imutável publicado no GitHub Packages. É a prova de integração de um consumidor externo. Não adicionar dependência de projeto ou acesso a fontes internas.
+- O Sample apresenta cinco experiências representativas, não cópias completas do Hub/Orbit/Lens/Folio/Updates. As composições e dados de demonstração podem variar; a implementação dos componentes, anatomia, geometria, semântica, estados e acessibilidade permanecem compartilhadas.
+- A Navigation Dock do Sample é sempre flutuante sobre o conteúdo, com espaço reservado no scroll e safe-area respeitada. A Action Dock é distinta e só deve aparecer em contexto real de ações.
+- Atualização do pin Maven do Sample exige par publicado, versão exata, proveniência verificada e build consumidor aprovado. Não avançar pins de apps existentes.
+- APK do Sample usa canal rolling prerelease `nous-sample-main`, distinto de `artefact-catalog-main`; incluir assinatura, SHA-256 e build-info. Não publicar release estável sem aprovação de Felipe.
+
 ## Refatoração autônoma
 Consulte docs/REFACTORING-ROADMAP.md e docs/VALIDATION.md. “Continue aqui” retoma a próxima fatia autorizada após revisar CI e previews reais; sem dispositivo físico, mantenha validação física pendente. Preserve a aparência do Folio e pins de consumidores. Não declare 10/10 sem evidências ou aprovação final.
 

@@ -340,3 +340,8 @@ Aplicar `break-ui` a texto longo/curto, campos vazios/ausentes, zero/um/muitos i
 ### Skills obrigatórias
 
 Antes de cada alteração visual, executar o Skill Gate de [`ADAPTIVE-DESIGN-SYSTEM.md`](ADAPTIVE-DESIGN-SYSTEM.md): UI UX Pro Max (busca focada + stack Compose) e as skills Emil aplicáveis. Registrar SHAs, queries, resultados rejeitados, testes e evidências no issue/PR/checkpoint.
+
+
+## Validação do consumidor Sample independente
+
+A aprovação da fundação inclui dois níveis diferentes: `:catalog` exercita implementação e laboratórios internos; `:sample` prova integração pública via Maven como consumidor externo. Para `:sample`, verificar o run de `NOUS Library Package`, SHA exato, versão Maven pareada imutável, ausência de dependências `project(:designsystem)`/`project(:backdrop)`, testes/build consumidor, assinatura unificada, metadados e hash do APK. Instalar no Poco e percorrer cinco perfis, todos os temas suportados, as três áreas (Experiências/Componentes/Fundação), a dock flutuante, controles, font scale, TalkBack/foco e retorno. O APK deve vir de `nous-sample-main`, nunca do canal do catálogo. Emulador e CI não substituem validação física.

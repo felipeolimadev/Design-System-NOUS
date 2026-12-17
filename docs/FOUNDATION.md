@@ -116,3 +116,8 @@ O contrato para agentes paralelos, incluindo ownership de arquivos, dependência
 - `NousTypographyTokens.toMaterialTypography` mantém `bodyMedium` como texto regular (`body`); `bodyStrong` permanece um papel de ênfase independente para componentes contextuais. Evita transformar o corpo inteiro em semibold quando o perfil fornece ambos.
 - Testes JVM cobrem foreground translúcido e a distinção body/bodyStrong. O workflow Artefact Foundation Validation run `50113976494` aprovou build, testes JVM e comparação JVM de API (advisory) no SHA `6e6255d0c1f72a07192c7a7c8075b779dce32701`. As alterações seguintes deste checkpoint ainda exigem nova execução.
 - A captura Android do perfil ainda não está aprovada: Catalog visual review run `50114389401` falhou ao localizar `theme_lab` após erros do ColorBuffer/SwiftShader. O log não contém `FATAL EXCEPTION` do processo do catálogo; tratar como falha de captura/harness ou ambiente a investigar, não como evidência de que a UI passou. A fundação permanece **em validação** e não libera delegação.
+
+
+## Crash de seleção translúcida em barras (17/12/2026)
+
+O contrato `NousBarAppearance` exige fills opacos. Containers de accent podem ser translúcidos por desenho (por exemplo, Hub Mint a 10%); nunca encaminhá-los diretamente para `selectionFill`. O provider compõe `selectionContainer` sobre `navigationSurface` com `Color.compositeOver`, preservando a camada semântica translúcida e entregando uma cor opaca ao componente. A regressão é coberta por testes JVM do Hub/accent e de todos os perfis/modos suportados. Não relaxar a invariável de opacidade da barra para contornar o crash.

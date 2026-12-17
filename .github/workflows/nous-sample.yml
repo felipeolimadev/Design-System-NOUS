@@ -1,0 +1,153 @@
+name: NOUS Sample Consumer
+on:
+  workflow_run:
+    workflows: [NOUS Library Package]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      package_run:
+        description: Successful NOUS Library Package run for the exact .52 pair
+        required: true
+        type: string
+permissions:
+  contents: read
+  packages: read
+  actions: read
+concurrency:
+  group: nous-sample-main
+  cancel-in-progress: false
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+      actions: read
+    steps:
+      - name: Select exact source commit
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RUN: ${{ inputs.package_run }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == workflow_run ]]; then
+            run_id="${{ github.event.workflow_run.id }}"
+            sha="$EVENT_SHA"
+            gh run view "$run_id" --json conclusion,headBranch,headSha,workflowName | jq -e --arg sha "$sha" '.conclusion=="success" and .headBranch=="main" and .headSha==$sha and .workflowName=="NOUS Library Package"'
+          else
+            [[ "$PACKAGE_RUN" =~ ^[0-9]+$ ]]
+            gh run view "$PACKAGE_RUN" --json conclusion,headBranch,headSha,workflowName | tee /tmp/package-run.json | jq -e '.conclusion=="success" and .headBranch=="main" and .workflowName=="NOUS Library Package"'
+            run_id="$PACKAGE_RUN"
+            sha="$(jq -r .headSha /tmp/package-run.json)"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "package_run=$run_id" >> "$GITHUB_OUTPUT"
+          echo "NOUS_PACKAGE_RUN_ID=$run_id" >> "$GITHUB_ENV"
+          echo "NOUS_PACKAGE_SOURCE_SHA=$sha" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;36.0.0
+      - name: Ensure Android compile platform
+        run: |
+          if ! test -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"; then
+            sdkmanager 'platforms;android-37' || sdkmanager 'platforms;android-37.0'
+          fi
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Retrieve NOUS signing secrets from Bitwarden
+        uses: bitwarden/sm-action@1238aae8fc64b212641190a9227c8a734ab1a793 # v3
+        with:
+          access_token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            7cf9150f-a199-46b0-a602-b51c00d50740 > NOUS_SIGNING_KEYSTORE_BASE64
+            264d5538-e35a-4f86-83db-b51c00d530e9 > NOUS_SIGNING_STORE_PASSWORD
+            6166bf5c-3e93-4597-8e9e-b51c00d553db > NOUS_SIGNING_KEY_ALIAS
+            f6a91f67-e8d2-42a2-a4db-b51c00d581cc > NOUS_SIGNING_KEY_PASSWORD
+            6fe0977c-29d7-4b51-a3db-b51c00d5b7fa > NOUS_SIGNING_SHA256
+            98af6278-4b21-4368-8cf3-b51c00d5caf4 > NOUS_SIGNING_SHA1
+      - name: Prepare and verify unified signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/nous_signing.py prepare "$RUNNER_TEMP/nous-signing"
+          echo "NOUS_SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/nous-signing/key.p12" >> "$GITHUB_ENV"
+      - name: Resolve the exact published Maven consumer and build
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^designsystem.version=//p' sample/nous-design-system.lock.properties)"
+          backdrop_version="$(sed -n 's/^backdrop.version=//p' sample/nous-design-system.lock.properties)"
+          ds_source_version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' designsystem/build.gradle.kts)"
+          backdrop_source_version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' backdrop/build.gradle.kts)"
+          test -n "$version" && test "$version" = "$backdrop_version"
+          test "$version" = "$ds_source_version" && test "$version" = "$backdrop_source_version"
+          echo "NOUS_PACKAGE_VERSION=$version" >> "$GITHUB_ENV"
+          export NOUS_PACKAGE_VERSION="$version"
+          chmod +x gradlew
+          GITHUB_ACTOR="${{ github.actor }}" GITHUB_TOKEN="${{ secrets.GITHUB_TOKEN }}" ./gradlew --build-cache --parallel --no-configuration-cache :designsystem:testDebugUnitTest :sample:testDebugUnitTest :sample:assembleDebug
+          python3 - <<'PY'
+          import json, os, pathlib
+          out = pathlib.Path('sample/build/reports/nous')
+          out.mkdir(parents=True, exist_ok=True)
+          (out / 'maven-provenance.json').write_text(json.dumps({
+              'group':'com.nous', 'artifact':'designsystem',
+              'version':os.environ['NOUS_PACKAGE_VERSION'],
+              'repository':'https://maven.pkg.github.com/felipeolimadev/Design-System-NOUS',
+              'packageWorkflowRunId':os.environ['NOUS_PACKAGE_RUN_ID'],
+              'sourceCommit':os.environ['NOUS_PACKAGE_SOURCE_SHA'],
+              'immutable':True, 'dependencyMode':'GitHub Packages Maven; no project dependency'
+          }, indent=2)+'\n')
+          PY
+      - name: Verify signed Sample APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find sample/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -type f)
+          test "${#apks[@]}" -eq 1
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          python3 tools/nous_signing.py verify "${apks[0]}" "$apksigner"
+      - name: Publish isolated Sample prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_ACTIONS: 'true'
+          GITHUB_SERVER_URL: https://github.com
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF: refs/heads/main
+          GITHUB_EVENT_NAME: workflow_run
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          NOUS_CATALOG_PROFILE: sample-consumer
+        run: |
+          set -euo pipefail
+          apk="$(find sample/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -type f | head -1)"
+          bash tools/publish-ci-apk.sh NOUS-Sample "$apk"
+      - name: Remove signing material
+        if: always()
+        run: |
+          rm -rf -- "$RUNNER_TEMP/nous-signing"
+          for name in NOUS_SIGNING_KEYSTORE_BASE64 NOUS_SIGNING_STORE_PASSWORD NOUS_SIGNING_KEY_PASSWORD NOUS_SIGNING_KEYSTORE_PATH; do echo "$name=" >> "$GITHUB_ENV"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nous-sample-validation
+          path: |
+            sample/build/reports/nous/**
+            sample/build/test-results/**
+            sample/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn

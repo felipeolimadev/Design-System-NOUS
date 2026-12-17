@@ -468,3 +468,11 @@
 - **Navegação:** formalizada a Navigation Dock/tabbar sempre flutuante sobre o conteúdo e separada da Action Dock contextual.
 - **Instruções:** `AGENTS.md`, `ART-DIRECTION.md` e `ADAPTIVE-DESIGN-SYSTEM.md` agora exigem consulta e comparação com a referência antes/depois de alterações visuais.
 - **Asset canônico:** `docs/assets/nous-master-reference-v2.png` incluído diretamente por upload do PNG original (1536 × 1024 px; 1.675.970 bytes) e verificado por SHA-256 `879a14212fc5b58cdae23202123f7639def652a78f879752ddf4331f929c976d`. A imagem está incorporada nesta especificação por link relativo. Nenhum código, consumidor, pin, build ou release foi alterado.
+
+
+## 2026-12-17 — Foundation consumer Sample
+
+- Corrigido crash do ThemeFoundationLab: `selectionContainer` translúcido agora é composto sobre `navigationSurface` antes de entrar no contrato opaco de `NousBarAppearance`; invariantes preservadas e testes de regressão adicionados.
+- Preparada publicação experimental imutável do par Maven `0.1.0-artefact.52`, com os mesmos números em `designsystem` e `backdrop`, para incluir a fundação de perfis atual.
+- Criado o módulo Android independente `:sample`, consumidor exclusivo do Maven .52, com cinco experiências representativas, galeria de componentes e inspetor de tokens; o `:catalog` permanece intacto e interno.
+- Criado workflow consumidor acionado após publicação Maven bem-sucedida e canal de APK separado `nous-sample-main`, com assinatura e proveniência. Validação física no Poco e publicação ainda pendentes até conclusão dos workflows.
