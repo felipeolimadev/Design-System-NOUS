@@ -1,0 +1,91 @@
+name: Publish reviewed catalog
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful Artefact Foundation Validation run
+        required: true
+        type: string
+      visual_runs:
+        description: Successful inspected Catalog visual review run IDs (comma separated)
+        required: true
+        type: string
+concurrency:
+  group: nous-catalog-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact reviewed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build_run }}
+          VISUAL_RUNS: ${{ inputs.visual_runs }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ && "$VISUAL_RUNS" =~ ^[0-9]+(,[0-9]+)*$ ]]
+          export PROOF_DIR="$RUNNER_TEMP/catalog-promotion"
+          mkdir -p "$PROOF_DIR"
+          gh run view "$BUILD_RUN" --json number,attempt,status,conclusion,headSha,headBranch,workflowName,url,jobs > "$PROOF_DIR/build.json"
+          jq -e '.status=="completed" and .conclusion=="success" and .headBranch=="main" and .workflowName=="Artefact Foundation Validation" and ([.jobs[]|select(.name=="build" and .conclusion=="success")]|length)==1' "$PROOF_DIR/build.json"
+          sha="$(jq -r .headSha "$PROOF_DIR/build.json")"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$sha" HEAD
+          gh run download "$BUILD_RUN" -n signed-catalog -D "$PROOF_DIR/apk"
+          test -s "$PROOF_DIR/apk/Design-System.apk"
+          IFS=',' read -ra reviews <<< "$VISUAL_RUNS"
+          for id in "${reviews[@]}"; do
+            mkdir -p "$PROOF_DIR/$id"
+            gh run view "$id" --json status,conclusion,headBranch,workflowName,url > "$PROOF_DIR/$id/run.json"
+            jq -e '.status=="completed" and .conclusion=="success" and .headBranch=="main" and .workflowName=="Catalog visual review"' "$PROOF_DIR/$id/run.json"
+            gh run download "$id" -n catalog-visual-evidence -D "$PROOF_DIR/$id/evidence"
+          done
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path(os.environ["PROOF_DIR"])
+          build = json.loads((root / "build.json").read_text())
+          build_id = os.environ["BUILD_RUN"]
+          ids = os.environ["VISUAL_RUNS"].split(",")
+          assert len(ids) == len(set(ids))
+          apk = root / "apk/Design-System.apk"
+          with apk.open("rb") as f:
+              digest = hashlib.file_digest(f, "sha256").hexdigest()
+          for id in ids:
+              evidence = root / id / "evidence"
+              source = json.loads((evidence / "source.json").read_text())
+              assert source["headSha"] == build["headSha"] and source["url"] == build["url"], "Review source mismatch"
+              assert (evidence / "apk-sha256.txt").read_text().split()[0] == digest, "APK digest mismatch"
+              gates = list(evidence.glob("*-capture-status.json"))
+              assert gates, "Missing native gate"
+              for gate in gates:
+                  state = json.loads(gate.read_text())
+                  assert set(state["completed_themes"]) == {"light", "dark"}
+                  assert not state["failed_performance_themes"]
+              assert list(evidence.glob("light-*.png")) and list(evidence.glob("dark-*.png"))
+          proof = dict(sourceCommit=build["headSha"], sourceRunId=build_id,
+                       sourceRunNumber=build["number"], sourceRunAttempt=build["attempt"],
+                       visualReviewRunIds=ids, sha256=digest)
+          (root / "proof.json").write_text(json.dumps(proof, indent=2) + "\n")
+          PY
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools build-tools;36.0.0
+      - name: Publish exact signed reviewed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export NOUS_PROMOTION_PROOF="$RUNNER_TEMP/catalog-promotion/proof.json"
+          bash tools/publish-ci-apk.sh Design-System "$RUNNER_TEMP/catalog-promotion/apk/Design-System.apk"

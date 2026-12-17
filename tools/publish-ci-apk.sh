@@ -15,6 +15,23 @@ test -s "$apk" || { echo "::error::APK missing or empty"; exit 1; }
 validation="Library unit tests and catalog compilation passed; device tests not run"
 if [[ "${NOUS_CATALOG_PROFILE:-validated}" == catalog-only ]]; then validation="Catalog compiled and signature verified; library validation is independent"; fi
 sha="$(git rev-parse HEAD)"
+source_run="$GITHUB_RUN_ID"
+source_number="$GITHUB_RUN_NUMBER"
+source_attempt="$GITHUB_RUN_ATTEMPT"
+review_ids='[]'
+if [[ -n "${NOUS_PROMOTION_PROOF:-}" ]]; then
+  [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_WORKFLOW" == 'Publish reviewed catalog' ]]
+  jq -e '(.sourceCommit|test("^[0-9a-f]{40}$")) and (.sourceRunId|test("^[0-9]+$")) and (.sourceRunNumber|type=="number") and (.sourceRunAttempt|type=="number") and (.visualReviewRunIds|length>0)' "$NOUS_PROMOTION_PROOF" >/dev/null
+  sha="$(jq -r .sourceCommit "$NOUS_PROMOTION_PROOF")"
+  source_run="$(jq -r .sourceRunId "$NOUS_PROMOTION_PROOF")"
+  source_number="$(jq -r .sourceRunNumber "$NOUS_PROMOTION_PROOF")"
+  source_attempt="$(jq -r .sourceRunAttempt "$NOUS_PROMOTION_PROOF")"
+  review_ids="$(jq -c .visualReviewRunIds "$NOUS_PROMOTION_PROOF")"
+  git merge-base --is-ancestor "$sha" HEAD
+  [[ "$(sha256sum "$apk" | cut -d' ' -f1)" == "$(jq -r .sha256 "$NOUS_PROMOTION_PROOF")" ]]
+  validation="Exact signed catalog from successful library build and selected native visual reviews; not physical or stable approval"
+fi
+export RELEASE_SOURCE_RUN="$source_run" RELEASE_SOURCE_NUMBER="$source_number" RELEASE_SOURCE_ATTEMPT="$source_attempt" RELEASE_REVIEW_IDS="$review_ids"
 tag="artefact-catalog-main"
 out="$(mktemp -d "$RUNNER_TEMP/nous-release.XXXXXX")"
 trap 'rm -rf -- "$out"' EXIT
@@ -25,10 +42,13 @@ test -n "$apksigner"
 (cd "$out" && sha256sum "$app.apk" > SHA256SUMS.txt)
 export RELEASE_SHA="$sha" RELEASE_APP="$app" RELEASE_OUT="$out" RELEASE_VALIDATION="$validation"
 python3 - <<'PY'
-import json, os, pathlib
+import json, os, pathlib, subprocess
 out = pathlib.Path(os.environ["RELEASE_OUT"])
-lock = pathlib.Path("gradle/nous-design-system.lock.json")
-info = {"app": os.environ["RELEASE_APP"], "commit": os.environ["RELEASE_SHA"], "run_id": os.environ["GITHUB_RUN_ID"], "run_number": os.environ["GITHUB_RUN_NUMBER"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "design_system": json.loads(lock.read_text()) if lock.is_file() else None, "variant": "debug", "validation": os.environ["RELEASE_VALIDATION"]}
+sha = os.environ["RELEASE_SHA"]
+lock = subprocess.run(["git","show",sha+":gradle/nous-design-system.lock.json"], capture_output=True, text=True)
+info = {"app": os.environ["RELEASE_APP"], "commit": sha, "run_id": os.environ["RELEASE_SOURCE_RUN"], "run_number": os.environ["RELEASE_SOURCE_NUMBER"], "run_attempt": os.environ["RELEASE_SOURCE_ATTEMPT"], "design_system": json.loads(lock.stdout) if lock.returncode == 0 else None, "variant": "debug", "validation": os.environ["RELEASE_VALIDATION"]}
+if os.environ["RELEASE_REVIEW_IDS"] != "[]":
+    info.update(promotion_run_id=os.environ["GITHUB_RUN_ID"], visual_review_run_ids=json.loads(os.environ["RELEASE_REVIEW_IDS"]))
 (out / "build-info.json").write_text(json.dumps(info, indent=2) + "\n")
 PY
 aapt="$(dirname "$apksigner")/aapt"
@@ -42,7 +62,7 @@ sdk = re.search(r"^sdkVersion:'(\d+)'", badging, re.M)
 assert m and sdk, "Missing APK manifest metadata"
 pkg, code, name = m.groups()
 assert pkg == "com.nous.catalog.artefact"
-assert int(code) == int(os.environ["GITHUB_RUN_NUMBER"])*1000 + int(os.environ["GITHUB_RUN_ATTEMPT"])
+assert int(code) == int(os.environ["RELEASE_SOURCE_NUMBER"])*1000 + int(os.environ["RELEASE_SOURCE_ATTEMPT"])
 report = (out / "signing.txt").read_text()
 counts = re.findall(r"(?im)^\s*Number of signers:\s*(\d+)\s*$", report)
 digests = re.findall(r"(?im)^\s*(?:V[1234](?:\.\d+)?\s+)?Signer(?:\s+#\d+)?\s*:?\s*certificate SHA-?256 digest:\s*([0-9a-f: ]+)\s*$", report)
@@ -53,9 +73,9 @@ with apk.open("rb") as f: digest = hashlib.file_digest(f, "sha256").hexdigest()
 data = dict(schemaVersion=1, appName=app, packageName=pkg, versionCode=int(code), versionName=name, minSdk=int(sdk[1]), apkName=apk.name, sha256=digest, signingSha256=cert[0], channel="main")
 (out / "update.json").write_text(json.dumps(data, indent=2)+"\n")
 PY
-printf "Automated debug prerelease; %s.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$validation" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$out/notes.md"
+printf "Automated debug prerelease; %s.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$validation" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$source_run" > "$out/notes.md"
 # Rolling channel: only verified APKs with monotonic version codes may replace it.
-title="$app — main · Build $GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+title="$app — main · Build $source_number.$source_attempt"
 if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$out/existing.json" 2>/dev/null; then
   mkdir -p "$out/previous"
   if jq -e '.assets | any(.name=="update.json")' "$out/existing.json" >/dev/null; then

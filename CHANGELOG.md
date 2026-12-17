@@ -378,3 +378,5 @@
 - [precise-morph-ab-review-20261216] [main] **Validação:** Gate de fonte ampliada aprovado; acrescenta comparação nativa Legacy/Precise com vídeos, lifecycle e reduced. 35 testes Python aprovados; revisão temporal pendente.
 
 - [catalog-scaled-ordinals-20261216] [main] **Acessibilidade:** Dimensiona coluna de ordinais pelas métricas de texto reais, mantém uma linha e recuo coerente dos separadores. Amplia revisão de fonte para 100/150/200% e índice Controls. 35 testes Python aprovados; CI e evidência visual pendentes.
+
+- [catalog-reviewed-promotion-20261216] [main] **Melhorias:** Workflow de promoção explícita do APK já revisado ao canal rolling de Releases, com vínculo de SHA, hash, assinatura, versão e metadados; preserva pré-release e distribuição independente dos consumidores. Publicação real pendente.
