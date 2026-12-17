@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 /** Controlled lifecycle specimen for the actual portal renderer, not a simulated morph. */
 @Composable
 internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
+    var character by remember { mutableStateOf(NousMorphCharacter.Legacy) }
     var anchor by remember { mutableStateOf(Rect.Zero) }
     var mounted by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
@@ -61,6 +62,10 @@ internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
                             label = "Open morph",
                         ) { GlassIcon(LucideIcons.Ellipsis, null) }
                     }
+                    OutlinedButton(enabled = !mounted, onClick = {
+                        character = if (character == NousMorphCharacter.Legacy)
+                            NousMorphCharacter.Precise else NousMorphCharacter.Legacy
+                    }) { Text("Character: ${character.name}") }
                     OutlinedButton(enabled = !mounted && anchor != Rect.Zero,
                         onClick = { sequence++ }) { Text("Interrupt opening") }
                     OutlinedButton(enabled = !mounted, onClick = onExit) { Text("Back to catalog") }
@@ -68,16 +73,18 @@ internal fun MorphLifecycleLab(reduced: Boolean = false, onExit: () -> Unit) {
                         color = clear.inkSoft, style = ClearType.Body)
                     if (mounted) {
                         ProvideNousMorphMotion(if (reduced) NousMorphMotion.Reduced else NousMorphMotion.FollowSystem) {
-                            MorphButtonSurface(
-                                anchor = anchor, open = open,
-                                onDismiss = { open = false },
-                                onGone = { goneCalls++; mounted = false },
-                                items = listOf(
-                                    GlassMenuItem("Apply action") { actions++ },
-                                    GlassMenuItem("Second action") { actions++ },
-                                    GlassMenuItem("Switch action", trail = MenuTrail.Switch(switches % 2 == 1)) { switches++ },
-                                ),
-                            )
+                            ProvideNousMorphCharacter(character) {
+                                MorphButtonSurface(
+                                    anchor = anchor, open = open,
+                                    onDismiss = { open = false },
+                                    onGone = { goneCalls++; mounted = false },
+                                    items = listOf(
+                                        GlassMenuItem("Apply action") { actions++ },
+                                        GlassMenuItem("Second action") { actions++ },
+                                        GlassMenuItem("Switch action", trail = MenuTrail.Switch(switches % 2 == 1)) { switches++ },
+                                    ),
+                                )
+                            }
                         }
                     }
                 }

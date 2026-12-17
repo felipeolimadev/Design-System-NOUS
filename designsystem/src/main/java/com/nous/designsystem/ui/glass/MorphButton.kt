@@ -228,6 +228,7 @@ private fun RectMorphSurface(
     body: @Composable androidx.compose.foundation.layout.ColumnScope.(shut: Boolean, choose: (() -> Unit) -> Unit) -> Unit,
 ) {
     val reducedMotion = rememberReducedMorph()
+    val character = rememberMorphCharacter()
     val latestGone by rememberUpdatedState(onGone)
     GlassOverlay(animatesOut = true) {
         val completion = remember { MorphCompletion() }
@@ -283,14 +284,14 @@ private fun RectMorphSurface(
                 coroutineScope {
                     // each on a spring at the user's bounce (Settings ▸ Motion), the next joining before the
                     // last has landed, so the glass swings past each state and the swing flows on
-                    launch { drop.animateTo(1f, spring(maxOf(MotionSettings.damping(0.62f), 0.3f), MotionSettings.stiffness(318f), 0.0005f)) }
+                    launch { drop.animateTo(1f, morphCharacterSpring(character, spring(maxOf(MotionSettings.damping(0.62f), 0.3f), MotionSettings.stiffness(318f), 0.0005f), 500f)) }
                     launch {
                         androidx.compose.runtime.snapshotFlow { drop.value >= 0.45f }.first { it }
-                        wide.animateTo(1f, spring(maxOf(MotionSettings.damping(0.58f), 0.3f), MotionSettings.stiffness(272f), 0.0005f))
+                        wide.animateTo(1f, morphCharacterSpring(character, spring(maxOf(MotionSettings.damping(0.58f), 0.3f), MotionSettings.stiffness(272f), 0.0005f), 440f))
                     }
                     launch {
                         androidx.compose.runtime.snapshotFlow { wide.value >= 0.45f }.first { it }
-                        tall.animateTo(1f, spring(maxOf(MotionSettings.damping(0.6f), 0.3f), MotionSettings.stiffness(181f), 0.0005f))
+                        tall.animateTo(1f, morphCharacterSpring(character, spring(maxOf(MotionSettings.damping(0.6f), 0.3f), MotionSettings.stiffness(181f), 0.0005f), 360f))
                     }
                 }
             } else if (resized || (!ghost && MorphAnchors.glyphAt(anchor) == null)) {

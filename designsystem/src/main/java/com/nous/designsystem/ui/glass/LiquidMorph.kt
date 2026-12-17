@@ -199,6 +199,7 @@ internal fun LiquidMorphSurface(
     body: @Composable androidx.compose.foundation.layout.ColumnScope.(shut: Boolean, choose: (() -> Unit) -> Unit) -> Unit,
 ) {
     val reducedMotion = rememberReducedMorph()
+    val character = rememberMorphCharacter()
     val latestGone by rememberUpdatedState(onGone)
     GlassOverlay(animatesOut = true) {
         val completion = remember { MorphCompletion() }
@@ -251,7 +252,7 @@ internal fun LiquidMorphSurface(
                 // the states and pace the owner liked, now on a spring that bounces at Settings ▸ Motion's
                 // bounce: past the menu and back, jelly-like (see geo: the swing is the menu's own stretch)
                 if (reducedMotion) p.snapTo(1f)
-                else p.animateTo(1f, GlassMotion.morphOpen())
+                else p.animateTo(1f, morphCharacterSpring(character, GlassMotion.morphOpen(), 360f))
             } else {
                 // its button gone with its screen: dissolve too, never fold into a place that is no longer there
                 if (reducedMotion) {
@@ -260,8 +261,8 @@ internal fun LiquidMorphSurface(
                 } else {
                     if (resized || (!ghost && MorphAnchors.glyphAt(anchor) == null)) fade.animateTo(0f, androidx.compose.animation.core.tween(150))
                     // A chosen option folds faster, while an ordinary dismissal lands gently.
-                    else if (chosenAction != null) p.animateTo(0f, GlassMotion.morphChosen())
-                    else p.animateTo(0f, GlassMotion.morphClose())
+                    else if (chosenAction != null) p.animateTo(0f, morphCharacterSpring(character, GlassMotion.morphChosen(), 700f))
+                    else p.animateTo(0f, morphCharacterSpring(character, GlassMotion.morphClose(), 500f))
                     if (ghost) fade.animateTo(0f, androidx.compose.animation.core.tween(110))
                 }
                 // the glass has landed: the real button takes its place and the morph is gone before the

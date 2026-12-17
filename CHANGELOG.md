@@ -370,3 +370,5 @@
 - [catalog-refinement-mark-20261216] [main] **Melhorias:** Marca Refined com check e texto nos espécimes de acabamento visual revisado, baseada em evidência por ID. Legenda, índice, busca e demonstrações; regra normativa para futuras rodadas. 14 espécimes iniciais, teste JVM preparado; CI e revisão visual da marca pendentes.
 
 - [selection-lab-editorial-20261216] [main] **Acabamento:** Integra Selection Colors à paleta editorial do catálogo, preserva cores funcionais e acrescenta scroll. Consolida revisões External e Foundation aprovadas. CI e comparação do novo visual pendentes.
+
+- [precise-morph-character-20261216] [main] **Motion:** Direção premium aprovada pelo usuário, referência funcional do Folio e caráter Precise opt-in para os dois renderers de menus morphing. Assentamento crítico, comparação no lab, Legacy e reduced preservados. Teste JVM preparado; CI e evidência visual pendentes.
