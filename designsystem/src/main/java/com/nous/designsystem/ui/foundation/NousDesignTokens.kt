@@ -306,7 +306,9 @@ fun NousTypographyTokens.toMaterialTypography(base: Typography, useSystemFont: B
         titleMedium = title.resolved(base.titleMedium),
         titleSmall = title.resolved(base.titleSmall),
         bodyLarge = body.resolved(base.bodyLarge),
-        bodyMedium = bodyStrong.resolved(body.resolved(base.bodyMedium)),
+        // Material bodyMedium remains regular body copy. The stronger role is opt-in for
+        // emphasized rows/actions through LocalGlassComponentAppearance.bodyStrong.
+        bodyMedium = body.resolved(base.bodyMedium),
         bodySmall = caption.resolved(base.bodySmall),
         labelLarge = actionLabel.resolved(base.labelLarge),
         labelMedium = label.resolved(base.labelMedium),

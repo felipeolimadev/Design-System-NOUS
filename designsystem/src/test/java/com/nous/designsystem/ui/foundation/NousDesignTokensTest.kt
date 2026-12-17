@@ -150,6 +150,16 @@ class NousDesignTokensTest {
         assertEquals(31.sp, system.headlineLarge.fontSize)
     }
 
+
+    @Test fun materialBodyMediumUsesRegularBodyWhileStrongRoleRemainsDistinct() {
+        val regular = TextStyle(fontFamily = FontFamily.Serif, fontSize = 15.sp)
+        val strong = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 16.sp)
+        val mapped = NousTypographyTokens(body = regular, bodyStrong = strong).toMaterialTypography(Typography())
+        assertEquals(regular, mapped.bodyLarge)
+        assertEquals(regular, mapped.bodyMedium)
+        assertEquals(strong.fontFamily, NousTypographyTokens(bodyStrong = strong).bodyStrong?.fontFamily)
+    }
+
     @Test fun systemFontPreferenceReplacesEveryInjectedTypographyRole() {
         val custom = TextStyle(fontFamily = FontFamily.Serif, fontSize = 16.sp)
         val typography = NousTypographyTokens(

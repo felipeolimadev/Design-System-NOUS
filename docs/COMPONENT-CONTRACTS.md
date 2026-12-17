@@ -39,8 +39,8 @@ Não criar quarta camada de tokens por produto. `NousComponentVariantDefaults` �
 ### 2.3 APIs que os agentes devem consumir
 
 - `LocalNousResolvedTokens.current`: perfil, aparência resolvida e as três camadas. `MaterialTheme.colorScheme` e `MaterialTheme.typography` também refletem os papéis semânticos ativos.
-- `LocalNousPrimitiveTokens.current`: geometria, escala e hit target.
-- `LocalNousComponentTokens.current`: papéis de cor derivados para famílias.
+- `LocalNousPrimitiveTokens.current`: geometria, escala e hit target. Exemplo de resolução de raio: `val radius = LocalNousPrimitiveTokens.current.radius.lg`; a família converte esse valor em `RoundedCornerShape(radius)` no componente, sem criar um valor por produto. Espaçamento de conteúdo vem de `spacing`; o mínimo de interação vem de `minimumTouchTarget` e nunca pode ser reduzido por densidade.
+- `LocalNousComponentTokens.current`: papéis de cor derivados para famílias. Button lê `button`, TextField lê `field`, Card lê `card`, Selection lê `selection`, Navigation lê `navigation`, texto/ícones leem `ink` e feedback lê `feedback`. Não reconstruir essas cores a partir de `NousProductId` ou hex local.
 - `LocalNousProductProfile.current`: identidade e política ativa.
 - `LocalNousContentDensity.current`: apenas densidade de conteúdo/layout.
 - `LocalNousSurfaceMaterialPolicy.current.forRole(role)`: intenção `Paper`, `Mineral`, `Glass`, `Clay` ou `Spatial` por superfície. O helper `Modifier.nousMaterial(role, shape)` mapeia Paper/Mineral/Clay→Editorial, Glass→Frosted e Spatial→Refractive, reutilizando o renderer atual.

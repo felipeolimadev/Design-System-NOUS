@@ -6,6 +6,12 @@
 - Moved `ProvideNousProductProfile` above `GlassStage` so the backdrop and overlay portal inherit the active profile; the lab now selects one product at a time on the same stage.
 - Extended catalog visual review to capture all five product profiles in light/dark and verify shared row/field geometry plus the 48dp token. Combined theme+spacing dispatch, package-install diagnostics and one Monkey fallback are covered by 50 Python tests; Android captures remain pending.
 
+## [R2.0 profile contract consistency] — 2026-12-17
+
+- Tightened semantic foreground validation so all Material 3 `on*` roles remain opaque; translucency is reserved for composited surface/material roles.
+- Corrected Material `bodyMedium` mapping to use regular body typography; `bodyStrong` remains an explicit emphasis role for contextual components.
+- Added regression tests and clarified primitive/component token consumption for parallel family agents. Android profile capture remains pending; no delegation, consumer migration, Maven pin or publication is authorized by this candidate.
+
 ## [R2.0 profile foundation candidate] — 2026-12-17
 
 - Introduced immutable `NousProductProfile` contracts for Hub, Orbit, Lens, Folio and Updates, including supported appearance modes, semantic palettes, accent policy, surface-material roles, a shared typography scale with consumer-injected families, content density and typed shared variant defaults.

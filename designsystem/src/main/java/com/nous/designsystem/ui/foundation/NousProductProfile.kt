@@ -103,10 +103,15 @@ data class NousSemanticColors(
         require(required.all { it.isSpecified }) { "Required semantic colors must be specified." }
         require(listOfNotNull(success, successContainer, warning, warningContainer, info, infoContainer)
             .all { it.isSpecified }) { "Optional semantic colors must be specified when present." }
+        // Every semantic foreground role must be fully opaque. Alpha belongs to surface/material
+        // roles and is evaluated after composition; translucent text/ink silently loses contrast.
         val opaqueForegrounds = listOf(
-            colorScheme.primary, colorScheme.onPrimary, colorScheme.onSurface,
-            colorScheme.onSurfaceVariant, colorScheme.error, canvas, surfaceRaised,
-            textTertiary, selection, focusRing,
+            colorScheme.primary, colorScheme.onPrimary, colorScheme.onPrimaryContainer,
+            colorScheme.secondary, colorScheme.onSecondary, colorScheme.onSecondaryContainer,
+            colorScheme.tertiary, colorScheme.onTertiary, colorScheme.onTertiaryContainer,
+            colorScheme.onBackground, colorScheme.onSurface, colorScheme.onSurfaceVariant,
+            colorScheme.inverseOnSurface, colorScheme.error, colorScheme.onError,
+            colorScheme.onErrorContainer, canvas, surfaceRaised, textTertiary, selection, focusRing,
         ) + listOfNotNull(success, warning, info)
         require(opaqueForegrounds.all { it.alpha == 1f }) {
             "Text, accent, focus and status foreground roles must be opaque; translucency belongs to material roles."

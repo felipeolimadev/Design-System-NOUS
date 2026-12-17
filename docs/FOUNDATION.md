@@ -109,3 +109,10 @@ A fundação recebe um contrato imutável único para os cinco produtos sem subs
 - Preferências persistidas permanecem propriedade do host/usuário. O perfil não escreve `GlassSettings`, `MotionSettings` ou accent ID.
 
 O contrato para agentes paralelos, incluindo ownership de arquivos, dependências, limites e Definition of Done para delegação, está em [`COMPONENT-CONTRACTS.md`](COMPONENT-CONTRACTS.md). A fundação ainda é candidata até passar build/testes/ABI e revisão visual dos cinco perfis; não autoriza migração de consumidores, pins Maven ou publicação.
+
+### R2.0 — revisão de consistência do contrato (candidata)
+
+- A validação de `NousSemanticColors` exige opacidade em todos os papéis Material 3 `on*` usados como foreground (`onPrimary`, `onSecondary`, `onTertiary`, containers, background, surface, inverse e error), além dos papéis semânticos de tinta. Papéis de superfície/material podem ter alpha; contraste deve ser medido após composição.
+- `NousTypographyTokens.toMaterialTypography` mantém `bodyMedium` como texto regular (`body`); `bodyStrong` permanece um papel de ênfase independente para componentes contextuais. Evita transformar o corpo inteiro em semibold quando o perfil fornece ambos.
+- Testes JVM cobrem foreground translúcido e a distinção body/bodyStrong. O workflow Artefact Foundation Validation run `50113976494` aprovou build, testes JVM e comparação JVM de API (advisory) no SHA `6e6255d0c1f72a07192c7a7c8075b779dce32701`. As alterações seguintes deste checkpoint ainda exigem nova execução.
+- A captura Android do perfil ainda não está aprovada: Catalog visual review run `50114389401` falhou ao localizar `theme_lab` após erros do ColorBuffer/SwiftShader. O log não contém `FATAL EXCEPTION` do processo do catálogo; tratar como falha de captura/harness ou ambiente a investigar, não como evidência de que a UI passou. A fundação permanece **em validação** e não libera delegação.

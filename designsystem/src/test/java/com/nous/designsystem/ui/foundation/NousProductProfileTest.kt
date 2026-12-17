@@ -83,6 +83,20 @@ class NousProductProfileTest {
         }.isFailure)
     }
 
+
+    @Test fun everyMaterialOnRoleMustRemainOpaque() {
+        val source = NousProductProfiles.Orbit.light!!.colors
+        assertTrue(runCatching {
+            source.copy(colorScheme = source.colorScheme.copy(onSecondary = source.colorScheme.onSecondary.copy(alpha = .5f)))
+        }.isFailure)
+        assertTrue(runCatching {
+            source.copy(colorScheme = source.colorScheme.copy(onErrorContainer = source.colorScheme.onErrorContainer.copy(alpha = .5f)))
+        }.isFailure)
+        assertTrue(runCatching {
+            source.copy(colorScheme = source.colorScheme.copy(inverseOnSurface = source.colorScheme.inverseOnSurface.copy(alpha = .5f)))
+        }.isFailure)
+    }
+
     @Test fun profileRequiresTokensForEverySupportedAppearance() {
         val invalid = runCatching {
             NousProductProfile(
