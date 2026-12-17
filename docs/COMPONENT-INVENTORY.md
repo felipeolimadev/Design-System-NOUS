@@ -454,3 +454,16 @@ Depois da alteração:
 3. Executar testes, semântica, acessibilidade, light/dark e stress.
 4. Confirmar 10/10 gates; se faltar evidência, deixar pendente.
 5. Atualizar Issue oficial, changelog, API inventory e checkpoint; liberar lease ao terminar a rodada.
+
+
+## 12. Contrato R2.0 e preparação para agentes paralelos
+
+A baseline de inventário no topo deste arquivo é histórica (`8a99ae64`). A fundação de perfis está sendo implementada sobre `main` a partir de `e45c58a`; o SHA de validação será registrado após o commit real.
+
+**APIs da fundação:** `NousProductProfile`, `NousSemanticTokens`, `NousSemanticColors`, `NousTypographyTokens`, `NousSurfaceMaterialPolicy`, `NousPrimitiveTokens`, `NousComponentTokens`, `NousResolvedTokens`, `resolveNousTokens`, `ProvideNousProductProfile` e `NousTheme(profile, ...)`. Os perfis de referência são `Hub`, `Orbit`, `Lens`, `Folio` e `Updates`.
+
+**Compatibilidade:** `NousThemeConfig` e seus construtores/copy permanecem; `NousTheme(choice, ...)`, `NousTheme(config, ...)`, `ProvideNousTheme(config, ...)` e os `CompositionLocal` antigos continuam como API legada/adaptadores. O perfil não persiste preferências nem altera consumidores, pins, `:backdrop` ou parâmetros ópticos.
+
+**Paralelismo:** antes de delegar famílias, ler [`COMPONENT-CONTRACTS.md`](COMPONENT-CONTRACTS.md). Ele define ownership inicial por Issue, arquivos centrais que não podem ser editados por agentes de família, dependências, claims NOUS v2 e o agente coordenador de changelog/docs/catálogo. #31, #32, #33, #45 e #470 são candidatos a execução paralela após a fundação validada; #471 depende da estabilização de #33; #34/#37 são coordenados centralmente; #30 pode atuar como auditoria/testes sem editar produção alheia.
+
+**Status:** não liberar delegação até build/testes, ABI, catálogo e capturas reais do mesmo specimen em cinco perfis e temas suportados no SHA exato.

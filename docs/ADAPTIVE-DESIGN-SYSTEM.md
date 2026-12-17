@@ -57,41 +57,33 @@ Não criar uma quarta camada de tokens por produto. O perfil injeta valores na c
 
 ### 2.2 Precedência e preferências
 
-A resolução deve ser determinística e documentada:
+A precedência é definida por dimensão, pois uma única ordem global confundiria overrides de cor, material, motion e geometria:
 
-- **Base NOUS:** fallback semântico compartilhado.
-- **ProductProfile:** valores semânticos do produto.
-- **Component variant:** diferenças controladas da variante escolhida.
-- **Parâmetro explícito do componente:** customização local justificada e tipada.
-- **Preferências do usuário:** tema, acento configurável, material e movimento quando o produto oferece essas opções; nunca devem ser sobrescritas continuamente pelo perfil.
-- **Preferências e restrições de acessibilidade do sistema:** redução de movimento/transparência, alto contraste, escala de fonte e direção de leitura são restrições obrigatórias e não podem ser anuladas por tokens ou parâmetros decorativos.
+- **Cor:** parâmetro explícito do componente → override local explícito → preferência do usuário (ex.: accentId) → token semântico do perfil → fallback compartilhado.
+- **Variante:** parâmetro explícito da instância → variante tipada solicitada pelo contexto → default compartilhado do perfil → default da família.
+- **Material:** restrição de acessibilidade/opaque → parâmetro explícito do componente → papel semântico da superfície → fallback do renderer. `GlassSettings` ajusta qualidade óptica, não troca a identidade Paper/Mineral/Glass/Clay/Spatial.
+- **Tipografia:** escala/fonte do sistema → `TextStyle` explícito → papel tipográfico injetado pelo perfil → `MaterialTheme` fallback.
+- **Motion:** redução de movimento/escala do sistema → parâmetro explícito → preferência persistida em `MotionSettings` → física compartilhada. Perfil não grava `MotionSettings`.
+- **Geometria:** primitivos compartilhados e semântica da família. Perfil não altera raio, altura interna, hit target ou foco.
 
-O perfil não pode gravar valores em `GlassSettings` ou `MotionSettings` a cada composição. Defaults do produto e preferências persistidas do usuário são conceitos separados. Uma preferência explícita do usuário prevalece sobre o default do perfil; uma restrição de acessibilidade prevalece sobre ambos.
+As restrições de acessibilidade do sistema sempre prevalecem. Defaults do produto e preferências persistidas do usuário são conceitos separados. `NousProductProfile` e `ProvideNousProductProfile` são puros: não leem nem gravam armazenamento. O host continua responsável por persistir preferências e passá-las ao tema.
 
-### 2.3 Contrato de `NousProductProfile`
+### 2.3 Contrato implementado de `NousProductProfile`
 
-A implementação futura deve fornecer um tipo imutável (`@Immutable`) e uma única entrada de tema que exponha o perfil ativo, por exemplo `NousTheme(profile = ..., mode = ...)` ou uma assinatura equivalente que não quebre as APIs existentes.
+A implementação R2.0 introduz os seguintes contratos públicos em `ui/foundation`:
 
-O perfil pode declarar:
+- `NousProductProfile`, `NousProductId`, `NousAppearancePolicy` e `NousAccentPolicy`;
+- `NousSemanticTokens`, `NousSemanticColors`, `NousTypographyTokens`, `NousSurfaceMaterialPolicy` e `NousContentDensity`;
+- `NousComponentVariantDefaults`, com defaults tipados compartilhados (Button Filled, Chip Assist, TextField Standard, Card Elevated, Navigation Dock e Overlay Sheet), sem classes ou implementações por produto;
+- `NousPrimitiveTokens`, `NousComponentTokens` e `NousResolvedTokens`;
+- `resolveNousTokens(profile, isDark, overrides)`, resolver puro sem `Context`, persistência ou efeitos globais;
+- `ProvideNousProductProfile(profile, choice, overrides)` e overload `NousTheme(profile, ...)`.
 
-- identificador e nome do produto;
-- modos de aparência suportados e modo inicial (`System`, `Light`, `Dark` ou modo fixo quando aprovado pelo produto);
-- paletas semânticas clara e escura;
-- mapeamento de famílias tipográficas para papéis compartilhados;
-- mapeamento de materiais por papel de superfície;
-- densidade de conteúdo (`Compact`, `Regular`, `Comfortable`), sem reduzir áreas mínimas de interação;
-- variante padrão de um componente somente quando houver justificativa de produto;
-- política de acento configurável, quando o produto já oferecer essa preferência.
+`NousThemeConfig` permanece com construtores/copy e assinatura anteriores. O provider de perfil adapta os papéis para os `CompositionLocal` existentes (`NousSpacing`, feedback, seleção, slider, barras/cards, tipografia editorial e `GlassComponentAppearance`). Providers explicitamente aninhados continuam sendo overrides locais. Os overloads antigos `NousTheme(choice, ...)`, `NousTheme(config, ...)` e `ProvideNousTheme(config, ...)` permanecem disponíveis.
 
-O perfil **não** pode declarar ou alterar:
+`NousProductProfiles` fornece os cinco perfis de referência. Hub é dark-only e mantém os quatro acentos configuráveis já existentes; Orbit/Folio compartilham a paleta mineral sem compartilhar composição ou tipografia; Lens preserva Carbon/Baryta e âmbar; Updates usa Material 3 padrão como baseline, sem identidade inventada. A escala de papéis é compartilhada em `NousTypographyTokens.Default`; famílias tipográficas continuam assets do consumidor e são mescladas por `withTypography`, preservando tamanho/peso quando o override informa apenas a família. Não são copiadas para o pacote comum. `mono` e `editorial` permanecem papéis explícitos em `LocalNousResolvedTokens`, fora dos slots Material 3.
 
-- classes de componentes, implementações ou callbacks próprios;
-- geometrias/raios independentes por aplicativo;
-- uma família de ícones diferente por aplicativo;
-- tamanhos mínimos de toque;
-- semântica, estados, foco ou comportamento de teclado;
-- parâmetros de refração, blur, dispersão cromática, profundidade, iluminação ou comportamento físico do motor óptico;
-- preferências persistidas do usuário.
+O perfil injeta somente tokens semânticos. `NousComponentTokens` deriva os papéis de Button, Field, Card, Selection, Navigation, Ink e Feedback. O perfil não fornece implementações, callbacks, cores ad hoc de componente, parâmetros ópticos nem preferências persistidas.
 
 Tokens de conteúdo específico — por exemplo, cores de clima, calendário, áudio ou telemetria — permanecem no produto consumidor. O Design System possui os papéis compartilhados da interface, não precisa absorver todos os dados visuais de cada tela.
 
@@ -131,11 +123,12 @@ Os nomes acima descrevem contratos-alvo; não autorizam adicionar todos como nov
 
 ### 3.3 Geometria e densidade
 
-- Uma escala NOUS compartilhada governa raios, altura, espaçamento, ícones e elevação.
+- `NousPrimitiveTokens.Default` é compartilhado: unidade de espaçamento 4dp; escala 4/8/12/16/24/32dp; raios 4/8/12/16/24dp e pill; ícones 16/20/24/32dp; níveis ordinais de elevação 0–4 (base/subtle/card/floating/overlay); hit target mínimo 48dp. O construtor rejeita escalas fora da grade 4dp, sequências não crescentes e hit targets menores.
 - O perfil do produto não redefine os raios de botão, chip, campo, card, menu, sheet ou diálogo.
 - Exceções geométricas são parte da semântica do componente (por exemplo, IconButton circular) ou do conteúdo (moldura de fotografia), não uma skin do aplicativo.
-- Densidade pode ajustar espaços entre conteúdo, quantidade de informação e largura de composição. Nunca reduz a área mínima de toque ou o tamanho necessário para foco.
-- A grade de espaçamento usa múltiplos coerentes da unidade-base de 4dp. Valores intermediários precisam de razão de renderização documentada, não podem aparecer por acaso em cada tela.
+- `NousContentDensity` altera apenas a densidade de conteúdo/layout (gaps e quantidade de informação). Não altera padding interno de controles, escala geométrica, fonte mínima, foco ou hit target.
+- `ProvideNousProductProfile` adapta `NousSpacing` para a mesma grade em todos os perfis, com row/field minHeight de pelo menos 48dp.
+- A grade usa múltiplos coerentes da unidade-base de 4dp. Valores intermediários precisam de razão de renderização documentada, não podem aparecer por acaso em cada tela.
 
 ## 4. Perfis de produto — identidade preservada, componentes compartilhados
 
@@ -150,6 +143,8 @@ As identidades abaixo já foram aprovadas. O perfil futuro deve mapear os tokens
 | Updates | Utilitário e preciso | Atualmente sem perfil visual próprio; Material 3 padrão e cartões convencionais | Perfil inicial com hierarquia de status, versão, integridade, progresso e semântica de atualização | Toda a fundação e todos os contratos de componente |
 
 **Baseline de consumidores consultada (somente leitura):** Hub `a4f1e684`; Orbit `78f5bf53`; Lens `b2859901`; Folio `9387fb08`; Updates `6092ad7f`.
+
+**Perfis de referência implementados:** `NousProductProfiles.Hub`, `.Orbit`, `.Lens`, `.Folio` e `.Updates`. Os perfis armazenam papéis semânticos; os assets de fonte e tokens de domínio continuam nos consumidores. O catálogo deve renderizar o mesmo specimen em todos os perfis e comprovar geometria/hit target idênticos.
 
 Restrições adicionais:
 
@@ -227,6 +222,9 @@ Restrições adicionais:
 4. Wrappers legados `Pdf*`, `Clear*` e APIs antigas devem ser isolados e documentados; não criar novos componentes de domínio PDF na fundação.
 5. Atualizar a baseline de API/JVM somente após inventário real e comparação de compatibilidade; a documentação atual ainda aponta para a baseline .14 enquanto a biblioteca está em .51.
 6. Consumidores só migram por solicitação formal, um produto por vez, com pin Maven imutável compatível. Não atualizar pins nem disparar builds cruzados automaticamente.
+7. `NousTheme(profile, ...)` é o novo entrypoint; overloads antigos permanecem. `NousThemeConfig` não ganha novos parâmetros de construtor/copy. Os `CompositionLocal` legados são adaptadores de compatibilidade e overrides explicitamente aninhados continuam válidos.
+8. O perfil não escreve `GlassSettings`, `MotionSettings` ou preferências de acento. O host persiste e injeta escolhas do usuário. O carregamento/migração preexistente dessas preferências não é confundido com escrita de perfil.
+9. Famílias novas consomem `LocalNousResolvedTokens`, `LocalNousPrimitiveTokens`, `LocalNousComponentTokens`, `LocalNousContentDensity` e `LocalNousSurfaceMaterialPolicy`; não adicionam hex/fonte/raio local nem editam arquivos centrais sem claim/coordenação.
 
 ## 8. Skill gate obrigatório para cada alteração visual
 
@@ -381,3 +379,10 @@ A Navigation Dock/tabbar é sempre flutuante sobre o conteúdo, nunca anexada à
 A referência estabelece a linguagem de materiais: Paper (conteúdo), Mineral (estrutura), Glass (dock/overlays/contexto), Clay (controles) e Spatial (profundidade/iluminação). A aplicação deve ser intencional, com conteúdo legível e sem glassmorphism universal.
 
 Se o asset estiver ausente, a validação visual fica bloqueada: não usar imagens temporárias, capturas antigas ou geração nova como substituto. O gate só pode ser liberado após incluir o original e registrar SHA-256.
+
+
+## 13. Implementação R2.0 — contrato para delegação
+
+A primeira fatia do perfil foi implementada em `NousProductProfile.kt`, `NousDesignTokens.kt`, `NousThemeConfig.kt` e `ui/NousTheme.kt`. O contrato operacional para agentes de família, precedência, ownership de arquivos e sequência de paralelização está em [`COMPONENT-CONTRACTS.md`](COMPONENT-CONTRACTS.md).
+
+**Estado desta rodada:** implementação candidata. A presença das APIs e dos testes não equivale a validação; a delegação permanece bloqueada até compilação, testes JVM, ABI, specimen e capturas dos cinco perfis no SHA exato.

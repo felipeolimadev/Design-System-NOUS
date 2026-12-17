@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import com.nous.designsystem.ui.LucideIcons
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -17,8 +19,9 @@ import androidx.compose.ui.unit.dp
 import com.nous.designsystem.ui.foundation.*
 import com.nous.designsystem.ui.glass.*
 import com.nous.designsystem.ui.theme.*
+import kotlin.math.roundToInt
 
-/** Two independent neutral fixtures, not product palettes. Same renderer and components. */
+/** Five product identities exercise one component contract; the final pair remains a legacy adapter diagnostic. */
 @Composable
 internal fun ThemeFoundationLab(onExit: () -> Unit) {
     CatalogTheme {
@@ -37,18 +40,24 @@ internal fun ThemeFoundationLab(onExit: () -> Unit) {
         GlassStage(
             wallpaper = {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-                    if (dark) listOf(Color(0xFF1C252B), Color(0xFF303A46), Color(0xFF182129))
-                    else listOf(Color(0xFFE8E9DF), Color(0xFFD8E2EC), Color(0xFFF0EEE5))
+                    if (dark) listOf(Color(0xFF1B2228), Color(0xFF252D2B), Color(0xFF141A1D))
+                    else listOf(Color(0xFFF0EEE9), Color(0xFFE6E1D6), Color(0xFFF7F5EF))
                 )))
             },
             screens = {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                     .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Theme foundation", color = clear.ink, style = ClearType.Headline)
-                    Text("One renderer. Two independent scopes.", color = clear.inkSoft, style = ClearType.Body)
-                    ThemeSpecimen("Editorial", "Warm geometry · compact rhythm", editorial, FontFamily.Serif,
+                    Text("Five product identities. One shared component contract.", color = clear.inkSoft, style = ClearType.Body)
+                    Text("The specimen below repeats the same card, field, row and actions. Only semantic profile values change.",
+                        color = clear.inkSoft, style = ClearType.Caption)
+                    NousProductProfiles.all.forEach { profile -> ProductProfileSpecimen(profile) }
+                    Text("Legacy adapter diagnostics", color = clear.ink, style = ClearType.Title)
+                    Text("These two opt-in fixtures preserve the old NousThemeConfig and spacing APIs; they are not product profiles.",
+                        color = clear.inkSoft, style = ClearType.Caption)
+                    LegacyThemeSpecimen("Editorial", "Legacy typography and spacing override", editorial, FontFamily.Serif,
                         NousSpacing(rowHorizontal = 12.dp, rowVertical = 6.dp, rowIconGap = 10.dp, fieldHorizontal = 12.dp, fieldVertical = 9.dp, rowMinHeight = 48.dp, fieldMinHeight = 48.dp))
-                    ThemeSpecimen("Spatial", "Cool geometry · generous rhythm", spatial, FontFamily.SansSerif,
+                    LegacyThemeSpecimen("Spatial", "Legacy override remains explicit and scoped", spatial, FontFamily.SansSerif,
                         NousSpacing(rowHorizontal = 20.dp, rowVertical = 13.dp, rowIconGap = 16.dp, fieldHorizontal = 20.dp, fieldVertical = 15.dp, rowMinHeight = 60.dp, fieldMinHeight = 60.dp))
                     GlassTextAction("Back to catalog", onExit)
                 }
@@ -59,7 +68,62 @@ internal fun ThemeFoundationLab(onExit: () -> Unit) {
 }
 
 @Composable
-private fun ThemeSpecimen(title: String, subtitle: String, config: NousThemeConfig, family: FontFamily, spacing: NousSpacing) {
+private fun ProductProfileSpecimen(profile: NousProductProfile) {
+    val requestedChoice = if (profile.appearance.supportsLight && profile.appearance.supportsDark) {
+        LocalCatalogAppearance.current.theme
+    } else profile.appearance.defaultChoice
+    var input by remember(profile.id) { mutableStateOf("") }
+    var selected by remember(profile.id) { mutableStateOf(false) }
+    var accentId by remember(profile.id) { mutableStateOf(profile.accents.default.id) }
+    var rowHeight by remember(profile.id) { mutableIntStateOf(0) }
+    var fieldHeight by remember(profile.id) { mutableIntStateOf(0) }
+
+    ProvideNousProductProfile(
+        profile,
+        choice = requestedChoice,
+        overrides = NousThemeOverrides(accentId = accentId.takeIf { profile.accents.userSelectable }),
+    ) {
+        val tokens = LocalNousResolvedTokens.current!!
+        val density = LocalDensity.current
+        val rowHeightDp = with(density) { rowHeight.toDp() }
+        val fieldHeightDp = with(density) { fieldHeight.toDp() }
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(profile.name, color = clear.ink, style = MaterialTheme.typography.titleLarge)
+                Text(profile.direction, color = clear.inkSoft, style = MaterialTheme.typography.labelLarge)
+                Text("${profile.id} · ${if (tokens.isDark) "Dark" else "Light"} · ${tokens.semantic.density}",
+                    color = clear.inkSoft, style = MaterialTheme.typography.bodySmall)
+                if (profile.accents.userSelectable) {
+                    Text("Accent", color = clear.inkSoft, style = MaterialTheme.typography.labelSmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        profile.accents.options.forEach { option ->
+                            GlassTextAction(option.label, { accentId = option.id }, primary = accentId == option.id)
+                        }
+                    }
+                }
+                GlassTextField(input, { input = it }, "${profile.name} search",
+                    modifier = Modifier.onSizeChanged { fieldHeight = it.height })
+                GlassRow("${profile.name} library", { selected = !selected },
+                    modifier = Modifier.onSizeChanged { rowHeight = it.height },
+                    icon = LucideIcons.Bookmark,
+                    accent = tokens.components.selection.active,
+                    value = if (selected) "Selected" else "12")
+                Text("${profile.name} row: ${rowHeightDp.value.roundToInt()}dp | field: ${fieldHeightDp.value.roundToInt()}dp | hit target: ${tokens.primitives.minimumTouchTarget}",
+                    color = clear.inkSoft, style = MaterialTheme.typography.bodySmall)
+                Text("Button ${profile.variants.button} · Chip ${profile.variants.chip} · Field ${profile.variants.textField} · Card ${profile.variants.card} · Dock ${profile.variants.navigation} · Sheet ${profile.variants.overlay}",
+                    color = clear.inkFaint, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GlassTextAction(if (selected) "Selected" else "Select", { selected = !selected }, primary = true)
+                    GlassTextAction("Cancel", { selected = false })
+                }
+                Text("Paper · Mineral · Glass · Clay · Spatial", color = clear.inkFaint, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegacyThemeSpecimen(title: String, subtitle: String, config: NousThemeConfig, family: FontFamily, spacing: NousSpacing) {
     var input by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(false) }
     var rowHeight by remember { mutableIntStateOf(0) }

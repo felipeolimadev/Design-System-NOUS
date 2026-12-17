@@ -1,3 +1,11 @@
+## [R2.0 profile foundation candidate] — 2026-12-17
+
+- Introduced immutable `NousProductProfile` contracts for Hub, Orbit, Lens, Folio and Updates, including supported appearance modes, semantic palettes, accent policy, surface-material roles, a shared typography scale with consumer-injected families, content density and typed shared variant defaults.
+- Added primitive → semantic → component token resolution with shared 4dp spacing/radius/icon scales, ordinal elevation levels 0–4, validated grid constraints and a hard 48dp minimum interaction target. Component tokens are derived from semantic roles; profile definitions do not contain component implementations or per-component hex values.
+- Added pure `resolveNousTokens`, `ProvideNousProductProfile` and `NousTheme(profile, ...)`; legacy `NousThemeConfig`, old theme overloads and existing CompositionLocal APIs remain adapters.
+- Added initial JVM tests, the five-profile catalogue specimen, system-font propagation across injected roles and the agent component contract with file ownership and parallel execution gates.
+- No consumer, Maven pin, optical engine, dependency, APK, stable release or cross-product build changed. **Validation is pending**; this candidate must not be treated as delegation-ready until CI, ABI and visual review pass.
+
 # Changelog
 
 ## Unreleased — Organic Editorial 2.0 development

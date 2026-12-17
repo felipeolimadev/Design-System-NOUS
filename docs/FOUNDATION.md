@@ -93,3 +93,19 @@ A arquitetura anterior permanece como baseline de compatibilidade; o próximo pa
 - Não alterar consumidores, pins Maven, motor `:backdrop` ou parâmetros ópticos nesta etapa.
 
 Especificação normativa: [`ADAPTIVE-DESIGN-SYSTEM.md`](ADAPTIVE-DESIGN-SYSTEM.md). Inventário por API/família: [`COMPONENT-INVENTORY.md`](COMPONENT-INVENTORY.md).
+
+
+## R2.0 — NousProductProfile e tokens em três camadas (candidata)
+
+A fundação recebe um contrato imutável único para os cinco produtos sem substituir a arquitetura Artefact nem criar implementações por aplicativo.
+
+- `NousProductProfile` declara identidade, modos suportados, tokens semânticos claro/escuro, política de acento e defaults tipados de variantes.
+- `NousSemanticTokens` contém `NousSemanticColors`, a escala tipográfica compartilhada (`NousTypographyTokens.Default`) com famílias injetáveis, política de material por superfície e densidade de conteúdo. `mono`/`editorial` são papéis explícitos fora dos slots Material 3.
+- `NousPrimitiveTokens` é compartilhado e fixa unidade 4dp, escala 4/8/12/16/24/32dp, raios 4/8/12/16/24dp/pill, ícones 16/20/24/32dp, níveis ordinais de elevação 0–4 e hit target mínimo 48dp.
+- `NousComponentTokens` deriva Button, Field, Card, Selection, Navigation, Ink e Feedback dos papéis semânticos. `resolveNousTokens` é puro e não acessa `Context`, preferências ou singletons.
+- `NousProductProfiles` fornece Hub (dark-only e quatro acentos), Orbit, Lens, Folio e Updates (Material 3 default, sem paleta de marca inventada). Orbit/Folio compartilham valores minerais; tipografia e composição continuam distintas e injetadas pelo consumidor.
+- `NousTheme(profile, ...)` e `ProvideNousProductProfile(...)` instalam o perfil e adaptam os `CompositionLocal` anteriores. `NousThemeConfig`, overloads antigos e assinaturas de providers não são expandidos nem removidos.
+- A política de material expressa Paper/Mineral/Glass/Clay/Spatial por superfície; não altera parâmetros do motor óptico. Densidade afeta somente layout/conteúdo, nunca hit target ou geometria interna.
+- Preferências persistidas permanecem propriedade do host/usuário. O perfil não escreve `GlassSettings`, `MotionSettings` ou accent ID.
+
+O contrato para agentes paralelos, incluindo ownership de arquivos, dependências, limites e Definition of Done para delegação, está em [`COMPONENT-CONTRACTS.md`](COMPONENT-CONTRACTS.md). A fundação ainda é candidata até passar build/testes/ABI e revisão visual dos cinco perfis; não autoriza migração de consumidores, pins Maven ou publicação.

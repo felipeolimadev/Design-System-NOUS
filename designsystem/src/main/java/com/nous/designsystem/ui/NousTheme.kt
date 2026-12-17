@@ -3,6 +3,10 @@ package com.nous.designsystem.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import com.nous.designsystem.ui.foundation.NousProductProfile
+import com.nous.designsystem.ui.foundation.NousThemeOverrides
+import com.nous.designsystem.ui.foundation.ProvideNousProductProfile
+import com.nous.designsystem.ui.foundation.resolveNousThemeChoice
 import com.nous.designsystem.ui.glass.GlassSettings
 import com.nous.designsystem.ui.glass.MotionSettings
 import com.nous.designsystem.ui.glass.ProvideGlassHaptics
@@ -43,5 +47,22 @@ fun NousTheme(
 ) {
     NousTheme(choice, cleanAppearance, systemFontOverride) {
         com.nous.designsystem.ui.foundation.ProvideNousTheme(config, content)
+    }
+}
+
+
+/** Canonical profile entry point. The profile is immutable and never writes user preferences. */
+@Composable
+fun NousTheme(
+    profile: NousProductProfile,
+    choice: ThemeChoice = profile.appearance.defaultChoice,
+    cleanAppearance: Boolean = com.nous.designsystem.ui.theme.savedCleanAppearance(LocalContext.current),
+    systemFontOverride: Boolean? = null,
+    overrides: NousThemeOverrides = NousThemeOverrides(),
+    content: @Composable () -> Unit,
+) {
+    val resolvedChoice = resolveNousThemeChoice(profile, choice)
+    NousTheme(choice = resolvedChoice, cleanAppearance = cleanAppearance, systemFontOverride = systemFontOverride) {
+        ProvideNousProductProfile(profile, choice = resolvedChoice, overrides = overrides, content = content)
     }
 }
