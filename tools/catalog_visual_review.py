@@ -1285,9 +1285,9 @@ def capture_editorial_families(theme):
         assert_touch_target("Find in document")
         tap_content_desc("Find in document")
         assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
-        assert ui.find_label("Clear") is not None
         ui.shell("input","text","NOUS")
         assert ui.find_label("NOUS") is not None, "Search field did not accept keyboard input"
+        assert ui.find_label("Clear") is not None, "Search clear action missing after input"
         ui.capture(theme+"-editorial-"+stage+"-search")
         ui.shell("input","keyevent","KEYCODE_BACK")
         time.sleep(1)
@@ -1468,6 +1468,7 @@ def capture_bars_adaptive(theme):
             assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
             ui.shell("input","text","NOUS")
             assert ui.find_label("NOUS") is not None
+            assert ui.find_label("Clear") is not None
             ui.capture(prefix+"-dock-search")
             ui.shell("input","keyevent","KEYCODE_BACK")
             time.sleep(1)

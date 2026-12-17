@@ -396,3 +396,5 @@
 - [manual-catalog-publish-opt-in-20261217] [main] **CI:** Workflow manual passa a exigir opt-in explícito para publicar a pré-release rolling; builds de validação por dispatch não publicam por padrão. Push main mantém o fluxo automático existente.
 
 - [bars-accessibility-20261217] [main] **Bars:** SubToolbar e ColorDot expõem seleção semântica, alvos estreitos passam a 48dp, CreateDock expõe estado aberto e QuickToolbar remove duplicação do rótulo More. Gate editorial passa a exercitar teclado, overflow, seleção, dock, fontScale, RTL e reduced system motion; validação Android pendente.
+
+- [bars-search-gate-20261217] [main] **Validação:** Gate de busca agora verifica Clear após inserir texto, respeitando a visibilidade condicional do SearchBar.
