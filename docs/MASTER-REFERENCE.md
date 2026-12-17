@@ -1,6 +1,8 @@
 # NOUS — Master Visual Reference v2.0
 
-**Status do asset:** pendente de inclusão binária no repositório. O original gerado e aprovado nesta rodada mede 1536 × 1024 px; o destino canônico é `docs/assets/nous-master-reference-v2.png`. Até o arquivo existir e seu SHA-256 ser registrado, a referência está especificada, mas a incorporação visual no repositório não está concluída. Não declarar a tarefa completa nem marcar conformidade visual sem o asset.
+**Status do asset:** incluído e verificado no repositório. Original PNG de 1536 × 1024 px, 1.675.970 bytes. SHA-256: `879a14212fc5b58cdae23202123f7639def652a78f879752ddf4331f929c976d`.
+
+![NOUS Master Visual Reference v2.0 — prancha visual canônica](assets/nous-master-reference-v2.png)
 
 ## Autoridade e uso obrigatório
 
@@ -30,4 +32,4 @@ A imagem define direção de acabamento, hierarquia, linguagem de materiais, geo
 
 ## Localização canônica
 
-`docs/assets/nous-master-reference-v2.png` (original 1536 × 1024 px; SHA-256 será registrado após inclusão binária).
+`docs/assets/nous-master-reference-v2.png` — 1536 × 1024 px, 1.675.970 bytes; SHA-256 `879a14212fc5b58cdae23202123f7639def652a78f879752ddf4331f929c976d`.
