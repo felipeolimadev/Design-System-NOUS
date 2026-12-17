@@ -382,20 +382,20 @@ private fun ComponentGallery(accent: Color) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Eyebrow("AÇÕES")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassTextAction("Primary action", {}, primary = true, accent = accent)
-                    GlassTextAction("Secondary", {})
+                    GlassTextAction("Ação principal", {}, primary = true, accent = accent)
+                    GlassTextAction("Secundária", {})
                 }
                 Eyebrow("CAMPO DE TEXTO")
-                GlassTextField(query, { query = it }, "Search the library", modifier = Modifier.fillMaxWidth())
+                GlassTextField(query, { query = it }, "Buscar na biblioteca", modifier = Modifier.fillMaxWidth())
                 Eyebrow("SELEÇÃO")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassChip({ selected = !selected }, fill = { if (selected) accent.copy(alpha = .20f) else Color.Transparent }, label = "Filter chip") {
-                        Text(if (selected) "Selected" else "Filter", style = MaterialTheme.typography.labelMedium)
+                    GlassChip({ selected = !selected }, fill = { if (selected) accent.copy(alpha = .20f) else Color.Transparent }, label = "Filtro") {
+                        Text(if (selected) "Selecionado" else "Filtro", style = MaterialTheme.typography.labelMedium)
                     }
-                    GlassChip({}, label = "Assist") { Text("Assist", style = MaterialTheme.typography.labelMedium) }
+                    GlassChip({}, label = "Sugestão") { Text("Sugestão", style = MaterialTheme.typography.labelMedium) }
                 }
                 Eyebrow("CONTROLE")
-                GlassRow("Enable contextual suggestions", { checked = !checked }, icon = LucideIcons.Sparkles, trailing = { GlassToggle(checked, { checked = it }) })
+                GlassRow("Sugestões contextuais", { checked = !checked }, icon = LucideIcons.Sparkles, trailing = { GlassToggle(checked, { checked = it }) })
             }
         }
         GlassCard(Modifier.fillMaxWidth()) {
@@ -403,8 +403,8 @@ private fun ComponentGallery(accent: Color) {
                 Eyebrow("SUPERFÍCIES")
                 Surface(color = colors.surfaceContainerLow, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Surface / Raised", style = MaterialTheme.typography.titleMedium)
-                        Text("Cards, grouped content and contextual actions share a stable radius and spacing grammar.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        Text("Superfície elevada", style = MaterialTheme.typography.titleMedium)
+                        Text("Cards, grupos e ações contextuais compartilham a mesma gramática de raios e espaçamentos.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                     }
                 }
             }
