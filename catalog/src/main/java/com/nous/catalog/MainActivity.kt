@@ -93,6 +93,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+internal fun handleCatalogBack(isSearching: Boolean, closeSearch: () -> Unit, navigateBack: () -> Unit) {
+    if (isSearching) closeSearch() else navigateBack()
+}
+
 @Composable
 private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolean) -> Unit, onBackdropChange: (CatalogBackdrop) -> Unit, onExportLab: () -> Unit, onThemeLab: () -> Unit, onInvalidationLab: () -> Unit, onDeadlineLab: () -> Unit, onResolutionLab: () -> Unit, onLensResolutionLab: () -> Unit, onMaterialLab: () -> Unit, onTabsLab: () -> Unit, onMorphLab: () -> Unit, onDispersionLab: () -> Unit, onReducedMorphLab: () -> Unit, onFeedbackLab: () -> Unit, onSelectionLab: () -> Unit, onTextActionLab: () -> Unit, onMotionFeedbackLab: () -> Unit) {
     val catalogAppearance = LocalCatalogAppearance.current
@@ -106,14 +110,21 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
     var specimen by rememberSaveable { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
     var openedFromSearch by rememberSaveable { mutableStateOf(false) }
+    var search by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val catalogScroll = remember(page, specimen, if (page == 4) labGroup else 0) { ScrollState(0) }
+    fun closeSearch() {
+        focusManager.clearFocus()
+        search = false
+    }
     fun back() {
+        closeSearch()
         if (page in 0..2 && specimen.isNotEmpty() && !openedFromSearch) specimen = ""
         else { page = 5; specimen = "" }
     }
-    BackHandler(enabled = page != 5 || query.isNotBlank()) {
-        if (page == 5) query = "" else back()
+    BackHandler(enabled = page != 5 || query.isNotBlank() || search) {
+        if (page == 5) query = ""
+        else handleCatalogBack(search, ::closeSearch, ::back)
     }
     val labActions = mapOf(
         "theme" to onThemeLab, "feedback-colors" to onFeedbackLab,
@@ -143,7 +154,6 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
     var menu by remember { mutableStateOf<Rect?>(null) }
     var angle by remember { mutableFloatStateOf(0f) }
     var playing by remember { mutableStateOf(false) }
-    var search by remember { mutableStateOf(false) }
     var items by remember { mutableStateOf(listOf(ChecklistItem("one", "Explore glass", false), ChecklistItem("two", "Try the motion", true))) }
     val context = LocalContext.current
     val actions = remember { listOf(
@@ -356,8 +366,8 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                         }
                         2 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             if (specimen == "all") CatalogAllSpecimenHeading("topbar")
-                            if (visible("topbar")) GlassTopBar(title = "Sample", subtitle = "1 of 2", toolTitle = null, toolActive = false, doneIsCheck = false, canUndo = true, canRedo = true, onBack = { back() }, onUndo = { toast = "Undo" }, onRedo = { toast = "Redo" }, onTitle = { menu = it }, onSearch = { search = !search }, onShare = { toast = "Share" }, onMore = { menu = it }, tabCount = 2, onTabs = { sheet = true })
-                            if ((visible("topbar") || visible("dock")) && search) SearchBar({ 1f }, text, { text = it }, true, { search = false }, { text = "" }, {}, {})
+                            if (visible("topbar")) GlassTopBar(title = "Sample", subtitle = "1 of 2", toolTitle = null, toolActive = false, doneIsCheck = false, canUndo = true, canRedo = true, onBack = { handleCatalogBack(search, ::closeSearch, ::back) }, onUndo = { toast = "Undo" }, onRedo = { toast = "Redo" }, onTitle = { menu = it }, onSearch = { if (search) closeSearch() else search = true }, onShare = { toast = "Share" }, onMore = { menu = it }, tabCount = 2, onTabs = { sheet = true })
+                            if ((visible("topbar") || visible("dock")) && search) SearchBar({ 1f }, text, { text = it }, true, { closeSearch() }, { text = "" }, {}, {})
                             if (specimen == "all") CatalogAllSpecimenHeading("quick")
                             if (visible("quick")) QuickToolbar(actions, { toast = it.label })
                             if (specimen == "all") CatalogAllSpecimenHeading("sub")
@@ -411,7 +421,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                 }
             },
             chrome = {
-                if (page == 2 && visible("dock")) CreateDock(listOf(CreateAction(LucideIcons.SquarePen, "New note", actionFill) { sheet = true }, CreateAction(LucideIcons.FolderOpen, "Open file", Color(0xFF42675F)) { toast = "File" }), "Create", CreateAction(LucideIcons.Search, "Find", Candy.Grape) { search = true })
+                if (page == 2 && visible("dock")) CreateDock(listOf(CreateAction(LucideIcons.SquarePen, "New note", actionFill) { sheet = true }, CreateAction(LucideIcons.FolderOpen, "Open file", Color(0xFF42675F)) { toast = "File" }), "Create", CreateAction(LucideIcons.Search, "Find", Candy.Grape) { if (search) closeSearch() else search = true })
                 toast?.let { GlassToast(it, "Dismiss", { toast = null }, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp)) }
             },
         )

@@ -6,15 +6,20 @@ from unittest.mock import patch
 import catalog_visual_review as lab
 
 class SearchBackButtonTest(unittest.TestCase):
-    def test_search_closes_with_one_component_back_action(self):
+    def test_search_closes_with_one_persistent_topbar_back_action(self):
         actions=[]
-        lab.dismiss_search_with_back_button(actions.append, lambda label: None)
+        lab.dismiss_search_with_back_action(actions.append, lambda label: None)
         self.assertEqual(actions,["Back"])
+
+    def test_dock_uses_family_header_back_when_topbar_is_absent(self):
+        actions=[]
+        lab.dismiss_search_with_back_action(actions.append, lambda label: None, "Back to catalogue")
+        self.assertEqual(actions,["Back to catalogue"])
 
     def test_search_back_must_remove_both_navigation_actions(self):
         actions=[]
-        with self.assertRaisesRegex(AssertionError,"did not restore TopBar"):
-            lab.dismiss_search_with_back_button(actions.append,
+        with self.assertRaisesRegex(AssertionError,"Back action did not dismiss SearchBar"):
+            lab.dismiss_search_with_back_action(actions.append,
                 lambda label: object() if label=="Next" else None)
         self.assertEqual(actions,["Back"])
 

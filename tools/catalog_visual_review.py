@@ -97,11 +97,11 @@ def launch_lab(theme, extra, expected, extra_args=()):
     raise AssertionError("Lab did not become visible: "+(extra or "catalog"))
 
 
-def dismiss_search_with_back_button(tap, find_label):
-    """Exercise the SearchBar's own Back action exactly once, not system Back."""
-    tap("Back")
+def dismiss_search_with_back_action(tap, find_label, label="Back"):
+    """Exercise the persistent navigation Back action exactly once while search is open."""
+    tap(label)
     assert find_label("Previous") is None and find_label("Next") is None, \
-        "SearchBar Back did not restore TopBar"
+        "Back action did not dismiss SearchBar"
 
 def capture_export(theme):
     launch_lab(theme,"export_lab",("Run baseline","Run candidate"))
@@ -1296,11 +1296,26 @@ def capture_editorial_families(theme):
         assert ui.find_label("NOUS") is not None, "Search field did not accept keyboard input"
         assert ui.find_label("Clear") is not None, "Search clear action missing after input"
         ui.capture(theme+"-editorial-"+stage+"-search")
-        dismiss_search_with_back_button(tap_content_desc, ui.find_label)
+        dismiss_search_with_back_action(tap_content_desc, ui.find_label)
+        assert ui.find_label("Sample") is not None, "TopBar Back exited the specimen instead of closing search"
+        # Also exercise system Back: the first press may dismiss the IME; the next
+        # must close search without popping the specimen route.
+        tap_content_desc("Find in document")
+        ui.shell("input","text","NOUS")
+        ui.shell("input","keyevent","KEYCODE_BACK")
+        time.sleep(1)
+        if ui.find_label("Previous") is not None or ui.find_label("Next") is not None:
+            ui.shell("input","keyevent","KEYCODE_BACK")
+            time.sleep(1)
+        assert ui.find_label("Previous") is None and ui.find_label("Next") is None, \
+            "System Back did not close search after dismissing the keyboard"
+        assert ui.find_label("Sample") is not None, "System Back exited the TopBar specimen"
+        ui.capture(theme+"-editorial-"+stage+"-system-back")
     for family, entries in families:
         open_catalog_row(family,"Components","Component catalogue")
         assert ui.find_label("Components") is not None, "Missing family index: "+family
         for label,marker,slug in entries:
+            family_returned = False
             open_catalog_row(label,marker,"Components")
             assert ui.find_label(marker) is not None, "Missing specimen: "+slug
             ui.capture(theme+"-editorial-"+slug)
@@ -1371,9 +1386,11 @@ def capture_editorial_families(theme):
                 ui.shell("input","text","NOUS")
                 assert ui.find_label("NOUS") is not None, "Dock shortcut did not open a working search"
                 ui.capture(theme+"-editorial-dock-search")
-                dismiss_search_with_back_button(tap_content_desc, ui.find_label)
+                dismiss_search_with_back_action(tap_content_desc, ui.find_label, "Back to catalogue")
+                family_returned = True
             seen.append(slug)
-            back()
+            if not family_returned:
+                back()
             assert ui.find_label("Components") is not None, "Family return failed: "+slug
         back()
         assert ui.find_label("Component catalogue") is not None
@@ -1473,8 +1490,7 @@ def capture_bars_adaptive(theme):
             assert ui.find_label("NOUS") is not None
             assert ui.find_label("Clear") is not None
             ui.capture(prefix+"-dock-search")
-            dismiss_search_with_back_button(tap_desc, ui.find_label)
-            back()
+            dismiss_search_with_back_action(tap_desc, ui.find_label, "Back to catalogue")
             open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
             for target in ("Edit","Text","Dot","Colour"):
                 assert_touch_target(target)
@@ -1501,8 +1517,7 @@ def capture_bars_adaptive(theme):
         tap_desc("Find")
         assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
         ui.capture(theme+"-bars-adaptive-rtl-search")
-        dismiss_search_with_back_button(tap_desc, ui.find_label)
-        back()
+        dismiss_search_with_back_action(tap_desc, ui.find_label, "Back to catalogue")
         open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
         for target in ("Edit","Text","Dot","Colour"):
             assert_touch_target(target)
@@ -1528,8 +1543,7 @@ def capture_bars_adaptive(theme):
         tap_desc("Find")
         assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
         ui.capture(theme+"-bars-adaptive-reduced-search")
-        dismiss_search_with_back_button(tap_desc, ui.find_label)
-        back()
+        dismiss_search_with_back_action(tap_desc, ui.find_label, "Back to catalogue")
         (ui.out/(theme+"-bars-adaptive-results.json")).write_text(json.dumps({
             "fontScales":["1.0","1.5","2.0"],"rtl":True,
             "systemAnimatorScalesZero":True,"motionSuppressionVerified":False,

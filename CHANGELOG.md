@@ -19,6 +19,8 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [catalog-search-back-priority-20261217] [main] **Correções:** Back do catálogo fecha a busca ativa e limpa o foco antes de navegar; BackHandler, GlassTopBar e Find usam a mesma prioridade. O gate cobre o botão persistente do TopBar, Back do sistema após IME e retorno do CreateDock pelo cabeçalho da família.
+
 - [bars-search-back-gate-20261217] [main] **Correções:** O gate editorial/Bars aciona o botão Back do SearchBar uma única vez, sem duplicar com KEYCODE_BACK e sair do espécime; assertions de Previous/Next e retorno preservadas, com testes Python de regressão. Reexecução Android pendente.
 
 - [frame-report-identity-integrity-20261217] [main] **Correções:** Callbacks sem identidade de frame continuam preservados nos CSVs brutos/canônicos, mas deixam de contaminar percentis, GPU P50, deadlines e distribuições por fase. Schema 2 recebe denominadores identificados e contagem explícita de exclusões; nenhuma política de renderização ou default é alterada.
