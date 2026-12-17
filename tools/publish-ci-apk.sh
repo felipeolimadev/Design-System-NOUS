@@ -131,8 +131,15 @@ step "Generate release changelog"
 python3 tools/release_changelog.py "$out" "$tag" "$sha"
 step "Upload APK and provenance assets"
 gh release upload "$tag" "$out/$app.apk" "$out/SHA256SUMS.txt" "$out/build-info.json" "$out/signing.txt" "$out/CHANGELOG.md" --repo "$GITHUB_REPOSITORY" --clobber
-step "Update rolling Git tag"
-gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" -f sha="$sha" -F force=true >/dev/null
+step "Advance rolling Git tag without force"
+current_tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')"
+if [[ "$current_tag_sha" == "$sha" ]]; then
+  echo "Rolling tag already points to the exact release source; no mutation required"
+else
+  relation="$(gh api "repos/$GITHUB_REPOSITORY/compare/$current_tag_sha...$sha" --jq '.status')"
+  [[ "$relation" == ahead ]] || { echo "::error::Refusing non-fast-forward rolling tag update ($relation)"; exit 1; }
+  gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" -f sha="$sha" -F force=false >/dev/null
+fi
 # Metadata is the commit marker. Readers must check APK digest; concurrent reads fail closed.
 step "Upload update.json commit marker"
 gh release upload "$tag" "$out/update.json" --repo "$GITHUB_REPOSITORY" --clobber

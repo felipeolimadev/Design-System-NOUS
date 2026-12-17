@@ -40,7 +40,15 @@ jobs:
           echo "NOUS_PACKAGE_SOURCE_SHA=$sha" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ steps.source.outputs.sha }}
+          ref: main
+          fetch-depth: 0
+      - name: Verify Maven source is an ancestor of the Sample source
+        env:
+          PACKAGE_SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$PACKAGE_SOURCE_SHA" HEAD
+          echo "Sample source $(git rev-parse HEAD) consumes Maven built from ancestor $PACKAGE_SOURCE_SHA"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
