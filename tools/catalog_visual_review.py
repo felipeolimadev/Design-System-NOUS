@@ -1130,6 +1130,7 @@ def capture_editorial_families(theme):
             ("Selection", "Toggle", "selection"),
             ("Input", "Type something", "input"),
             ("Feedback", "Open dialog", "feedback"),
+            ("Rows", "List row", "rows"),
             ("Instruments", "Editor controls", "instruments"),
         )),
         ("Cards", (
@@ -1138,6 +1139,8 @@ def capture_editorial_families(theme):
             ("Collection card", "Files", "collection"),
             ("Layered card", "Photo glass", "stack"),
             ("Recording", "0:24", "voice"),
+            ("Empty state", "Nothing here", "empty"),
+            ("Mascot", "Mascot", "mascot"),
         )),
         ("Bars", (
             ("Top bar & search", "Sample", "topbar"),
@@ -1157,6 +1160,21 @@ def capture_editorial_families(theme):
             open_catalog_row(label,marker,"Components")
             assert ui.find_label(marker) is not None, "Missing specimen: "+slug
             ui.capture(theme+"-editorial-"+slug)
+            if slug=="rows":
+                ui.tap_text("List row")
+                assert ui.find_label("Row") is not None, "Structured row action missing"
+                ui.capture(theme+"-editorial-row-action")
+                if ui.find_label("Dismiss") is not None:
+                    ui.tap_text("Dismiss")
+            if slug=="empty":
+                ui.tap_text("Create")
+                assert ui.find_label("Sheet action") is not None, "Empty state action missing"
+                ui.capture(theme+"-editorial-empty-action")
+                ui.tap_text("Sheet action")
+                assert ui.find_label("Nothing here") is not None
+            if slug=="mascot":
+                assert any(n.get("package")==ui.pkg and n.get("content-desc")=="Mascot"
+                    for n in ui.tree().iter("node")), "Mascot illustration semantics missing"
             if slug=="feedback":
                 seek("Open dialog")
                 assert ui.find_label("Glass dialog") is not None
@@ -1172,6 +1190,7 @@ def capture_editorial_families(theme):
             assert ui.find_label("Components") is not None, "Family return failed: "+slug
         back()
         assert ui.find_label("Component catalogue") is not None
+    assert len(seen)==17 and len(set(seen))==17
     (ui.out/(theme+"-editorial-results.json")).write_text(json.dumps(seen,indent=2))
 
 def capture_motion_adaptive(theme):

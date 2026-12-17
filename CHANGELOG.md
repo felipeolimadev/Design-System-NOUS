@@ -380,3 +380,5 @@
 - [catalog-scaled-ordinals-20261216] [main] **Acessibilidade:** Dimensiona coluna de ordinais pelas métricas de texto reais, mantém uma linha e recuo coerente dos separadores. Amplia revisão de fonte para 100/150/200% e índice Controls. 35 testes Python aprovados; CI e evidência visual pendentes.
 
 - [catalog-reviewed-promotion-20261216] [main] **Melhorias:** Workflow de promoção explícita do APK já revisado ao canal rolling de Releases, com vínculo de SHA, hash, assinatura, versão e metadados; preserva pré-release e distribuição independente dos consumidores. Publicação real pendente.
+
+- [editorial-all-specimens-20261216] [main] **Validação:** Amplia revisão editorial para todos os 17 espécimes, incluindo Rows, Empty state e Mascot. Testes Python aprovados; revisão Android pendente.
