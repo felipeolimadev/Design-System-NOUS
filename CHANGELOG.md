@@ -392,3 +392,5 @@
 - [catalog-index-scroll-verified-20261217] [main] **Acessibilidade:** Gate Android confirma Rows/05 e All specimens/07 alcançáveis após rolagem em 100/150/200% e ambos temas; ordinais sem quebra. Capturas revisadas; TalkBack/RTL e validação física permanecem separados.
 
 - [refined-family-directory-gate-20261217] [main] **Validação:** Expande gate de diretório para conferir distribuição 6 Controls / 7 Cards / 4 Bars, páginas individuais e ausência de marcas em laboratórios. Capturas nos dois temas pendentes.
+
+- [manual-catalog-publish-opt-in-20261217] [main] **CI:** Workflow manual passa a exigir opt-in explícito para publicar a pré-release rolling; builds de validação por dispatch não publicam por padrão. Push main mantém o fluxo automático existente.

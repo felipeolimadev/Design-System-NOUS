@@ -6,6 +6,10 @@ on:
         type: boolean
         default: false
         description: Compare validated catalog APKs without rebuilding
+      publish_catalog:
+        type: boolean
+        default: false
+        description: Publish the rolling catalog prerelease after a manual build
   push:
     branches: [main]
     paths-ignore:
@@ -180,7 +184,9 @@ jobs:
           retention-days: 14
 
   publish-catalog:
-    if: github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message || '', '[catalog-review-only]')
+    if: github.ref == 'refs/heads/main' &&
+      !contains(github.event.head_commit.message || '', '[catalog-review-only]') &&
+      (github.event_name != 'workflow_dispatch' || inputs.publish_catalog)
     needs: build
     runs-on: ubuntu-latest
     permissions:
