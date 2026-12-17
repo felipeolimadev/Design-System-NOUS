@@ -1,9 +1,6 @@
 name: NOUS Sample Consumer
 on:
-  workflow_run:
-    workflows: [NOUS Library Package]
-    types: [completed]
-    branches: [main]
+  # A human-triggered promotion gate is intentional: release writes are restricted to dispatch.
   workflow_dispatch:
     inputs:
       package_run:
@@ -19,9 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main') || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -33,20 +28,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_RUN: ${{ inputs.package_run }}
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if [[ "$EVENT_NAME" == workflow_run ]]; then
-            run_id="${{ github.event.workflow_run.id }}"
-            sha="$EVENT_SHA"
-            gh run view "$run_id" -R felipeolimadev/Design-System-NOUS --json conclusion,headBranch,headSha,workflowName | jq -e --arg sha "$sha" '.conclusion=="success" and .headBranch=="main" and .headSha==$sha and .workflowName=="NOUS Library Package"'
-          else
-            [[ "$PACKAGE_RUN" =~ ^[0-9]+$ ]]
-            gh run view "$PACKAGE_RUN" -R felipeolimadev/Design-System-NOUS --json conclusion,headBranch,headSha,workflowName | tee /tmp/package-run.json | jq -e '.conclusion=="success" and .headBranch=="main" and .workflowName=="NOUS Library Package"'
-            run_id="$PACKAGE_RUN"
-            sha="$(jq -r .headSha /tmp/package-run.json)"
-          fi
+          [[ "$PACKAGE_RUN" =~ ^[0-9]+$ ]]
+          gh run view "$PACKAGE_RUN" -R felipeolimadev/Design-System-NOUS --json conclusion,headBranch,headSha,workflowName | tee /tmp/package-run.json | jq -e '.conclusion=="success" and .headBranch=="main" and .workflowName=="NOUS Library Package"'
+          run_id="$PACKAGE_RUN"
+          sha="$(jq -r .headSha /tmp/package-run.json)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "package_run=$run_id" >> "$GITHUB_OUTPUT"
           echo "NOUS_PACKAGE_RUN_ID=$run_id" >> "$GITHUB_ENV"
@@ -128,7 +115,7 @@ jobs:
           GITHUB_SERVER_URL: https://github.com
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_REF: refs/heads/main
-          GITHUB_EVENT_NAME: workflow_run
+          GITHUB_EVENT_NAME: workflow_dispatch
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
