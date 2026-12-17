@@ -30,7 +30,37 @@ class FrameReportTest {
         assertEquals(3, result.canonical.size)
         assertEquals(1, result.duplicates)
         assertEquals(2, result.missingIdentity)
+        assertEquals(1, result.metricFrames)
+        assertEquals(2, result.unidentifiedCallbacksExcluded)
         assertEquals(0, result.deadlineEligible)
+    }
+
+    @Test fun unidentifiedCallbacksStayInspectableButDoNotAffectFrameMetrics() {
+        val identified = row(1, 20_000_000, 16_000_000).apply { this[5] = 5_000_000 }
+        val unidentifiedLate = row(-1, 40_000_000, 16_000_000, -1, -1).apply { this[5] = 40_000_000 }
+        val unidentifiedSlower = row(-1, 60_000_000, 16_000_000, -1, -1).apply { this[5] = 60_000_000 }
+        val raw = identified + unidentifiedLate + unidentifiedSlower
+
+        val result = FrameReport.analyze(raw)
+        assertEquals(3, result.canonical.size)
+        assertEquals(2, result.missingIdentity)
+        assertEquals(1, result.metricFrames)
+        assertEquals(2, result.unidentifiedCallbacksExcluded)
+        assertEquals(20.0, result.p50Ms!!, .001)
+        assertEquals(5.0, result.gpuP50Ms!!, .001)
+        assertEquals(1, result.deadlineEligible)
+        assertEquals(1, result.missedDeadlines)
+        assertEquals(2, result.ambiguousDeadlines)
+
+        val phases = FrameReport.analyzePhases(raw)
+        assertEquals(3, phases.validFrames)
+        assertEquals(1, phases.metricFrames)
+        assertEquals(2, phases.unidentifiedCallbacksExcluded)
+        assertEquals(1, phases.missedDeadlineFrames)
+        assertEquals(1, phases.phases.getValue("total").samples)
+        assertEquals(20.0, phases.phases.getValue("total").p50Ms!!, .001)
+        assertEquals(1, phases.phases.getValue("gpu").samples)
+        assertEquals(5.0, phases.phases.getValue("gpu").p50Ms!!, .001)
     }
 
     @Test fun p90UsesCanonicalValidFrames() {

@@ -96,6 +96,13 @@ def launch_lab(theme, extra, expected, extra_args=()):
         time.sleep(2)
     raise AssertionError("Lab did not become visible: "+(extra or "catalog"))
 
+
+def dismiss_search_with_back_button(tap, find_label):
+    """Exercise the SearchBar's own Back action exactly once, not system Back."""
+    tap("Back")
+    assert find_label("Previous") is None and find_label("Next") is None, \
+        "SearchBar Back did not restore TopBar"
+
 def capture_export(theme):
     launch_lab(theme,"export_lab",("Run baseline","Run candidate"))
     results = {}
@@ -1289,11 +1296,7 @@ def capture_editorial_families(theme):
         assert ui.find_label("NOUS") is not None, "Search field did not accept keyboard input"
         assert ui.find_label("Clear") is not None, "Search clear action missing after input"
         ui.capture(theme+"-editorial-"+stage+"-search")
-        ui.shell("input","keyevent","KEYCODE_BACK")
-        time.sleep(1)
-        tap_content_desc("Back")
-        assert ui.find_label("Previous") is None and ui.find_label("Next") is None, \
-            "SearchBar Back did not restore TopBar"
+        dismiss_search_with_back_button(tap_content_desc, ui.find_label)
     for family, entries in families:
         open_catalog_row(family,"Components","Component catalogue")
         assert ui.find_label("Components") is not None, "Missing family index: "+family
@@ -1368,9 +1371,7 @@ def capture_editorial_families(theme):
                 ui.shell("input","text","NOUS")
                 assert ui.find_label("NOUS") is not None, "Dock shortcut did not open a working search"
                 ui.capture(theme+"-editorial-dock-search")
-                ui.shell("input","keyevent","KEYCODE_BACK")
-                time.sleep(1)
-                tap_content_desc("Back")
+                dismiss_search_with_back_button(tap_content_desc, ui.find_label)
             seen.append(slug)
             back()
             assert ui.find_label("Components") is not None, "Family return failed: "+slug
@@ -1472,10 +1473,7 @@ def capture_bars_adaptive(theme):
             assert ui.find_label("NOUS") is not None
             assert ui.find_label("Clear") is not None
             ui.capture(prefix+"-dock-search")
-            ui.shell("input","keyevent","KEYCODE_BACK")
-            time.sleep(1)
-            tap_desc("Back")
-            assert ui.find_label("Previous") is None and ui.find_label("Next") is None
+            dismiss_search_with_back_button(tap_desc, ui.find_label)
             back()
             open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
             for target in ("Edit","Text","Dot","Colour"):
@@ -1503,9 +1501,7 @@ def capture_bars_adaptive(theme):
         tap_desc("Find")
         assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
         ui.capture(theme+"-bars-adaptive-rtl-search")
-        back()
-        tap_desc("Back")
-        assert ui.find_label("Previous") is None and ui.find_label("Next") is None
+        dismiss_search_with_back_button(tap_desc, ui.find_label)
         back()
         open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
         for target in ("Edit","Text","Dot","Colour"):
@@ -1532,9 +1528,8 @@ def capture_bars_adaptive(theme):
         tap_desc("Find")
         assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
         ui.capture(theme+"-bars-adaptive-reduced-search")
+        dismiss_search_with_back_button(tap_desc, ui.find_label)
         back()
-        tap_desc("Back")
-        assert ui.find_label("Previous") is None and ui.find_label("Next") is None
         (ui.out/(theme+"-bars-adaptive-results.json")).write_text(json.dumps({
             "fontScales":["1.0","1.5","2.0"],"rtl":True,
             "systemAnimatorScalesZero":True,"motionSuppressionVerified":False,

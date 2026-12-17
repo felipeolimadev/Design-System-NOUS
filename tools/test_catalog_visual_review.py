@@ -5,6 +5,20 @@ import xml.etree.ElementTree as ET
 from unittest.mock import patch
 import catalog_visual_review as lab
 
+class SearchBackButtonTest(unittest.TestCase):
+    def test_search_closes_with_one_component_back_action(self):
+        actions=[]
+        lab.dismiss_search_with_back_button(actions.append, lambda label: None)
+        self.assertEqual(actions,["Back"])
+
+    def test_search_back_must_remove_both_navigation_actions(self):
+        actions=[]
+        with self.assertRaisesRegex(AssertionError,"did not restore TopBar"):
+            lab.dismiss_search_with_back_button(actions.append,
+                lambda label: object() if label=="Next" else None)
+        self.assertEqual(actions,["Back"])
+
+
 class LabLaunchTest(unittest.TestCase):
     def test_launcher_anr_relaunch_preserves_extra(self):
         anr = ET.fromstring('<hierarchy><node package="android" resource-id="android:id/alertTitle" text="Quickstep isn&apos;t responding"/><node package="android" resource-id="android:id/aerr_close" bounds="[0,0][20,20]"/></hierarchy>')

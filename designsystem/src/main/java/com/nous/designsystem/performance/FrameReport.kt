@@ -1,7 +1,8 @@
 package com.nous.designsystem.performance
 
 /** Offline report builder: retain every raw callback, identify repeated deliveries only by
- * actual HWUI frame identity, and expose contradictory deadlines rather than hiding them.
+ * actual HWUI frame identity, and exclude unidentified callbacks from metric denominators.
+ * Contradictory deadlines remain visible rather than being hidden.
  */
 internal object FrameReport {
     const val COLUMNS = 16
@@ -16,6 +17,8 @@ internal object FrameReport {
         val deadlineEligible: Int,
         val missedDeadlines: Int,
         val ambiguousDeadlines: Int,
+        val metricFrames: Int,
+        val unidentifiedCallbacksExcluded: Int,
         val p50Ms: Double?,
         val p90Ms: Double?,
         val p95Ms: Double?,
@@ -24,7 +27,12 @@ internal object FrameReport {
     )
 
     private data class Key(val id: Long, val intended: Long, val actual: Long)
-    private data class Group(val row: LongArray, var conflicting: Boolean = false, var deadlineConflict: Boolean = false)
+    private data class Group(
+        val row: LongArray,
+        var conflicting: Boolean = false,
+        var deadlineConflict: Boolean = false,
+        val identityMissing: Boolean = false,
+    )
 
     private data class CanonicalGroups(val groups: List<Group>, val duplicates: Int, val conflicts: Int, val missingIdentity: Int)
 
@@ -46,7 +54,9 @@ internal object FrameReport {
                 else -> null
             }
             if (key == null) {
-                unkeyed.add(Group(row))
+                // Preserve the callback for raw/canonical inspection, but it cannot
+                // safely contribute to frame percentiles or deadline denominators.
+                unkeyed.add(Group(row, identityMissing = true))
                 continue
             }
             val group = groups[key]
@@ -69,10 +79,13 @@ internal object FrameReport {
     fun analyze(raw: LongArray): Result {
         val grouped = canonicalize(raw)
         val all = grouped.groups
-        val valid = all.filter { !it.conflicting && it.row[1] >= 0 && it.row[7] == 0L }
-        val eligible = valid.filter { !it.deadlineConflict && it.row[6] > 0 }
-        val times = valid.map { it.row[1] }.sorted()
-        val gpuTimes = valid.map { it.row[5] }.filter { it >= 0 }.sorted()
+        // Canonical rows with no usable identity remain available for inspection, but
+        // repeated delivery cannot be ruled out. Keep them out of every metric denominator.
+        val eligibleRows = all.filter { !it.conflicting && it.row[1] >= 0 && it.row[7] == 0L }
+        val metricRows = eligibleRows.filter { !it.identityMissing }
+        val eligible = metricRows.filter { !it.deadlineConflict && it.row[6] > 0 }
+        val times = metricRows.map { it.row[1] }.sorted()
+        val gpuTimes = metricRows.map { it.row[5] }.filter { it >= 0 }.sorted()
         fun percentile(values: List<Long>, p: Double): Double? = if (values.isEmpty()) null
             else values[(kotlin.math.ceil(values.size * p).toInt() - 1).coerceAtLeast(0)] / 1e6
         return Result(
@@ -83,7 +96,9 @@ internal object FrameReport {
             deadlineConflicts = all.count { it.deadlineConflict },
             deadlineEligible = eligible.size,
             missedDeadlines = eligible.count { it.row[1] >= it.row[6] },
-            ambiguousDeadlines = valid.count { it.deadlineConflict || it.row[6] <= 0 },
+            ambiguousDeadlines = eligibleRows.count { it.identityMissing || it.deadlineConflict || it.row[6] <= 0 },
+            metricFrames = metricRows.size,
+            unidentifiedCallbacksExcluded = eligibleRows.count { it.identityMissing },
             p50Ms = percentile(times, .5), p90Ms = percentile(times, .9), p95Ms = percentile(times, .95), p99Ms = percentile(times, .99),
             gpuP50Ms = percentile(gpuTimes, .5),
         )
@@ -96,9 +111,10 @@ internal object FrameReport {
      * not proof that a thread is the bottleneck.
      */
     internal fun analyzePhases(raw: LongArray): PhaseReport {
-        val valid = canonicalize(raw).groups.filter {
+        val eligibleRows = canonicalize(raw).groups.filter {
             !it.conflicting && it.row[1] >= 0 && it.row[7] == 0L
         }
+        val valid = eligibleRows.filter { !it.identityMissing }
         val phases = linkedMapOf(
             "total" to 1, "layout_measure" to 2, "draw" to 3,
             "sync" to 4, "gpu" to 5, "unknown_delay" to 11,
@@ -106,7 +122,9 @@ internal object FrameReport {
         )
         val late = valid.filter { !it.deadlineConflict && it.row[6] > 0 && it.row[1] >= it.row[6] }
         return PhaseReport(
-            validFrames = valid.size,
+            validFrames = eligibleRows.size,
+            metricFrames = valid.size,
+            unidentifiedCallbacksExcluded = eligibleRows.count { it.identityMissing },
             missedDeadlineFrames = late.size,
             phases = phases.mapValues { (_, column) ->
                 val values = valid.map { it.row[column] }.filter { it >= 0 }.sorted()
@@ -127,6 +145,8 @@ internal object FrameReport {
 
     internal data class PhaseReport(
         val validFrames: Int,
+        val metricFrames: Int,
+        val unidentifiedCallbacksExcluded: Int,
         val missedDeadlineFrames: Int,
         val phases: Map<String, PhaseDistribution>,
     )

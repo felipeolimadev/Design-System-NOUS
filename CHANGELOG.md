@@ -19,6 +19,10 @@
 ## NOUS — registro contínuo
 
 <!-- NOUS-CHANGELOG-ENTRIES -->
+- [bars-search-back-gate-20261217] [main] **Correções:** O gate editorial/Bars aciona o botão Back do SearchBar uma única vez, sem duplicar com KEYCODE_BACK e sair do espécime; assertions de Previous/Next e retorno preservadas, com testes Python de regressão. Reexecução Android pendente.
+
+- [frame-report-identity-integrity-20261217] [main] **Correções:** Callbacks sem identidade de frame continuam preservados nos CSVs brutos/canônicos, mas deixam de contaminar percentis, GPU P50, deadlines e distribuições por fase. Schema 2 recebe denominadores identificados e contagem explícita de exclusões; nenhuma política de renderização ou default é alterada.
+
 - [artefact-consumer-appearance-014] [main] **Melhorias:** Expõe personalização opcional de tipografia, campo, ações, linhas e scrim em componentes contextuais; preserva os padrões existentes e demonstra a API no catálogo. Publicação experimental .14 sujeita aos gates de CI.
 - [hybrid-changelog-v1] [main] **Melhorias:** O histórico de mudanças combina notas registradas pelos agentes e commits não documentados, organizado por categoria na release e no Updates.
 - [manual-consumer-sync-v1] [main] **Melhorias:** A publicação do Design System deixa de disparar builds e alterações automáticas de dependência no Lens, Orbit e Folio; a atualização da biblioteca é escolhida em cada aplicativo.
