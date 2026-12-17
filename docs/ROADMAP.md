@@ -25,12 +25,12 @@ Esta seção substitui qualquer interpretação de que cada consumidor deve ter 
 
 ### Sequência de execução
 
-1. **P0 — Theme/Profile:** criar `NousProductProfile`, tokens em três camadas, precedência e adaptação compatível de `NousTheme`; separar defaults de preferências persistidas.
-2. **P0 — Controls:** consolidar Button/IconButton, Chip, TextField e Selection; 48dp de área interativa, estados/semântica uniformes e wrappers antigos preservados.
-3. **P0/P1 — Navigation:** consolidar NavigationItem/ToolbarItem, TopBar, NavigationBar/Rail e ActionDock; separar SegmentControl de NavigationBar e usar WindowSizeClass.
-4. **P1 — Surfaces/Cards/Rows:** uma anatomia de Card/Surface/ListItem; cards de domínio compostos sobre a base; corrigir conteúdo que some por heurística de texto e nested click.
-5. **P1 — Overlays/Feedback/Motion:** host explícito, Dialog/Sheet/Menu por semântica, feedback com lifecycle, haptics e motion tokens; comparar Legacy/Bouncy com Precise sem reduzir qualidade óptica.
-6. **P1 — Typography/Icons/Adaptive:** papéis tipográficos e família de ícones únicos; resolver a discrepância `LucideIcons`/Material Rounded; layout compacto/médio/expandido e foldables.
+1. **P0 — Theme/Profile ([#469](https://github.com/felipeolimadev/Hub-by-NOUS/issues/469)):** criar `NousProductProfile`, tokens em três camadas, precedência e adaptação compatível de `NousTheme`; separar defaults de preferências persistidas.
+2. **P0 — Controls ([#31](https://github.com/felipeolimadev/Hub-by-NOUS/issues/31)):** consolidar Button/IconButton, Chip, TextField e Selection; 48dp de área interativa, estados/semântica uniformes e wrappers antigos preservados.
+3. **P0/P1 — Navigation ([#33](https://github.com/felipeolimadev/Hub-by-NOUS/issues/33), [#471](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471)):** consolidar NavigationItem/ToolbarItem, TopBar, NavigationBar/Rail e ActionDock; separar SegmentControl de NavigationBar e usar WindowSizeClass.
+4. **P1 — Surfaces/Cards/Rows ([#32](https://github.com/felipeolimadev/Hub-by-NOUS/issues/32)):** uma anatomia de Card/Surface/ListItem; cards de domínio compostos sobre a base; corrigir conteúdo que some por heurística de texto e nested click.
+5. **P1 — Overlays/Feedback/Motion ([#30](https://github.com/felipeolimadev/Hub-by-NOUS/issues/30), [#45](https://github.com/felipeolimadev/Hub-by-NOUS/issues/45)):** host explícito, Dialog/Sheet/Menu por semântica, feedback com lifecycle, haptics e motion tokens; comparar Legacy/Bouncy com Precise sem reduzir qualidade óptica.
+6. **P1 — Typography/Icons ([#470](https://github.com/felipeolimadev/Hub-by-NOUS/issues/470)):** papéis tipográficos e família de ícones únicos; resolver a discrepância `LucideIcons`/Material Rounded.
 7. **P0/P1 — Catalog/Quality:** specimen individual por componente visual/variante/estado, capturas atuais com SHA, 10 gates 10/10 e testes `break-ui`.
 8. **Integração:** somente depois de a fundação estar estável e por solicitação formal; migrar um consumidor por vez sem atualizar pins cruzados automaticamente.
 

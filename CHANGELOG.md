@@ -432,3 +432,9 @@
 ### Scope / validation
 - Somente documentação e coordenação de backlog; nenhum código de componente, consumidor, pin Maven, parâmetro óptico, build ou release foi alterado nesta rodada.
 - Inventário baseado no HEAD `8a99ae64144d3dbbc9bed55f56d1f41c2377aaa1`; evidências visuais anteriores foram identificadas como históricas e não promovidas a validação do HEAD atual.
+
+### Backlog oficial sincronizado — 17/12/2026
+- [#469 — DS-P0-06](https://github.com/felipeolimadev/Hub-by-NOUS/issues/469): perfil de produto e tokens semânticos.
+- [#470 — DS-P1-10](https://github.com/felipeolimadev/Hub-by-NOUS/issues/470): iconografia e tipografia compartilhadas.
+- [#471 — DS-P1-11](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471): layout adaptativo e navegação.
+- Issues existentes #30–35, #37, #40–43 e #45 receberam critérios R2.0; todas as tarefas novas foram adicionadas ao Project #1/View12.

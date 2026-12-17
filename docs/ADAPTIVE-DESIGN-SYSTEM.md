@@ -240,6 +240,7 @@ As duas coleções de skills não são moodboards nem autoridade para substituir
 ### 8.2 UI UX Pro Max — aplicação
 
 - Antes de uma alteração, pesquisar o componente/padrão com consultas de 2–5 palavras usando `--stack jetpack-compose` e o domínio relevante (`ux`, `style`, `typography`, `icons`, `color`).
+- Ao reconciliar Git, consultar o SHA de `refs/heads/main` explicitamente. Este repositório possui também uma tag `refs/tags/main` apontando para `dfc85ea9`; `git fetch origin main` pode resolver a tag e levar a um snapshot antigo. Preferir `git ls-remote origin refs/heads/main` e `git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main`; comparar com a API do GitHub antes de editar/push. Nunca resetar ou force-push para resolver a ambiguidade.
 - Usar `design-system` para tokens em camadas, estados, variantes e contratos; `brand` para consistência de identidade; `ui-ux-pro-max` para heurísticas e anti-patterns.
 - Validar se o resultado realmente corresponde ao problema. Se for genérico ou incompatível, registrar e rejeitar; não persistir automaticamente.
 - A pesquisa `mobile productivity system` gerou uma proposta Flat Design/teal/Roboto. Ela foi rejeitada por conflitar com a direção aprovada do NOUS.
@@ -306,13 +307,66 @@ Se algum gate não foi executado, o status é `parcial` ou `pendente`, nunca 10/
 
 ## 10. Próxima sequência autorizada pelo escopo atual
 
-1. Consolidar `NousProductProfile` e tokens semânticos sem mudar consumidores.
-2. Unificar Button/IconButton, Chip, TextField e Selection.
-3. Unificar Card, Surface, ListItem e Settings.
-4. Unificar Navigation/Toolbar/ActionDock e adaptação por janela.
-5. Consolidar Overlays, Feedback, Motion e Haptics sem degradar a qualidade óptica aprovada.
-6. Corrigir iconografia e papéis tipográficos, após decisão de fonte canônica quando necessário.
-7. Expandir catálogo para cada componente visual, variante e estado; refresh de evidências pelo SHA atual.
-8. Validar API/ABI e só então preparar integração deliberada de um consumidor por vez.
+1. Consolidar `NousProductProfile` e tokens semânticos sem mudar consumidores — [DS-P0-06 / #469](https://github.com/felipeolimadev/Hub-by-NOUS/issues/469).
+2. Unificar Button/IconButton, Chip, TextField e Selection — [#31](https://github.com/felipeolimadev/Hub-by-NOUS/issues/31).
+3. Unificar Card, Surface, ListItem e Settings — [#32](https://github.com/felipeolimadev/Hub-by-NOUS/issues/32).
+4. Unificar Navigation/Toolbar/ActionDock e adaptação por janela — [#33](https://github.com/felipeolimadev/Hub-by-NOUS/issues/33) e [DS-P1-11 / #471](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471).
+5. Consolidar Overlays, Feedback, Motion e Haptics sem degradar a qualidade óptica aprovada — [#30](https://github.com/felipeolimadev/Hub-by-NOUS/issues/30) e [#45](https://github.com/felipeolimadev/Hub-by-NOUS/issues/45).
+6. Corrigir iconografia e papéis tipográficos, após decisão de fonte canônica quando necessário — [DS-P1-10 / #470](https://github.com/felipeolimadev/Hub-by-NOUS/issues/470).
+7. Expandir catálogo para cada componente visual, variante e estado; refresh de evidências pelo SHA atual — [#34](https://github.com/felipeolimadev/Hub-by-NOUS/issues/34) e [#37](https://github.com/felipeolimadev/Hub-by-NOUS/issues/37).
+8. Validar API/ABI e só então preparar integração deliberada de um consumidor por vez — [#35](https://github.com/felipeolimadev/Hub-by-NOUS/issues/35).
 
 O inventário detalhado, os problemas encontrados e o mapeamento de cada componente para o backlog oficial estão em [`COMPONENT-INVENTORY.md`](COMPONENT-INVENTORY.md). O backlog oficial permanece no [TODO geral NOUS — Project #1, View 12](https://github.com/users/felipeolimadev/projects/1/views/12) e nas Issues `nous-backlog`; este documento não cria um backlog paralelo.
+
+## 11. Revisão final cruzada das skills — 17/12/2026
+
+A revisão final foi feita novamente depois de consolidar o inventário e o backlog. O objetivo não é afirmar que cada skill deve ser executada literalmente em qualquer plataforma; é aplicar todas as regras pertinentes e registrar por que fluxos específicos não se aplicam ao Jetpack Compose.
+
+| Coleção | Skill | Resultado da revisão | Aplicação no NOUS |
+|---|---|---|---|
+| UI UX Pro Max | `ui-ux-pro-max` | Aplicada | Busca focada, heurísticas, anti-patterns e validação de pertinência. |
+| UI UX Pro Max | `design-system` | Aplicada | Tokens primitive/semantic/component, contratos, estados e variantes. |
+| UI UX Pro Max | `brand` | Aplicada | Consistência de identidade, paleta semântica e papéis tipográficos sem uniformizar a personalidade dos produtos. |
+| UI UX Pro Max | `design` | Revisada; geração não acionada | Nenhum novo asset/ícone foi solicitado; imagens de catálogo devem ser renderizações reais do Compose. |
+| UI UX Pro Max | `ui-styling` | Princípios transferíveis | Acessibilidade, tokens e responsividade; não copiar React/Tailwind/shadcn. |
+| UI UX Pro Max | `slides`, `banner-design` | Não aplicáveis | São fluxos de apresentação/campanha, não contratos de componentes Android. |
+| Emil | `emil-design-eng` | Aplicada | Craft visual, tipografia, alinhamento, densidade, hierarquia e estados. |
+| Emil | `review-animations` | Aplicada | Auditoria de motion com duração, easing, origem, interrupção, reversão e evidência temporal. |
+| Emil | `animation-performance` | Aplicada como critério | Medir antes de otimizar; traduzir para RenderThread/GPU/Compose sem copiar CSS. |
+| Emil | `choreograph` | Aplicada | Coreografia por conjunto, não animação indiscriminada por item. |
+| Emil | `find-animation-opportunities` | Aplicada | Avaliar frequência, propósito e benefício antes de adicionar motion. |
+| Emil | `remove-animations` | Aplicada | Remover movimento redundante/frequente sem retirar feedback essencial. |
+| Emil | `gestures`, `interrupt-ui` | Aplicadas | Gesto 1:1, interrupção, cancelamento, reversão e respeito aos gestos do sistema. |
+| Emil | `fix-layout-shift` | Princípios traduzidos | Reservar espaço e preservar geometria em Compose; sem copiar implementação web. |
+| Emil | `break-ui` | Aplicada como gate | Dados extremos, texto longo, vazio, mídia ausente, RTL, fonte ampliada e janelas diversas. |
+| Emil | `learn-taste` | Aplicada | A única nova regra de gosto registrada nesta rodada é a padronização de componentes explicitamente solicitada por Felipe; não foram inventadas novas preferências estéticas. |
+| Emil | `prototype` | Gate futuro | Acionar se houver duas ou mais direções visuais legítimas; não criar variantes de produção sem decisão. |
+| Emil | `ui-research` | Não acionada nesta rodada | O trabalho foi inventário de source e contrato existente; acionar ao pesquisar um novo padrão/interação. |
+| Emil | `pick-ui-library` | Não acionada | Nenhuma dependência nova está sendo escolhida. |
+| Emil | `improve-animations` | Parcial/documental | Findings e A/B foram registrados; nenhuma animação foi implementada/retunada nesta rodada. |
+| Emil | `animation-vocabulary` | Não necessária | Nenhum novo efeito precisou de nomenclatura. |
+| Emil | `animate` | Princípios apenas | Processo de decisão de motion; CSS/GSAP não são aplicados ao Android. |
+| Emil | `apple-design` | Princípios apenas | Materiais, continuidade e acessibilidade; sem copiar SwiftUI ou valores ópticos Apple. |
+| Emil | `mobile-native` | Não aplicável diretamente | O skill é orientado a web/PWA; safe areas e gestos são traduzidos para APIs Android quando pertinentes. |
+| Emil | `animate-expo`, `write-swift` | Não aplicáveis | React Native/Expo e SwiftUI não são a stack do NOUS Android. |
+| Emil | `ask-emil`, `ask-sonner` | Não acionadas | Fluxos externos/específicos desnecessários para este inventário. |
+
+### Resultado das buscas UUPM e decisões de não adoção
+
+- `mobile productivity system` com `--design-system` sugeriu Flat Design/teal/Roboto. Rejeitado por incompatibilidade com a identidade aprovada.
+- `spatial glass` encontrou Spatial UI/VisionOS e Liquid Glass. Aproveitados apenas profundidade, material por papel e separação conteúdo/chrome; valores de CSS/SwiftUI não foram importados.
+- `Compose accessibility` reforçou content descriptions, semantics, estado e preview nativo; aplicado ao contrato Android.
+- `editorial typography` trouxe várias combinações serif/sans/mono. Não copiar stacks indiscriminadamente; manter papéis por produto e escala comum.
+- `editorial productivity mobile` sugeriu paletas teal/orange genéricas. Rejeitadas.
+- `button variants` e `adaptive layout` retornaram heurísticas web genéricas; usados apenas como alerta para estados, overflow e largura, traduzidos para WindowSizeClass.
+- `material hierarchy` trouxe Material 3 Expressive, Liquid Glass e layering. Não adotar Material 3 Expressive como identidade visual do NOUS.
+- `icon system`, `lucide` e `icons` retornaram zero resultados mesmo após retry; a escolha do pacote deve vir da auditoria dos assets reais e da revisão de marca.
+
+### Decisões que permanecem deliberadamente abertas
+
+1. Qual pacote será a fonte canônica de ícones: manter Material Rounded com nome correto ou migrar para Lucide. A Issue [#470](https://github.com/felipeolimadev/Hub-by-NOUS/issues/470) exige comparação antes de decidir.
+2. Quando promover o perfil `Precise` como default de motion após A/B contra `Bouncy/Legacy`. Nenhum default foi alterado nesta rodada.
+3. Mapeamento final de tokens/famílias por perfil e migração de cada consumidor. A Issue [#469](https://github.com/felipeolimadev/Hub-by-NOUS/issues/469) cria a fundação; consumidores não foram alterados.
+4. Breakpoints/composição final por janela e componente. A Issue [#471](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471) exige evidência antes de fixar o comportamento.
+
+**Conclusão da revisão:** não foi encontrada razão para substituir a direção artística aprovada por uma receita genérica. A mudança estrutural necessária é padronizar os componentes e deixar os perfis adaptarem tokens/composição, mantendo a identidade de cada produto. A próxima rodada é de implementação incremental, uma família por vez, com os dez gates 10/10.

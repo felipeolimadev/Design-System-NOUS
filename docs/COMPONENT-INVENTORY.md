@@ -25,7 +25,7 @@ No SHA auditado:
 
 | Família | APIs/peças existentes | Problema principal | Mudança obrigatória | Backlog |
 |---|---|---|---|---|
-| Tema e tokens | `NousTheme`, `ClearTheme`, `PdfcraftTheme`, `NousThemeConfig`, providers e `foundation/*` | Configuração distribuída por vários CompositionLocals e tema derivado de Clear/PDF | Um `NousProductProfile` imutável, tokens em três camadas e adaptadores compatíveis | [#35](https://github.com/felipeolimadev/Hub-by-NOUS/issues/35) + nova Issue DS-P0-06 (vincular após sincronização do backlog) |
+| Tema e tokens | `NousTheme`, `ClearTheme`, `PdfcraftTheme`, `NousThemeConfig`, providers e `foundation/*` | Configuração distribuída por vários CompositionLocals e tema derivado de Clear/PDF | Um `NousProductProfile` imutável, tokens em três camadas e adaptadores compatíveis | [#469 — DS-P0-06](https://github.com/felipeolimadev/Hub-by-NOUS/issues/469) + [#35](https://github.com/felipeolimadev/Hub-by-NOUS/issues/35) |
 | Botões/ações | `GlassPill`, `GlassTextAction`, `GlassCircle`, `HeaderGlassButton`, `GlassBackButton`, `BarGlyphButton`, `RoundTool`, `SheetCircleButton`, `StepButton`, `UndoMenuButton` | Anatomias, tamanhos e estados duplicados | Um núcleo Button/IconButton, variantes semânticas e wrappers compatíveis | [#31](https://github.com/felipeolimadev/Hub-by-NOUS/issues/31) |
 | Chips | `GlassChip`, `PhotoChip`, `Chip`, `CheckPill`, `SubDot`, `ColorDot` | Alturas e semânticas divergentes | Um Chip compartilhado; variantes Assist/Filter/Input/Suggestion | [#31](https://github.com/felipeolimadev/Hub-by-NOUS/issues/31) |
 | Campos | `GlassTextField`, `SearchBar`, `SubTextField`, `PdfField`, `WordFitText`, `WordWrapLabel` | Campo básico sem contrato completo de label/erro/ajuda e wrappers próprios | Um TextField com capacidades e estados completos | [#31](https://github.com/felipeolimadev/Hub-by-NOUS/issues/31) |
@@ -36,8 +36,8 @@ No SHA auditado:
 | Overlays | `GlassDialog`, `GlassSheet`, `GlassMenu`, `GlassOverlay`, `GlassOverlayLayer`, `GlassStage`, `GlassHost`, `Scrim`, `GlassToast` e helpers | Host implícito, política de foco/insets e responsividade precisam de contrato único | Overlay host explícito e componentes por semântica | [#30](https://github.com/felipeolimadev/Hub-by-NOUS/issues/30), [#35](https://github.com/felipeolimadev/Hub-by-NOUS/issues/35) |
 | Feedback/motion | `GlassLoader`, `NousTransientFeedback`, `NousActivityBeam`, `NousDistortionWave`, `NousReferenceWave`, `MorphButton`, `JellyPress`, haptics | Vários caminhos de animação e semântica; política de movimento desigual | Motion/feedback tokens compartilhados, lifecycle e fallback verificáveis | [#30](https://github.com/felipeolimadev/Hub-by-NOUS/issues/30), [#45](https://github.com/felipeolimadev/Hub-by-NOUS/issues/45) |
 | Materiais/óptica | `GlassStyle`, `NousMaterial`, `OverlayMaterial`, `GlassStage`, `GlassLayer`, `AdaptiveInk`, `GlassPerformanceHost`, `GlassSettings` | Tokens, preferências e host de performance não estão unificados no perfil | Política de materiais por papel sem degradar parâmetros aprovados | [#41](https://github.com/felipeolimadev/Hub-by-NOUS/issues/41), [#42](https://github.com/felipeolimadev/Hub-by-NOUS/issues/42), [#43](https://github.com/felipeolimadev/Hub-by-NOUS/issues/43) |
-| Ícones/tipografia | `AppIcons.kt`, `Icons.kt`, `ClearType`, `OrbitType` e temas dos consumidores | Nome Lucide não corresponde ao mapeamento principal; famílias e escalas não estão centralizadas | Um pacote de ícones e papéis tipográficos comuns | nova Issue DS-P1-10 |
-| Adaptabilidade | `Adaptive.kt`, lógica de barras/docks/sheets | Depende de `LocalConfiguration` e limiares fixos | WindowSizeClass, split-screen, foldables e side sheet | nova Issue DS-P1-11 |
+| Ícones/tipografia | `AppIcons.kt`, `Icons.kt`, `ClearType`, `OrbitType` e temas dos consumidores | Nome Lucide não corresponde ao mapeamento principal; famílias e escalas não estão centralizadas | Um pacote de ícones e papéis tipográficos comuns | [#470 — DS-P1-10](https://github.com/felipeolimadev/Hub-by-NOUS/issues/470) |
+| Adaptabilidade | `Adaptive.kt`, lógica de barras/docks/sheets | Depende de `LocalConfiguration` e limiares fixos | WindowSizeClass, split-screen, foldables e side sheet | [#471 — DS-P1-11](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471) |
 | Mascote/ilustração | `Mascot`, `MascotFace`, `MascotShapes`, `Paper`, `Papers` | Animação contínua e peças ilustrativas misturadas ao núcleo | Manter como módulo opcional; reduzir acoplamento e respeitar visibilidade/reduced motion | [#32](https://github.com/felipeolimadev/Hub-by-NOUS/issues/32), [#30](https://github.com/felipeolimadev/Hub-by-NOUS/issues/30) |
 | Compatibilidade PDF | `PdfcraftTheme`, `PdfSheet`, `PdfDialog`, `PdfField`, `PdfSwitch` e helpers | Domínio PDF exposto no pacote genérico | Isolar/depreciar sem quebrar ABI; não criar novos `Pdf*` | [#35](https://github.com/felipeolimadev/Hub-by-NOUS/issues/35) |
 | Catálogo/evidência | 17 specimens + 15 labs | Agrupamento não cobre toda API; evidência não está vinculada a SHA atual por componente | Um specimen por componente visual, variantes/estados e evidência do SHA exato | [#34](https://github.com/felipeolimadev/Hub-by-NOUS/issues/34), [#37](https://github.com/felipeolimadev/Hub-by-NOUS/issues/37) |
@@ -425,9 +425,9 @@ A pesquisa UUPM `--domain icons` foi executada com `icon system`, `lucide` e `ic
 | [#42 — Renderização óptica](https://github.com/felipeolimadev/Hub-by-NOUS/issues/42) | Captura, cache, shader, resolução e qualidade |
 | [#43 — Materiais/morph](https://github.com/felipeolimadev/Hub-by-NOUS/issues/43) | Materiais, transições e integração de barras |
 | [#45 — Motion Feedback](https://github.com/felipeolimadev/Hub-by-NOUS/issues/45) | Lifecycle de beam/wave/transient feedback |
-| DS-P0-06 (nova) | Perfil de produto e arquitetura de tokens |
-| DS-P1-10 (nova) | Iconografia e tipografia compartilhadas |
-| DS-P1-11 (nova) | Layout adaptativo e navegação responsiva |
+| [#469 — DS-P0-06](https://github.com/felipeolimadev/Hub-by-NOUS/issues/469) | Perfil de produto e arquitetura de tokens |
+| [#470 — DS-P1-10](https://github.com/felipeolimadev/Hub-by-NOUS/issues/470) | Iconografia e tipografia compartilhadas |
+| [#471 — DS-P1-11](https://github.com/felipeolimadev/Hub-by-NOUS/issues/471) | Layout adaptativo e navegação responsiva |
 
 ## 5. Regras para o agente que assumir um componente
 
