@@ -79,7 +79,7 @@ jobs:
                        visualReviewRunIds=ids, sha256=digest)
           (root / "proof.json").write_text(json.dumps(proof, indent=2) + "\n")
           PY
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools build-tools;36.0.0
       - name: Publish exact signed reviewed APK

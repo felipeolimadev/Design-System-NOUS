@@ -48,7 +48,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
       - name: Ensure Android compile platform
@@ -199,7 +199,7 @@ jobs:
         with:
           name: signed-catalog
           path: ${{ runner.temp }}/catalog-release
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools build-tools;36.0.0
       - name: Publish verified catalog prerelease
