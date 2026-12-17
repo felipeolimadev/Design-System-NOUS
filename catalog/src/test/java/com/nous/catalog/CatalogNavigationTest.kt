@@ -13,13 +13,16 @@ class CatalogNavigationTest {
         assertEquals(17, catalogSpecimens.count { it.page in 0..2 })
     }
     @Test fun refinementMarksAreEvidenceBasedAndNeverInheritedByFamily() {
-        assertEquals(14, catalogRefinementEvidence.size)
+        assertEquals(17, catalogRefinementEvidence.size)
         assertTrue(catalogRefinementEvidence.keys.all { id -> catalogSpecimens.any { it.id == id } })
         assertTrue(catalogRefinementEvidence.values.all { it > 0L })
         assertTrue(catalogRefined("buttons"))
-        assertFalse(catalogRefined("rows"))
-        assertFalse(catalogRefined("empty"))
-        assertFalse(catalogRefined("mascot"))
+        assertTrue(catalogRefined("rows"))
+        assertTrue(catalogRefined("empty"))
+        assertTrue(catalogRefined("mascot"))
+        assertEquals(49956463717L, catalogRefinementEvidence["rows"])
+        assertEquals(49956463717L, catalogRefinementEvidence["empty"])
+        assertEquals(49956463717L, catalogRefinementEvidence["mascot"])
         assertFalse(catalogRefined("motion-feedback"))
         assertTrue(catalogFamilies.none { catalogRefined(it.id) })
     }

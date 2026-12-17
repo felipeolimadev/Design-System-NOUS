@@ -384,3 +384,5 @@
 - [editorial-all-specimens-20261216] [main] **Validação:** Amplia revisão editorial para todos os 17 espécimes, incluindo Rows, Empty state e Mascot. Testes Python aprovados; revisão Android pendente.
 
 - [catalog-index-scroll-accessibility-20261217] [main] **Acessibilidade:** Expande gate de fonte ampliada para provar visibilidade integral de Rows e All specimens no índice Controls, incluindo ordinal 05 em uma linha, em 100/150/200% e ambos temas. 35 testes Python existentes aprovados; execução Android pendente.
+
+- [editorial-refined-17-20261217] [main] **Catálogo:** Rows, Empty state e Mascot recebem marca Refined com evidência Android real em ambos temas e ações verificadas. O catálogo passa a 17/17 espécimes com evidência; testes JVM reforçam IDs e exclusões. CI pendente.
