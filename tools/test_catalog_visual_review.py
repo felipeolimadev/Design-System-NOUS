@@ -28,17 +28,25 @@ class LabLaunchTest(unittest.TestCase):
     def test_launcher_anr_relaunch_preserves_extra(self):
         anr = ET.fromstring('<hierarchy><node package="android" resource-id="android:id/alertTitle" text="Quickstep isn&apos;t responding"/><node package="android" resource-id="android:id/aerr_close" bounds="[0,0][20,20]"/></hierarchy>')
         ready = ET.fromstring('<hierarchy><node package="com.nous.catalog.artefact" text="Run baseline"/><node package="com.nous.catalog.artefact" text="Run candidate"/></hierarchy>')
-        with tempfile.TemporaryDirectory() as tmp, patch.object(lab.ui,"out",pathlib.Path(tmp)), patch.object(lab.ui,"tree",side_effect=[anr,ready]), patch.object(lab.ui,"shell",side_effect=lambda *a: "mCurrentFocus=Window{1 u0 Application Not Responding: com.android.launcher3}" if a[:2]==("dumpsys","window") else "Status: ok") as shell, patch.object(lab.time,"sleep"):
+        def shell(*args):
+            if args[:2] == ("pm", "path"):
+                return "package:/data/app/com.nous.catalog.artefact/base.apk"
+            if args[:2] == ("dumpsys", "window"):
+                return "mCurrentFocus=Window{1 u0 Application Not Responding: com.android.launcher3}"
+            return "Status: ok"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(lab.ui,"out",pathlib.Path(tmp)), patch.object(lab.ui,"tree",side_effect=[anr,ready]), patch.object(lab.ui,"shell",side_effect=shell) as shell_mock, patch.object(lab.time,"sleep"):
             lab.launch_lab("dark","export_lab",("Run baseline","Run candidate"))
-            starts=[c.args for c in shell.call_args_list if c.args[:2]==("am","start")]
+            starts=[c.args for c in shell_mock.call_args_list if c.args[:2]==("am","start")]
             self.assertEqual(len(starts),2)
             self.assertTrue(all(c[-3:]==("--ez","export_lab","true") for c in starts))
 
     def test_catalog_launch_without_extra_uses_native_header(self):
         ready = ET.fromstring('<hierarchy><node package="com.nous.catalog.artefact" text="DESIGN SYSTEM"/><node package="com.nous.catalog.artefact" content-desc="Style"/></hierarchy>')
-        with tempfile.TemporaryDirectory() as tmp, patch.object(lab.ui,"out",pathlib.Path(tmp)), patch.object(lab.ui,"tree",return_value=ready), patch.object(lab.ui,"shell",return_value="Status: ok") as shell, patch.object(lab.time,"sleep"):
+        def shell(*args):
+            return "package:/data/app/com.nous.catalog.artefact/base.apk" if args[:2] == ("pm", "path") else "Status: ok"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(lab.ui,"out",pathlib.Path(tmp)), patch.object(lab.ui,"tree",return_value=ready), patch.object(lab.ui,"shell",side_effect=shell) as shell_mock, patch.object(lab.time,"sleep"):
             lab.launch_lab("light",None,("DESIGN SYSTEM","Style"))
-            starts=[c.args for c in shell.call_args_list if c.args[:2]==("am","start")]
+            starts=[c.args for c in shell_mock.call_args_list if c.args[:2]==("am","start")]
             self.assertEqual(starts,[("am","start","-W","-n",lab.ui.activity)])
 
     def test_launcher_anr_window_without_focus(self):
@@ -65,15 +73,29 @@ class LabLaunchTest(unittest.TestCase):
     def test_launcher_home_retries_activity_without_sending_menu_key(self):
         home = ET.fromstring('<hierarchy><node package="com.android.launcher3" text="Wallpaper &amp; style"/></hierarchy>')
         ready = ET.fromstring('<hierarchy><node package="com.nous.catalog.artefact" text="Theme foundation"/></hierarchy>')
+        def shell(*args):
+            if args[:2] == ("pm", "path"):
+                return "package:/data/app/com.nous.catalog.artefact/base.apk"
+            if args[:1] == ("monkey",):
+                return "Events injected: 1"
+            return "Status: ok"
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(lab.ui,"out",pathlib.Path(tmp)), \
                 patch.object(lab.ui,"tree",side_effect=[home,ready]), \
-                patch.object(lab.ui,"shell",return_value="Status: ok") as shell, \
+                patch.object(lab.ui,"shell",side_effect=shell) as shell_mock, \
                 patch.object(lab.time,"sleep"):
             lab.launch_lab("light","theme_lab",("Theme foundation",))
-        starts=[c.args for c in shell.call_args_list if c.args[:2]==("am","start")]
+        starts=[c.args for c in shell_mock.call_args_list if c.args[:2]==("am","start")]
+        monkeys=[c.args for c in shell_mock.call_args_list if c.args[:1]==("monkey",)]
         self.assertEqual(len(starts),2)
-        self.assertNotIn(("input","keyevent","82"), [c.args for c in shell.call_args_list])
+        self.assertEqual(len(monkeys),1)
+        self.assertNotIn(("input","keyevent","82"), [c.args for c in shell_mock.call_args_list])
+
+    def test_launch_lab_fails_fast_if_catalog_package_is_not_installed(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(lab.ui,"out",pathlib.Path(tmp)), patch.object(lab.ui,"shell",return_value="") as shell:
+            with self.assertRaisesRegex(RuntimeError,"not installed"):
+                lab.launch_lab("light","theme_lab",("Theme foundation",))
+        self.assertIn(("pm","path",lab.ui.pkg), [c.args for c in shell.call_args_list])
 
 
 class TabSemanticsTest(unittest.TestCase):
@@ -420,10 +442,14 @@ class ProductProfileFoundationReviewTest(unittest.TestCase):
 
     def test_combined_theme_and_spacing_flags_run_both_labs(self):
         def shell(*args):
-            return "1" if args == ("getprop", "ro.kernel.qemu") else ""
+            if args == ("getprop", "ro.kernel.qemu"):
+                return "1"
+            if args[:2] == ("pm", "path"):
+                return "package:/data/app/com.nous.catalog.artefact/base.apk"
+            return ""
         with patch.object(lab.sys, "argv", ["catalog_visual_review.py", "/tmp/nous-profile-review-unit", "--theme", "--spacing"]), \
                 patch.object(lab.ui, "shell", side_effect=shell), \
-                patch.object(lab.ui, "adb"), patch.object(lab, "run_labs") as run:
+                patch.object(lab.ui, "adb", return_value="Success"), patch.object(lab, "run_labs") as run:
             lab.main()
         self.assertEqual(run.call_args_list, [
             call(lab.capture_theme, "theme"),

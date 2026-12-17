@@ -58,6 +58,9 @@ def launch_lab(theme, extra, expected, extra_args=()):
     ui.shell("am","force-stop",ui.pkg)
     ui.shell("pm","clear",ui.pkg)
     ui.shell("cmd","uimode","night","yes" if theme=="dark" else "no")
+    package_path = ui.shell("pm", "path", ui.pkg).strip()
+    if not package_path.startswith("package:"):
+        raise RuntimeError("Catalog APK is not installed for " + ui.pkg + ": " + package_path)
     def start():
         args = ("--ez",extra,"true") if extra else ()
         result = ui.shell("am","start","-W","-n",ui.activity,*args,*extra_args)
@@ -78,9 +81,11 @@ def launch_lab(theme, extra, expected, extra_args=()):
             return
         root = tree.find("node")
         if root is not None and root.get("package")=="com.android.launcher3" and not retried_home:
-            # Dismiss stale launcher overlays and retry the explicit activity launch once.
+            # Recover from an explicit start that returned OK but left HOME resumed.
             ui.shell("input","keyevent","4")
             time.sleep(1)
+            ui.shell("monkey", "-p", ui.pkg, "-c", "android.intent.category.LAUNCHER", "1")
+            time.sleep(3)
             start()
             retried_home = True
             continue
@@ -2010,7 +2015,13 @@ def main():
     ui.shell("svc","data","disable")
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
-    ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    install_result = ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    package_path = ui.shell("pm", "path", ui.pkg).strip()
+    (ui.out/"install-diagnostics.txt").write_text(
+        "adb install:\n" + install_result + "\npm path:\n" + package_path + "\n"
+    )
+    if not package_path.startswith("package:"):
+        raise RuntimeError("Catalog package missing after install: " + package_path)
     if "--morph-characters" in sys.argv:
         run_labs(capture_morph_characters,"morph-characters")
         return
