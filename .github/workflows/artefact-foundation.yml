@@ -111,13 +111,13 @@ jobs:
         run: |
           rm -rf -- "$RUNNER_TEMP/nous-signing"
           for name in NOUS_SIGNING_KEYSTORE_BASE64 NOUS_SIGNING_STORE_PASSWORD NOUS_SIGNING_KEY_PASSWORD NOUS_SIGNING_KEYSTORE_PATH; do echo "$name=" >> "$GITHUB_ENV"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.ref == 'refs/heads/main'
         with:
           name: signed-catalog
           path: ${{ runner.temp }}/Design-System.apk
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nous-artefact-foundation
           path: |
@@ -167,7 +167,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: false
           script: python3 tools/artefact_optical_review.py review
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: artefact-optical-evidence

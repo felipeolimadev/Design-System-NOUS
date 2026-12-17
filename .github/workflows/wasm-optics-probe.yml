@@ -46,19 +46,19 @@ jobs:
         run: python3 spikes/wasm-optics/capture_optics.py --picture-probe
       - name: Observe actual browser graphics backend
         run: python3 spikes/wasm-optics/inspect_graphics_backend.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: wasm-optics-graphics-backend
           path: spikes/wasm-optics/build/graphics-backend-evidence
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: wasm-optics-evidence
           path: spikes/wasm-optics/build/optics-evidence
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: wasm-optics-contracts
