@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'rc=$?; echo "::error title=NOUS release::publish-ci-apk.sh failed at line ${LINENO} (exit ${rc})"; exit "$rc"' ERR
+step() { echo "::notice title=NOUS release::$1"; }
 app="${1:?app name required}"
 apk="${2:?APK required}"
 [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::CI releases require main"; exit 1; }
@@ -76,9 +78,11 @@ PY
 printf "Automated debug prerelease; %s.\n\nSource: %s\n\nWorkflow: %s/%s/actions/runs/%s\n\nSee build-info.json, signing.txt and SHA256SUMS.txt. Not a stable or device-approved release.\n" "$validation" "$sha" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$source_run" > "$out/notes.md"
 # Rolling channel: only verified APKs with monotonic version codes may replace it.
 title="$app — main · Build $source_number.$source_attempt"
+step "Inspect rolling release $tag"
 if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$out/existing.json" 2>/dev/null; then
   mkdir -p "$out/previous"
   if jq -e '.assets | any(.name=="update.json")' "$out/existing.json" >/dev/null; then
+    step "Download previous channel metadata"
     gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern update.json --dir "$out/previous"
     decision="$(python3 - "$out/previous/update.json" "$out/update.json" <<'PY'
 import json,sys
@@ -94,6 +98,7 @@ PY
     jq -e '.isDraft' "$out/existing.json" >/dev/null
   fi
   if jq -e '.assets | any(.name=="validation.json")' "$out/existing.json" >/dev/null; then
+    step "Delete obsolete validation asset"
     gh release delete-asset "$tag" validation.json --repo "$GITHUB_REPOSITORY" --yes
   fi
 else
@@ -102,11 +107,17 @@ else
   else
     gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$sha" >/dev/null
   fi
+  step "Create rolling prerelease"
   gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease --latest=false --title "$title" --notes-file "$out/notes.md"
 fi
+step "Generate release changelog"
 python3 tools/release_changelog.py "$out" "$tag" "$sha"
+step "Upload APK and provenance assets"
 gh release upload "$tag" "$out/$app.apk" "$out/SHA256SUMS.txt" "$out/build-info.json" "$out/signing.txt" "$out/CHANGELOG.md" --repo "$GITHUB_REPOSITORY" --clobber
+step "Update rolling Git tag"
 gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" -f sha="$sha" -F force=true >/dev/null
 # Metadata is the commit marker. Readers must check APK digest; concurrent reads fail closed.
+step "Upload update.json commit marker"
 gh release upload "$tag" "$out/update.json" --repo "$GITHUB_REPOSITORY" --clobber
+step "Finalize rolling release metadata"
 gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file "$out/notes.md" --draft=false --prerelease --latest=false

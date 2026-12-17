@@ -398,3 +398,5 @@
 - [bars-accessibility-20261217] [main] **Bars:** SubToolbar e ColorDot expõem seleção semântica, alvos estreitos passam a 48dp, CreateDock expõe estado aberto e QuickToolbar remove duplicação do rótulo More. Gate editorial passa a exercitar teclado, overflow, seleção, dock, fontScale, RTL e reduced system motion; validação Android pendente.
 
 - [bars-search-gate-20261217] [main] **Validação:** Gate de busca agora verifica Clear após inserir texto, respeitando a visibilidade condicional do SearchBar.
+
+- [promotion-http403-diagnostics-20261217] [main] **CI:** Publicador rolling registra etapa GitHub exata e linha em caso de erro, para diagnosticar 403 sem expor credenciais nem alterar permissões.
