@@ -1050,6 +1050,41 @@ def capture_selection_font_scale(theme):
             ui.shell("input","swipe","520","1800","520","650","450")
             time.sleep(2)
         raise AssertionError("Large-text control missing: "+label)
+    def fully_visible_label(label):
+        size = re.findall(r"(\d+)x(\d+)", ui.shell("wm","size"))
+        assert size, "Could not determine emulator viewport"
+        width, height = map(int, size[-1])
+        tree = ui.tree()
+        viewports = []
+        for node in tree.iter("node"):
+            if node.get("package") == ui.pkg and node.get("scrollable") == "true":
+                bounds = list(map(int, re.findall(r"-?\d+", node.get("bounds",""))))
+                if len(bounds) == 4:
+                    viewports.append(tuple(bounds))
+        viewport = viewports[0] if viewports else (0,0,width,height)
+        for node in tree.iter("node"):
+            if node.get("package") != ui.pkg or not ui.matches(node,label):
+                continue
+            bounds = list(map(int, re.findall(r"-?\d+", node.get("bounds",""))))
+            if len(bounds) != 4:
+                continue
+            x1,y1,x2,y2 = bounds
+            vx1,vy1,vx2,vy2 = viewport
+            if x2 > x1 and y2 > y1 and x1 >= vx1 and y1 >= vy1 and x2 <= vx2 and y2 <= vy2:
+                return node
+        return None
+    def find_visible_scrolling(label):
+        for _ in range(12):
+            node = fully_visible_label(label)
+            if node is not None:
+                return node
+            ui.shell("input","swipe","520","1800","520","650","450")
+            time.sleep(2)
+        raise AssertionError("Catalogue entry not fully visible after scrolling: "+label)
+    def node_height(node):
+        bounds = list(map(int, re.findall(r"-?\d+", node.get("bounds",""))))
+        assert len(bounds) == 4 and bounds[3] > bounds[1], "Invalid node bounds"
+        return bounds[3]-bounds[1]
     try:
         for scale in ("1.0","1.5","2.0"):
             ui.shell("settings","put","system","font_scale",scale)
@@ -1072,8 +1107,17 @@ def capture_selection_font_scale(theme):
             find_scrolling("Controls")
             open_catalog_row("Controls","Components","Component catalogue")
             ui.capture(prefix+"-controls-index")
+            rows = find_visible_scrolling("Rows")
+            ordinal = find_visible_scrolling("05")
+            assert node_height(ordinal) <= node_height(rows) * 1.25, \
+                "Rows ordinal wrapped or grew beyond its one-line title"
+            ui.capture(prefix+"-controls-rows")
+            all_specimens = find_visible_scrolling("All specimens")
+            final_ordinal = find_visible_scrolling("07")
+            ui.capture(prefix+"-controls-all-specimens")
             results.append({"fontScale":float(scale),"stateChecks":True,
-                "controlsIndexReached":True,
+                "controlsIndexReached":True,"rowsReachable":True,
+                "allSpecimensReachable":True,"ordinalSingleLine":True,
                 "returnReachable":True,"pixelReview":"pending"})
     finally:
         if original == "null":
