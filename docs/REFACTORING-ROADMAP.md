@@ -3,7 +3,7 @@ Autorização do proprietário em 15/12/2026. Trabalho exclusivamente na main do
 ## Protocolo Continue aqui
 Em cada rodada: ler AGENTS e este arquivo, atualizar HEAD, verificar CI, screenshots e alterações concorrentes; corrigir primeiro falhas da rodada anterior; avançar próxima fatia independente; avaliar visualmente legibilidade, hierarquia, proporção, materiais, movimento e consistência. Registrar SHA, evidência, limitações e próximo passo. Não atribuir 10/10 sem critérios/evidências; aprovação artística final é de Felipe. Não sobrescrever goldens para ocultar regressão. Não criar branches nem builds cruzados.
 ## Organização das frentes técnicas
-> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/12). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
 
 As frentes R0–R9 identificam áreas técnicas históricas: baseline (R0), tema semântico (R1), tokens (R2), materiais/perfil óptico (R3), motion/interação (R4), consolidação de famílias (R5), validação (R6), catálogo/Reference (R7), gates/publicação (R8) e validação de consumidores (R9). A sequência abaixo explica dependências técnicas, não uma ordenação de tarefas vigente.
 

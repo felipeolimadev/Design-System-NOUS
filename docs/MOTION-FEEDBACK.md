@@ -1,6 +1,6 @@
 # NOUS Motion Feedback System — R1
 
-> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/12). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
 
 Base: main / 561067ec0bd39bb1b68c55d9b26d3318eedd2c2d. Artefact Foundation, sem nova arquitetura óptica.
 

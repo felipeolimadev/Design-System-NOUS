@@ -1,7 +1,7 @@
 # NOUS — Performance Engineering (R3 / R4)
 Diretriz aprovada em 15/12/2026 após auditoria Folio 125.1: reduzir trabalho computacional desnecessário antes de reduzir qualidade visual. Não modificar consumidores, seus pins ou seus temas, nem disparar seus builds. Exclusivamente main, Artefact Foundation. Preservar APIs públicas, compatibilidade, assinatura, licenças e publicação imutável. Experimentos opt-in; nunca habilitar recordedStage/effectCache/selectiveInvalidation sem evidência. Prioridade em paralelo a R1/R2, sem abandonar a refatoração de temas e validação.
 ## Escopo técnico e rastreabilidade
-> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/12). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
 
 Os identificadores PE-P0.1–PE-P2 continuam válidos como referências técnicas das rodadas e medições, sem representar estados de execução. Cobrem instrumentação e baseline, captura/composição, cache e invalidação, adaptação e térmica, resolução óptica, AGSL, materiais, barras, morphing e validação integrada. A prioridade e os critérios pendentes ficam exclusivamente no TODO.
 

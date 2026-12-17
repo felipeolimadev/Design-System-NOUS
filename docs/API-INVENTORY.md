@@ -1,4 +1,39 @@
-# Inventário preliminar de API (.14)
+# Inventário de APIs do NOUS Design System
+
+## Snapshot semântico atual — 17/12/2026
+
+- Repositório/branch: `felipeolimadev/Design-System-NOUS:main`.
+- HEAD auditado: `8a99ae64144d3dbbc9bed55f56d1f41c2377aaa1`.
+- Versão de código: `0.1.0-artefact.51`; a última versão publicada documentada no README continua `.50` até verificação de pacote/release.
+- `:designsystem`: 69 arquivos Kotlin de produção (aprox. 13,4 mil linhas) no snapshot.
+- O inventário semântico completo por API, estado, problema e mudança está em [`COMPONENT-INVENTORY.md`](COMPONENT-INVENTORY.md).
+- A arquitetura normativa e o contrato de perfil/variantes estão em [`ADAPTIVE-DESIGN-SYSTEM.md`](ADAPTIVE-DESIGN-SYSTEM.md).
+
+### Famílias de API no source atual
+
+1. Theme/foundation: `NousTheme`, `ClearTheme`, `PdfcraftTheme`, `NousThemeConfig`, providers de cor, tipografia, shape, spacing, selection, slider, feedback, ink e material.
+2. Buttons/actions/chips: `GlassPill`, `GlassTextAction`, `GlassCircle`, `HeaderGlassButton`, `GlassBackButton`, `BarGlyphButton`, `GlassChip` e wrappers de toolbar/editor/sheet.
+3. Inputs/selection: `GlassTextField`, `SearchBar`, `GlassToggle`, `GlassSlider`, `GlassRadio`, `GlassTick`, `GlassTabs`, `FeltSlider`, `StraightenDial`.
+4. Surfaces/cards/content: `GlassCard`, `GlassPanel`, `GlassListPanel`, `WashPanel`, `CollectionCard`, `StackCard`, `ListCard`, `NoteCard`, `VoiceCard`, `Waveform`, `Paper/Papers`, `EmptyHero`.
+5. Rows/settings: `GlassRow`, `SheetRow`, `SettingRow`, `ToggleRow`, `SettingsSection`, `SettingsChoice`, `SettingsPanel`, `AppearancePicker`, `ThemePicker`, `WallpaperPicker`, `ScreenHeader`.
+6. Navigation/bars: `GlassTopBar`, `GlassBars`, `QuickToolbar`, `DockItem`, `LabeledDockItem`, `SubToolbar`, `ToolTab`, `CreateDock`.
+7. Overlays: `GlassDialog`, `GlassSheet`, `GlassMenu`, `GlassOverlay`, `GlassOverlayLayer`, `GlassStage`, `GlassHost`, `GlassToast` e helpers.
+8. Feedback/motion: `GlassLoader`, `NousTransientFeedback`, `NousActivityBeam`, `NousDistortionWave`, `NousReferenceWave`, `MorphButton`, press/morph helpers e haptics.
+9. Material/performance: `GlassStyle`, `NousMaterial`, `OverlayMaterial`, `GlassPerformanceHost`, `GlassDeadlinePerformanceHost`, `AdaptiveInk`, `GlassLayer` e APIs do módulo `:backdrop`.
+10. Iconography/adaptive/illustration: `LucideIcons`/`AppIcons`, `Adaptive.kt`, `Mascot` e assets de papel.
+11. Compatibility: wrappers `Pdf*`/`Clear*` e APIs históricas; não expandir domínio PDF na fundação genérica.
+
+### Limite deste inventário
+
+Esta lista é semântica e orientada a source; não substitui um dump binário JVM. Não inferir compatibilidade apenas pelo nome de função. Antes de publicar, gerar o inventário ABI atual, comparar com a baseline anterior e atualizar a referência `.14` somente com evidência. Preservar assinaturas e wrappers até plano de migração aprovado.
+
+---
+
+## Snapshot histórico de API — versão 0.1.0-artefact.14
+
+O conteúdo abaixo é preservado como referência histórica da baseline `.14`; não descreve integralmente a API atual `.51`.
+
+### Inventário preliminar de API (.14)
 
 Baseline 0c1c64aaa3ea272dc7844fbed27d1c4a936147cc. Extração lexical de declarações Kotlin de nível superior, não inventário semântico/ABI; pode omitir assinaturas multilinha, membros, extensões e declarações com modifiers adicionais. Não representa maturidade.
 

@@ -14,7 +14,7 @@ Baseline física: catálogo 89.1 (89001), build 49851883327, SHA 62b803814133947
 - Spatial: vidro em controles flutuantes, navegação contextual e overlays quando a profundidade é útil. Evitar plástico preto uniforme, branco estourado, reflexos gratuitos, contornos duplicados e blur indiscriminado.
 - Tátil: instrumentos com precisão, pista/indicador distinguíveis, estados claros, iluminação direcional sutil, resposta de pressão e háptica existente. Não confundir profundidade com sombras pesadas.
 - Motion: transições com continuidade geométrica, interrupção e reversão previsíveis; feedback luminoso localizado. Beam e Wave comunicam atividade e resultado, não decoração permanente. Reduced motion e reduced transparency são caminhos de primeira classe.
-- Semântica: cor, shape, espaçamento, material, tipografia e seleção devem resolver papéis configuráveis; parâmetros explícitos prevalecem. Reutilizar os contratos Foundation já existentes e estendê-los genericamente onde faltarem. Não criar um motor novo, segunda arquitetura, cópias locais ou componentes específicos de domínio.
+- Semântica: cor, shape, espaçamento, material, tipografia e seleção devem resolver papéis configuráveis; parâmetros explícitos prevalecem. Reutilizar os contratos Foundation já existentes e estendê-los genericamente onde faltarem. Não criar um motor novo, segunda arquitetura ou cópias locais por aplicativo. Componentes compostos de domínio só permanecem na fundação quando houver reutilização/valor claro e devem ser construídos sobre as mesmas primitivas.
 - Referência editorial inicial do catálogo: canvas claro #F0EEE9, superfície #FAF9F6, tinta #233039, acento #3D6577, canvas escuro #1B2228. Usar os papéis existentes de CatalogEditorialPalette e complementar estados necessários. Não converter todos os produtos para essa paleta; cor expressiva, por exemplo em conteúdo, pode permanecer quando houver propósito e contraste. Não alterar defaults legados silenciosamente.
 - Layout: ritmo consistente, agrupamentos funcionais, zonas de toque adequadas, raios proporcionais à geometria e escala adaptável ao conteúdo. Evitar caixas aninhadas e excesso de cápsulas. Ícones coerentes e semanticamente identificáveis.
 
@@ -53,3 +53,17 @@ Prioridade artística explícita: abandonar a sensação cartunesca de elástico
 Referência funcional de produto: cartão de salvamento do Folio (ShareOverlayActivity.kt, main d3e77c3): feedback External, card→cápsula ancorada em BottomCenter, morph de 320ms, slots vinculados ao estado de origem, confirmação após assentamento, fila distinguível de sucesso e restauração sem replay. Não copiar cores ou domínio do Folio para a biblioteca. Beam comunica trabalho, não enfeite contínuo; Wave confirma resultado, não impede a leitura. A referência é funcional e direção artística, não aprovação integral da óptica atual. Preservar a possibilidade de identidade distinta de Hub, Orbit, Lens e Folio.
 
 Validar A/B com Legacy e Precise em menus morphing, ambos temas, material óptico/sólido, abertura, seleção, Back, interrupção, reversão e redução de movimento. Capturas temporais ou vídeo físico devem demonstrar ausência de oscilações perceptíveis, continuidade, legibilidade e fluidez; parâmetros de mola não bastam como prova. Não migrar defaults/pins de consumidores sem evidência e decisão deliberada. Marcar Refined somente após inspeção real.
+
+## Padronização e adaptação por produto — decisão de 17/12/2026
+
+Felipe determinou explicitamente que os componentes sejam padronizados e que variações sejam criadas somente quando realmente necessárias. Esta regra complementa a gramática visual aprovada acima e passa a ser obrigatória:
+
+- Uma única implementação/contrato para Button, Chip, TextField, Selection, Card, Row, Navigation, Surface, Overlay e Feedback em todos os produtos.
+- A anatomia, geometria, estados, semântica, acessibilidade, área de toque, comportamento e motion tokens são compartilhados.
+- Variantes representam diferenças semânticas/interativas reais; não são cópias para Hub, Orbit, Lens, Folio ou Updates. Cor, fonte e material são resolvidos por tokens/perfil.
+- Cada produto adapta a experiência com `NousProductProfile` e composição, preservando as identidades aprovadas: Hub editorial funcional; Orbit spatial contextual; Lens tátil instrumental; Folio editorial imersivo; Updates utilitário e preciso.
+- Não alterar a família de ícones, geometria compartilhada ou contratos básicos por produto. Papéis tipográficos podem mapear famílias aprovadas, sem criar estilos arbitrários por card.
+- Preservar a qualidade óptica aprovada. Não reduzir refração, blur, profundidade, iluminação, dispersão cromática, translucidez ou comportamento físico para mascarar performance; otimizar o motor e comprovar mudanças com medição/A-B.
+- A direção de motion aprovada é precisa e não cartunesca: comparar Legacy/Bouncy com Precise, preservar continuidade e física do gesto, e promover defaults somente após evidência temporal/visual e aprovação.
+
+A especificação técnica e o inventário de cada componente estão em [ADAPTIVE-DESIGN-SYSTEM.md](ADAPTIVE-DESIGN-SYSTEM.md) e [COMPONENT-INVENTORY.md](COMPONENT-INVENTORY.md).

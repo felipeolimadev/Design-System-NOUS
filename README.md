@@ -6,7 +6,7 @@ Official Android Jetpack Compose foundation, extracted from [Artefact](https://g
 - `:catalog`: independent Android demo app.
 - Android API 29+, compile SDK 37, JDK 17+; upstream Gradle and dependency versions.
 
-Use as a Gradle composite/module dependency: `implementation(project(":designsystem"))`. Call `NousTheme { GlassStage(...) }` and import `com.nous.designsystem.ui.glass.*`.
+Use as a Gradle composite/module dependency: `implementation(project(":designsystem"))`. The current compatibility API is `NousTheme { GlassStage(...) }`; import `com.nous.designsystem.ui.glass.*`. The new `NousProductProfile` contract is specified but not yet implemented; do not call it from consumers until a version is published and the consumer migration is authorized.
 Build: `./gradlew :designsystem:assembleRelease :designsystem:testDebugUnitTest :catalog:assembleDebug`.
 Local Maven publication: `./gradlew :backdrop:publishToMavenLocal :designsystem:publishToMavenLocal`; Consumers must explicitly select an immutable GitHub Packages version; no automatic consumer builds.
 
@@ -39,13 +39,20 @@ Full attributions, scope and offline license texts: [THIRD_PARTY.md](THIRD_PARTY
 
 ## Distribuição e transição
 
-- Biblioteca: `com.nous:designsystem:0.1.0-artefact.50` (Backdrop transitivo), versão experimental publicada no [run 49826267953](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49826267953). Consultar GitHub Packages e o contrato de integração para verificar a versão escolhida; nenhuma atualização automática de consumidor.
+- Biblioteca publicada documentada: `com.nous:designsystem:0.1.0-artefact.50` (Backdrop transitivo), versão experimental publicada no [run 49826267953](https://github.com/felipeolimadev/Design-System-NOUS/actions/runs/49826267953).
+- Código-fonte main auditado em 17/12/2026: `0.1.0-artefact.51`, SHA `8a99ae64144d3dbbc9bed55f56d1f41c2377aaa1`. Não assumir que `.51` foi publicado em Maven até verificar pacote, proveniência e release. Nenhuma atualização automática de consumidor.
 - Catálogo Android: [Design-System.apk](https://github.com/felipeolimadev/Design-System-NOUS/releases/tag/artefact-catalog-main), novo canal com ID existente `com.nous.catalog.artefact`; o canal histórico `main` mantém seu identificador original. O canal novo só existe após CI de publicação aprovado.
 - [Reference](https://felipeolimadev.github.io/Design-System-NOUS/) — índice provisório; demos nativas no catálogo Android.
-- [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11) (painel privado de tarefas) · [Direção estratégica](docs/ROADMAP.md) · [Histórico Organic Spatial](https://github.com/felipeolimadev/Design-System-NOUS/tree/archive/organic-spatial-2026-12-15).
+- [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/12) (painel privado de tarefas) · [Direção estratégica](docs/ROADMAP.md) · [Histórico Organic Spatial](https://github.com/felipeolimadev/Design-System-NOUS/tree/archive/organic-spatial-2026-12-15).
+
+## Documentação normativa
+
+- [Direção artística](docs/ART-DIRECTION.md)
+- [Sistema padronizado e adaptável](docs/ADAPTIVE-DESIGN-SYSTEM.md)
+- [Inventário detalhado de componentes](docs/COMPONENT-INVENTORY.md)
+- [Foundation](docs/FOUNDATION.md) · [API Inventory](docs/API-INVENTORY.md)
+- [Catálogo](docs/CATALOG.md) · [Validação](docs/VALIDATION.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Aplicativos consumidores
 
-A política normativa de integração, coordenadas Maven, proveniência, pins e CI está em [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-INTEGRATION.md). A única fonte oficial é a branch [main](https://github.com/felipeolimadev/Design-System-NOUS/tree/main).
-
-Refatoração: [contratos e histórico de execução](docs/REFACTORING-ROADMAP.md) · [validação](docs/VALIDATION.md). Prioridades e pendências atuais exclusivamente no TODO oficial.
+A política normativa de integração, coordenadas Maven, proveniência, pins e CI está em [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-INTEGRATION.md). A única fonte oficial é a branch [main](https://github.com/felipeolimadev/Design-System-NOUS/tree/main). Refatoração: [contratos e histórico de execução](docs/REFACTORING-ROADMAP.md). Prioridades e pendências atuais exclusivamente no [TODO oficial — Project #1, View 12](https://github.com/users/felipeolimadev/projects/1/views/12).

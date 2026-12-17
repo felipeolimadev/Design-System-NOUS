@@ -1,0 +1,318 @@
+# NOUS — Sistema de componentes padronizado e adaptável
+
+**Status:** especificação normativa aprovada para orientar a próxima etapa de implementação.
+**Data:** 2026-12-17
+**Baseline auditada:** `Design-System-NOUS/main` em `8a99ae64144d3dbbc9bed55f56d1f41c2377aaa1` (`0.1.0-artefact.51`).
+**Escopo desta rodada:** arquitetura, contratos, inventário, regras e backlog. Nenhum componente, consumidor, pin Maven ou parâmetro óptico foi alterado.
+
+## 1. Decisão central
+
+O NOUS terá **uma única fundação de componentes, com anatomia, comportamento, estados, semântica, acessibilidade e geometria compartilhados**. Cada produto poderá adaptar a experiência por meio de um `ProductProfile` limitado a tokens semânticos e composição; não poderá criar cópias próprias de componentes básicos.
+
+A correção explícita de Felipe em 2026-12-17 é normativa:
+
+> Os componentes precisam sim ser padronizados, talvez isso que esteja gerando essa falta de característica. Se por exemplo, vc tiver um botão, pode criar variações dele se for realmente necessário.
+
+Consequências obrigatórias:
+
+1. Um botão continua sendo o mesmo componente em Hub, Orbit, Lens, Folio e Updates.
+2. Variações são permitidas quando representam uma diferença real de semântica, interação ou contexto; não para criar cinco versões de marca.
+3. Cor, fonte, material ou densidade não justificam duplicar uma implementação. São tokens/configuração do perfil.
+4. Um componente especializado de domínio deve ser composto a partir da fundação compartilhada. Só permanece no Design System quando houver reutilização comprovada ou valor claro como primitiva pública.
+5. APIs existentes são preservadas durante a migração. Wrappers legados não serão removidos sem análise de ABI e plano de compatibilidade.
+
+## 2. Arquitetura-alvo
+
+```text
+NOUS Foundation
+  ├── Primitive tokens
+  ├── Semantic tokens
+  ├── Component contracts + shared state/interaction engines
+  ├── Shared motion, accessibility and optical engines
+  └── Canonical component catalogue
+             │
+             ▼
+     NousProductProfile
+       ├── Hub — Editorial funcional
+       ├── Orbit — Spatial contextual
+       ├── Lens — Tátil instrumental
+       ├── Folio — Editorial imersivo
+       └── Updates — Utilitário e preciso
+             │
+             ▼
+      Product composition / screens
+```
+
+`ProductProfile` é uma configuração imutável da camada semântica, não uma cópia de tema, uma sub-biblioteca ou uma coleção de componentes próprios do aplicativo.
+
+### 2.1 Camadas de tokens
+
+A arquitetura segue as três camadas de Design System da UI UX Pro Max:
+
+1. **Primitive tokens:** valores brutos com nomes de escala, sem significado de produto (`neutral.*`, `accent.*`, `space.*`, `radius.*`, `motion.*`). Não devem ser consumidos diretamente por telas.
+2. **Semantic tokens:** papéis que explicam intenção (`surface.canvas`, `surface.content`, `surface.raised`, `text.primary`, `text.secondary`, `action.primary`, `status.error`, `selection.active`, `focus.ring`). O perfil do produto fornece valores para esses papéis.
+3. **Component tokens:** decisões locais derivadas dos papéis semânticos (`button.container`, `button.content`, `field.outline`, `card.surface`, `navigation.indicator`). Componentes não recebem hex, fonte ou raio arbitrário em cada chamada.
+
+Não criar uma quarta camada de tokens por produto. O perfil injeta valores na camada semântica; os componentes derivam os seus tokens a partir dela.
+
+### 2.2 Precedência e preferências
+
+A resolução deve ser determinística e documentada:
+
+- **Base NOUS:** fallback semântico compartilhado.
+- **ProductProfile:** valores semânticos do produto.
+- **Component variant:** diferenças controladas da variante escolhida.
+- **Parâmetro explícito do componente:** customização local justificada e tipada.
+- **Preferências do usuário:** tema, acento configurável, material e movimento quando o produto oferece essas opções; nunca devem ser sobrescritas continuamente pelo perfil.
+- **Preferências e restrições de acessibilidade do sistema:** redução de movimento/transparência, alto contraste, escala de fonte e direção de leitura são restrições obrigatórias e não podem ser anuladas por tokens ou parâmetros decorativos.
+
+O perfil não pode gravar valores em `GlassSettings` ou `MotionSettings` a cada composição. Defaults do produto e preferências persistidas do usuário são conceitos separados. Uma preferência explícita do usuário prevalece sobre o default do perfil; uma restrição de acessibilidade prevalece sobre ambos.
+
+### 2.3 Contrato de `NousProductProfile`
+
+A implementação futura deve fornecer um tipo imutável (`@Immutable`) e uma única entrada de tema que exponha o perfil ativo, por exemplo `NousTheme(profile = ..., mode = ...)` ou uma assinatura equivalente que não quebre as APIs existentes.
+
+O perfil pode declarar:
+
+- identificador e nome do produto;
+- modos de aparência suportados e modo inicial (`System`, `Light`, `Dark` ou modo fixo quando aprovado pelo produto);
+- paletas semânticas clara e escura;
+- mapeamento de famílias tipográficas para papéis compartilhados;
+- mapeamento de materiais por papel de superfície;
+- densidade de conteúdo (`Compact`, `Regular`, `Comfortable`), sem reduzir áreas mínimas de interação;
+- variante padrão de um componente somente quando houver justificativa de produto;
+- política de acento configurável, quando o produto já oferecer essa preferência.
+
+O perfil **não** pode declarar ou alterar:
+
+- classes de componentes, implementações ou callbacks próprios;
+- geometrias/raios independentes por aplicativo;
+- uma família de ícones diferente por aplicativo;
+- tamanhos mínimos de toque;
+- semântica, estados, foco ou comportamento de teclado;
+- parâmetros de refração, blur, dispersão cromática, profundidade, iluminação ou comportamento físico do motor óptico;
+- preferências persistidas do usuário.
+
+Tokens de conteúdo específico — por exemplo, cores de clima, calendário, áudio ou telemetria — permanecem no produto consumidor. O Design System possui os papéis compartilhados da interface, não precisa absorver todos os dados visuais de cada tela.
+
+## 3. Componentes: contrato compartilhado e variantes limitadas
+
+### 3.1 Regra para criar variantes
+
+Uma variante só pode existir quando a diferença é observável e justificada por pelo menos um destes motivos:
+
+- semântica distinta (ação principal, filtro selecionável, item de navegação);
+- interação distinta (clique, seleção, arraste, ajuste contínuo);
+- contexto estrutural distinto (barra superior, navegação inferior, painel lateral);
+- conteúdo que exige composição própria, mas ainda reutiliza a anatomia e os tokens da família.
+
+Não criar variantes apenas por cor, fonte, aplicativo, nome de tela ou preferência isolada de um agente. Tamanho, cor e material devem ser propriedades/token roles quando não mudarem a semântica do componente.
+
+Toda variante deve documentar: propósito, casos de uso, parâmetros, estados, semântica, diferenças de geometria, tema claro/escuro, comportamento adaptativo, movimento, acessibilidade e specimen no catálogo.
+
+### 3.2 Famílias canônicas
+
+| Família | Contrato compartilhado | Variações permitidas (não exaustivas) | Implementações atuais a consolidar |
+|---|---|---|---|
+| Button / IconButton | Uma anatomia, feedback, foco, estado disabled/loading e semântica | Filled, Tonal, Outlined, Text; IconButton como componente semântico próprio; tamanhos visuais | `GlassPill`, `GlassTextAction`, `GlassCircle`, `HeaderGlassButton`, `GlassBackButton`, `BarGlyphButton`, `RoundTool`, `SheetCircleButton`, `StepButton`, `UndoMenuButton` |
+| Chip | Uma anatomia de seleção/ação compacta | Assist, Filter, Input, Suggestion | `GlassChip`, `PhotoChip`, `Chip`, `CheckPill`, `SubDot`, `ColorDot` |
+| TextField | Um contrato de entrada e decoração | Standard, Search, Multiline; password/clear/leading/trailing como capacidades | `GlassTextField`, `SearchBar`, `SubTextField`, `PdfField` |
+| Selection | Estados e semântica compartilhados; interação apropriada por tipo | Switch, Checkbox, Radio, Slider, RangeSlider, SegmentedControl | `GlassToggle`, `GlassSlider`, `GlassRadio`, `GlassTick`, `FeltSlider`, `StraightenDial`, `GlassTabs` |
+| Card | Uma anatomia de conteúdo, hierarquia, padding, ações e superfície | Filled, Elevated, Outlined, Media; slots para conteúdo/ações | `GlassCard`, `GlassPanel`, `GlassListPanel`, `WashPanel`, `CollectionCard`, `StackCard`, `ListCard`, `NoteCard`, `VoiceCard` |
+| ListItem / SettingsRow | Uma estrutura leading/content/trailing com um único dono de interação | Standard, Selectable, Toggle, Action | `GlassRow`, `SheetRow`, `SettingRow`, `ToggleRow`, `SettingsChoice` |
+| Navigation / Toolbar | Itens, seleção, foco, ações e indicador compartilhados | TopBar, BottomBar, Rail, ContextualToolbar, ActionDock | `GlassTopBar`, `GlassBars`, `QuickToolbar`, `SubToolbar`, `DockItem`, `LabeledDockItem`, `ToolTab`, `CreateDock`, `GlassTabs` |
+| Surface | Política comum de superfície, contorno, elevação e material | Solid, Elevated, StaticTranslucent, Frosted, Refractive | `GlassCard`, `GlassPanel`, `GlassListPanel`, `WashPanel`, `GlassLayer`, `OverlayMaterial`, `NousMaterial` |
+| Overlay | Host, insets, foco, back, dismiss e transições compartilhados | Dialog, BottomSheet, SideSheet, Menu, Popover, Tooltip | `GlassDialog`, `GlassSheet`, `GlassMenu`, `GlassOverlay`, `GlassOverlayLayer`, `GlassStage`, `GlassHost`, `PdfDialog`, `PdfSheet` |
+| Feedback | Estado, duração, ação, semântica e lifecycle compartilhados | Progress, Activity, Success, Error, Queued, Toast/Snackbar | `GlassLoader`, `GlassToast`, `NousTransientFeedback`, `NousActivityBeam`, `NousDistortionWave`, `NousReferenceWave`, `HintToast` |
+| EmptyState | Conteúdo, ilustração opcional, explicação e ação | Empty, Error, Permission, Offline | `EmptyHero` |
+| Instrument | Interação tátil e acessibilidade compartilhadas | Dial, range, precision control | `StraightenDial`, `FeltSlider`, controles do editor |
+
+Os nomes acima descrevem contratos-alvo; não autorizam adicionar todos como novas classes imediatamente. Primeiro consolidar as APIs existentes, evitar expansão de superfície pública e preservar ABI.
+
+### 3.3 Geometria e densidade
+
+- Uma escala NOUS compartilhada governa raios, altura, espaçamento, ícones e elevação.
+- O perfil do produto não redefine os raios de botão, chip, campo, card, menu, sheet ou diálogo.
+- Exceções geométricas são parte da semântica do componente (por exemplo, IconButton circular) ou do conteúdo (moldura de fotografia), não uma skin do aplicativo.
+- Densidade pode ajustar espaços entre conteúdo, quantidade de informação e largura de composição. Nunca reduz a área mínima de toque ou o tamanho necessário para foco.
+- A grade de espaçamento usa múltiplos coerentes da unidade-base de 4dp. Valores intermediários precisam de razão de renderização documentada, não podem aparecer por acaso em cada tela.
+
+## 4. Perfis de produto — identidade preservada, componentes compartilhados
+
+As identidades abaixo já foram aprovadas. O perfil futuro deve mapear os tokens existentes; não deve inventar uma nova marca ou substituir o design dos consumidores.
+
+| Produto | Direção aprovada | Dados de identidade já existentes | O que o perfil deve configurar | O que permanece compartilhado |
+|---|---|---|---|---|
+| Hub | Editorial funcional | Tema escuro atual, acento configurável, neutros grafite e acentos pastel; Manrope/DM Sans em conteúdo existente | Papéis de cor do shell, acento configurável, papéis tipográficos e densidade editorial | Botões, campos, cards-base, navegação, ícones, geometria, estados e toque |
+| Orbit | Spatial contextual | Tokens minerais oliva/argila, headlines serifadas e corpo sans; overlays contextuais | Papéis de material para chrome contextual, paleta e papéis tipográficos | Mesma anatomia de controles, botões, chips, rows, overlays e indicadores |
+| Lens | Tátil instrumental | Optical Matte Carbon / Warm Baryta Paper, âmbar, Plus Jakarta Sans e JetBrains Mono para telemetria | Paletas clara/escura, papéis instrumentais e mono apenas para dados técnicos | Controles, estados, acessibilidade, botões, campos e escala geométrica |
+| Folio | Editorial imersivo | Warm paper, oliva/clay, tokens originais claro/escuro, Outfit/Fraunces em papéis de conteúdo | Paleta, papéis editoriais e política de material por superfície | Componentes, formas compartilhadas, estados, semântica e motor óptico |
+| Updates | Utilitário e preciso | Atualmente sem perfil visual próprio; Material 3 padrão e cartões convencionais | Perfil inicial com hierarquia de status, versão, integridade, progresso e semântica de atualização | Toda a fundação e todos os contratos de componente |
+
+**Baseline de consumidores consultada (somente leitura):** Hub `a4f1e684`; Orbit `78f5bf53`; Lens `b2859901`; Folio `9387fb08`; Updates `6092ad7f`.
+
+Restrições adicionais:
+
+- Não migrar pins Maven nem alterar consumidores nesta rodada.
+- Orbit e Folio compartilham parte dos valores minerais, mas não devem compartilhar composição de tela ou identidade editorial.
+- O perfil Hub não deve absorver todas as cores de widgets específicos. Cores de clima, música, calendário e conteúdo permanecem tokens do Hub.
+- O perfil Lens não transforma telemetria, visor ou molduras fotográficas em estilos globais de todos os produtos.
+- O perfil Folio mantém seus valores ópticos aprovados; não substituir refração por uma versão simplificada para obter economia aparente.
+- O perfil Updates deve usar estados semânticos (`updateAvailable`, `verified`, `warning`, `blocked`) em vez de cores ad hoc.
+
+## 5. Identidade compartilhada
+
+### 5.1 Tipografia
+
+- Um conjunto compartilhado de papéis e escalas: `Display`, `Headline`, `Title`, `Body`, `BodyStrong`, `Label`, `Caption`, `Mono` e `Editorial` quando necessário.
+- O perfil pode mapear família tipográfica para um papel; não pode criar estilos arbitrários por card ou componente.
+- Controles, navegação, campos e estados usam os mesmos papéis de UI dentro de cada perfil.
+- Serif editorial é reservada a conteúdo/editorial e mono a telemetria/valores técnicos. Não alternar fontes apenas para diferenciar cada card.
+- Corpo e instruções essenciais não podem depender de microtexto. Usar 14sp como referência mínima para corpo de UI e 12sp para metadados secundários; qualquer exceção abaixo disso precisa ser não essencial, documentada e legível no dispositivo. Não reduzir texto para caber em largura fixa.
+- Valores que mudam numericamente usam algarismos tabulares quando a comparação/alinhamento for relevante.
+
+### 5.2 Iconografia
+
+- Um único sistema de ícones NOUS para todos os produtos, com família, grade, alinhamento, espessura e tamanhos consistentes.
+- Cor de ícone vem de papéis semânticos compartilhados; não criar uma paleta de ícones diferente por aplicativo.
+- Não usar emoji como substituto de ícone de interface.
+- A API `LucideIcons` atual precisa ser auditada: o arquivo `AppIcons.kt` mapeia a maior parte dos símbolos para Material Icons Rounded, embora o nome/documentação sugira Lucide. Confirmar o gerador/fonte real antes de escolher uma migração; não trocar o pacote sem comparação e aprovação.
+
+### 5.3 Materiais e óptica
+
+- Conteúdo, leitura e dados permanecem em superfícies que priorizam legibilidade.
+- Vidro, refração, profundidade, dispersão, iluminação e morphing são materiais/efeitos compartilhados aplicados por papel semântico, não skins diferentes por aplicativo.
+- **Preservar a qualidade óptica aprovada.** Não reduzir refração, blur, profundidade, iluminação, dispersão cromática, translucidez ou comportamento físico como atalho de performance. Otimizar captura, invalidação, cache, shaders, área de rasterização e agendamento; qualquer adaptação de qualidade precisa de medição A/B, equivalência visual e aprovação.
+- `Solid`, `StaticTranslucent`, `Frosted` e `Refractive` são papéis do mesmo sistema de materiais. A seleção do papel não altera os parâmetros internos do motor sem evidência.
+- Não empilhar capturas/transparências sem necessidade. Se houver camadas ópticas, validar contraste e custo da composição inteira.
+- Fallback de transparência reduzida é uma resposta a preferência/acessibilidade do sistema ou do usuário, não o default imposto a todos.
+
+### 5.4 Movimento e toque
+
+- Um único sistema de tokens de movimento e física alimenta controles, navegação, morph, feedback e gestos.
+- Preservar a qualidade física e a continuidade dos perfis aprovados; não eliminar springs, reduzir duração ou enfraquecer feedback como atalho de performance.
+- A direção artística vigente exige remover a sensação cartunesca/oscilações ornamentais. `MotionStyle.Default = Bouncy` e os caminhos `Jelly/Legacy` são baseline a comparar com `NousMorphCharacter.Precise`, não a identidade final aprovada.
+- Fazer A/B isolado Legacy/Precise em abertura, seleção, fechamento, Back, interrupção, reversão e reduced motion. Só promover `Precise` após evidência temporal/visual suficiente e aprovação; esta rodada documental não altera defaults.
+- Novas animações devem ter propósito, frequência de uso, easing, duração, distância, origem, interrupção, reversão, custo e fallback de movimento reduzido documentados.
+- Gestos seguem o dedo em relação 1:1 enquanto ativos, preservam velocidade ao soltar quando apropriado, são interrompíveis e não bloqueiam navegação do sistema.
+- Não animar repetidamente cada item de uma lista em scroll. Stagger só quando a entrada do conjunto for significativa, limitado e mensurado.
+- Beam e wave são feedbacks contextuais, não ornamentos universais. A wave de sucesso não aparece em erro/fila; o beam representa atividade indeterminada, nunca progresso percentual.
+
+## 6. Acessibilidade, responsividade e qualidade
+
+### 6.1 Requisitos não negociáveis
+
+- Área interativa mínima de **48 × 48dp**. O desenho visível pode ser menor; a caixa de interação continua com 48dp.
+- Contraste de texto normal de pelo menos **4.5:1**; texto grande e componentes gráficos seguem os critérios aplicáveis de contraste. Medir sobre o material composto, não apenas sobre a cor base.
+- Semântica Compose explícita para papel, estado, seleção, progresso, valor ajustável, rótulo e ações personalizadas.
+- TalkBack, teclado/foco visível, navegação direcional, RTL e fonte ampliada.
+- Suporte a `fontScale` 1.0, 1.3, 1.5 e 2.0; nenhuma informação essencial pode desaparecer por `maxLines`, `autoSize` ou largura fixa.
+- `reduceMotion` e `reduceTransparency` respeitam preferências do sistema/usuário e mantêm a informação final disponível.
+- Estados mínimos por componente: idle, pressed, focused, hovered quando aplicável, selected, disabled, loading, error, success e empty quando fizer sentido.
+
+### 6.2 Layout adaptativo
+
+- Adaptar pela largura/altura real da janela, não apenas pelo modelo do dispositivo ou `LocalConfiguration` global.
+- Usar classes `Compact`, `Medium` e `Expanded` (ou `WindowSizeClass` equivalente), com comportamento explícito para split-screen, landscape, tablets, janelas redimensionáveis e foldables.
+- Considerar postura/hinge quando houver dispositivo dobrável; não colocar conteúdo interativo atravessando a dobradiça.
+- Top bar, dock, sheet, diálogo, listas e cards precisam de comportamento definido por classe de janela.
+- Sheet pode ser bottom sheet em janela compacta e side/center sheet em janela expandida, desde que a mesma semântica e o mesmo contrato sejam mantidos.
+- Reservar espaço para conteúdo assíncrono e evitar layout shift; não usar medidas fixas para esconder overflow.
+
+## 7. Compatibilidade e migração
+
+1. A fundação atual `:designsystem` e o módulo `:backdrop` permanecem a base. Não reintroduzir Organic Spatial como motor paralelo nem copiar o motor óptico para consumidores.
+2. Novos contratos canônicos devem envolver/refatorar as implementações existentes, não duplicá-las.
+3. Manter overloads, nomes, defaults, CompositionLocals e assinaturas existentes até existir prova de ABI e plano de migração.
+4. Wrappers legados `Pdf*`, `Clear*` e APIs antigas devem ser isolados e documentados; não criar novos componentes de domínio PDF na fundação.
+5. Atualizar a baseline de API/JVM somente após inventário real e comparação de compatibilidade; a documentação atual ainda aponta para a baseline .14 enquanto a biblioteca está em .51.
+6. Consumidores só migram por solicitação formal, um produto por vez, com pin Maven imutável compatível. Não atualizar pins nem disparar builds cruzados automaticamente.
+
+## 8. Skill gate obrigatório para cada alteração visual
+
+As duas coleções de skills não são moodboards nem autoridade para substituir as decisões aprovadas. São checklists obrigatórios de pesquisa, implementação e revisão. Aplicar os princípios relevantes em toda alteração visual; registrar a revisão no issue/PR/checkpoint.
+
+### 8.1 Fontes auditadas nesta rodada
+
+- UI UX Pro Max: `nextlevelbuilder/ui-ux-pro-max-skill`, SHA `b8120d26abb98dd435d8fdc47f780e44475b357b`.
+- Emil Kowalski Skills: `emilkowalski/skills`, SHA `ea0f5d899893ac08b4ca2e6d7742366844f86882`.
+
+### 8.2 UI UX Pro Max — aplicação
+
+- Antes de uma alteração, pesquisar o componente/padrão com consultas de 2–5 palavras usando `--stack jetpack-compose` e o domínio relevante (`ux`, `style`, `typography`, `icons`, `color`).
+- Usar `design-system` para tokens em camadas, estados, variantes e contratos; `brand` para consistência de identidade; `ui-ux-pro-max` para heurísticas e anti-patterns.
+- Validar se o resultado realmente corresponde ao problema. Se for genérico ou incompatível, registrar e rejeitar; não persistir automaticamente.
+- A pesquisa `mobile productivity system` gerou uma proposta Flat Design/teal/Roboto. Ela foi rejeitada por conflitar com a direção aprovada do NOUS.
+- A pesquisa `spatial glass` encontrou Spatial UI/VisionOS e Liquid Glass. Foram aproveitados apenas princípios de profundidade, separação conteúdo/chrome e uso contextual de materiais; valores CSS, blur, opacidade e recomendações específicas de SwiftUI não são parâmetros para o motor Compose do NOUS.
+- A pesquisa `editorial typography` trouxe pilhas serif/sans/mono diversas. Não copiar combinações indiscriminadamente; manter os papéis tipográficos aprovados por produto e a escala comum.
+- A pesquisa `editorial productivity mobile` em cores sugeriu paletas teal/orange genéricas; rejeitada por não corresponder às identidades aprovadas. `button variants` e `adaptive layout` retornaram heurísticas web genéricas; aproveitar somente princípios de estados/overflow e traduzir breakpoints para WindowSizeClass Android.
+- `material hierarchy` trouxe Material 3 Expressive, Liquid Glass e layering. Não adotar Material 3 Expressive como identidade visual; usar somente consistência de material/elevação e separação conteúdo/chrome. O NOUS mantém direção autoral sobre Artefact Foundation.
+- `icon system`, `lucide` e `icons` não encontraram resultados na base de ícones do Pro Max após retry; não inferir pacote recomendado.
+- `ui-styling` é centrada em React/Tailwind/shadcn: aplicar apenas princípios transferíveis de acessibilidade, responsividade e tokens. Não introduzir Tailwind, shadcn ou código web no Android.
+- `design` foi revisada; sua geração de assets/ícones não é acionada nesta rodada, pois não foi solicitada uma nova imagem ou marca e as evidências de componentes precisam vir do Compose real.
+- `slides` e `banner-design` são fluxos de apresentação/campanha; não se aplicam a componentes Android.
+
+### 8.3 Emil Kowalski — aplicação
+
+- **emil-design-eng:** revisar hierarquia, tipografia, espaçamento, composição, estados, foco, contraste, origem e qualidade de interação em cada alteração visual.
+- **review-animations:** auditar movimento real, não inferir fluidez por screenshot; revisar duração, easing, origem, interrupção, reversão, estabilidade e reduced motion.
+- **improve-animations:** usar em uma rodada explicitamente dedicada a redesenhar uma animação; manter auditoria e implementação separadas. A direção Precise já está aprovada como candidata pelo contrato artístico, mas ainda depende de A/B e evidência temporal antes de promover defaults.
+- **animate:** seus exemplos são CSS/web; aproveitar apenas o processo de decisão (propósito, frequência, propriedades, easing, duração, interrupção e acessibilidade), traduzindo-o para Compose.
+- **animation-performance:** medir antes de otimizar; mapear princípios de compositing para APIs Compose (`graphicsLayer`, draw/cache e ferramentas Android), não copiar CSS.
+- **choreograph / find-animation-opportunities / remove-animations:** animar somente quando a frequência e o propósito justificarem; uma entrada coordenada por conjunto; não animar tudo.
+- **gestures / interrupt-ui:** manter gesto 1:1, cancelar/retomar corretamente, preservar velocidade e não sequestrar gestos do sistema.
+- **fix-layout-shift:** aplicar o princípio de reservar espaço e preservar geometria; traduzir para layout Compose.
+- **break-ui:** usar fixtures plausíveis com texto longo/curto, campos ausentes, zero/um/muitos itens, contagens extremas, mídia ausente, traduções, RTL e fonte ampliada.
+- **prototype:** quando houver mais de uma direção visual legítima, construir variantes divergentes em superfície isolada; nunca experimentar diretamente em produção. Só integrar a variante escolhida.
+- **learn-taste:** registrar apenas correções/decisões explícitas do usuário. Não inventar justificativas; qualquer nova preferência inferida é proposta e aguarda confirmação. A regra de componentes padronizados registrada acima foi expressamente solicitada pelo usuário nesta conversa.
+- **ui-research:** usar quando surgir uma pergunta nova de padrão/interação que exija referências reais; medir/documentar fontes e recomendar uma direção, não criar moodboard genérico. Não foi necessário para este inventário de código.
+- **pick-ui-library:** usar somente se houver uma decisão real de dependência. Esta rodada não adiciona biblioteca; manter Compose/Artefact/Backdrop existentes.
+- **animation-vocabulary:** usar quando for necessário nomear/classificar um efeito novo; não é pré-requisito para refatoração comum.
+- **apple-design:** aproveitar princípios de materiais, acessibilidade, continuidade e interação; não copiar APIs SwiftUI nem parâmetros Apple diretamente.
+- **mobile-native:** específico para web/PWA e CSS de navegador; não aplicável diretamente ao app Compose. Reaproveitar apenas a preocupação geral com safe areas, gestos e hardware quando houver equivalência Android.
+- **animate-expo:** específico de React Native/Expo; não aplicável à implementação Compose.
+- **write-swift:** específico de Swift/SwiftUI; não aplicável à implementação Compose.
+- **ask-emil / ask-sonner:** fluxos externos/específicos que não são necessários nesta rodada.
+
+### 8.4 Procedimento antes de cada PR/commit visual
+
+1. Ler `AGENTS.md`, `ART-DIRECTION.md`, este documento e a seção pertinente de `COMPONENT-INVENTORY.md`.
+2. Atualizar/identificar os SHAs das duas coleções de skills e registrar os SHAs utilizados.
+3. Rodar buscas UUPM focadas (2–5 palavras) no stack Compose; validar pertinência e registrar sugestões rejeitadas.
+4. Ler as skills Emil acionadas pelo tipo de mudança. Aplicar `learn-taste` somente para gosto do usuário; usar `prototype` se houver divergência real; usar `break-ui` para dados/estados; usar skills de motion para qualquer alteração temporal/gestual.
+5. Traduzir os princípios para Jetpack Compose e Android. Não colar CSS, GSAP, React, SwiftUI ou Expo no projeto.
+6. Atualizar o specimen do componente no catálogo; produzir capturas Compose/Android reais, claro/escuro, variantes e estados relevantes. Imagem gerada por IA não substitui evidência de implementação.
+7. Executar testes unitários/semânticos, captura visual via GitHub Actions e inspeção das imagens/vídeos do SHA exato.
+8. Registrar o que foi medido, o que foi apenas observado e o que continua pendente. Emulador/software GPU não comprova desempenho físico.
+
+Se as fontes das skills estiverem indisponíveis, não fazer alteração visual até recuperar a versão e os princípios necessários.
+
+## 9. Definition of Done — padrão profissional 10/10
+
+Um componente só pode ser marcado como concluído quando todos os dez gates forem comprovados. Não usar média para esconder uma falha crítica.
+
+1. **Identidade:** parece parte do NOUS e mantém a personalidade do perfil sem duplicar o componente.
+2. **Anatomia:** geometria, alinhamento, espaçamento e hierarquia consistentes com a família.
+3. **Tipografia/cor:** papéis corretos, contraste medido e legibilidade em conteúdo real.
+4. **Variantes/estados:** todas as variantes justificadas e todos os estados aplicáveis cobertos.
+5. **Interação:** feedback, foco, gesto, teclado, cancelamento, reversão e back corretos.
+6. **Acessibilidade:** 48dp, TalkBack, semântica, RTL, fonte ampliada, reduced motion/transparency.
+7. **Adaptação:** janela compacta/média/expandida, orientação, split-screen e conteúdo extremo.
+8. **Movimento:** propósito, duração, easing, origem, interrupção, custo e fallback comprovados.
+9. **Materiais/performance:** qualidade visual preservada, composição legível e custo medido nos cenários aplicáveis.
+10. **Evidência/compatibilidade:** screenshot real por variante/estado, light/dark, testes verdes, ABI preservada e SHA exato registrado.
+
+Se algum gate não foi executado, o status é `parcial` ou `pendente`, nunca 10/10 ou maturidade integral.
+
+## 10. Próxima sequência autorizada pelo escopo atual
+
+1. Consolidar `NousProductProfile` e tokens semânticos sem mudar consumidores.
+2. Unificar Button/IconButton, Chip, TextField e Selection.
+3. Unificar Card, Surface, ListItem e Settings.
+4. Unificar Navigation/Toolbar/ActionDock e adaptação por janela.
+5. Consolidar Overlays, Feedback, Motion e Haptics sem degradar a qualidade óptica aprovada.
+6. Corrigir iconografia e papéis tipográficos, após decisão de fonte canônica quando necessário.
+7. Expandir catálogo para cada componente visual, variante e estado; refresh de evidências pelo SHA atual.
+8. Validar API/ABI e só então preparar integração deliberada de um consumidor por vez.
+
+O inventário detalhado, os problemas encontrados e o mapeamento de cada componente para o backlog oficial estão em [`COMPONENT-INVENTORY.md`](COMPONENT-INVENTORY.md). O backlog oficial permanece no [TODO geral NOUS — Project #1, View 12](https://github.com/users/felipeolimadev/projects/1/views/12) e nas Issues `nous-backlog`; este documento não cria um backlog paralelo.

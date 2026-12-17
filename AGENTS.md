@@ -17,19 +17,30 @@ All NOUS applications must follow [docs/CONSUMER-INTEGRATION.md](docs/CONSUMER-I
 
 ## TODO oficial — obrigatório
 
-O [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11) é a única fila oficial de tarefas de produto, prioridades, pendências e progresso do Design System. Antes de cada rodada, inclusive Continue, consulte os itens abertos do TODO, suas dependências e os registros de coordenação. O Project é painel de acompanhamento; as Issues públicas do Hub são os registros oficiais de backlog e de coordenação, separados pelas labels correspondentes. Não confundir item planejado com reserva ou autorização.
+O [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/12) é a única fila oficial de tarefas de produto, prioridades, pendências e progresso do Design System. Antes de cada rodada, inclusive Continue, consulte os itens abertos do TODO, suas dependências e os registros de coordenação. O Project é painel de acompanhamento; as Issues públicas do Hub são os registros oficiais de backlog e de coordenação, separados pelas labels correspondentes. Não confundir item planejado com reserva ou autorização.
 
 - Registrar novas tarefas de produto nas Issues públicas de backlog e adicioná-las à vista do Design System; evitar TODOs paralelos em Markdown. Manter critérios verificáveis, prioridade conforme direção de Felipe, evidências e dependências; não duplicar tarefas existentes.
 - Ao assumir uma tarefa, criar/verificar claim pelo protocolo e vincular a tarefa de backlog ao checkpoint correspondente. Atualizar progresso, estado e bloqueios na tarefa de backlog e sincronizar o registro de coordenação ao fim de cada rodada. Fechar tarefa somente quando seus critérios estiverem comprovados; não fechar reserva por arrastar cartão.
 - Documentos do repositório guardam arquitetura, contratos, critérios, decisões e histórico factual. Estados e próximos passos antigos são snapshots, não fila ativa. Changelog permanece append-only. Não publicar conteúdo de Issues públicas no repositório público.
 - Se o painel ou Issues estiverem indisponíveis, registrar o impedimento, não criar uma fila paralela e respeitar as restrições de coordenação. Não alterar pins, branches, builds cruzados ou autorização por causa de uma tarefa.
 
-## Direção artística vigente — acabamento dos componentes
+## Direção artística e padronização vigentes
 
-Leia obrigatoriamente [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md) antes de qualquer alteração visual. Felipe aprovou esta direção após a auditoria física da build 89.1 (#98). Priorizar coesão visual, legibilidade, geometria, tema, materiais, tipografia e interação dos componentes existentes; não expandir inventário por iniciativa própria enquanto essas lacunas permanecerem. Usar os papéis semânticos existentes e extensões genéricas opt-in, validar no catálogo antes de migrar consumidores. O TODO oficial determina a fila; os P0 técnicos e de acessibilidade permanecem obrigatórios. Não reproduzir a identidade upstream. Não declarar aprovação sem evidências.
+Antes de qualquer alteração visual, ler [docs/ART-DIRECTION.md](docs/ART-DIRECTION.md), [docs/ADAPTIVE-DESIGN-SYSTEM.md](docs/ADAPTIVE-DESIGN-SYSTEM.md) e [docs/COMPONENT-INVENTORY.md](docs/COMPONENT-INVENTORY.md). Felipe aprovou a direção artística após a auditoria física da build 89.1 (#98) e determinou em 17/12/2026 que os componentes sejam padronizados entre os produtos. A mesma família mantém anatomia, geometria, estados, semântica, acessibilidade e interação; variantes só existem por diferença funcional/semântica real. Produtos adaptam por `NousProductProfile` e tokens, nunca por cópias de Button/Card/Field/Navigation. Priorizar coesão visual, legibilidade, tema, materiais, tipografia, interação e qualidade dos componentes existentes. Não expandir o inventário por iniciativa própria; seguir o catálogo e o TODO oficial. Preservar identidade dos produtos, não reproduzir a identidade upstream e não declarar aprovação sem evidências.
 
 ## Refatoração autônoma
 Consulte docs/REFACTORING-ROADMAP.md e docs/VALIDATION.md. “Continue aqui” retoma a próxima fatia autorizada após revisar CI e previews reais; sem dispositivo físico, mantenha validação física pendente. Preserve a aparência do Folio e pins de consumidores. Não declare 10/10 sem evidências ou aprovação final.
 
 ## Performance Engineering
 Leia docs/PERFORMANCE-ENGINEERING.md junto ao roadmap. A missão PE-P0.1–PE-P2 permanece contínua em R3/R4, coordenada com a prioridade de acabamento artístico definida em docs/ART-DIRECTION.md. “Continue” e “Continue aqui” acionam o mesmo protocolo autônomo. Reduzir trabalho redundante antes de qualidade; preservar defaults, perfis e identidade dos apps. Não ativar experimentos sem evidência A/B, nem declarar ganhos físicos com SwiftShader. Dispositivo físico indisponível: registre bloqueio e avance tarefas independentes.
+
+## Skill gate obrigatório para alterações visuais
+
+Antes de qualquer alteração de componente, layout, material, tipografia, iconografia ou motion, aplicar `docs/ADAPTIVE-DESIGN-SYSTEM.md` e as skills atuais de `nextlevelbuilder/ui-ux-pro-max-skill` e `emilkowalski/skills`. Registrar SHAs e consultas no issue/PR/checkpoint.
+
+- UUPM: pesquisar com 2–5 palavras no stack `jetpack-compose` e domínio pertinente; usar tokens em camadas, estados, variantes, brand consistency e anti-patterns. Rejeitar resultados genéricos/off-topic.
+- Emil: `emil-design-eng` para craft; `review-animations` e skills de motion/gestos quando houver movimento; `break-ui` para stress; `learn-taste` apenas para preferências explícitas; `prototype` quando existirem direções genuinamente concorrentes.
+- Traduzir princípios para Jetpack Compose/Android. Não copiar CSS, Tailwind, shadcn, React, GSAP, SwiftUI ou Expo.
+- Toda API visual pública precisa de specimen real no catálogo, estados e screenshots atuais claro/escuro. Imagem gerada não substitui renderização real.
+- Nenhum componente avança sem os dez gates 10/10 de `ADAPTIVE-DESIGN-SYSTEM.md`.
+- Se as skills estiverem indisponíveis, não executar alteração visual até recuperar as fontes.

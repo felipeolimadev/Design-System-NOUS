@@ -1,6 +1,6 @@
 # Foundation — contrato semântico inicial (.18 candidata)
 
-> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/12). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
 
 R1.1: introduz NousThemeConfig, NousColors, NousTypography, NousShapes, LocalNousThemeConfig e ProvideNousTheme. Overload de NousTheme(config, ...) preserva a assinatura anterior. Tokens opcionais; ausência de configuração mantém defaults. Escopo Compose imutável, sem escrita de preferências pelo provider. Não é isolamento completo de AppFont/GlassSettings/MotionSettings: o host antigo permanece. Nenhuma alteração ao motor óptico.
 Cobertura inicial: GlassPill shape (quando omitido); GlassCard shape/wash (quando omitidos); GlassTextAction accent/label; GlassTextField accent, body/shape; ações de diálogo e GlassRow via bridge bodyStrong/actionShape. Parâmetro explícito do componente > override legado específico (.14) onde existe > token semântico > fallback anterior. Provider substitui o escopo semântico, não mescla implicitamente providers aninhados. Config acima de GlassStage quando o portal deve herdar os tokens. Material, motion, spacing, acessibilidade e papéis de paleta mais abrangentes são fatias futuras. A configuração não é um tema completo de produto.
@@ -77,3 +77,19 @@ NousBarAppearance e LocalNousBarAppearance são papéis opt-in para título adap
 
 ## Acabamento Cards — candidato editorial
 NousCardAppearance fornece tons opcionais independentes de checklist, nota e áudio, contorno, intensidade de iluminação e escolha explícita de fundo sólido no modo Clean. Tons explícitos de CollectionCard e StackCard continuam prevalecendo. A geometria utiliza NousShapes.card e a tipografia utiliza os papéis existentes de NousThemeConfig e NousEditorialTypography, com precedência do adaptador contextual. Sem opt-in, preservam-se as fontes, dimensões e tons legados. No catálogo, os cinco cards usam uma escala tipográfica comum, raios de 22dp e tons de papel, sálvia e azul mineral. Checklist tem alvos de 48dp no caminho editorial e tinta selecionada por luminância; voz tem layout com linhas separadas para título e waveform e elimina o glow violeta neste perfil. Stack mantém o conteúdo e as camadas, reforça a sombra de leitura com tipografia configurada. A ilustração do estado vazio permanece intencional. Não alterar dados, callbacks ou motor óptico. Os testes de resolução/validação são JVM; ainda são necessárias capturas comparáveis, contraste composto e interação em claro/escuro, Clean, texto ampliado e fallback. Nenhuma mudança automática de consumidor.
+
+
+## R2.0 — Perfil de produto e componentes compartilhados (17/12/2026)
+
+A arquitetura anterior permanece como baseline de compatibilidade; o próximo passo é consolidar a camada de perfil e os contratos de componentes, sem criar uma segunda fundação.
+
+- Introduzir `NousProductProfile` imutável para fornecer tokens semânticos de cada produto.
+- Manter as três camadas primitive → semantic → component. O perfil injeta valores na camada semântica; não cria uma quarta camada nem implementações por aplicativo.
+- Componentes básicos mantêm a mesma anatomia, geometria, estado, semântica, acessibilidade e interação em Hub, Orbit, Lens, Folio e Updates. Variantes só por diferença semântica/funcional real.
+- Consolidar `NousThemeConfig` e os providers separados (`NousSpacing`, feedback, selection, slider, editorial typography, bar/card appearance, material e ink) em um único contrato, mantendo adaptadores dos `CompositionLocal` antigos.
+- Separar defaults do perfil de preferências persistidas (`GlassSettings`, `MotionSettings`); perfil não pode regravar preferência do usuário. Restrições de acessibilidade do sistema sempre prevalecem.
+- Shape/spacing/touch/iconography são fundação compartilhada; perfis mapeiam paleta, papéis tipográficos, materiais por superfície e densidade de conteúdo. Densidade nunca reduz 48dp de interação.
+- Tokens de conteúdo específico continuam no consumidor; o DS não absorve paletas de widgets ou telemetria de um único aplicativo.
+- Não alterar consumidores, pins Maven, motor `:backdrop` ou parâmetros ópticos nesta etapa.
+
+Especificação normativa: [`ADAPTIVE-DESIGN-SYSTEM.md`](ADAPTIVE-DESIGN-SYSTEM.md). Inventário por API/família: [`COMPONENT-INVENTORY.md`](COMPONENT-INVENTORY.md).

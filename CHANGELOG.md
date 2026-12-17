@@ -414,3 +414,21 @@
 - [morph-video-cadence-20261217] [main] **Validação:** A/B Morph registra PTS reais dos vídeos e lacunas de amostragem por arquivo, sem confundir taxa nominal, offsets do host e fluidez da transição.
 
 - [deadline-replay-guard-20261217] [main] **Desempenho:** Política experimental de deadline descarta replays de identidades já observadas após callback perdido ou fora de ordem; preserva histerese, reset e perfis. Três testes de regressão adicionados; CI pendente.
+
+
+## 2026-12-17 — R2.0: componentes padronizados e perfis adaptáveis
+
+### Added
+- `docs/ADAPTIVE-DESIGN-SYSTEM.md`: arquitetura normativa de componentes compartilhados, tokens em três camadas, `NousProductProfile`, variantes controladas, skill gate UUPM/Emil e Definition of Done 10/10.
+- `docs/COMPONENT-INVENTORY.md`: inventário detalhado de APIs, estados, problemas encontrados, mudanças exigidas e mapeamento para o backlog oficial.
+
+### Changed
+- `AGENTS.md` agora exige a leitura dos novos contratos e aplicação das skills antes de cada alteração visual.
+- `ART-DIRECTION.md` formaliza componentes padronizados entre produtos, perfis limitados e preservação da qualidade óptica.
+- `FOUNDATION.md`, `ROADMAP.md`, `VALIDATION.md`, `CATALOG.md` e `API-INVENTORY.md` foram alinhados ao novo contrato e à evidência atual.
+- Referências ao TODO geral foram corrigidas para Project #1, View 12.
+- `README.md` distingue a versão de source `.51` da última publicação documentada `.50`.
+
+### Scope / validation
+- Somente documentação e coordenação de backlog; nenhum código de componente, consumidor, pin Maven, parâmetro óptico, build ou release foi alterado nesta rodada.
+- Inventário baseado no HEAD `8a99ae64144d3dbbc9bed55f56d1f41c2377aaa1`; evidências visuais anteriores foram identificadas como históricas e não promovidas a validação do HEAD atual.

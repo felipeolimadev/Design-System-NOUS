@@ -20,3 +20,24 @@ Os seletores do próprio catálogo usam linhas selecionáveis nativas, papel/gra
 ## Distribuição do Sample — regra solicitada por Felipe
 
 Cada candidato concluído e revisado deve ser disponibilizado diretamente como Design-System.apk no canal rolling prerelease artefact-catalog-main em Releases, não apenas como ZIP de Actions. Durante revisões, preservar [catalog-review-only]. Depois dos gates relevantes e inspeção humana/assistida das capturas, usar o workflow Publish reviewed catalog com o run da compilação e os runs de revisão do mesmo APK. O workflow verifica main, build aprovado, SHA ancestral, digest idêntico, resultados nativos em ambos temas, assinatura oficial, versionCode monotônico, changelog e proveniência, sem recompilar. Registrar quais gates foram selecionados; isso não representa aprovação física ou release estável. Não promover um candidato com falhas não resolvidas. Confirmar release e metadados antes de informar a disponibilidade. Nenhum Maven ou pin de consumidor é alterado por essa publicação.
+
+
+## Cobertura completa por componente — direção R2.0 (17/12/2026)
+
+O catálogo atual contém 17 specimens de componentes e 15 laboratórios. Os specimens agregam várias APIs; portanto, não equivalem à cobertura completa da superfície pública. Os 17 registros de `catalogRefinementEvidence` apontam para runs anteriores ao HEAD atual e devem ser atualizados após mudanças.
+
+A partir da próxima rodada, todo componente visual público deve ter specimen próprio (ou variante comparável no specimen-base), com:
+
+- descrição do papel semântico e casos de uso;
+- API, parâmetros e variantes permitidas;
+- light/dark e perfis Hub/Orbit/Lens/Folio/Updates;
+- estados idle, pressed, focused, disabled, selected, loading, error/success quando aplicável;
+- limites de texto, mídia ausente, conteúdo longo, RTL e fontScale 2.0;
+- hit target e semântica verificados;
+- screenshot real e metadata do SHA/run/ambiente;
+- vídeo/frame timing para movimento; screenshot isolado não certifica motion;
+- resultado dos 10 gates de `ADAPTIVE-DESIGN-SYSTEM.md`.
+
+Não criar um specimen duplicado por produto. O mesmo componente deve ser visualizado sob os perfis, provando adaptação sem fork. Helpers internos não visuais recebem testes/documentação, não precisam de screenshot próprio. O catálogo é uma superfície de validação, não uma galeria de marketing.
+
+A expansão deve cobrir no mínimo Button/IconButton, Chip, TextField/Search, Switch/Checkbox/Radio/Slider/SegmentedControl, Card/Surface/ListItem, Navigation/Toolbar/ActionDock, Dialog/Sheet/Menu, Progress/Feedback, Iconography, Typography, EmptyState e materiais/optical roles.

@@ -1,6 +1,6 @@
 # Validação incremental
 
-> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/11). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
+> Gestão de tarefas: consulte o [TODO oficial do Design System](https://github.com/users/felipeolimadev/projects/1/views/12). Este documento preserva contratos, metodologia e registros técnicos históricos. Estados, prioridades e próximos passos mencionados em rodadas anteriores são snapshots daquelas rodadas, não um backlog vigente.
 
 1. JVM: contratos, resolução de tokens, estados e políticas. Lint e inventário de API/ABI como gates a implementar.
 2. Screenshot JVM: avaliar layout e semântica usando Roborazzi se a stack for compatível; não representa refração AGSL. Goldens existentes só mudam com revisão.
@@ -307,3 +307,36 @@ SearchBar / Bars — revisão do gate 50044955638 (APK 0644d66): a segunda captu
 
 
 Morph temporal — gate A/B preserva os testes de lifecycle e adiciona relatório por MP4 com PTS de frames decodificados pelo ffprobe, contagem, span observado, mediana, maior intervalo e lacunas superiores a 50/100 ms. Timestamp ausente, não monotônico ou falha do decoder é reportado explicitamente, sem estimar pela taxa nominal. Os offsets dos comandos host não são sincronizados com os PTS: transitionCoverage permanece unverified e videoReview pending até inspeção real. Nenhum ganho físico ou aprovação artística inferido.
+
+
+## Gate de qualidade 10/10 por componente (17/12/2026)
+
+Nenhum componente pode ser declarado concluído ou 100% maduro sem comprovar todos os gates abaixo. Uma média não pode esconder falha crítica.
+
+1. Identidade NOUS e perfil correto, sem cópia local.
+2. Anatomia, geometria, espaçamento, alinhamento e hierarquia consistentes.
+3. Tipografia e cor semânticas; contraste medido sobre materiais compostos.
+4. Variantes justificadas e matriz de estados completa.
+5. Interação, foco, teclado, gestos, cancelamento, reversão e back corretos.
+6. 48×48dp, TalkBack, semântica, RTL, fontScale e reduced motion/transparency.
+7. Janela compacta/média/expandida, landscape, split-screen, foldables e conteúdo extremo.
+8. Motion com propósito, easing/duração/origem/interrupção/fallback comprovados.
+9. Materiais e performance medidos sem degradar parâmetros ópticos aprovados.
+10. Screenshots reais por variante/estado, light/dark, testes verdes, ABI preservada e SHA exato registrado.
+
+### Evidência obrigatória
+
+- Screenshot deve vir de renderização real Compose/Android no workflow do catálogo; imagem gerada por IA não é evidência de implementação.
+- Cada captura registra commit SHA, run, aparelho/emulador, densidade, fontScale, tema, perfil, variante e estado.
+- A evidência de emulador/software GPU não comprova desempenho físico, thermal behavior ou custo de shader em hardware real.
+- Screenshot não comprova animação. Motion exige vídeo/frame timing, interrupção, reversão e inspeção temporal.
+- `refined` em um specimen antigo não certifica a API atual. Atualizar evidência após mudanças de componente e verificar SHA exato.
+- O workflow atual de GitHub Actions é a rota de preview; não introduzir Paparazzi/Roborazzi ou outra dependência sem avaliação e autorização.
+
+### Stress e acessibilidade
+
+Aplicar `break-ui` a texto longo/curto, campos vazios/ausentes, zero/um/muitos itens, mídia ausente, strings traduzidas, RTL, fontScale 2.0, compact/expanded e janelas redimensionáveis. Verificar foco, teclado físico/IME, semântica de valor/progresso, `LiveRegion`, dismiss acessível, hit target e reduced motion/transparency.
+
+### Skills obrigatórias
+
+Antes de cada alteração visual, executar o Skill Gate de [`ADAPTIVE-DESIGN-SYSTEM.md`](ADAPTIVE-DESIGN-SYSTEM.md): UI UX Pro Max (busca focada + stack Compose) e as skills Emil aplicáveis. Registrar SHAs, queries, resultados rejeitados, testes e evidências no issue/PR/checkpoint.
