@@ -24,10 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,12 +39,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import com.nous.designsystem.ui.LucideIcons
 import com.nous.designsystem.ui.ThemeChoice
 import com.nous.designsystem.ui.NousTheme
@@ -102,45 +106,47 @@ private fun SampleStage(
 ) {
     val colors = MaterialTheme.colorScheme
     val accent = colors.primary
-    GlassStage(
-        wallpaper = {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        listOf(colors.background, colors.surface, colors.background),
+    CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
+        GlassStage(
+            wallpaper = {
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(
+                            listOf(colors.background, colors.surface, colors.background),
+                        ),
                     ),
-                ),
-            )
-        },
-        screens = {
-            Column(
-                Modifier.fillMaxSize()
-                    .statusBarsPadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(top = 18.dp, bottom = 132.dp),
-                verticalArrangement = Arrangement.spacedBy(22.dp),
-            ) {
-                SampleMasthead()
-                ProfilePicker(profile, onProfile)
-                AppearancePicker(profile, choice, onChoice)
-                when (destination) {
-                    SampleDestination.Experiences -> ProductExperience(profile)
-                    SampleDestination.Components -> ComponentGallery(accent)
-                    SampleDestination.Tokens -> TokenInspector(profile)
-                }
-                Text(
-                    "NOUS DESIGN SYSTEM  ·  SAMPLE BUILD",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
-            }
-        },
-        chrome = {
-            FloatingNavigationDock(destination, onDestination)
-        },
-    )
+            },
+            screens = {
+                Column(
+                    Modifier.fillMaxSize()
+                        .statusBarsPadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 18.dp, bottom = 132.dp),
+                    verticalArrangement = Arrangement.spacedBy(22.dp),
+                ) {
+                    SampleMasthead()
+                    ProfilePicker(profile, onProfile)
+                    AppearancePicker(profile, choice, onChoice)
+                    when (destination) {
+                        SampleDestination.Experiences -> ProductExperience(profile)
+                        SampleDestination.Components -> ComponentGallery(accent)
+                        SampleDestination.Tokens -> TokenInspector(profile)
+                    }
+                    Text(
+                        "NOUS DESIGN SYSTEM  ·  SAMPLE BUILD",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    )
+                }
+            },
+            chrome = {
+                FloatingNavigationDock(destination, onDestination)
+            },
+        )
+    }
 }
 
 @Composable
@@ -444,7 +450,7 @@ private fun TokenSwatch(label: String, color: Color) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(color).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp)))
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text("#%06X".format(color.value.toLong() and 0xFFFFFFL), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(String.format(Locale.ROOT, "#%06X", color.toArgb() and 0x00FFFFFF), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -466,17 +472,23 @@ private fun FloatingNavigationDock(destination: SampleDestination, onDestination
                     val selected = item == destination
                     GlassPill(
                         onClick = { onDestination(item) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(if (selected) 2f else 1f),
                         tint = if (selected) colors.primaryContainer else Color.Unspecified,
                         height = 48.dp,
-                        horizontalPadding = 10.dp,
+                        horizontalPadding = 8.dp,
                         label = item.label,
                         shape = RoundedCornerShape(22.dp),
                     ) {
                         Icon(item.icon, null, tint = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         if (selected) {
-                            Spacer(Modifier.width(7.dp))
-                            Text(item.label, style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer, maxLines = 1)
+                            Text(
+                                item.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.onPrimaryContainer,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
