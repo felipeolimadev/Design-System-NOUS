@@ -374,3 +374,5 @@
 - [precise-morph-character-20261216] [main] **Motion:** Direção premium aprovada pelo usuário, referência funcional do Folio e caráter Precise opt-in para os dois renderers de menus morphing. Assentamento crítico, comparação no lab, Legacy e reduced preservados. Teste JVM preparado; CI e evidência visual pendentes.
 
 - [selection-font-scale-20261216] [main] **Validação:** Consolida evidência editorial e marcações amostradas; prepara gate de fonte ampliada 150%/200% no Selection Colors, scroll e estados independentes, com restauração da configuração. 35 testes Python aprovados; revisão Android pendente.
+
+- [precise-morph-ab-review-20261216] [main] **Validação:** Gate de fonte ampliada aprovado; acrescenta comparação nativa Legacy/Precise com vídeos, lifecycle e reduced. 35 testes Python aprovados; revisão temporal pendente.

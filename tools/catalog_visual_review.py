@@ -4,6 +4,7 @@ import json
 import pathlib
 import re
 import sys
+import subprocess
 import time
 import artefact_optical_review as ui
 
@@ -360,11 +361,55 @@ def capture_tabs(theme):
     (ui.out/(theme+"-tabs-results.json")).write_text(json.dumps(results,indent=2))
     return results["performance_passed"]
 
-def capture_morph(theme, reduced=False, interaction=False):
+def record_morph_action(prefix, action):
+    """Record an emulator-only motion specimen; video is not frame telemetry."""
+    remote = "/sdcard/nous-morph-review.mp4"
+    ui.shell("rm", "-f", remote)
+    started = time.monotonic()
+    with (ui.out/(prefix+"-record.txt")).open("w") as log:
+        process = subprocess.Popen(["adb", "shell", "screenrecord", "--size", "540x1200",
+            "--bit-rate", "4000000", "--time-limit", "5", remote], stdout=log, stderr=log)
+        try:
+            time.sleep(1)
+            assert process.poll() is None, "Screen recorder exited before the action"
+            begin = time.monotonic()
+            action()
+            end = time.monotonic()
+            assert process.wait(timeout=15) == 0, "Screen recorder failed"
+            ui.adb("pull", remote, str(ui.out/(prefix+".mp4")))
+            assert (ui.out/(prefix+".mp4")).stat().st_size > 0
+            (ui.out/(prefix+"-timing.json")).write_text(json.dumps({
+                "commandStartSeconds":begin-started,"commandEndSeconds":end-started,
+                "recordingResolution":"540x1200","recordingLimitSeconds":5,
+                "note":"Host command offsets, not video frame timestamps"},indent=2))
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+            ui.shell("rm","-f",remote)
+
+
+def capture_morph(theme, reduced=False, interaction=False, character=None, video=False):
     name="morph-interaction" if interaction else "reduced-morph" if reduced else "morph"
     extra="reduced_morph_lab" if reduced else "morph_lab"
     expected=("Morph lifecycle lab","Open morph") + (("Motion: Reduced",) if reduced else ())
+    if character is not None:
+        name += "-" + character.lower() + ("-reduced" if reduced else "")
+        expected += ("Character: Legacy",)
     launch_lab(theme,extra,expected)
+    if character == "Precise":
+        ui.tap_text("Character: Legacy")
+        assert ui.find_label("Character: Precise") is not None
+    def action(label, phase):
+        if not video:
+            ui.tap_text(label)
+            return
+        node = ui.find_label(label)
+        assert node is not None, "Missing motion control: "+label
+        x1,y1,x2,y2 = map(int,re.findall(r"\d+",node.attrib["bounds"]))
+        assert x2>x1 and y2>y1
+        record_morph_action(theme+"-"+name+"-"+phase,
+            lambda: ui.shell("input","tap",str((x1+x2)//2),str((y1+y2)//2)))
     ui.capture(theme+"-"+name+"-idle")
     def closed(expected):
         deadline=time.monotonic()+45
@@ -377,7 +422,7 @@ def capture_morph(theme, reduced=False, interaction=False):
                 return
             time.sleep(1)
         raise AssertionError("Expected lifecycle state: "+expected)
-    ui.tap_text("Open morph")
+    action("Open morph","opening")
     time.sleep(2)
     assert ui.find_label("Apply action") is not None
     ui.capture(theme+"-"+name+"-open")
@@ -385,21 +430,34 @@ def capture_morph(theme, reduced=False, interaction=False):
         ui.tap_text("Switch action",timeout=45)
         assert ui.find_label("Apply action") is not None,"Switch unexpectedly closed menu"
         ui.capture(theme+"-"+name+"-switch")
-    ui.shell("input","keyevent","4")
+    if video:
+        record_morph_action(theme+"-"+name+"-closing", lambda: ui.shell("input","keyevent","4"))
+    else:
+        ui.shell("input","keyevent","4")
     closed("Gone: 1 | Actions: 0")
     if interaction:
         assert ui.find_label("Switches: 1") is not None,"Switch did not run exactly once"
     ui.capture(theme+"-"+name+"-dismissed")
     ui.tap_text("Open morph")
     time.sleep(2)
-    ui.tap_text("Apply action")
+    action("Apply action","selection")
     closed("Gone: 2 | Actions: 1")
     ui.capture(theme+"-"+name+"-action")
-    ui.tap_text("Interrupt opening")
+    action("Interrupt opening","interruption")
     closed("Gone: 3 | Actions: 1")
     if interaction:
         assert ui.find_label("Switches: 1") is not None,"Unexpected switch action after closing"
     ui.capture(theme+"-"+name+"-interrupted")
+
+
+def capture_morph_characters(theme):
+    for character in ("Legacy", "Precise"):
+        capture_morph(theme, interaction=True, character=character, video=True)
+    capture_morph(theme, reduced=True, interaction=True, character="Precise")
+    (ui.out/(theme+"-morph-character-result.json")).write_text(json.dumps({
+        "characters":["Legacy","Precise"],"reducedPrecise":True,
+        "lifecycleChecks":True,"videoReview":"pending",
+        "environment":"Android emulator, recording is not physical performance evidence"},indent=2))
 
 def capture_deadline(theme):
     launch_lab(theme,"deadline_lab",("Deadline quality lab","Level: Full"))
@@ -1425,6 +1483,9 @@ def main():
     ui.shell("wm","size","1080x2400")
     ui.shell("wm","density","440")
     ui.adb("install","-r",str(ui.out/"catalog.apk"))
+    if "--morph-characters" in sys.argv:
+        run_labs(capture_morph_characters,"morph-characters")
+        return
     if "--motion-external-canvas" in sys.argv:
         run_labs(capture_external_motion_canvas,"motion-external-canvas")
         return
