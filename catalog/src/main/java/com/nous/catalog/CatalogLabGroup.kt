@@ -14,6 +14,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,6 +105,18 @@ internal fun CatalogAllSpecimenHeading(id: String) {
 internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<CatalogLabEntry>, count: Int = entries.size) {
     val p = catalogEditorialPalette()
     val shape = RoundedCornerShape(22.dp)
+    val ordinalStyle = ClearType.Label.copy(fontFeatureSettings = "tnum")
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // Measure actual scaled glyphs rather than assuming a fixed two-digit width.
+    val ordinalWidth = with(density) {
+        (entries.indices.maxOfOrNull { index ->
+            measurer.measure(
+                text = (index + 1).toString().padStart(2, '0'),
+                style = ordinalStyle, softWrap = false, maxLines = 1,
+            ).size.width
+        } ?: 0).toDp().plus(1.dp).coerceAtLeast(25.dp)
+    }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -119,15 +133,15 @@ internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<Cat
             .border(1.dp, p.line, shape)
             .padding(vertical = 4.dp)) {
             entries.forEachIndexed { index, entry ->
-                if (index > 0) Box(Modifier.fillMaxWidth().padding(start = 54.dp, end = 16.dp)
+                if (index > 0) Box(Modifier.fillMaxWidth().padding(start = ordinalWidth + 29.dp, end = 16.dp)
                     .height(1.dp).background(p.line))
                 Row(Modifier.fillMaxWidth().pressable(entry.open)
                     .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text((index + 1).toString().padStart(2, '0'), color = p.accent,
-                        style = ClearType.Label.copy(fontFeatureSettings = "tnum"),
-                        modifier = Modifier.width(25.dp))
+                        style = ordinalStyle, maxLines = 1, softWrap = false,
+                        modifier = Modifier.width(ordinalWidth))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(entry.label, color = p.ink, style = ClearType.Body.copy(
                             fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 20.sp))

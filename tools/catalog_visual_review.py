@@ -1051,7 +1051,7 @@ def capture_selection_font_scale(theme):
             time.sleep(2)
         raise AssertionError("Large-text control missing: "+label)
     try:
-        for scale in ("1.5","2.0"):
+        for scale in ("1.0","1.5","2.0"):
             ui.shell("settings","put","system","font_scale",scale)
             assert float(ui.shell("settings","get","system","font_scale").strip()) == float(scale)
             launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle"))
@@ -1069,7 +1069,11 @@ def capture_selection_font_scale(theme):
             ui.tap_text("Back to catalog")
             assert ui.find_label("Component catalogue") is not None
             ui.capture(prefix+"-return")
+            find_scrolling("Controls")
+            open_catalog_row("Controls","Components","Component catalogue")
+            ui.capture(prefix+"-controls-index")
             results.append({"fontScale":float(scale),"stateChecks":True,
+                "controlsIndexReached":True,
                 "returnReachable":True,"pixelReview":"pending"})
     finally:
         if original == "null":
