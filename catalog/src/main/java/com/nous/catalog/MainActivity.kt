@@ -229,19 +229,22 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                                 fontWeight = FontWeight.Medium), color = palette.ink)
                             Text("Component catalogue", style = ClearType.Title, color = palette.ink)
                             Text("Extensions of the mind", style = ClearType.Body, color = palette.secondary)
+                            CatalogRefinementMark()
+                            Text("Visual refinement reviewed in both themes. Full accessibility and hardware validation may remain.",
+                                style = ClearType.Caption, color = palette.secondary)
                             GlassTextField(query, { query = it }, "Find components or labs", accent = palette.accent)
                             if (query.isNotBlank()) GlassTextAction("Clear search", { query = "" })
                         }
                         if (query.isBlank()) {
                             CatalogLabGroup("Browse by family", LucideIcons.Layers, catalogFamilies.map {
-                                CatalogLabEntry(it.title, it.detail) { open(it) }
+                                CatalogLabEntry(it.title, it.detail, refined = catalogRefined(it.id)) { open(it) }
                             })
                         } else {
                             val matches = catalogSearch(query)
                             if (matches.isEmpty()) Text("No matching components", style = ClearType.Body,
                                 color = palette.secondary, modifier = Modifier.padding(horizontal = 20.dp))
                             else CatalogLabGroup("Search results", LucideIcons.Search, matches.map {
-                                CatalogLabEntry(it.title, "${catalogFamilies.first { f -> f.page == it.page }.title} · ${it.detail}") { open(it) }
+                                CatalogLabEntry(it.title, "${catalogFamilies.first { f -> f.page == it.page }.title} · ${it.detail}", refined = catalogRefined(it.id)) { open(it) }
                             })
                         }
                     } else {
@@ -258,11 +261,12 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                                 style = ClearType.Display.copy(fontSize = 34.sp, lineHeight = 39.sp),
                                 color = palette.ink)
                             Text(if (specimen.isNotEmpty() && specimen != "all") catalogSpecimens.first { it.id == specimen }.detail else family.detail, style = ClearType.Body, color = palette.secondary)
+                            if (catalogRefined(specimen)) CatalogRefinementMark()
                         }
                         if (familyIndex) {
                             CatalogLabGroup("Components", LucideIcons.Layers,
                                 catalogSpecimens.filter { it.page == page }.map {
-                                    CatalogLabEntry(it.title, it.detail) { open(it) }
+                                    CatalogLabEntry(it.title, it.detail, refined = catalogRefined(it.id)) { open(it) }
                                 } + CatalogLabEntry("All specimens", "Explore this family together") { specimen = "all" },
                                 count = catalogSpecimens.count { it.page == page })
                         }
@@ -276,7 +280,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                     when (page) {
                         0 -> Column(Modifier.padding(horizontal = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                            if (visible("buttons")) CatalogSpecimen("01", "Buttons", "Actions with optical depth", solid = false) {
+                            if (visible("buttons")) CatalogSpecimen("01", "Buttons", "Actions with optical depth", solid = false, refined = specimen == "all" && catalogRefined("buttons")) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
                                     GlassPill(onClick = { toast = "Pill" }, surface = neutralWash, modifier = Modifier.border(1.dp, editorialEdge, RoundedCornerShape(16.dp))) {
@@ -293,7 +297,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                                     Text("Filter", color = palette.ink, style = ClearType.Label)
                                 }
                             }
-                            if (visible("selection")) CatalogSpecimen("02", "Selection", "Independent control materials") {
+                            if (visible("selection")) CatalogSpecimen("02", "Selection", "Independent control materials", refined = specimen == "all" && catalogRefined("selection")) {
                                 GlassRow("Toggle", {}, trailing = { GlassToggle(checked, { checked = it }) })
                                 Text("Slider", style = ClearType.Label, color = palette.secondary, modifier = Modifier.padding(horizontal = 16.dp))
                                 GlassSlider(value, { value = it }, modifier = Modifier.padding(horizontal = 16.dp), accent = palette.accent)
@@ -306,11 +310,11 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                                     GlassTick(checked)
                                 }
                             }
-                            if (visible("input")) CatalogSpecimen("03", "Input", "A quiet surface for text", solid = false) {
+                            if (visible("input")) CatalogSpecimen("03", "Input", "A quiet surface for text", solid = false, refined = specimen == "all" && catalogRefined("input")) {
                                 GlassTextField(text, { text = it }, "Type something",
                                     modifier = Modifier.fillMaxWidth())
                             }
-                            if (visible("feedback")) CatalogSpecimen("04", "Feedback", "Contextual motion and responses", solid = false) {
+                            if (visible("feedback")) CatalogSpecimen("04", "Feedback", "Contextual motion and responses", solid = false, refined = specimen == "all" && catalogRefined("feedback")) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     GlassLoader(size = 40.dp, color = actionFill)
@@ -320,10 +324,10 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                                 GlassTextAction("Open dialog", { dialog = true }, Modifier.fillMaxWidth())
                                 GlassTextAction("Toast", { toast = "Glass notification" }, Modifier.fillMaxWidth())
                             }
-                            if (visible("rows")) CatalogSpecimen("05", "Rows", "Structured content") {
+                            if (visible("rows")) CatalogSpecimen("05", "Rows", "Structured content", refined = specimen == "all" && catalogRefined("rows")) {
                                 GlassRow("List row", { toast = "Row" }, icon = LucideIcons.Check, value = "Value")
                             }
-                            if (visible("instruments")) CatalogSpecimen("06", "Instruments", "Precision and tactile adjustment") {
+                            if (visible("instruments")) CatalogSpecimen("06", "Instruments", "Precision and tactile adjustment", refined = specimen == "all" && catalogRefined("instruments")) {
                                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text("Editor controls", color = palette.ink, style = ClearType.BodyStrong)
                                     FeltSlider(value, 0f..1f, palette.ink, Modifier.fillMaxWidth(), "felt") { value = it }
@@ -333,20 +337,30 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                             }
                         }
                         1 -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            if (specimen == "all") CatalogAllSpecimenHeading("checklist")
                             if (visible("checklist")) ListCard(ChecklistCardData("Checklist", items), {}, {}, { item -> items = items.map { if (it.id == item.id) it.copy(done = !it.done) else it } }, modifier = Modifier.fillMaxWidth(), emptyLabel = "Empty", moreLabel = { "+$it more" })
+                            if (specimen == "all") CatalogAllSpecimenHeading("note")
                             if (visible("note")) NoteCard("Paper card", "This is a reusable note surface.", "14 Dec 2026", onOpen = {}, onLong = {}, modifier = Modifier.fillMaxWidth())
+                            if (specimen == "all") CatalogAllSpecimenHeading("collection")
                             if (visible("collection")) CollectionCard("Files", paperTone, {}, Modifier.fillMaxWidth(), count = 5)
+                            if (specimen == "all") CatalogAllSpecimenHeading("stack")
                             if (visible("stack")) StackCard("Layered card", "Photo glass", listOf(voiceTone, checklistTone), {}, Modifier.fillMaxWidth(), chips = { PhotoChip("Open", {}, Modifier.align(Alignment.BottomEnd).padding(12.dp)) }) {
                                 Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF496670), Color(0xFF283E48)))))
                             }
+                            if (specimen == "all") CatalogAllSpecimenHeading("voice")
                             if (visible("voice")) VoiceCard("Recording", "0:24", listOf(.2f,.6f,.8f,.5f), playing, { value }, { playing = !playing }, {}, Modifier.fillMaxWidth())
+                            if (specimen == "all") CatalogAllSpecimenHeading("empty")
                             if (visible("empty")) EmptyHero("Nothing here", "An illustrated empty state.", "Create", accent = actionFill, onAction = { sheet = true })
+                            if (specimen == "all") CatalogAllSpecimenHeading("mascot")
                             if (visible("mascot")) Mascot("bot", MascotMood.Happy, 100.dp, label = "Mascot")
                         }
                         2 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            if (specimen == "all") CatalogAllSpecimenHeading("topbar")
                             if (visible("topbar")) GlassTopBar(title = "Sample", subtitle = "1 of 2", toolTitle = null, toolActive = false, doneIsCheck = false, canUndo = true, canRedo = true, onBack = { back() }, onUndo = { toast = "Undo" }, onRedo = { toast = "Redo" }, onTitle = { menu = it }, onSearch = { search = !search }, onShare = { toast = "Share" }, onMore = { menu = it }, tabCount = 2, onTabs = { sheet = true })
                             if ((visible("topbar") || visible("dock")) && search) SearchBar({ 1f }, text, { text = it }, true, {}, { text = "" }, {}, {})
+                            if (specimen == "all") CatalogAllSpecimenHeading("quick")
                             if (visible("quick")) QuickToolbar(actions, { toast = it.label })
+                            if (specimen == "all") CatalogAllSpecimenHeading("sub")
                             if (visible("sub")) SubToolbar {
                                 SubTool(LucideIcons.SquarePen, "Edit", selected == 0, { selected = 0 })
                                 SubTextField("Text", selected == 1, { selected = 1 })
@@ -354,6 +368,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                                 SubDivider()
                                 ColorDot(Candy.Tomato, selected == 3) { selected = 3 }
                             }
+                            if (specimen == "all") CatalogAllSpecimenHeading("dock")
                             if (visible("dock")) Text("The create dock below uses the original cascading fan.", modifier = Modifier.padding(20.dp), style = ClearType.Body, color = clear.ink)
                         }
                         3 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -382,7 +397,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
                             listOf("Foundation", "Optical engineering", "Motion & interaction")[labGroup],
                             listOf(LucideIcons.Palette, LucideIcons.Layers, LucideIcons.Ellipsis)[labGroup],
                             catalogSpecimens.filter { it.group == labGroup }.map {
-                                CatalogLabEntry(it.title, it.detail) { open(it) }
+                                CatalogLabEntry(it.title, it.detail, refined = catalogRefined(it.id)) { open(it) }
                             }
                         )
                     }

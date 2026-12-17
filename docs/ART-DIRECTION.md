@@ -41,3 +41,7 @@ Para cada fatia: identificar baseline e APIs reais; registrar proposta e escopo;
 Evidência por família: SHA, versão, ambiente, capturas comparáveis antes/depois, resultados de testes, estado visual e limitações. Hardware necessário para desempenho e movimento real; emulador não comprova FPS físico. Não regravar goldens para ocultar regressão. Não atribuir nota global ou maturidade sem matriz de critérios. Aceite artístico final e release estável cabem a Felipe.
 
 Sem mudança automática de pin, builds cruzados, assinaturas, dados ou aparência dos consumidores. As decisões artísticas aprovadas devem ser introduzidas por APIs genéricas e migrações deliberadas por aplicativo, preservando suas identidades.
+
+## Marcação de acabamento no Sample — solicitação de Felipe
+
+Cada espécime cujo acabamento visual foi concluído e revisado em capturas reais claro/escuro deve receber a marca discreta "Refined" (check + texto), no índice da família, resultados de busca, página individual e All specimens. A fonte única é catalogRefinementEvidence em CatalogNavigation.kt, por ID estável e run de evidência. Não herdar marca por família, não marcar itens pendentes ou com regressão observada. Atualizar ou retirar a marca na mesma rodada que concluir a revisão ou identificar regressão. A marca indica conclusão da fatia de acabamento visual demonstrada, não certificação integral de todos os estados, acessibilidade, desempenho físico, maturidade ou aprovação final de Felipe. Manter a legenda no índice e os nomes de navegação intactos.

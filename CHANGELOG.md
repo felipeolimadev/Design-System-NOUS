@@ -366,3 +366,5 @@
 - [external-motion-evidence-20261216] [main] **Validação e acabamento:** Gate External Canvas aprovado em ambos temas, 20 capturas inspecionadas. Separa fundo editorial e superfície do espécime para leitura do morph. Nova comparação visual pendente; AGSL e hardware permanecem pendentes.
 
 - [theme-foundation-review-20261216] [main] **Validação:** Acrescenta revisão independente de propagação de tema explícito e restauração Auto no laboratório Selection Colors. Mantém revisão Motion e limite de 25 inputs. 35 testes Python aprovados; evidência Android pendente.
+
+- [catalog-refinement-mark-20261216] [main] **Melhorias:** Marca Refined com check e texto nos espécimes de acabamento visual revisado, baseada em evidência por ID. Legenda, índice, busca e demonstrações; regra normativa para futuras rodadas. 14 espécimes iniciais, teste JVM preparado; CI e revisão visual da marca pendentes.

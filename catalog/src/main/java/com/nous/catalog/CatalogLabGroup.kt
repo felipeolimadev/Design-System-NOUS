@@ -74,7 +74,30 @@ internal fun CatalogEditorialBackdrop() {
 }
 
 /** Catalogue navigation only. Lab rendering and intent entry points remain unchanged. */
-internal data class CatalogLabEntry(val label: String, val detail: String, val open: () -> Unit)
+internal data class CatalogLabEntry(
+    val label: String, val detail: String, val refined: Boolean = false, val open: () -> Unit,
+)
+
+@Composable
+internal fun CatalogRefinementMark() {
+    val p = catalogEditorialPalette()
+    Row(verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        GlassIcon(LucideIcons.Check, null, Modifier.size(14.dp), tint = p.accent)
+        Text("Refined", color = p.accent, style = ClearType.Label)
+    }
+}
+
+@Composable
+internal fun CatalogAllSpecimenHeading(id: String) {
+    val p = catalogEditorialPalette()
+    val item = catalogSpecimens.first { it.id == id }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(item.title, color = p.ink, style = ClearType.Title)
+        if (catalogRefined(id)) CatalogRefinementMark()
+    }
+}
 
 @Composable
 internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<CatalogLabEntry>, count: Int = entries.size) {
@@ -110,6 +133,7 @@ internal fun CatalogLabGroup(title: String, icon: ImageVector, entries: List<Cat
                             fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 20.sp))
                         Text(entry.detail, color = p.secondary, style = ClearType.Label.copy(
                             fontWeight = FontWeight.Normal, lineHeight = 17.sp))
+                        if (entry.refined) CatalogRefinementMark()
                     }
                     GlassIcon(LucideIcons.ChevronRight, null, Modifier.size(17.dp), tint = p.secondary)
                 }
@@ -128,6 +152,7 @@ internal fun CatalogSpecimen(
     title: String,
     detail: String,
     solid: Boolean = true,
+    refined: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val p = catalogEditorialPalette()
@@ -138,6 +163,7 @@ internal fun CatalogSpecimen(
             Text(index, color = p.accent, style = ClearType.Label.copy(fontFeatureSettings = "tnum"))
             Text(title, color = p.ink, style = ClearType.Title, modifier = Modifier.weight(1f))
         }
+        if (refined) CatalogRefinementMark()
         Text(detail, color = p.secondary, style = ClearType.Label)
         Column(Modifier.fillMaxWidth().then(
             if (solid) Modifier.nousMaterial(NousMaterial.Editorial, shape, solidSurface = p.panel)

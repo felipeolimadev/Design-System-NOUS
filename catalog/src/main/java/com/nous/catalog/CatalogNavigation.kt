@@ -49,6 +49,27 @@ internal val catalogSpecimens = listOf(
     CatalogDestination("reduced-morph", 4, "Reduced morph lab", "Reduced motion lifecycle", "movimento reduzido", 2),
     CatalogDestination("motion-feedback", 4, "Motion feedback lab", "Activity beam, waves and transient feedback", "border beam distortion wave onda NousActivityBeam NousDistortionWave NousTransientFeedback", 2),
 )
+/** Reviewed visual refinement of the sample, not a release/accessibility/performance certification.
+ * Update only after inspecting evidence for this specimen in both themes.
+ */
+internal val catalogRefinementEvidence = mapOf(
+    "buttons" to 49916155044L,
+    "selection" to 49916155044L,
+    "input" to 49916155044L,
+    "feedback" to 49916155044L,
+    "instruments" to 49916155044L,
+    "checklist" to 49916155044L,
+    "note" to 49916155044L,
+    "collection" to 49916155044L,
+    "stack" to 49916155044L,
+    "voice" to 49916155044L,
+    "topbar" to 49916155044L,
+    "quick" to 49916155044L,
+    "sub" to 49916155044L,
+    "dock" to 49916155044L,
+)
+internal fun catalogRefined(id: String): Boolean = id in catalogRefinementEvidence
+
 private fun normalized(value: String) = Normalizer.normalize(value, Normalizer.Form.NFD)
     .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT)
 

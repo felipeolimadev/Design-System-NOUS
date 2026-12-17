@@ -12,6 +12,17 @@ class CatalogNavigationTest {
         assertEquals(listOf(5, 7, 3), (0..2).map { g -> catalogSpecimens.count { it.group == g } })
         assertEquals(17, catalogSpecimens.count { it.page in 0..2 })
     }
+    @Test fun refinementMarksAreEvidenceBasedAndNeverInheritedByFamily() {
+        assertEquals(14, catalogRefinementEvidence.size)
+        assertTrue(catalogRefinementEvidence.keys.all { id -> catalogSpecimens.any { it.id == id } })
+        assertTrue(catalogRefinementEvidence.values.all { it > 0L })
+        assertTrue(catalogRefined("buttons"))
+        assertFalse(catalogRefined("rows"))
+        assertFalse(catalogRefined("empty"))
+        assertFalse(catalogRefined("mascot"))
+        assertFalse(catalogRefined("motion-feedback"))
+        assertTrue(catalogFamilies.none { catalogRefined(it.id) })
+    }
     @Test fun aliasesAndApiNames() {
         assertEquals("selection", catalogSearch("GlassSlider").single().id)
         assertTrue(catalogSearch("seleção").any { it.id == "selection" })
