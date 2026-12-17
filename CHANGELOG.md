@@ -372,3 +372,5 @@
 - [selection-lab-editorial-20261216] [main] **Acabamento:** Integra Selection Colors à paleta editorial do catálogo, preserva cores funcionais e acrescenta scroll. Consolida revisões External e Foundation aprovadas. CI e comparação do novo visual pendentes.
 
 - [precise-morph-character-20261216] [main] **Motion:** Direção premium aprovada pelo usuário, referência funcional do Folio e caráter Precise opt-in para os dois renderers de menus morphing. Assentamento crítico, comparação no lab, Legacy e reduced preservados. Teste JVM preparado; CI e evidência visual pendentes.
+
+- [selection-font-scale-20261216] [main] **Validação:** Consolida evidência editorial e marcações amostradas; prepara gate de fonte ampliada 150%/200% no Selection Colors, scroll e estados independentes, com restauração da configuração. 35 testes Python aprovados; revisão Android pendente.

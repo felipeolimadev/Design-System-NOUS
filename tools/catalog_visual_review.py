@@ -980,6 +980,47 @@ def capture_catalog_theme_foundation(theme):
         "explicitSelectionRetained":True,"autoRestored":True,
         "routeChecksPassed":True,"pixelReview":"pending"},indent=2))
 
+def capture_selection_font_scale(theme):
+    """Large-text navigation and independent state in a disposable emulator."""
+    original = ui.shell("settings","get","system","font_scale").strip()
+    results = []
+    def find_scrolling(label):
+        for _ in range(9):
+            node = ui.find_label(label)
+            if node is not None:
+                return node
+            ui.shell("input","swipe","520","1800","520","650","450")
+            time.sleep(2)
+        raise AssertionError("Large-text control missing: "+label)
+    try:
+        for scale in ("1.5","2.0"):
+            ui.shell("settings","put","system","font_scale",scale)
+            assert float(ui.shell("settings","get","system","font_scale").strip()) == float(scale)
+            launch_lab(theme,"selection_lab",("Selection colors lab","Editorial toggle"))
+            prefix = theme+"-selection-font-"+scale
+            ui.capture(prefix+"-top")
+            ui.tap_text("Editorial toggle")
+            find_scrolling("Editorial toggle: Off | Choice: On | Value: 65")
+            ui.capture(prefix+"-editorial")
+            find_scrolling("Spatial choice")
+            ui.tap_text("Spatial choice")
+            find_scrolling("Spatial toggle: On | Choice: Off | Value: 65")
+            ui.capture(prefix+"-spatial")
+            find_scrolling("Back to catalog")
+            ui.capture(prefix+"-bottom")
+            ui.tap_text("Back to catalog")
+            assert ui.find_label("Component catalogue") is not None
+            ui.capture(prefix+"-return")
+            results.append({"fontScale":float(scale),"stateChecks":True,
+                "returnReachable":True,"pixelReview":"pending"})
+    finally:
+        if original == "null":
+            ui.shell("settings","delete","system","font_scale")
+        else:
+            ui.shell("settings","put","system","font_scale",original)
+        assert ui.shell("settings","get","system","font_scale").strip() == original
+    (ui.out/(theme+"-selection-font-result.json")).write_text(json.dumps(results,indent=2))
+
 def capture_catalog_backdrop(theme):
     """Keep the emulator theme fixed; exercise two backgrounds and restore."""
     launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Style"))
@@ -1401,6 +1442,9 @@ def main():
         return
     if "--catalog-backdrop" in sys.argv:
         run_labs(capture_catalog_backdrop,"catalog-backdrop")
+        return
+    if "--selection-font-scale" in sys.argv:
+        run_labs(capture_selection_font_scale,"selection-font-scale")
         return
     if "--catalog-theme-foundation" in sys.argv:
         run_labs(capture_catalog_theme_foundation,"catalog-theme-foundation")
