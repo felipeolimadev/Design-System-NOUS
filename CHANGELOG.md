@@ -388,3 +388,5 @@
 - [editorial-refined-17-20261217] [main] **Catálogo:** Rows, Empty state e Mascot recebem marca Refined com evidência Android real em ambos temas e ações verificadas. O catálogo passa a 17/17 espécimes com evidência; testes JVM reforçam IDs e exclusões. CI pendente.
 
 - [precise-morph-reversal-tests-20261217] [main] **Motion:** Acrescenta teste JVM com amostragem real do spring Compose Precise e velocidade herdada em interrupções/reversões duplas, cobrindo os stiff nesses usados pelos morphs. Exige geometria limitada, no máximo um ponto de retorno e convergência; Legacy/reduced preservados. CI pendente.
+
+- [catalog-index-scroll-verified-20261217] [main] **Acessibilidade:** Gate Android confirma Rows/05 e All specimens/07 alcançáveis após rolagem em 100/150/200% e ambos temas; ordinais sem quebra. Capturas revisadas; TalkBack/RTL e validação física permanecem separados.
