@@ -937,6 +937,49 @@ def catalog_option_selected(tree,label):
     return False
 
 
+def capture_catalog_theme_foundation(theme):
+    """Check explicit theme propagation through a non-motion Foundation lab."""
+    launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Style"))
+    prefix=theme+"-theme-foundation"
+    def back():
+        ui.shell("input","keyevent","KEYCODE_BACK")
+        time.sleep(2)
+    def open_selection():
+        open_catalog_row("Laboratories","Foundation","Component catalogue")
+        open_catalog_row("Selection colors lab","Independent control fills, not action colors.","Foundation")
+    def return_index():
+        back()
+        assert ui.find_label("Selection colors lab") is not None
+        back()
+        assert ui.find_label("Component catalogue") is not None
+    ui.capture(prefix+"-auto-index")
+    open_selection()
+    ui.capture(prefix+"-auto-lab")
+    return_index()
+    open_catalog_row("Style","Auto","Component catalogue")
+    choice=explicit_theme_label(theme)
+    select_catalog_option(choice)
+    ui.capture(prefix+"-explicit-style")
+    back()
+    assert ui.find_label("Component catalogue") is not None
+    ui.capture(prefix+"-explicit-index")
+    open_selection()
+    ui.capture(prefix+"-explicit-lab")
+    return_index()
+    ui.capture(prefix+"-return-index")
+    open_catalog_row("Style","Auto","Component catalogue")
+    assert catalog_option_selected(ui.tree(),choice), "Explicit theme lost after lab return"
+    select_catalog_option("Auto")
+    ui.capture(prefix+"-restored-style")
+    back()
+    open_selection()
+    ui.capture(prefix+"-restored-lab")
+    return_index()
+    (ui.out/(prefix+"-result.json")).write_text(json.dumps({
+        "systemTheme":theme,"explicitTheme":choice.lower(),
+        "explicitSelectionRetained":True,"autoRestored":True,
+        "routeChecksPassed":True,"pixelReview":"pending"},indent=2))
+
 def capture_catalog_backdrop(theme):
     """Keep the emulator theme fixed; exercise two backgrounds and restore."""
     launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Style"))
@@ -1358,6 +1401,9 @@ def main():
         return
     if "--catalog-backdrop" in sys.argv:
         run_labs(capture_catalog_backdrop,"catalog-backdrop")
+        return
+    if "--catalog-theme-foundation" in sys.argv:
+        run_labs(capture_catalog_theme_foundation,"catalog-theme-foundation")
         return
     if "--catalog-theme-override" in sys.argv:
         run_labs(capture_catalog_theme_override,"catalog-theme-override")

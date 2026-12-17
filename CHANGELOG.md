@@ -364,3 +364,5 @@
 - [external-motion-canvas-gate-20261216] [main] **Validação:** Adiciona modo diagnóstico Canvas e gate isolado de lifecycle External, incluindo espera, fila, sucesso restaurado sem replay, Reference/Elegant e reduced motion. 35 testes Python aprovados; build e captura Android pendentes.
 
 - [external-motion-evidence-20261216] [main] **Validação e acabamento:** Gate External Canvas aprovado em ambos temas, 20 capturas inspecionadas. Separa fundo editorial e superfície do espécime para leitura do morph. Nova comparação visual pendente; AGSL e hardware permanecem pendentes.
+
+- [theme-foundation-review-20261216] [main] **Validação:** Acrescenta revisão independente de propagação de tema explícito e restauração Auto no laboratório Selection Colors. Mantém revisão Motion e limite de 25 inputs. 35 testes Python aprovados; evidência Android pendente.
