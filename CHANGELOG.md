@@ -412,3 +412,5 @@
 - [catalog-visual-timeout-20261217] [main] **CI:** Gate nativo de catálogo recebe timeout de 35 minutos para a matriz editorial/Bars ampliada em dois temas.
 
 - [morph-video-cadence-20261217] [main] **Validação:** A/B Morph registra PTS reais dos vídeos e lacunas de amostragem por arquivo, sem confundir taxa nominal, offsets do host e fluidez da transição.
+
+- [deadline-replay-guard-20261217] [main] **Desempenho:** Política experimental de deadline descarta replays de identidades já observadas após callback perdido ou fora de ordem; preserva histerese, reset e perfis. Três testes de regressão adicionados; CI pendente.
