@@ -66,6 +66,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
@@ -158,7 +159,7 @@ private fun PlusButton(open: Boolean, label: String, onClick: () -> Unit) {
             .pressable(onClick, pressedScale = 0.9f, feel = null)
             .graphicsLayer { shadowElevation = 4.dp.toPx(); shape = CircleShape; clip = true }
             .background(Color.White)
-            .semantics { contentDescription = label },
+            .semantics { contentDescription = label; this.selected = open },
         contentAlignment = Alignment.Center,
     ) { PlusGlyph(DockInk, Modifier.size(22.dp).graphicsLayer { rotationZ = turn }) }
 }

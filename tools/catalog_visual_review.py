@@ -1243,6 +1243,55 @@ def capture_editorial_families(theme):
     def back():
         ui.shell("input","keyevent","KEYCODE_BACK")
         time.sleep(2)
+    def assert_selected(label, expected):
+        nodes=[n for n in ui.tree().iter("node")
+            if n.get("package")==ui.pkg and n.get("content-desc")==label]
+        assert len(nodes)==1, "Expected one semantic control: "+label
+        actual=nodes[0].get("selected")=="true"
+        assert actual==expected, label+" selected="+str(actual)+", expected "+str(expected)
+    def tap_content_desc(label):
+        nodes=[n for n in ui.tree().iter("node")
+            if n.get("package")==ui.pkg and n.get("content-desc")==label]
+        assert len(nodes)==1, "Expected one content-description action: "+label
+        bounds=list(map(int,re.findall(r"-?\d+",nodes[0].get("bounds",""))))
+        assert len(bounds)==4, "Missing action bounds: "+label
+        ui.shell("input","tap",str((bounds[0]+bounds[2])//2),str((bounds[1]+bounds[3])//2))
+        time.sleep(2)
+    def assert_touch_target(label,minimum_dp=48):
+        tree=ui.tree()
+        nodes=[n for n in tree.iter("node")
+            if n.get("package")==ui.pkg and n.get("content-desc")==label]
+        if not nodes:
+            nodes=[n for n in tree.iter("node")
+                if n.get("package")==ui.pkg and n.get("text")==label]
+        assert len(nodes)>=1, "Expected one touch target: "+label
+        parents={child:parent for parent in tree.iter("node") for child in parent}
+        target=nodes[0]
+        while target is not None and target.get("clickable")!="true":
+            target=parents.get(target)
+        assert target is not None, "No clickable owner for touch target: "+label
+        bounds=list(map(int,re.findall(r"-?\d+",target.get("bounds",""))))
+        density=re.findall(r"(\d+)",ui.shell("wm","density"))
+        assert len(bounds)==4 and density, "Missing touch target metrics: "+label
+        scale=int(density[-1])/160.0
+        width,height=bounds[2]-bounds[0],bounds[3]-bounds[1]
+        minimum_px=minimum_dp*scale-2
+        assert width>=minimum_px and height>=minimum_px, (
+            label+" touch target is "+str(round(width/scale,1))+"x"
+            +str(round(height/scale,1))+"dp; minimum "+str(minimum_dp)+"dp"
+        )
+    def exercise_search(stage):
+        assert ui.find_label("Find in document") is not None, "Search action missing"
+        assert_touch_target("Find in document")
+        tap_content_desc("Find in document")
+        assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
+        assert ui.find_label("Clear") is not None
+        ui.shell("input","text","NOUS")
+        assert ui.find_label("NOUS") is not None, "Search field did not accept keyboard input"
+        ui.capture(theme+"-editorial-"+stage+"-search")
+        ui.shell("input","keyevent","KEYCODE_BACK")
+        time.sleep(1)
+        tap_content_desc("Back")
     for family, entries in families:
         open_catalog_row(family,"Components","Component catalogue")
         assert ui.find_label("Components") is not None, "Missing family index: "+family
@@ -1270,11 +1319,56 @@ def capture_editorial_families(theme):
                 assert ui.find_label("Glass dialog") is not None
                 ui.capture(theme+"-editorial-dialog")
                 ui.tap_text("Done")
+            if slug=="topbar":
+                exercise_search("topbar")
+            if slug=="quick-toolbar":
+                assert_touch_target("Edit")
+                ui.tap_text("Edit")
+                assert ui.find_label("Dismiss") is not None, "Quick toolbar action feedback missing"
+                ui.capture(theme+"-editorial-quick-action")
+                ui.tap_text("Dismiss")
+                assert_touch_target("More")
+                tap_content_desc("More")
+                assert ui.find_label("Bookmark") is not None and ui.find_label("Check") is not None, \
+                    "Quick toolbar overflow did not expose remaining actions"
+                ui.capture(theme+"-editorial-quick-overflow")
+                ui.tap_text("Check")
+                assert ui.find_label("Dismiss") is not None, "Overflow action did not execute"
+                ui.tap_text("Dismiss")
+            if slug=="sub-toolbar":
+                assert_selected("Edit",True)
+                assert_selected("Dot",False)
+                for target in ("Edit","Text","Dot","Colour"):
+                    assert_touch_target(target)
+                ui.tap_text("Dot")
+                assert_selected("Dot",True)
+                assert_selected("Edit",False)
+                ui.capture(theme+"-editorial-sub-dot-selected")
+                ui.tap_text("Text")
+                assert_selected("Text",True)
+                assert_selected("Dot",False)
+                assert_selected("Edit",False)
+                ui.tap_text("Colour")
+                assert_selected("Colour",True)
+                assert_selected("Text",False)
+                ui.capture(theme+"-editorial-sub-colour-selected")
             if slug=="dock":
-                ui.tap_text("Create")
+                assert_touch_target("Create")
+                tap_content_desc("Create")
                 assert ui.find_label("New note") is not None
+                assert_selected("Create",True)
                 ui.capture(theme+"-editorial-dock-expanded")
                 back()
+                assert_selected("Create",False)
+                assert_touch_target("Find")
+                tap_content_desc("Find")
+                assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
+                ui.shell("input","text","NOUS")
+                assert ui.find_label("NOUS") is not None, "Dock shortcut did not open a working search"
+                ui.capture(theme+"-editorial-dock-search")
+                ui.shell("input","keyevent","KEYCODE_BACK")
+                time.sleep(1)
+                tap_content_desc("Back")
             seen.append(slug)
             back()
             assert ui.find_label("Components") is not None, "Family return failed: "+slug
@@ -1282,6 +1376,171 @@ def capture_editorial_families(theme):
         assert ui.find_label("Component catalogue") is not None
     assert len(seen)==17 and len(set(seen))==17
     (ui.out/(theme+"-editorial-results.json")).write_text(json.dumps(seen,indent=2))
+    (ui.out/(theme+"-bars-interaction-results.json")).write_text(json.dumps({
+        "topBarSearchKeyboard":True,"quickToolbarOverflowAction":"Check",
+        "subToolbarExclusiveSelection":True,"subToolbarTargetsMinimumDp":48,
+        "dockExpandedCollapsedSemantics":True,"dockSearchKeyboard":True,
+    },indent=2))
+
+
+def capture_bars_adaptive(theme):
+    """Exercise Bars at large fonts, forced RTL and reduced system motion."""
+    original_font=ui.shell("settings","get","system","font_scale").strip()
+    original_rtl=ui.shell("settings","get","global","debug.force_rtl").strip()
+    original_animator=ui.shell("settings","get","global","animator_duration_scale").strip()
+    original_transition=ui.shell("settings","get","global","transition_animation_scale").strip()
+    original_window=ui.shell("settings","get","global","window_animation_scale").strip()
+
+    def setting(namespace,key,value):
+        if value=="null":
+            ui.shell("settings","delete",namespace,key)
+        else:
+            ui.shell("settings","put",namespace,key,value)
+
+    def back():
+        ui.shell("input","keyevent","KEYCODE_BACK")
+        time.sleep(2)
+
+    def tap_desc(label):
+        nodes=[n for n in ui.tree().iter("node")
+            if n.get("package")==ui.pkg and n.get("content-desc")==label]
+        assert len(nodes)==1, "Expected one Bars action: "+label
+        bounds=list(map(int,re.findall(r"-?\d+",nodes[0].get("bounds",""))))
+        assert len(bounds)==4, "Missing Bars action bounds: "+label
+        ui.shell("input","tap",str((bounds[0]+bounds[2])//2),str((bounds[1]+bounds[3])//2))
+        time.sleep(2)
+
+    def selected(label,expected):
+        nodes=[n for n in ui.tree().iter("node")
+            if n.get("package")==ui.pkg and n.get("content-desc")==label]
+        assert len(nodes)==1, "Missing selected-state semantics: "+label
+        actual=nodes[0].get("selected")=="true"
+        assert actual==expected, label+" selected state mismatch"
+
+    def assert_touch_target(label,minimum_dp=48):
+        nodes=[n for n in ui.tree().iter("node")
+            if n.get("package")==ui.pkg and n.get("content-desc")==label]
+        assert len(nodes)==1, "Missing touch target: "+label
+        bounds=list(map(int,re.findall(r"-?\d+",nodes[0].get("bounds",""))))
+        density=re.findall(r"(\d+)",ui.shell("wm","density"))
+        assert len(bounds)==4 and density, "Missing touch target metrics: "+label
+        scale=int(density[-1])/160.0
+        width,height=bounds[2]-bounds[0],bounds[3]-bounds[1]
+        minimum_px=minimum_dp*scale-2
+        assert width>=minimum_px and height>=minimum_px, (
+            label+" touch target is "+str(round(width/scale,1))+"x"
+            +str(round(height/scale,1))+"dp; minimum "+str(minimum_dp)+"dp"
+        )
+
+    def open_bars_specimen(label,detail):
+        open_catalog_row("Bars","Navigation and contextual actions","Component catalogue")
+        open_catalog_row(label,detail,"Components")
+
+    try:
+        # Large text: adaptive title and floating dock remain reachable.
+        setting("global","debug.force_rtl","0")
+        for scale in ("1.0","1.5","2.0"):
+            setting("system","font_scale",scale)
+            launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Bars"))
+            prefix=theme+"-bars-adaptive-"+scale
+            open_bars_specimen("Top bar & search","Sample")
+            assert ui.find_label("Sample") is not None
+            assert ui.find_label("Find in document") is not None
+            assert_touch_target("Find in document")
+            ui.capture(prefix+"-topbar")
+            back()
+            open_catalog_row("Create dock","Find","Components")
+            assert ui.find_label("New note") is None
+            assert any(n.get("package")==ui.pkg and n.get("content-desc")=="Create"
+                for n in ui.tree().iter("node")), "Dock create target missing at font scale "+scale
+            assert any(n.get("package")==ui.pkg and n.get("content-desc")=="Find"
+                for n in ui.tree().iter("node")), "Dock search target missing at font scale "+scale
+            assert_touch_target("Create")
+            assert_touch_target("Find")
+            ui.capture(prefix+"-dock")
+            tap_desc("Create")
+            assert ui.find_label("New note") is not None
+            selected("Create",True)
+            ui.capture(prefix+"-dock-expanded")
+            tap_desc("Create")
+            selected("Create",False)
+            tap_desc("Find")
+            assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
+            ui.shell("input","text","NOUS")
+            assert ui.find_label("NOUS") is not None
+            ui.capture(prefix+"-dock-search")
+            ui.shell("input","keyevent","KEYCODE_BACK")
+            time.sleep(1)
+            tap_desc("Back")
+            back()
+            open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
+            for target in ("Edit","Text","Dot","Colour"):
+                assert_touch_target(target)
+            selected("Edit",True)
+            tap_desc("Dot")
+            selected("Dot",True)
+            ui.capture(prefix+"-sub-toolbar")
+            back()
+
+        # Forced RTL is isolated to this disposable emulator and restored below.
+        setting("system","font_scale","1.0")
+        setting("global","debug.force_rtl","1")
+        assert ui.shell("settings","get","global","debug.force_rtl").strip()=="1"
+        launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Bars"))
+        open_bars_specimen("Top bar & search","Sample")
+        assert ui.find_label("Sample") is not None and ui.find_label("Find in document") is not None
+        ui.capture(theme+"-bars-adaptive-rtl-topbar")
+        back()
+        open_catalog_row("Create dock","Find","Components")
+        tap_desc("Create")
+        assert ui.find_label("New note") is not None
+        ui.capture(theme+"-bars-adaptive-rtl-dock")
+        tap_desc("Create")
+        tap_desc("Find")
+        assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
+        ui.capture(theme+"-bars-adaptive-rtl-search")
+        back()
+        back()
+        back()
+        open_catalog_row("Sub toolbar","SubToolbar and selection","Components")
+        for target in ("Edit","Text","Dot","Colour"):
+            assert_touch_target(target)
+        selected("Edit",True)
+        tap_desc("Dot")
+        selected("Dot",True)
+        ui.capture(theme+"-bars-adaptive-rtl-sub-toolbar")
+        back()
+
+        # System reduced motion: state and semantics remain operable without animation.
+        setting("global","debug.force_rtl","0")
+        setting("global","animator_duration_scale","0")
+        setting("global","transition_animation_scale","0")
+        setting("global","window_animation_scale","0")
+        launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Bars"))
+        open_catalog_row("Create dock","Find","Components")
+        tap_desc("Create")
+        assert ui.find_label("New note") is not None
+        selected("Create",True)
+        ui.capture(theme+"-bars-adaptive-reduced-open")
+        tap_desc("Create")
+        selected("Create",False)
+        tap_desc("Find")
+        assert ui.find_label("Previous") is not None and ui.find_label("Next") is not None
+        ui.capture(theme+"-bars-adaptive-reduced-search")
+        back()
+        (ui.out/(theme+"-bars-adaptive-results.json")).write_text(json.dumps({
+            "fontScales":["1.0","1.5","2.0"],"rtl":True,
+            "systemAnimatorScalesZero":True,"motionSuppressionVerified":False,
+            "searchKeyboard":True,"dockStateSemantics":True,
+            "subToolbarFontScale":True,"subToolbarRtl":True,
+            "minimumTouchTargetDp":48,"pixelReview":"pending"
+        },indent=2))
+    finally:
+        setting("system","font_scale",original_font)
+        setting("global","debug.force_rtl",original_rtl)
+        setting("global","animator_duration_scale",original_animator)
+        setting("global","transition_animation_scale",original_transition)
+        setting("global","window_animation_scale",original_window)
 
 def capture_motion_adaptive(theme):
     launch_lab(theme, "motion_feedback_lab",
@@ -1628,6 +1887,7 @@ def main():
         return
     if "--editorial-families" in sys.argv:
         run_labs(capture_editorial_families,"editorial-families")
+        run_labs(capture_bars_adaptive,"bars-adaptive")
         return
     if "--catalog-directory" in sys.argv:
         run_labs(capture_catalog_directory,"catalog-directory")

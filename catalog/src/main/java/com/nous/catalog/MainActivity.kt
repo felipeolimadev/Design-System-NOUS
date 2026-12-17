@@ -151,7 +151,7 @@ private fun Catalog(onThemeChange: (ThemeChoice) -> Unit, onCleanChange: (Boolea
         ToolbarAction("search", "Find", LucideIcons.Search),
         ToolbarAction("share", "Share", LucideIcons.Share2),
         ToolbarAction("folder", "Folder", LucideIcons.FolderOpen),
-        ToolbarAction("more", "More", LucideIcons.Ellipsis),
+        ToolbarAction("bookmark", "Bookmark", LucideIcons.Bookmark),
         ToolbarAction("check", "Check", LucideIcons.Check)
     ) }
     CatalogTheme {

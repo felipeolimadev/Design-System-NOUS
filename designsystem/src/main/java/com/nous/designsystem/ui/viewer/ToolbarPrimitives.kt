@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -366,7 +367,7 @@ fun SubDot(description: String, selected: Boolean, onClick: () -> Unit) {
 /** A sub-toolbar property (line thickness, text size): narrower, a soft disc while its picker is open. */
 @Composable
 fun SubProperty(icon: ImageVector, description: String, selected: Boolean, onClick: () -> Unit) {
-    SubButton(icon, description, selected, onClick, true, width = 46.dp, shaded = true)
+    SubButton(icon, description, selected, onClick, true, width = 48.dp, shaded = true)
 }
 
 @Composable
@@ -390,7 +391,7 @@ private fun SubFace(description: String, selected: Boolean, onClick: () -> Unit,
     )
     val named = LocalToolbarLabels.current
     Column(
-        Modifier.width(width).fillMaxHeight().slideToWhenChosen(vivid).pressable(onClick, enabled = enabled, pressedScale = 0.86f).semantics { contentDescription = description },
+        Modifier.width(width).fillMaxHeight().slideToWhenChosen(vivid).pressable(onClick, enabled = enabled, pressedScale = 0.86f).semantics { contentDescription = description; this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -420,7 +421,7 @@ fun ColorDot(color: Color, selected: Boolean, onClick: () -> Unit) {
     val c = clear
     val colourLabel = stringResource(R.string.viewer_colour)
     Box(
-        Modifier.width(46.dp).fillMaxHeight().pressable(onClick, pressedScale = 0.86f).semantics { contentDescription = colourLabel },
+        Modifier.width(48.dp).fillMaxHeight().pressable(onClick, pressedScale = 0.86f).semantics { contentDescription = colourLabel; this.selected = selected },
         contentAlignment = Alignment.Center,
     ) {
         if (selected) Box(Modifier.size(38.dp).border(2.dp, c.ink.copy(alpha = 0.5f), CircleShape))
