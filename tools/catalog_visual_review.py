@@ -864,17 +864,59 @@ def open_catalog_row(label, destination, origin):
 
 def capture_catalog_directory(theme):
     launch_lab(theme,None,("DESIGN SYSTEM","Component catalogue","Controls"))
+    refined_counts = {}
+
+    def refined_count():
+        return sum(
+            1 for node in ui.tree().iter("node")
+            if node.get("package") == ui.pkg and node.get("text") == "Refined"
+        )
+
+    def open_family(title, detail, expected, stage):
+        open_catalog_row(title,detail,"Component catalogue")
+        assert ui.find_label("Components") is not None
+        actual = refined_count()
+        assert actual == expected, (
+            title + " Refined count mismatch: expected " + str(expected)
+            + ", got " + str(actual)
+        )
+        refined_counts[title] = actual
+        ui.capture(theme+"-catalog-"+stage+"-index")
+
+    def open_refined(title, detail, stage):
+        open_catalog_row(title,detail,"Components")
+        assert refined_count() == 1, title + " specimen is missing its Refined mark"
+        ui.capture(theme+"-catalog-"+stage)
+        ui.shell("input","keyevent","KEYCODE_BACK")
+        time.sleep(2)
+        assert ui.find_label("Components") is not None, "Back did not restore Components"
+
     ui.capture(theme+"-catalog-index")
-    open_catalog_row("Controls","Components","Component catalogue")
-    assert ui.find_label("Buttons") is not None
-    ui.capture(theme+"-catalog-controls-index")
-    open_catalog_row("Buttons","Neutral","Components")
-    assert ui.find_label("Neutral") is not None
-    assert ui.find_label("Loading indicator") is None, "Unrelated specimen rendered"
-    ui.capture(theme+"-catalog-buttons")
+    assert refined_count() == 0, "Top-level family index must not inherit specimen marks"
+
+    open_family("Controls","Components",6,"controls")
+    open_refined("Buttons","Neutral","buttons")
+    open_refined("Rows","Structured list row","rows")
     ui.shell("input","keyevent","KEYCODE_BACK")
-    assert ui.find_label("All specimens") is not None or ui.find_label("Components") is not None
+    time.sleep(2)
+    assert ui.find_label("Component catalogue") is not None
+
+    open_family("Cards","Content, collections and empty states",7,"cards")
+    open_refined("Empty state","Illustrated empty hero","empty")
+    open_refined("Mascot","Illustrated character","mascot")
     ui.shell("input","keyevent","KEYCODE_BACK")
+    time.sleep(2)
+    assert ui.find_label("Component catalogue") is not None
+
+    open_family("Bars","Navigation and contextual actions",4,"bars")
+    open_refined("Top bar & search","GlassTopBar and SearchBar","topbar")
+    open_refined("Quick toolbar","QuickToolbar actions","quick-toolbar")
+    open_refined("Sub toolbar","SubToolbar and selection","sub-toolbar")
+    open_refined("Create dock","Floating cascading fan","dock")
+    ui.shell("input","keyevent","KEYCODE_BACK")
+    time.sleep(2)
+    assert ui.find_label("Component catalogue") is not None
+
     ui.tap_text("Find components or labs",timeout=45)
     ui.shell("input","text","GlassSlider")
     time.sleep(2)
@@ -882,11 +924,12 @@ def capture_catalog_directory(theme):
     ui.shell("input","keyevent","KEYCODE_BACK")
     ui.capture(theme+"-catalog-search")
     open_catalog_row("Selection","Toggle","Search results")
-    assert ui.find_label("Toggle") is not None
+    assert refined_count() == 1, "Search result lost Selection Refined mark"
     ui.capture(theme+"-catalog-selection")
     ui.shell("input","keyevent","KEYCODE_BACK")
     assert ui.find_label("Clear search") is not None
     ui.tap_text("Clear search",timeout=45)
+
     open_catalog_row("Laboratories","Foundation","Component catalogue")
     groups={
         "Foundation": {"Theme foundation lab","Feedback colors lab","Selection colors lab","Material policy lab","Text action lab"},
@@ -910,6 +953,7 @@ def capture_catalog_directory(theme):
         seen[group]=sorted(found)
         ui.capture(theme+"-directory-"+group.lower())
         assert found==expected, "Missing lab entries: "+str(sorted(expected-found))
+        assert refined_count() == 0, "Laboratory entries must not inherit specimen Refined marks"
         ui.shell("input","swipe","520","600","520","1850","400")
         time.sleep(2)
     open_catalog_row("Reduced morph lab","Motion: Reduced","Motion & interaction")
@@ -919,7 +963,9 @@ def capture_catalog_directory(theme):
     assert ui.find_label("Reduced morph lab") is not None, "Back did not restore Motion directory"
     ui.shell("input","keyevent","KEYCODE_BACK")
     assert ui.find_label("Component catalogue") is not None
-    (ui.out/(theme+"-directory-results.json")).write_text(json.dumps(seen,indent=2))
+    (ui.out/(theme+"-directory-results.json")).write_text(json.dumps({
+        "refinedCounts":refined_counts,"labGroups":seen
+    },indent=2))
 
 def explicit_theme_label(system_theme):
     if system_theme not in ("light","dark"):

@@ -390,3 +390,5 @@
 - [precise-morph-reversal-tests-20261217] [main] **Motion:** Acrescenta teste JVM com amostragem real do spring Compose Precise e velocidade herdada em interrupções/reversões duplas, cobrindo os stiff nesses usados pelos morphs. Exige geometria limitada, no máximo um ponto de retorno e convergência; Legacy/reduced preservados. CI pendente.
 
 - [catalog-index-scroll-verified-20261217] [main] **Acessibilidade:** Gate Android confirma Rows/05 e All specimens/07 alcançáveis após rolagem em 100/150/200% e ambos temas; ordinais sem quebra. Capturas revisadas; TalkBack/RTL e validação física permanecem separados.
+
+- [refined-family-directory-gate-20261217] [main] **Validação:** Expande gate de diretório para conferir distribuição 6 Controls / 7 Cards / 4 Bars, páginas individuais e ausência de marcas em laboratórios. Capturas nos dois temas pendentes.
